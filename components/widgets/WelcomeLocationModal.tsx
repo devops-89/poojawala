@@ -64,7 +64,6 @@ export default function WelcomeLocationModal() {
       return;
     }
 
-<<<<<<< HEAD
     // If any user is logged in, do NOT show this welcome modal
     const token =
       sessionStorage.getItem("accessToken") ||
@@ -75,12 +74,6 @@ export default function WelcomeLocationModal() {
       sessionStorage.getItem("role") ||
       sessionStorage.getItem("activeRole") ||
       localStorage.getItem("role");
-=======
-    const alreadyShown =
-      sessionStorage.getItem("1pooja_welcome_modal_shown") ||
-      sessionStorage.getItem("poojawala_welcome_modal_shown");
-    if (alreadyShown) return;
->>>>>>> 5bd0b6eb7bc73659b12c83ed9ca78d5f29767275
 
     if (profile || token || userStr || role) {
       setOpen(false);
