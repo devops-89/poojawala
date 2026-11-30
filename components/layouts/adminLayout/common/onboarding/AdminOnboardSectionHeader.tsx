@@ -20,17 +20,18 @@ export default function AdminOnboardSectionHeader({
   const cleanTitle = title.replace(/^\d+\.?\s*/, "");
 
   return (
-    <Box sx={{ display: "flex", alignItems: "center", gap: 1.8, mb: 3 }}>
+    <Box sx={{ display: "flex", alignItems: "center", gap: { xs: 1.2, sm: 1.8 }, mb: { xs: 2, sm: 2.5 } }}>
       <Avatar
         sx={{
-          width: 38,
-          height: 38,
+          width: { xs: 32, sm: 36 },
+          height: { xs: 32, sm: 36 },
           bgcolor: "#fff7ed",
           color: COLORS.PRIMARY,
           fontWeight: 800,
           fontFamily: FONTS.OUTFIT,
-          fontSize: "16px",
+          fontSize: { xs: "14px", sm: "15px" },
           border: "1.5px solid #fed7aa",
+          flexShrink: 0,
         }}
       >
         {number}
@@ -42,25 +43,12 @@ export default function AdminOnboardSectionHeader({
             fontFamily: FONTS.OUTFIT,
             fontWeight: 700,
             color: "#1e293b",
-            fontSize: "18px",
+            fontSize: { xs: "15px", sm: "17px" },
             lineHeight: 1.3,
           }}
         >
           {cleanTitle}
         </Typography>
-        {subtitle && (
-          <Typography
-            variant="body2"
-            sx={{
-              color: "#64748b",
-              fontFamily: FONTS.OUTFIT,
-              fontSize: "13px",
-              mt: 0.25,
-            }}
-          >
-            {subtitle}
-          </Typography>
-        )}
       </Box>
     </Box>
   );

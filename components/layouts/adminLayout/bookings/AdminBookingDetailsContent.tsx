@@ -1,5 +1,6 @@
 "use client";
 import { COLORS } from "@/utils/enums";
+import { FONTS } from "@/utils/fonts";
 import { formatScheduledDateTime } from "@/utils/helpers";
 
 import {
@@ -14,7 +15,8 @@ import AdminDetailsHeader from "@/components/layouts/adminLayout/common/AdminDet
 import AdminStatusSelect from "@/components/layouts/adminLayout/common/AdminStatusSelect";
 import { useSnackbarStore } from "@/stores/snackbarStore";
 import CalendarTodayIcon from "@mui/icons-material/CalendarToday";
-import { Box, CircularProgress, Grid, Typography } from "@mui/material";
+import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import { Box, Button, Chip, CircularProgress, Grid, Typography } from "@mui/material";
 import { useParams, useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
 
@@ -125,9 +127,10 @@ export default function AdminBookingDetailsContent() {
       sx={{
         display: "flex",
         flexDirection: "column",
-        gap: 4,
-        pb: 6,
-        maxWidth: "1200px",
+        gap: { xs: 2.5, sm: 3 },
+        pb: { xs: 4, sm: 6 },
+        width: "100%",
+        maxWidth: "1400px",
         mx: "auto",
       }}
     >
@@ -140,26 +143,96 @@ export default function AdminBookingDetailsContent() {
           },
           { label: "Booking Details" },
         ]}
+        actionButton={
+          <Button
+            variant="outlined"
+            startIcon={<ArrowBackIcon sx={{ fontSize: 16 }} />}
+            onClick={() =>
+              router.push(isAstrology ? "/admin/astrology-bookings" : "/admin/bookings")
+            }
+            sx={{
+              color: "#64748B",
+              borderColor: "#E2E8F0",
+              borderRadius: "10px",
+              fontSize: "13px",
+              fontFamily: FONTS.OUTFIT,
+              textTransform: "none",
+              fontWeight: 600,
+              px: { xs: 1.5, sm: 2 },
+              py: 0.6,
+              height: { xs: "34px", sm: "38px" },
+              "&:hover": { borderColor: "#CBD5E1", bgcolor: "#F8FAFC" },
+            }}
+          >
+            Back
+          </Button>
+        }
       >
-        <AdminStatusSelect value={booking.status || "PENDING"} readOnly />
+        <Box
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            gap: 1,
+            flexWrap: "wrap",
+            width: "100%",
+            mt: 0.5,
+          }}
+        >
+          <AdminStatusSelect value={booking.status || "PENDING"} readOnly />
+          {booking.bookingMode && (
+            <Chip
+              label={booking.bookingMode}
+              size="small"
+              sx={{
+                fontWeight: 700,
+                fontSize: "11px",
+                fontFamily: FONTS.OUTFIT,
+                height: "24px",
+                bgcolor: booking.bookingMode === "ONLINE" ? "#E0F2FE" : "#FEF3C7",
+                color: booking.bookingMode === "ONLINE" ? "#0369A1" : "#92400E",
+                border: "1px solid",
+                borderColor: booking.bookingMode === "ONLINE" ? "#BAE6FD" : "#FDE68A",
+              }}
+            />
+          )}
+          {booking.plan && (
+            <Chip
+              label={`${String(booking.plan).toUpperCase()} PLAN`}
+              size="small"
+              sx={{
+                fontWeight: 700,
+                fontSize: "11px",
+                fontFamily: FONTS.OUTFIT,
+                height: "24px",
+                bgcolor: "#FFF0E6",
+                color: COLORS.PRIMARY,
+                border: "1px solid #FFD4BC",
+              }}
+            />
+          )}
+        </Box>
         <Typography
           sx={{
-            color: "#64748b",
-            fontSize: "0.875rem",
+            color: "#64748B",
+            fontSize: { xs: "12px", sm: "13px" },
+            fontFamily: FONTS.OUTFIT,
             width: "100%",
             mt: 0.5,
             display: "flex",
             alignItems: "center",
-            gap: 1,
+            gap: 0.8,
+            flexWrap: "wrap",
           }}
         >
-          <CalendarTodayIcon sx={{ fontSize: 16 }} />
+          <CalendarTodayIcon sx={{ fontSize: 15, color: COLORS.PRIMARY }} />
           Scheduled for{" "}
-          {formatScheduledDateTime(booking.scheduledAt)}
+          <strong style={{ color: "#1E293B" }}>
+            {formatScheduledDateTime(booking.scheduledAt)}
+          </strong>
         </Typography>
       </AdminDetailsHeader>
 
-      <Grid container spacing={3}>
+      <Grid container spacing={{ xs: 2, sm: 2.5, md: 3 }}>
         <Grid size={{ xs: 12, md: 6 }}>
           <BookingCustomerCard
             booking={booking}

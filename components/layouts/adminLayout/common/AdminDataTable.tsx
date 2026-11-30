@@ -4,6 +4,7 @@ import { COLORS } from "@/utils/enums";
 
 import React from 'react';
 import { useRouter } from 'next/navigation';
+import AppTablePagination from "@/components/widgets/AppTablePagination";
 import {
   Paper,
   Tabs,
@@ -14,7 +15,6 @@ import {
   TableRow,
   TableCell,
   TableBody,
-  TablePagination,
   CircularProgress,
   Typography,
   Skeleton,
@@ -252,48 +252,17 @@ export default function AdminDataTable<T = any>({
 
       {/* Pagination Bar */}
       {onPageChange && (
-        <TablePagination
-          rowsPerPageOptions={[5, 10, 25]}
-          component="div"
+        <AppTablePagination
           count={effectiveCount}
-          rowsPerPage={rowsPerPage}
           page={page}
-          onPageChange={(_, newPage) => onPageChange(newPage)}
-          onRowsPerPageChange={(e) => {
-            onRowsPerPageChange?.(parseInt(e.target.value, 10));
-          }}
-          slotProps={{
-            select: {
-              MenuProps: {
-                variant: "menu",
-                anchorOrigin: {
-                  vertical: "top",
-                  horizontal: "left",
-                },
-                transformOrigin: {
-                  vertical: "bottom",
-                  horizontal: "left",
-                },
-                disableScrollLock: true,
-              },
-            },
-          }}
+          rowsPerPage={rowsPerPage}
+          onPageChange={onPageChange}
+          onRowsPerPageChange={onRowsPerPageChange}
+          rowsPerPageOptions={[5, 10, 25, 50]}
+          itemName="bookings"
           sx={{
-            borderTop: '1px solid #e2e8f0',
-            '& .MuiTablePagination-toolbar': {
-              px: { xs: 1, sm: 2 },
-              flexWrap: 'wrap',
-              justifyContent: { xs: 'center', sm: 'flex-end' },
-              gap: { xs: 0.5, sm: 1 },
-              py: { xs: 1, sm: 0 },
-            },
-            '& .MuiTablePagination-selectLabel, & .MuiTablePagination-displayedRows': {
-              fontFamily: FONTS.OUTFIT,
-              fontSize: { xs: '12px', sm: '13px' },
-            },
-            '& .MuiTablePagination-actions': {
-              ml: { xs: 0.5, sm: 2 },
-            },
+            borderBottomLeftRadius: '16px',
+            borderBottomRightRadius: '16px',
           }}
         />
       )}

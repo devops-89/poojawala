@@ -12,9 +12,11 @@ import Visibility from "@mui/icons-material/Visibility";
 import VisibilityOff from "@mui/icons-material/VisibilityOff";
 import {
   Autocomplete,
+  Avatar,
   Box,
   Button,
   Card,
+  Chip,
   IconButton,
   InputAdornment,
   TextField,
@@ -152,6 +154,159 @@ export default function AddBookingCustomerSection({
             setFieldValue("customerId", newValue ? newValue.id : "");
             setFieldValue("serviceId", "");
             setFieldValue("purohitId", "");
+          }}
+          slotProps={{
+            popper: {
+              sx: {
+                zIndex: 1300,
+              },
+              modifiers: [
+                {
+                  name: "preventOverflow",
+                  options: {
+                    padding: 8,
+                  },
+                },
+              ],
+            },
+            paper: {
+              sx: {
+                borderRadius: "12px",
+                mt: 0.5,
+                boxShadow: "0 8px 24px rgba(44, 24, 16, 0.08)",
+                border: "1px solid #EFEAE3",
+                width: "100%",
+                maxWidth: "100%",
+                boxSizing: "border-box",
+                overflow: "hidden",
+                "& .MuiAutocomplete-noOptions": {
+                  fontSize: { xs: "12.5px", sm: "13px" },
+                  fontFamily: FONTS.OUTFIT,
+                  color: "#64748B",
+                  py: 1.5,
+                  px: 2,
+                },
+                "& .MuiAutocomplete-loading": {
+                  fontSize: { xs: "12.5px", sm: "13px" },
+                  fontFamily: FONTS.OUTFIT,
+                  color: "#64748B",
+                  py: 1.5,
+                  px: 2,
+                },
+                "& .MuiAutocomplete-listbox": {
+                  p: 0.8,
+                  "& .MuiAutocomplete-option": {
+                    p: "0 !important",
+                    my: "4px !important",
+                    borderRadius: "8px !important",
+                  },
+                },
+              },
+            },
+          }}
+          renderOption={(props, option: any) => {
+            const { key, ...optionProps } = props;
+            const defaultAddr =
+              option?.addresses?.find(
+                (a: any) =>
+                  a.isDefault === true ||
+                  a.isdefault === true ||
+                  a.is_default === true,
+              ) || option?.addresses?.[0];
+            const cityInfo = defaultAddr?.city || option?.city || "";
+            const customerName =
+              `${option.firstName || ""} ${option.lastName || ""}`.trim() ||
+              option.username ||
+              "Customer";
+            const contact = option.phone || option.email || "";
+
+            return (
+              <Box
+                key={key || option.id}
+                component="li"
+                {...optionProps}
+                sx={{
+                  display: "flex !important",
+                  alignItems: "center",
+                  gap: 1.5,
+                  py: "10px !important",
+                  px: "14px !important",
+                  borderRadius: "8px !important",
+                  cursor: "pointer",
+                  transition: "background-color 0.15s ease",
+                  "&:hover": { bgcolor: "#FAF8F5 !important" },
+                  "&[aria-selected='true']": { bgcolor: "#FFF0E6 !important" },
+                  "&[data-focus='true']": { bgcolor: "#FAF8F5 !important" },
+                }}
+              >
+                <Avatar
+                  sx={{
+                    width: 34,
+                    height: 34,
+                    bgcolor: "#FFF0E6",
+                    color: COLORS.PRIMARY,
+                    fontWeight: 700,
+                    fontSize: "0.85rem",
+                    fontFamily: FONTS.OUTFIT,
+                    flexShrink: 0,
+                  }}
+                >
+                  {customerName.charAt(0).toUpperCase()}
+                </Avatar>
+                <Box sx={{ flex: 1, minWidth: 0 }}>
+                  <Box
+                    sx={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      gap: 1,
+                      mb: 0.3,
+                    }}
+                  >
+                    <Typography
+                      sx={{
+                        fontWeight: 600,
+                        color: "#1e293b",
+                        fontFamily: FONTS.OUTFIT,
+                        fontSize: { xs: "13px", sm: "13.5px" },
+                        whiteSpace: "nowrap",
+                        overflow: "hidden",
+                        textOverflow: "ellipsis",
+                      }}
+                    >
+                      {customerName}
+                    </Typography>
+                    {cityInfo && (
+                      <Chip
+                        label={cityInfo}
+                        size="small"
+                        sx={{
+                          height: 18,
+                          fontSize: "10.5px",
+                          fontFamily: FONTS.OUTFIT,
+                          bgcolor: "#F1F5F9",
+                          color: "#475569",
+                          fontWeight: 500,
+                          flexShrink: 0,
+                        }}
+                      />
+                    )}
+                  </Box>
+                  <Typography
+                    sx={{
+                      color: "#64748b",
+                      fontSize: { xs: "11.5px", sm: "12px" },
+                      fontFamily: FONTS.OUTFIT,
+                      whiteSpace: "nowrap",
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
+                    }}
+                  >
+                    {contact}
+                  </Typography>
+                </Box>
+              </Box>
+            );
           }}
           renderInput={(params) => {
             if (params.slotProps?.htmlInput) {

@@ -132,9 +132,12 @@ export default function AdminStatusSelect({
           paper: {
             sx: {
               mt: 0.5,
-              borderRadius: "8px",
+              borderRadius: "10px",
+              border: "1px solid #E2E8F0",
               boxShadow:
-                "0 10px 25px -5px rgba(0, 0, 0, 0.12), 0 8px 10px -6px rgba(0, 0, 0, 0.08)",
+                "0 8px 20px -4px rgba(0, 0, 0, 0.1), 0 4px 8px -2px rgba(0, 0, 0, 0.05)",
+              p: 0.4,
+              minWidth: isSmall ? "110px" : "130px",
             },
           },
         },
@@ -171,21 +174,58 @@ export default function AdminStatusSelect({
         },
       }}
     >
-      {options.map((opt) => (
-        <MenuItem
-          key={String(opt.value)}
-          value={String(opt.value)}
-          sx={{
-            fontFamily: FONTS.OUTFIT,
-            fontSize: "0.8rem",
-            fontWeight: 700,
-            letterSpacing: "0.5px",
-            textTransform: "uppercase",
-          }}
-        >
-          {opt.label.toUpperCase()}
-        </MenuItem>
-      ))}
+      {options.map((opt) => {
+        const optTheme = getStatusTheme(String(opt.value));
+        const isSelected =
+          String(opt.value).toUpperCase().trim() ===
+          selectValue.toUpperCase().trim();
+
+        return (
+          <MenuItem
+            key={String(opt.value)}
+            value={String(opt.value)}
+            sx={{
+              fontFamily: FONTS.OUTFIT,
+              fontSize: isSmall ? "11px" : "12.5px",
+              fontWeight: isSelected ? 700 : 600,
+              letterSpacing: isSmall ? "0.3px" : "0.5px",
+              textTransform: textTransform,
+              py: isSmall ? 0.5 : 0.7,
+              px: isSmall ? 1 : 1.4,
+              minHeight: isSmall ? "26px" : "32px",
+              borderRadius: "6px",
+              my: 0.2,
+              color: optTheme.text,
+              display: "flex",
+              alignItems: "center",
+              gap: 0.8,
+              transition: "all 0.15s ease",
+              "&:hover": {
+                bgcolor: optTheme.bg,
+                color: optTheme.text,
+              },
+              "&.Mui-selected": {
+                bgcolor: `${optTheme.bg} !important`,
+                color: `${optTheme.text} !important`,
+                fontWeight: 700,
+              },
+            }}
+          >
+            <Box
+              sx={{
+                width: isSmall ? 5 : 6,
+                height: isSmall ? 5 : 6,
+                borderRadius: "50%",
+                bgcolor: optTheme.text,
+                flexShrink: 0,
+              }}
+            />
+            {textTransform === "uppercase"
+              ? opt.label.toUpperCase()
+              : opt.label}
+          </MenuItem>
+        );
+      })}
     </Select>
   );
 }

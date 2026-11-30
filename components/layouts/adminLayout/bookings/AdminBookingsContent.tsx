@@ -23,6 +23,7 @@ import VisibilityIcon from "@mui/icons-material/Visibility";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import AccessTimeIcon from "@mui/icons-material/AccessTime";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
+import CloseIcon from "@mui/icons-material/Close";
 import {
   Alert,
   Autocomplete,
@@ -817,24 +818,109 @@ export default function AdminBookingsContent() {
           setSelectedPurohit("");
           setPurohitsList([]);
         }}
-        sx={{ "& .MuiDialog-paper": { borderRadius: "16px", p: 1, minWidth: { xs: "90%", sm: 420 }, maxWidth: 480 } }}
+        sx={{
+          "& .MuiDialog-paper": {
+            borderRadius: { xs: "14px", sm: "16px" },
+            p: 0,
+            width: { xs: "calc(100% - 32px)", sm: 460 },
+            maxWidth: 480,
+            m: { xs: 2, sm: 3 },
+            boxShadow: "0 10px 30px rgba(0, 0, 0, 0.12)",
+            overflow: "hidden",
+          },
+        }}
       >
         <DialogTitle
           sx={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
             fontFamily: FONTS.OUTFIT,
             fontWeight: 800,
-            color: "#1e293b",
-            pb: 0.5,
+            color: "#0F172A",
+            fontSize: { xs: "16px", sm: "18px" },
+            p: { xs: 2, sm: 2.5 },
+            pb: 1.5,
+            borderBottom: "1px solid #F1F5F9",
           }}
         >
-          Assign Purohit
+          <span>Assign Purohit</span>
+          <IconButton
+            size="small"
+            onClick={() => {
+              setAssignTarget(null);
+              setAssignTargetBooking(null);
+              setSelectedPurohit("");
+              setPurohitsList([]);
+            }}
+            sx={{
+              color: "#94A3B8",
+              p: 0.6,
+              borderRadius: "8px",
+              "&:hover": { color: "#1E293B", bgcolor: "#F1F5F9" },
+            }}
+          >
+            <CloseIcon sx={{ fontSize: 18 }} />
+          </IconButton>
         </DialogTitle>
-        <DialogContent sx={{ mt: 1 }}>
-          <FormControl fullWidth size="small" sx={{ mt: 0.5 }}>
+
+        <DialogContent
+          sx={{
+            p: { xs: 2, sm: 2.5 },
+            "&.MuiDialogContent-root": {
+              pt: { xs: "20px !important", sm: "24px !important" },
+            },
+          }}
+        >
+          <FormControl fullWidth size="small">
+            <Typography
+              sx={{
+                fontFamily: FONTS.OUTFIT,
+                fontWeight: 700,
+                fontSize: { xs: "12.5px", sm: "13px" },
+                color: "#1E293B",
+                mb: 0.6,
+              }}
+            >
+              Select Purohit *
+            </Typography>
             <Autocomplete
+              size="small"
               loading={isFetchingPurohits}
               loadingText="Loading available approved purohits..."
               noOptionsText="No approved purohits found"
+              slotProps={{
+                paper: {
+                  sx: {
+                    borderRadius: "10px",
+                    mt: 0.5,
+                    boxShadow: "0 8px 24px rgba(0, 0, 0, 0.1)",
+                    border: "1px solid #E2E8F0",
+                    "& .MuiAutocomplete-noOptions": {
+                      fontSize: { xs: "12.5px", sm: "13px" },
+                      fontFamily: FONTS.OUTFIT,
+                      color: "#64748B",
+                      py: 1.5,
+                      px: 2,
+                    },
+                    "& .MuiAutocomplete-loading": {
+                      fontSize: { xs: "12.5px", sm: "13px" },
+                      fontFamily: FONTS.OUTFIT,
+                      color: "#64748B",
+                      py: 1.5,
+                      px: 2,
+                    },
+                    "& .MuiAutocomplete-listbox": {
+                      p: 0.5,
+                      "& .MuiAutocomplete-option": {
+                        fontSize: { xs: "13px", sm: "13.5px" },
+                        fontFamily: FONTS.OUTFIT,
+                        borderRadius: "6px",
+                      },
+                    },
+                  },
+                },
+              }}
               options={purohitsList}
               isOptionEqualToValue={(option: any, val: any) =>
                 option?.id === val?.id
@@ -905,8 +991,36 @@ export default function AdminBookingsContent() {
               renderInput={(params) => (
                 <TextField
                   {...params}
-                  label="Select Purohit *"
-                  sx={{ fontFamily: FONTS.OUTFIT }}
+                  size="small"
+                  placeholder="Search purohit by name, phone..."
+                  sx={{
+                    "& .MuiOutlinedInput-root": {
+                      borderRadius: "10px",
+                      height: { xs: "40px", sm: "42px" },
+                      fontSize: { xs: "13px", sm: "13.5px" },
+                      fontFamily: FONTS.OUTFIT,
+                      bgcolor: "white",
+                      "& fieldset": {
+                        borderColor: "#CBD5E1",
+                      },
+                      "&:hover fieldset": {
+                        borderColor: "#94A3B8",
+                      },
+                      "&.Mui-focused fieldset": {
+                        borderColor: COLORS.PRIMARY,
+                      },
+                      "& input": {
+                        fontSize: { xs: "13px", sm: "13.5px" },
+                        fontFamily: FONTS.OUTFIT,
+                      },
+                      "& input::placeholder": {
+                        fontSize: { xs: "12.5px", sm: "13px" },
+                        fontFamily: FONTS.OUTFIT,
+                        color: "#94A3B8",
+                        opacity: 1,
+                      },
+                    },
+                  }}
                 />
               )}
             />
@@ -915,27 +1029,56 @@ export default function AdminBookingsContent() {
           {!isFetchingPurohits && purohitsList.length === 0 && (
             <Alert
               severity="warning"
-              icon={<InfoOutlinedIcon fontSize="small" />}
+              icon={<InfoOutlinedIcon sx={{ fontSize: 18 }} />}
               sx={{
                 mt: 2,
                 borderRadius: "10px",
-                fontSize: "0.825rem",
-                fontFamily: FONTS.OUTFIT,
                 bgcolor: "#FFFBEB",
                 color: "#92400E",
                 border: "1px solid #FDE68A",
-                "& .MuiAlert-icon": { color: "#D97706" },
+                py: 1,
+                px: 1.5,
+                display: "flex",
+                alignItems: "center",
+                "& .MuiAlert-icon": {
+                  color: "#D97706",
+                  mr: 1.25,
+                  p: 0,
+                  display: "flex",
+                  alignItems: "center",
+                  my: "auto",
+                },
+                "& .MuiAlert-message": {
+                  p: 0,
+                  color: "#92400E",
+                  fontFamily: FONTS.OUTFIT,
+                  fontSize: { xs: "12px", sm: "12.5px" },
+                  lineHeight: 1.45,
+                  my: "auto",
+                },
               }}
             >
               No approved purohits are currently registered or available for{" "}
-              {assignTargetBooking?.bookingMode === "ONLINE" || bookingMode === "ONLINE"
-                ? "online bookings"
-                : "offline bookings"}
+              <strong>
+                {assignTargetBooking?.bookingMode === "ONLINE" || bookingMode === "ONLINE"
+                  ? "online bookings"
+                  : "offline bookings"}
+              </strong>
               .
             </Alert>
           )}
         </DialogContent>
-        <DialogActions sx={{ p: 2, pt: 1 }}>
+
+        <DialogActions
+          sx={{
+            p: { xs: 2, sm: 2.5 },
+            pt: 1.5,
+            borderTop: "1px solid #F1F5F9",
+            display: "flex",
+            gap: 1.2,
+            justifyContent: "flex-end",
+          }}
+        >
           <Button
             onClick={() => {
               setAssignTarget(null);
@@ -943,7 +1086,19 @@ export default function AdminBookingsContent() {
               setSelectedPurohit("");
               setPurohitsList([]);
             }}
-            sx={{ color: "#64748b", textTransform: "none", fontWeight: 600 }}
+            sx={{
+              color: "#64748B",
+              textTransform: "none",
+              fontWeight: 600,
+              fontFamily: FONTS.OUTFIT,
+              fontSize: "13px",
+              borderRadius: "10px",
+              border: "1px solid #E2E8F0",
+              height: { xs: "38px", sm: "40px" },
+              px: 2.2,
+              width: { xs: "38%", sm: "auto" },
+              "&:hover": { bgcolor: "#F8FAFC", borderColor: "#CBD5E1" },
+            }}
           >
             Cancel
           </Button>
@@ -955,13 +1110,22 @@ export default function AdminBookingsContent() {
               background: COLORS.PRIMARY,
               color: "white",
               textTransform: "none",
-              borderRadius: "8px",
-              fontWeight: 600,
+              borderRadius: "10px",
+              fontWeight: 700,
+              fontSize: "13px",
+              fontFamily: FONTS.OUTFIT,
               boxShadow: "none",
-              "&:hover": { background: COLORS.PRIMARY_DARK },
+              height: { xs: "38px", sm: "40px" },
+              px: 2.5,
+              flex: { xs: 1, sm: "none" },
+              "&:hover": { background: COLORS.PRIMARY_DARK, boxShadow: "none" },
+              "&.Mui-disabled": {
+                bgcolor: "#E2E8F0",
+                color: "#94A3B8",
+              },
             }}
           >
-            Assign & Accept
+            {isLoading ? "Assigning..." : "Assign & Accept"}
           </Button>
         </DialogActions>
       </Dialog>

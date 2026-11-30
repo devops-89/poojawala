@@ -34,8 +34,6 @@ export default function ConfirmStatusDialog({
   onConfirm,
   loading = false,
 }: ConfirmStatusDialogProps) {
-  // Preserve last valid props so that during closing exit animation,
-  // title, itemName, newStatus and customMessage do not flicker or flash default text!
   const lastPropsRef = React.useRef({
     title,
     itemName,
@@ -55,7 +53,9 @@ export default function ConfirmStatusDialog({
   const activeTitle = open ? title : lastPropsRef.current.title;
   const activeItemName = open ? itemName : lastPropsRef.current.itemName;
   const activeNewStatus = open ? newStatus : lastPropsRef.current.newStatus;
-  const activeCustomMessage = open ? customMessage : lastPropsRef.current.customMessage;
+  const activeCustomMessage = open
+    ? customMessage
+    : lastPropsRef.current.customMessage;
 
   const formattedStatus = activeNewStatus
     ? activeNewStatus.replace(/_/g, " ").toUpperCase()
@@ -97,8 +97,18 @@ export default function ConfirmStatusDialog({
           ) : (
             <>
               Are you sure you want to change status of{" "}
-              {activeItemName ? <strong>&quot;{activeItemName}&quot;</strong> : "this item"}{" "}
-              to {formattedStatus ? <strong>{formattedStatus}</strong> : "the selected status"}?
+              {activeItemName ? (
+                <strong>&quot;{activeItemName}&quot;</strong>
+              ) : (
+                "this item"
+              )}{" "}
+              to{" "}
+              {formattedStatus ? (
+                <strong>{formattedStatus}</strong>
+              ) : (
+                "the selected status"
+              )}
+              ?
             </>
           )}
         </DialogContentText>
@@ -120,7 +130,9 @@ export default function ConfirmStatusDialog({
           onClick={onConfirm}
           disabled={loading}
           variant="contained"
-          startIcon={loading ? <CircularProgress size={16} color="inherit" /> : null}
+          startIcon={
+            loading ? <CircularProgress size={16} color="inherit" /> : null
+          }
           sx={{
             bgcolor: COLORS.BRAND_ORANGE,
             color: COLORS.WHITE,

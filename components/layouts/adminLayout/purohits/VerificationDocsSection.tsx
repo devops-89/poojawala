@@ -47,13 +47,14 @@ export const VerificationDocsSection: React.FC<VerificationDocsSectionProps> = (
   return (
     <Box>
       <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, mb: 2.5 }}>
-        <DescriptionIcon sx={{ color: COLORS.PRIMARY }} />
+        <DescriptionIcon sx={{ color: COLORS.PRIMARY, fontSize: { xs: 22, sm: 26 } }} />
         <Typography
           variant="h6"
           sx={{
             fontFamily: FONTS.OUTFIT,
             fontWeight: 700,
             color: "#1e293b",
+            fontSize: { xs: "17px", sm: "19px", md: "20px" },
           }}
         >
           3. Verification Documents Upload

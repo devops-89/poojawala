@@ -144,8 +144,8 @@ export default function BookingPaymentMatrix({
     <Card
       elevation={0}
       sx={{
-        p: 3.5,
-        borderRadius: 4,
+        p: { xs: 2.2, sm: 2.8, md: 3 },
+        borderRadius: { xs: "14px", sm: "16px" },
         border: "1px solid #e2e8f0",
         background: "linear-gradient(to bottom, #f8fafc, #ffffff)",
         boxShadow: "0 10px 30px rgba(0,0,0,0.04)",
@@ -156,42 +156,42 @@ export default function BookingPaymentMatrix({
           display: "flex",
           alignItems: "center",
           gap: 1.5,
-          mb: 4,
-          pb: 2,
+          mb: { xs: 2.5, sm: 3 },
+          pb: 1.5,
           borderBottom: "2px solid #e2e8f0",
         }}
       >
         <Box
           sx={{
-            p: 1.5,
-            borderRadius: 2,
+            p: { xs: 1, sm: 1.2 },
+            borderRadius: "8px",
             backgroundColor: COLORS.PRIMARY,
             color: "white",
             boxShadow: "0 4px 10px rgba(255,98,0,0.2)",
             display: "flex",
           }}
         >
-          <AccountBalanceWalletIcon sx={{ fontSize: 28 }} />
+          <AccountBalanceWalletIcon sx={{ fontSize: { xs: 22, sm: 26 } }} />
         </Box>
         <Typography
-          variant="h5"
           sx={{
             fontWeight: 800,
             color: "#0f172a",
             fontFamily: FONTS.OUTFIT,
+            fontSize: { xs: "16px", sm: "18px", md: "20px" },
           }}
         >
           Payment & Payout Matrix
         </Typography>
       </Box>
 
-      <Grid container spacing={3}>
+      <Grid container spacing={{ xs: 2, sm: 2.5 }}>
         {/* Customer Payment */}
         <Grid size={{ xs: 12, md: 4 }}>
           <Paper
             sx={{
-              p: 3,
-              borderRadius: 3,
+              p: { xs: 2, sm: 2.5 },
+              borderRadius: { xs: "12px", sm: "14px" },
               border: "1px solid #e2e8f0",
               height: "100%",
               display: "flex",
@@ -270,7 +270,14 @@ export default function BookingPaymentMatrix({
               >
                 Final Amount
               </Typography>
-              <Typography variant="h4" sx={{ fontWeight: 800, color: "#0f172a" }}>
+              <Typography
+                sx={{
+                  fontWeight: 800,
+                  color: "#0f172a",
+                  fontFamily: FONTS.OUTFIT,
+                  fontSize: { xs: "1.5rem", sm: "1.75rem", md: "1.9rem" },
+                }}
+              >
                 ₹{formatAmount(booking.finalAmount)}
               </Typography>
             </Box>
@@ -506,8 +513,8 @@ export default function BookingPaymentMatrix({
         <Grid size={{ xs: 12, md: 4 }}>
           <Paper
             sx={{
-              p: 3,
-              borderRadius: 3,
+              p: { xs: 2, sm: 2.5 },
+              borderRadius: { xs: "12px", sm: "14px" },
               border: "1px solid #e2e8f0",
               height: "100%",
               display: "flex",
@@ -551,8 +558,12 @@ export default function BookingPaymentMatrix({
               Platform Commission
             </Typography>
             <Typography
-              variant="h4"
-              sx={{ fontWeight: 800, color: COLORS.PRIMARY }}
+              sx={{
+                fontWeight: 800,
+                color: COLORS.PRIMARY,
+                fontFamily: FONTS.OUTFIT,
+                fontSize: { xs: "1.5rem", sm: "1.75rem", md: "1.9rem" },
+              }}
             >
               ₹{formatAmount(platformCommissionAmount)}
             </Typography>
@@ -592,8 +603,8 @@ export default function BookingPaymentMatrix({
         <Grid size={{ xs: 12, md: 4 }}>
           <Paper
             sx={{
-              p: 3,
-              borderRadius: 3,
+              p: { xs: 2, sm: 2.5 },
+              borderRadius: { xs: "12px", sm: "14px" },
               border: "2px solid",
               borderColor:
                 partnerPayoutStatus === "PAID" ? "#10b981" : "#e2e8f0",
@@ -679,7 +690,14 @@ export default function BookingPaymentMatrix({
             >
               {isAstrology ? "Payable Amount (Astrologer Payout)" : "Payable Amount (Plan Payout)"}
             </Typography>
-            <Typography variant="h4" sx={{ fontWeight: 800, color: "#0f172a" }}>
+            <Typography
+              sx={{
+                fontWeight: 800,
+                color: "#0f172a",
+                fontFamily: FONTS.OUTFIT,
+                fontSize: { xs: "1.5rem", sm: "1.75rem", md: "1.9rem" },
+              }}
+            >
               ₹{formatAmount(partnerPayoutAmount)}
             </Typography>
 
@@ -827,9 +845,9 @@ export default function BookingPaymentMatrix({
                   },
                   textTransform: "none",
                   fontWeight: 700,
-                  fontSize: "1rem",
-                  py: 1.2,
-                  borderRadius: 2,
+                  fontSize: { xs: "13.5px", sm: "14.5px" },
+                  height: { xs: "40px", sm: "44px" },
+                  borderRadius: "10px",
                   boxShadow:
                     partnerPayoutStatus !== "PAID"
                       ? "0 8px 20px -6px rgba(16,185,129,0.4)"
@@ -845,7 +863,7 @@ export default function BookingPaymentMatrix({
                 onClick={onInitiatePayout}
               >
                 {isPaying ? (
-                  <CircularProgress size={24} color="inherit" />
+                  <CircularProgress size={20} color="inherit" />
                 ) : partnerPayoutStatus === "PAID" ? (
                   "Payout Completed"
                 ) : (

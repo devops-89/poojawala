@@ -22,9 +22,49 @@ import {
   allowOnlyEmailCharsOnKeyDown,
   sanitizeEmailInput,
 } from "@/utils/helpers";
+import { FONTS } from "@/utils/fonts";
+import { COLORS } from "@/utils/enums";
 import { MuiTelInput } from "@/components/widgets/MuiTelInput";
 import AdminOnboardSectionHeader from "./AdminOnboardSectionHeader";
 import { maxDobDate } from "./onboardingSchemas";
+
+const basicFieldSx = {
+  "& .MuiOutlinedInput-root": {
+    borderRadius: "12px",
+    fontFamily: FONTS.OUTFIT,
+    fontSize: { xs: "12.5px", sm: "13.5px" },
+    bgcolor: "#FFFFFF",
+    minHeight: { xs: "42px", sm: "44px" },
+    "& fieldset": { borderColor: "#EFE6D5" },
+    "&:hover fieldset": { borderColor: "#FFD4BC" },
+    "&.Mui-focused fieldset": { borderColor: COLORS.PRIMARY },
+  },
+  "& .MuiInputBase-input, & .MuiOutlinedInput-input": {
+    fontFamily: `${FONTS.OUTFIT} !important`,
+    fontSize: { xs: "12.5px", sm: "13.5px" },
+    py: { xs: "8px", sm: "10px" },
+  },
+  "& input:-webkit-autofill, & input:-webkit-autofill:hover, & input:-webkit-autofill:focus, & input:-webkit-autofill:active": {
+    WebkitBoxShadow: "0 0 0 1000px #FFFFFF inset !important",
+    WebkitTextFillColor: "#1e293b !important",
+    caretColor: "#1e293b",
+    transition: "background-color 50000s ease-in-out 0s",
+  },
+  "& .MuiInputLabel-root": {
+    fontFamily: `${FONTS.OUTFIT} !important`,
+    fontSize: { xs: "12.5px", sm: "13.5px" },
+    "&.Mui-focused": { color: COLORS.PRIMARY },
+    "&.MuiInputLabel-shrink": {
+      fontSize: { xs: "11px", sm: "12px" },
+    },
+  },
+  "& .MuiFormHelperText-root": {
+    fontFamily: FONTS.OUTFIT,
+    fontSize: "11px",
+    mx: 0.5,
+    mt: 0.3,
+  },
+};
 
 interface AdminOnboardBasicSectionProps {
   formik: FormikProps<any>;
@@ -51,10 +91,11 @@ export default function AdminOnboardBasicSection({
         subtitle="Personal information and login credentials"
       />
 
-      <Grid container spacing={2.5}>
-        <Grid size={{ xs: 12, md: 6 }}>
+      <Grid container spacing={{ xs: 2, sm: 2.5 }}>
+        <Grid size={{ xs: 12, sm: 6 }}>
           <TextField
             fullWidth
+            size="small"
             name="firstName"
             label="First Name *"
             variant="outlined"
@@ -76,13 +117,14 @@ export default function AdminOnboardBasicSection({
                 ? (errors.firstName as string)
                 : undefined
             }
-            sx={{ "& .MuiOutlinedInput-root": { borderRadius: "12px" } }}
+            sx={basicFieldSx}
           />
         </Grid>
 
-        <Grid size={{ xs: 12, md: 6 }}>
+        <Grid size={{ xs: 12, sm: 6 }}>
           <TextField
             fullWidth
+            size="small"
             name="lastName"
             label="Last Name *"
             variant="outlined"
@@ -104,17 +146,19 @@ export default function AdminOnboardBasicSection({
                 ? (errors.lastName as string)
                 : undefined
             }
-            sx={{ "& .MuiOutlinedInput-root": { borderRadius: "12px" } }}
+            sx={basicFieldSx}
           />
         </Grid>
 
-        <Grid size={{ xs: 12, md: 6 }}>
+        <Grid size={{ xs: 12, sm: 6 }}>
           <MuiTelInput
             fullWidth
+            size="small"
             name="mobileNumber"
             label="Mobile Number *"
             variant="outlined"
             defaultCountry="IN"
+            onlyCountries={["IN"]}
             disableDropdown
             value={
               values.countryCode
@@ -162,11 +206,22 @@ export default function AdminOnboardBasicSection({
                 ? (errors.mobileNumber as string)
                 : undefined
             }
-            sx={{ "& .MuiOutlinedInput-root": { borderRadius: "12px" } }}
+            sx={{
+              ...basicFieldSx,
+              "& .MuiTelInput-IconButton": {
+                pointerEvents: "none",
+                cursor: "default",
+                p: { xs: 0.5, sm: 0.8 },
+              },
+              "& .MuiTelInput-Button": {
+                pointerEvents: "none",
+                cursor: "default",
+              },
+            }}
           />
         </Grid>
 
-        <Grid size={{ xs: 12, md: 6 }}>
+        <Grid size={{ xs: 12, sm: 6 }}>
           <LocalizationProvider dateAdapter={AdapterMoment}>
             <DatePicker
               label="Date of Birth *"
@@ -184,6 +239,7 @@ export default function AdminOnboardBasicSection({
               slotProps={{
                 textField: {
                   fullWidth: true,
+                  size: "small",
                   name: "dob",
                   variant: "outlined",
                   error:
@@ -193,7 +249,41 @@ export default function AdminOnboardBasicSection({
                     (Boolean(touched.dob) || Boolean(values.dob))
                       ? (errors.dob as string)
                       : undefined,
-                  sx: { "& .MuiOutlinedInput-root": { borderRadius: "12px" } },
+                  sx: basicFieldSx,
+                },
+                openPickerButton: {
+                  size: "small",
+                  sx: {
+                    p: 0.5,
+                    color: "#64748b",
+                    "& .MuiSvgIcon-root": { fontSize: "1.2rem" },
+                  },
+                },
+                popper: {
+                  sx: {
+                    zIndex: 1400,
+                    "& .MuiPaper-root": {
+                      borderRadius: "14px",
+                      border: "1px solid #EFEAE3",
+                      boxShadow: "0 8px 24px rgba(44, 24, 16, 0.12)",
+                      "& .MuiPickersCalendarHeader-label": {
+                        fontFamily: FONTS.OUTFIT,
+                        fontSize: "14px",
+                        fontWeight: 600,
+                      },
+                      "& .MuiDayCalendar-weekDayLabel": {
+                        fontFamily: FONTS.OUTFIT,
+                        fontSize: "12px",
+                      },
+                      "& .MuiPickersDay-root": {
+                        fontFamily: FONTS.OUTFIT,
+                        fontSize: "12.5px",
+                        "&.Mui-selected": {
+                          bgcolor: `${COLORS.PRIMARY} !important`,
+                        },
+                      },
+                    },
+                  },
                 },
               }}
             />
@@ -203,6 +293,7 @@ export default function AdminOnboardBasicSection({
         <Grid size={{ xs: 12 }}>
           <TextField
             fullWidth
+            size="small"
             name="email"
             label="Email Address *"
             type="email"
@@ -223,13 +314,14 @@ export default function AdminOnboardBasicSection({
                 ? (errors.email as string)
                 : undefined
             }
-            sx={{ "& .MuiOutlinedInput-root": { borderRadius: "12px" } }}
+            sx={basicFieldSx}
           />
         </Grid>
 
-        <Grid size={{ xs: 12, md: 6 }}>
+        <Grid size={{ xs: 12, sm: 6 }}>
           <TextField
             fullWidth
+            size="small"
             name="password"
             label="Password *"
             variant="outlined"
@@ -249,16 +341,22 @@ export default function AdminOnboardBasicSection({
                 ? (errors.password as string)
                 : undefined
             }
-            sx={{ "& .MuiOutlinedInput-root": { borderRadius: "12px" } }}
+            sx={basicFieldSx}
             slotProps={{
               input: {
                 endAdornment: (
                   <InputAdornment position="end">
                     <IconButton
+                      size="small"
                       onClick={() => setShowPassword((p) => !p)}
                       edge="end"
+                      sx={{ color: "#94a3b8", p: 0.5 }}
                     >
-                      {showPassword ? <VisibilityOff /> : <Visibility />}
+                      {showPassword ? (
+                        <VisibilityOff fontSize="small" />
+                      ) : (
+                        <Visibility fontSize="small" />
+                      )}
                     </IconButton>
                   </InputAdornment>
                 ),
@@ -267,9 +365,10 @@ export default function AdminOnboardBasicSection({
           />
         </Grid>
 
-        <Grid size={{ xs: 12, md: 6 }}>
+        <Grid size={{ xs: 12, sm: 6 }}>
           <TextField
             fullWidth
+            size="small"
             name="confirmPassword"
             label="Confirm Password *"
             variant="outlined"
@@ -289,19 +388,21 @@ export default function AdminOnboardBasicSection({
                 ? (errors.confirmPassword as string)
                 : undefined
             }
-            sx={{ "& .MuiOutlinedInput-root": { borderRadius: "12px" } }}
+            sx={basicFieldSx}
             slotProps={{
               input: {
                 endAdornment: (
                   <InputAdornment position="end">
                     <IconButton
+                      size="small"
                       onClick={() => setShowConfirmPassword((p) => !p)}
                       edge="end"
+                      sx={{ color: "#94a3b8", p: 0.5 }}
                     >
                       {showConfirmPassword ? (
-                        <VisibilityOff />
+                        <VisibilityOff fontSize="small" />
                       ) : (
-                        <Visibility />
+                        <Visibility fontSize="small" />
                       )}
                     </IconButton>
                   </InputAdornment>

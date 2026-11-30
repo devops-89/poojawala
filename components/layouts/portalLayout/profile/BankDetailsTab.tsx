@@ -23,6 +23,9 @@ interface BankDetailsTabProps {
   onAddNew: () => void;
   onEdit: (bank: any) => void;
   onDelete: (id: number) => void;
+  title?: string;
+  subtitle?: string | null;
+  icon?: React.ReactNode;
 }
 
 export const BankDetailsTab: React.FC<BankDetailsTabProps> = ({
@@ -30,40 +33,53 @@ export const BankDetailsTab: React.FC<BankDetailsTabProps> = ({
   onAddNew,
   onEdit,
   onDelete,
+  title,
+  subtitle,
+  icon,
 }) => {
+  const displaySubtitle =
+    subtitle !== undefined
+      ? subtitle
+      : "Manage your accounts for receiving ceremony payouts.";
+
   return (
     <Box>
       <Box
         sx={{
           display: "flex",
           justifyContent: "space-between",
-          alignItems: "center",
-          flexWrap: "wrap",
+          alignItems: { xs: "flex-start", sm: "center" },
+          flexDirection: { xs: "column", sm: "row" },
           gap: 1.5,
-          mb: { xs: 2.5, sm: 3.5 },
+          mb: { xs: 2.5, sm: 3 },
         }}
       >
-        <Box>
-          <Typography
-            sx={{
-              fontFamily: FONTS.OUTFIT,
-              fontWeight: 800,
-              fontSize: { xs: "18px", sm: "20px" },
-              color: "#1A1A1A",
-              mb: 0.3,
-            }}
-          >
-            Bank Details
-          </Typography>
-          <Typography
-            sx={{
-              fontFamily: FONTS.OUTFIT,
-              color: "#64748B",
-              fontSize: { xs: "12.5px", sm: "13.5px" },
-            }}
-          >
-            Manage your accounts for receiving ceremony payouts.
-          </Typography>
+        <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+          {icon}
+          <Box>
+            <Typography
+              sx={{
+                fontFamily: FONTS.OUTFIT,
+                fontWeight: 700,
+                fontSize: { xs: "17px", sm: "19px", md: "20px" },
+                color: "#1e293b",
+                mb: displaySubtitle ? 0.3 : 0,
+              }}
+            >
+              {title || "Bank Details"}
+            </Typography>
+            {displaySubtitle && (
+              <Typography
+                sx={{
+                  fontFamily: FONTS.OUTFIT,
+                  color: "#64748B",
+                  fontSize: { xs: "12.5px", sm: "13.5px" },
+                }}
+              >
+                {displaySubtitle}
+              </Typography>
+            )}
+          </Box>
         </Box>
         <Button
           variant="contained"
@@ -71,16 +87,18 @@ export const BankDetailsTab: React.FC<BankDetailsTabProps> = ({
           sx={{
             bgcolor: COLORS.PRIMARY,
             color: "white",
-            borderRadius: "8px",
+            borderRadius: "10px",
             textTransform: "none",
             fontWeight: 700,
-            fontSize: { xs: "13px", sm: "13.5px" },
+            fontSize: { xs: "12.5px", sm: "13px" },
             px: 2.2,
             height: "38px",
+            width: { xs: "100%", sm: "auto" },
             fontFamily: FONTS.OUTFIT,
-            boxShadow: "0 4px 12px rgba(255, 98, 0, 0.25)",
+            boxShadow: "none",
             "&:hover": {
               bgcolor: COLORS.PRIMARY_DARK,
+              boxShadow: "none",
             },
           }}
         >
