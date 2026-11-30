@@ -2650,7 +2650,7 @@ export default function OfflineServiceLocationModal({
                       setResendTimer(60);
                       setOtp(["", "", "", "", "", ""]);
                     } else {
-                      showSnackbar(res?.message || "Failed to send OTP", "error");
+                  showSnackbar(res?.message || "Failed to send OTP", "error");
                     }
                   } catch (err: any) {
                     showSnackbar(extractBackendErrorMessage(err, "Failed to send OTP"), "error");

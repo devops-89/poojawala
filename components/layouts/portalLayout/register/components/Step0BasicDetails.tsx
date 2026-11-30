@@ -185,18 +185,41 @@ export default function Step0BasicDetails({
         <Grid size={{ xs: 12, sm: 6 }}>
           <TextField
             fullWidth
-            name="fullName"
-            label="Full Name (पूरा नाम) *"
+            name="firstName"
+            label="First Name (पहला नाम) *"
             variant="outlined"
-            value={formik.values.fullName}
+            value={formik.values.firstName || ""}
             onKeyDown={allowOnlyLettersOnKeyDown}
             onChange={(e) => {
               const val = sanitizeLettersOnly(e.target.value);
-              formik.setFieldValue("fullName", val);
+              formik.setFieldValue("firstName", val);
+              const lName = formik.values.lastName || "";
+              formik.setFieldValue("fullName", `${val} ${lName}`.trim());
             }}
-            error={formik.touched.fullName && Boolean(formik.errors.fullName)}
+            error={formik.touched.firstName && Boolean(formik.errors.firstName)}
             helperText={
-              formik.touched.fullName && (formik.errors.fullName as string)
+              formik.touched.firstName && (formik.errors.firstName as string)
+            }
+            sx={inputFieldSx}
+          />
+        </Grid>
+        <Grid size={{ xs: 12, sm: 6 }}>
+          <TextField
+            fullWidth
+            name="lastName"
+            label="Last Name (अंतिम नाम) *"
+            variant="outlined"
+            value={formik.values.lastName || ""}
+            onKeyDown={allowOnlyLettersOnKeyDown}
+            onChange={(e) => {
+              const val = sanitizeLettersOnly(e.target.value);
+              formik.setFieldValue("lastName", val);
+              const fName = formik.values.firstName || "";
+              formik.setFieldValue("fullName", `${fName} ${val}`.trim());
+            }}
+            error={formik.touched.lastName && Boolean(formik.errors.lastName)}
+            helperText={
+              formik.touched.lastName && (formik.errors.lastName as string)
             }
             sx={inputFieldSx}
           />

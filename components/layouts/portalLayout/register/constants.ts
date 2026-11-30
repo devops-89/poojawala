@@ -99,10 +99,19 @@ export const stepValidationSchemas: Record<StepId, any> = {
       .string()
       .oneOf([USER_ROLE.PUROHIT, USER_ROLE.ASTROLOGER], 'Please select a valid role')
       .required('Role is required'),
+    firstName: yup
+      .string()
+      .trim()
+      .matches(alphaSpaceRegex, 'First Name cannot contain numbers or special characters')
+      .required('First Name is required'),
+    lastName: yup
+      .string()
+      .trim()
+      .matches(alphaSpaceRegex, 'Last Name cannot contain numbers or special characters')
+      .required('Last Name is required'),
     fullName: yup
       .string()
-      .matches(alphaSpaceRegex, 'Full Name cannot contain numbers or special characters')
-      .required('Full Name is required'),
+      .optional(),
     mobileNumber: yup
       .string()
       .matches(/^[6-9][0-9]{9}$/, 'Please enter a valid 10-digit Indian mobile number starting with 6, 7, 8, or 9')

@@ -151,6 +151,8 @@ export default function PortalRegisterContent() {
   const formik = useFormik({
     initialValues: {
       role: "",
+      firstName: "",
+      lastName: "",
       fullName: "",
       countryCode: "+91",
       mobileNumber: "",
@@ -279,9 +281,16 @@ export default function PortalRegisterContent() {
         try {
           const fd = new FormData();
           if (!isAdminFlow) {
-            const nameParts = values.fullName.trim().split(/\s+/);
-            const firstName = nameParts[0] || "";
-            const lastName = nameParts.slice(1).join(" ");
+            const firstName = (
+              values.firstName ||
+              values.fullName?.trim().split(/\s+/)[0] ||
+              ""
+            ).trim();
+            const lastName = (
+              values.lastName ||
+              values.fullName?.trim().split(/\s+/).slice(1).join(" ") ||
+              "."
+            ).trim();
 
             fd.append("firstName", firstName);
             fd.append("lastName", lastName);
@@ -496,9 +505,22 @@ export default function PortalRegisterContent() {
       if (saved) {
         const parsed = JSON.parse(saved);
         if (parsed.values) {
+          const restoredFirstName =
+            parsed.values.firstName ||
+            (parsed.values.fullName
+              ? parsed.values.fullName.trim().split(/\s+/)[0]
+              : "");
+          const restoredLastName =
+            parsed.values.lastName ||
+            (parsed.values.fullName
+              ? parsed.values.fullName.trim().split(/\s+/).slice(1).join(" ")
+              : "");
+
           formik.setValues({
             ...formik.initialValues,
             ...parsed.values,
+            firstName: restoredFirstName,
+            lastName: restoredLastName,
             identityDocType: parsed.values.identityDocType || "aadhaar",
             otp: parsed.values.otp || ["", "", "", "", "", ""],
             documents: {
@@ -549,6 +571,8 @@ export default function PortalRegisterContent() {
       const draft = {
         values: {
           role: formik.values.role,
+          firstName: formik.values.firstName,
+          lastName: formik.values.lastName,
           astrologyPrice: formik.values.astrologyPrice,
           ratePerMinute: formik.values.ratePerMinute,
           fullName: formik.values.fullName,

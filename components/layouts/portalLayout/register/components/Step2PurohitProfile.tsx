@@ -177,7 +177,11 @@ export default function Step2PurohitProfile({
 
   const buildAutoBio = () => {
     const isAstrologer = formik.values.role === USER_ROLE.ASTROLOGER;
-    const rawName = (formik.values.fullName || '').trim();
+    const rawName = (
+      [formik.values.firstName, formik.values.lastName].filter(Boolean).join(' ') ||
+      formik.values.fullName ||
+      ''
+    ).trim();
     const name = rawName || (isAstrologer ? 'Astrologer' : 'Pandit Ji');
     const exp = formik.values.experienceYears ? `${formik.values.experienceYears}+ years` : '';
     const qual = (formik.values.qualification || '').trim();
@@ -249,6 +253,8 @@ export default function Step2PurohitProfile({
     }
   }, [
     formik.values.role,
+    formik.values.firstName,
+    formik.values.lastName,
     formik.values.fullName,
     formik.values.experienceYears,
     formik.values.qualification,
