@@ -133,6 +133,7 @@ export const getAstrologerTableColumns = ({
 
         return (
           <AdminStatusSelect
+            size="small"
             value={astrologer.status}
             options={options}
             onChange={(newStatus) => {

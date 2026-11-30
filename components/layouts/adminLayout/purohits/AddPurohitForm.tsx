@@ -141,18 +141,17 @@ export default function AddPurohitForm() {
         component="form"
         onSubmit={formik.handleSubmit}
         sx={{
-          maxWidth: 950,
-          mx: "auto",
+          width: "100%",
           display: "flex",
           flexDirection: "column",
-          gap: 3.5,
-          pb: 8,
+          gap: { xs: 2.5, sm: 3 },
+          pb: { xs: 5, sm: 8 },
         }}
       >
         <Box>
           <Breadcrumbs
             separator={<NavigateNextIcon fontSize="small" />}
-            sx={{ mb: 1.5 }}
+            sx={{ mb: { xs: 1, sm: 1.5 } }}
           >
             <NextLink
               href="/admin/purohits"
@@ -161,7 +160,7 @@ export default function AddPurohitForm() {
                 color: "#64748b",
                 fontFamily: FONTS.OUTFIT,
                 fontWeight: 600,
-                fontSize: "14px",
+                fontSize: "13.5px",
               }}
             >
               Purohits
@@ -171,7 +170,7 @@ export default function AddPurohitForm() {
                 color: COLORS.PRIMARY,
                 fontFamily: FONTS.OUTFIT,
                 fontWeight: 700,
-                fontSize: "14px",
+                fontSize: "13.5px",
               }}
             >
               Onboard Purohit
@@ -183,18 +182,11 @@ export default function AddPurohitForm() {
               fontFamily: FONTS.OUTFIT,
               fontWeight: 800,
               color: "#1e293b",
+              fontSize: { xs: "22px", sm: "26px", md: "30px" },
+              lineHeight: 1.2,
             }}
           >
             Onboard New Purohit
-          </Typography>
-          <Typography
-            sx={{
-              fontFamily: FONTS.OUTFIT,
-              color: "#64748b",
-              mt: 0.5,
-            }}
-          >
-            Fill in all credentials, profile, bank, documents, and service area to register a new Purohit.
           </Typography>
         </Box>
 
@@ -202,14 +194,21 @@ export default function AddPurohitForm() {
         <Paper
           elevation={0}
           sx={{
-            p: { xs: 2.5, md: 4.5 },
-            borderRadius: "20px",
-            border: "1px solid #e2e8f0",
+            p: { xs: 2, sm: 2.5, md: 3.5 },
+            borderRadius: "16px",
+            border: "1px solid #EFEAE3",
             bgcolor: "white",
-            boxShadow: "0 4px 20px rgba(0,0,0,0.03)",
+            boxShadow: "0 2px 10px rgba(44, 24, 16, 0.03)",
             display: "flex",
             flexDirection: "column",
-            gap: 4.5,
+            gap: { xs: 3, sm: 3.5, md: 4 },
+            width: "100%",
+            "& input:-webkit-autofill, & input:-webkit-autofill:hover, & input:-webkit-autofill:focus, & input:-webkit-autofill:active": {
+              WebkitBoxShadow: "0 0 0 1000px #FFFFFF inset !important",
+              WebkitTextFillColor: "#1e293b !important",
+              caretColor: "#1e293b",
+              transition: "background-color 50000s ease-in-out 0s",
+            },
           }}
         >
           {/* SECTION 1: Basic Details */}
@@ -221,17 +220,17 @@ export default function AddPurohitForm() {
             setShowConfirmPassword={setShowConfirmPassword}
           />
 
-          <Divider sx={{ borderColor: "#f1f5f9" }} />
+          <Divider sx={{ borderColor: "#EFEAE3" }} />
 
           {/* SECTION 2: Professional Profile */}
           <AdminOnboardProfileSection formik={formik} />
 
-          <Divider sx={{ borderColor: "#f1f5f9" }} />
+          <Divider sx={{ borderColor: "#EFEAE3" }} />
 
           {/* SECTION 3: Bank Details */}
           <AdminOnboardBankSection formik={formik} />
 
-          <Divider sx={{ borderColor: "#f1f5f9" }} />
+          <Divider sx={{ borderColor: "#EFEAE3" }} />
 
           {/* SECTION 4: Document Upload */}
           <AdminOnboardDocsSection
@@ -239,12 +238,12 @@ export default function AddPurohitForm() {
             setPreviewFile={setPreviewFile}
           />
 
-          <Divider sx={{ borderColor: "#f1f5f9" }} />
+          <Divider sx={{ borderColor: "#EFEAE3" }} />
 
           {/* SECTION 5: Service Area */}
           <AdminOnboardServiceAreaSection formik={formik} />
 
-          <Divider sx={{ borderColor: "#f1f5f9" }} />
+          <Divider sx={{ borderColor: "#EFEAE3" }} />
 
           {/* Bottom Action Buttons */}
           <Box
@@ -252,7 +251,8 @@ export default function AddPurohitForm() {
               display: "flex",
               justifyContent: "flex-end",
               alignItems: "center",
-              gap: 2,
+              gap: 1.5,
+              width: "100%",
             }}
           >
             <Button
@@ -260,13 +260,16 @@ export default function AddPurohitForm() {
               onClick={() => router.push("/admin/purohits")}
               disabled={isSubmitting}
               sx={{
-                borderRadius: "30px",
-                px: 3.5,
-                py: 1.2,
+                color: "#64748b",
                 textTransform: "none",
                 fontWeight: 600,
-                borderColor: "#cbd5e1",
-                color: "#475569",
+                fontFamily: FONTS.OUTFIT,
+                borderRadius: "10px",
+                width: { xs: "38%", sm: "auto" },
+                height: { xs: "44px", sm: "42px" },
+                px: 2.5,
+                borderColor: "#E2E8F0",
+                fontSize: { xs: "13px", sm: "13.5px" },
                 "&:hover": { borderColor: "#94a3b8", bgcolor: "#f8fafc" },
               }}
             >
@@ -281,12 +284,15 @@ export default function AddPurohitForm() {
               sx={{
                 background: COLORS.PRIMARY,
                 color: "white",
-                px: 4.5,
-                py: 1.3,
-                borderRadius: "30px",
                 textTransform: "none",
-                fontWeight: 600,
+                borderRadius: "10px",
+                fontWeight: 700,
+                fontSize: { xs: "13px", sm: "14px" },
+                fontFamily: FONTS.OUTFIT,
                 boxShadow: "none",
+                flex: { xs: 1, sm: "none" },
+                height: { xs: "44px", sm: "42px" },
+                px: 3.5,
                 "&:hover": {
                   background: COLORS.PRIMARY_DARK,
                   boxShadow: "none",

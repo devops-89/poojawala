@@ -45,6 +45,7 @@ export default function AdminDetailsHeader({
                 color: "#0f172a",
                 fontFamily: FONTS.OUTFIT,
                 letterSpacing: "-0.02em",
+                fontSize: { xs: "1.35rem", sm: "1.75rem", md: "2rem" },
               }}
             >
               {title}

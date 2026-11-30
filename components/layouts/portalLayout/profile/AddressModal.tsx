@@ -11,10 +11,12 @@ import {
   DialogTitle,
   FormControlLabel,
   Grid,
+  IconButton,
   Slider,
   TextField,
   Typography,
 } from "@mui/material";
+import CloseIcon from "@mui/icons-material/Close";
 import AddressLocationButton from "@/components/widgets/addressModal/AddressLocationButton";
 import AddressMapPreview from "@/components/widgets/addressModal/AddressMapPreview";
 import { useAddressGeocoding } from "@/components/widgets/addressModal/useAddressGeocoding";
@@ -31,6 +33,48 @@ import {
   validateAddressPayload,
   AddressValidationErrors,
 } from "@/utils/helpers";
+
+const modalFieldSx = {
+  "& .MuiOutlinedInput-root": {
+    borderRadius: "12px",
+    fontFamily: FONTS.OUTFIT,
+    fontSize: { xs: "12.5px", sm: "13.5px" },
+    bgcolor: "#FFFFFF",
+    minHeight: { xs: "40px", sm: "42px" },
+    "& fieldset": { borderColor: "#EFE6D5" },
+    "&:hover fieldset": { borderColor: "#FFD4BC" },
+    "&.Mui-focused fieldset": { borderColor: COLORS.PRIMARY },
+    "&.MuiInputBase-sizeSmall": {
+      py: "4px",
+      px: "8px",
+    },
+  },
+  "& .MuiInputBase-input, & .MuiOutlinedInput-input": {
+    fontFamily: `${FONTS.OUTFIT} !important`,
+    fontSize: { xs: "12.5px", sm: "13.5px" },
+    py: { xs: "8px", sm: "9px" },
+  },
+  "& input:-webkit-autofill, & input:-webkit-autofill:hover, & input:-webkit-autofill:focus, & input:-webkit-autofill:active": {
+    WebkitBoxShadow: "0 0 0 1000px #FFFFFF inset !important",
+    WebkitTextFillColor: "#1e293b !important",
+    caretColor: "#1e293b",
+    transition: "background-color 50000s ease-in-out 0s",
+  },
+  "& .MuiInputLabel-root": {
+    fontFamily: `${FONTS.OUTFIT} !important`,
+    fontSize: { xs: "12.5px", sm: "13.5px" },
+    "&.Mui-focused": { color: COLORS.PRIMARY },
+    "&.MuiInputLabel-shrink": {
+      fontSize: { xs: "11px", sm: "12px" },
+    },
+  },
+  "& .MuiFormHelperText-root": {
+    fontFamily: FONTS.OUTFIT,
+    fontSize: "11px",
+    mx: 0.5,
+    mt: 0.3,
+  },
+};
 
 interface AddressModalProps {
   open: boolean;
@@ -197,31 +241,44 @@ export const AddressModal: React.FC<AddressModalProps> = ({
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
-          flexWrap: "wrap",
-          gap: 1.5,
           bgcolor: "#FAF4EE",
           borderBottom: "1px solid #EFE6D5",
           color: "#2C1810",
         }}
       >
-        <Box component="span">
-          {Boolean(selectedAddressId || addressForm?.id)
-            ? "Edit Service Area"
-            : "Add New Service Area"}
+        <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, flexWrap: "wrap" }}>
+          <Box component="span">
+            {Boolean(selectedAddressId || addressForm?.id)
+              ? "Edit Service Area"
+              : "Add New Service Area"}
+          </Box>
+          <AddressLocationButton
+            isFetchingLocation={isFetchingLocation}
+            onFetchLocation={fetchCurrentLocation}
+          />
         </Box>
-        <AddressLocationButton
-          isFetchingLocation={isFetchingLocation}
-          onFetchLocation={fetchCurrentLocation}
-        />
+        <IconButton
+          size="small"
+          onClick={onClose}
+          sx={{
+            color: "#7C6A60",
+            bgcolor: "#F5ECE3",
+            p: 0.6,
+            "&:hover": { bgcolor: "#EFE6D5", color: "#2C1810" },
+          }}
+        >
+          <CloseIcon sx={{ fontSize: 17 }} />
+        </IconButton>
       </DialogTitle>
 
-      <DialogContent dividers sx={{ p: { xs: 2, sm: 3 } }}>
+      <DialogContent dividers sx={{ p: { xs: 2, sm: 2.5 } }}>
         <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
           <Grid container spacing={{ xs: 1.5, sm: 2 }}>
             {/* ROW 1: PINCODE & ADDRESS LABEL */}
             <Grid size={{ xs: 12, sm: 6 }}>
               <TextField
                 fullWidth
+                size="small"
                 label="Pincode *"
                 value={addressData.pincode}
                 onKeyDown={(e) => {
@@ -256,12 +313,13 @@ export const AddressModal: React.FC<AddressModalProps> = ({
                 variant="outlined"
                 error={Boolean(errors.pincode)}
                 helperText={errors.pincode}
-                sx={{ "& .MuiOutlinedInput-root": { borderRadius: "12px" } }}
+                sx={modalFieldSx}
               />
             </Grid>
             <Grid size={{ xs: 12, sm: 6 }}>
               <TextField
                 fullWidth
+                size="small"
                 label="Address Label (e.g., Home, Office, Temple) *"
                 value={addressData.addressLabel}
                 onKeyDown={allowOnlyAddressLabelCharsOnKeyDown}
@@ -279,7 +337,7 @@ export const AddressModal: React.FC<AddressModalProps> = ({
                 variant="outlined"
                 error={Boolean(errors.addressLabel)}
                 helperText={errors.addressLabel}
-                sx={{ "& .MuiOutlinedInput-root": { borderRadius: "12px" } }}
+                sx={modalFieldSx}
               />
             </Grid>
 
@@ -289,6 +347,7 @@ export const AddressModal: React.FC<AddressModalProps> = ({
                 fullWidth
                 multiline
                 rows={2}
+                size="small"
                 label="Full Address *"
                 value={addressData.fullAddress}
                 onKeyDown={allowOnlyAddressCharsOnKeyDown}
@@ -302,11 +361,14 @@ export const AddressModal: React.FC<AddressModalProps> = ({
                 onBlur={handleAddressInputBlur}
                 variant="outlined"
                 error={Boolean(errors.fullAddress)}
-                helperText={
-                  errors.fullAddress ||
-                  "Enter your complete street, house/flat or landmark address details."
-                }
-                sx={{ "& .MuiOutlinedInput-root": { borderRadius: "12px" } }}
+                helperText={errors.fullAddress}
+                sx={{
+                  ...modalFieldSx,
+                  "& .MuiOutlinedInput-root": {
+                    ...modalFieldSx["& .MuiOutlinedInput-root"],
+                    minHeight: "unset",
+                  },
+                }}
               />
             </Grid>
 
@@ -314,6 +376,7 @@ export const AddressModal: React.FC<AddressModalProps> = ({
             <Grid size={{ xs: 12 }}>
               <TextField
                 fullWidth
+                size="small"
                 label="Street Name / Area / Landmark *"
                 value={addressData.streetName ?? addressForm.streetName ?? ""}
                 onKeyDown={allowOnlyAddressCharsOnKeyDown}
@@ -329,7 +392,7 @@ export const AddressModal: React.FC<AddressModalProps> = ({
                 variant="outlined"
                 error={Boolean(errors.streetName)}
                 helperText={errors.streetName}
-                sx={{ "& .MuiOutlinedInput-root": { borderRadius: "12px" } }}
+                sx={modalFieldSx}
               />
             </Grid>
 
@@ -337,6 +400,7 @@ export const AddressModal: React.FC<AddressModalProps> = ({
             <Grid size={{ xs: 12, sm: 6 }}>
               <TextField
                 fullWidth
+                size="small"
                 label="City *"
                 value={addressData.city}
                 onKeyDown={allowOnlyLettersOnKeyDown}
@@ -351,12 +415,13 @@ export const AddressModal: React.FC<AddressModalProps> = ({
                 variant="outlined"
                 error={Boolean(errors.city)}
                 helperText={errors.city}
-                sx={{ "& .MuiOutlinedInput-root": { borderRadius: "12px" } }}
+                sx={modalFieldSx}
               />
             </Grid>
             <Grid size={{ xs: 12, sm: 6 }}>
               <TextField
                 fullWidth
+                size="small"
                 label="State *"
                 value={addressData.state}
                 onKeyDown={allowOnlyLettersOnKeyDown}
@@ -371,7 +436,7 @@ export const AddressModal: React.FC<AddressModalProps> = ({
                 variant="outlined"
                 error={Boolean(errors.state)}
                 helperText={errors.state}
-                sx={{ "& .MuiOutlinedInput-root": { borderRadius: "12px" } }}
+                sx={modalFieldSx}
               />
             </Grid>
 
@@ -379,11 +444,12 @@ export const AddressModal: React.FC<AddressModalProps> = ({
             <Grid size={{ xs: 12 }}>
               <Typography
                 sx={{
-                  fontFamily: FONTS.PRIMARY,
-                  fontWeight: 600,
-                  fontSize: "14px",
+                  fontFamily: FONTS.OUTFIT,
+                  fontWeight: 700,
+                  fontSize: { xs: "13px", sm: "13.5px" },
+                  color: "#1e293b",
                   mb: 1,
-                  mt: 1,
+                  mt: 0.5,
                 }}
               >
                 Service Radius: {Number(addressForm.serviceRadiusKm) || 10} km
@@ -408,6 +474,7 @@ export const AddressModal: React.FC<AddressModalProps> = ({
               <FormControlLabel
                 control={
                   <Checkbox
+                    size="small"
                     checked={addressData.isDefault}
                     onChange={(e) =>
                       setAddressData((prev) => ({
@@ -416,12 +483,22 @@ export const AddressModal: React.FC<AddressModalProps> = ({
                       }))
                     }
                     sx={{
-                      color: COLORS.PRIMARY,
+                      color: "#cbd5e1",
                       "&.Mui-checked": { color: COLORS.PRIMARY },
                     }}
                   />
                 }
-                label="Set as default service location"
+                label={
+                  <Typography
+                    sx={{
+                      fontFamily: FONTS.OUTFIT,
+                      fontSize: { xs: "13px", sm: "13.5px" },
+                      color: "#1e293b",
+                    }}
+                  >
+                    Set as default service location
+                  </Typography>
+                }
               />
             </Grid>
           </Grid>
@@ -436,13 +513,33 @@ export const AddressModal: React.FC<AddressModalProps> = ({
         </Box>
       </DialogContent>
 
-      <DialogActions sx={{ p: { xs: 2, sm: 3 } }}>
+      <DialogActions
+        sx={{
+          px: { xs: 2, sm: 2.5 },
+          py: 1.5,
+          bgcolor: "#FAF4EE",
+          borderTop: "1px solid #EFE6D5",
+          display: "flex",
+          justifyContent: "flex-end",
+          alignItems: "center",
+          gap: 1.5,
+          width: "100%",
+        }}
+      >
         <Button
           onClick={onClose}
+          variant="outlined"
           sx={{
-            color: "#475569",
-            fontWeight: 700,
+            color: "#64748b",
+            borderColor: "#cbd5e1",
             textTransform: "none",
+            fontWeight: 600,
+            fontFamily: FONTS.OUTFIT,
+            borderRadius: "10px",
+            height: { xs: "40px", sm: "38px" },
+            width: { xs: "38%", sm: "auto" },
+            fontSize: { xs: "13px", sm: "13.5px" },
+            "&:hover": { borderColor: "#94a3b8", bgcolor: "#f8fafc" },
           }}
         >
           Cancel
@@ -504,16 +601,20 @@ export const AddressModal: React.FC<AddressModalProps> = ({
           }}
           disabled={isSaveDisabled}
           sx={{
-            bgcolor: isSaveDisabled ? "#cbd5e1 !important" : "#FF6200 !important",
+            bgcolor: isSaveDisabled ? "#cbd5e1 !important" : `${COLORS.PRIMARY} !important`,
             color: isSaveDisabled ? "#64748b !important" : "white !important",
             cursor: isSaveDisabled ? "not-allowed !important" : "pointer",
             fontWeight: 700,
+            fontFamily: FONTS.OUTFIT,
+            fontSize: { xs: "13px", sm: "13.5px" },
             px: 3,
-            py: 1,
+            height: { xs: "40px", sm: "38px" },
             borderRadius: "10px",
             textTransform: "none",
+            flex: { xs: 1, sm: "none" },
+            boxShadow: isSaveDisabled ? "none" : "0 4px 12px rgba(255, 98, 0, 0.25)",
             "&:hover": {
-              bgcolor: isSaveDisabled ? "#cbd5e1 !important" : "#ea580c !important",
+              bgcolor: isSaveDisabled ? "#cbd5e1 !important" : `${COLORS.PRIMARY_DARK} !important`,
             },
           }}
         >

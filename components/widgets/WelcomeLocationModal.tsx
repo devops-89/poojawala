@@ -1,5 +1,3 @@
-
-
 "use client";
 
 import LocationOnIcon from "@mui/icons-material/LocationOn";
@@ -53,7 +51,8 @@ export default function WelcomeLocationModal() {
 
   const cityOptions = React.useMemo(() => {
     if (!open || !selectedStateObj) return [];
-    const rawCities = City.getCitiesOfState("IN", selectedStateObj.isoCode) || [];
+    const rawCities =
+      City.getCitiesOfState("IN", selectedStateObj.isoCode) || [];
     const names = rawCities.map((c) => c.name);
     return Array.from(new Set(names)).sort((a, b) => a.localeCompare(b));
   }, [open, selectedStateObj]);
@@ -65,6 +64,7 @@ export default function WelcomeLocationModal() {
       return;
     }
 
+<<<<<<< HEAD
     // If any user is logged in, do NOT show this welcome modal
     const token =
       sessionStorage.getItem("accessToken") ||
@@ -75,6 +75,12 @@ export default function WelcomeLocationModal() {
       sessionStorage.getItem("role") ||
       sessionStorage.getItem("activeRole") ||
       localStorage.getItem("role");
+=======
+    const alreadyShown =
+      sessionStorage.getItem("1pooja_welcome_modal_shown") ||
+      sessionStorage.getItem("poojawala_welcome_modal_shown");
+    if (alreadyShown) return;
+>>>>>>> 5bd0b6eb7bc73659b12c83ed9ca78d5f29767275
 
     if (profile || token || userStr || role) {
       setOpen(false);
@@ -224,7 +230,11 @@ export default function WelcomeLocationModal() {
         </Box>
 
         {/* Location Form */}
-        <Box component="form" onSubmit={handleSubmit} sx={{ mt: { xs: 2, sm: 2.5 } }}>
+        <Box
+          component="form"
+          onSubmit={handleSubmit}
+          sx={{ mt: { xs: 2, sm: 2.5 } }}
+        >
           <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
             {/* State Input */}
             <Box>
@@ -290,7 +300,10 @@ export default function WelcomeLocationModal() {
                         ...params.InputProps,
                         startAdornment: (
                           <>
-                            <InputAdornment position="start" sx={{ mr: 0.5, ml: 0.5 }}>
+                            <InputAdornment
+                              position="start"
+                              sx={{ mr: 0.5, ml: 0.5 }}
+                            >
                               <LocationOnIcon
                                 sx={{ color: COLORS.PRIMARY, fontSize: 18 }}
                               />
@@ -386,10 +399,15 @@ export default function WelcomeLocationModal() {
                         ...params.InputProps,
                         startAdornment: (
                           <>
-                            <InputAdornment position="start" sx={{ mr: 0.5, ml: 0.5 }}>
+                            <InputAdornment
+                              position="start"
+                              sx={{ mr: 0.5, ml: 0.5 }}
+                            >
                               <LocationOnIcon
                                 sx={{
-                                  color: selectedState ? COLORS.PRIMARY : "#94A3B8",
+                                  color: selectedState
+                                    ? COLORS.PRIMARY
+                                    : "#94A3B8",
                                   fontSize: 18,
                                 }}
                               />
@@ -406,7 +424,9 @@ export default function WelcomeLocationModal() {
                           fontSize: "13.5px",
                           minHeight: "44px",
                           "& fieldset": { borderColor: "#EFE6D5" },
-                          "&:hover fieldset": { borderColor: selectedState ? "#FFD4BC" : "#EFE6D5" },
+                          "&:hover fieldset": {
+                            borderColor: selectedState ? "#FFD4BC" : "#EFE6D5",
+                          },
                           "&.Mui-focused fieldset": {
                             borderColor: COLORS.PRIMARY,
                             boxShadow: "0 0 0 3px rgba(255, 98, 0, 0.1)",

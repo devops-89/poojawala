@@ -11,24 +11,26 @@ const INDIAN_STATE_OPTIONS = INDIAN_STATES.map((s) => s.name).sort((a, b) =>
 );
 const EMPTY_OPTIONS: string[] = [];
 
-const SEO_METADATA: Record<ServicesMode, { title: string; description: string }> =
-  {
-    offline: {
-      title: "Offline Pooja Services | Book Verified Pandit at Home | 1Pooja",
-      description:
-        "Discover and book verified Pandits and Purohits for offline pooja at home or temple. Authentic Vedic rituals tailored to your language and local traditions.",
-    },
-    online: {
-      title: "Online Pooja Services | Book Live Digital E-Pooja | 1Pooja",
-      description:
-        "Experience authentic sacred rituals performed live via interactive digital video by experienced Purohits from anywhere with 1Pooja.",
-    },
-    default: {
-      title: "Book Pandit & Purohit Online or Offline for All Pooja | 1Pooja",
-      description:
-        "Book experienced pandit & Purohit online or offline for Ganesh Pooja, Griha Pravesh, Havan and other Hindu rituals with 1Pooja.",
-    },
-  };
+const SEO_METADATA: Record<
+  ServicesMode,
+  { title: string; description: string }
+> = {
+  offline: {
+    title: "Offline Pooja Services | Book Verified Pandit at Home | 1Pooja",
+    description:
+      "Discover and book verified Pandits and Purohits for offline pooja at home or temple. Authentic Vedic rituals tailored to your language and local traditions.",
+  },
+  online: {
+    title: "Online Pooja Services | Book Live Digital E-Pooja | 1Pooja",
+    description:
+      "Experience authentic sacred rituals performed live via interactive digital video by experienced Purohits from anywhere with 1Pooja.",
+  },
+  default: {
+    title: "Book Pandit & Purohit Online or Offline for All Pooja | 1Pooja",
+    description:
+      "Book experienced pandit & Purohit online or offline for Ganesh Pooja, Griha Pravesh, Havan and other Hindu rituals with 1Pooja.",
+  },
+};
 
 const isAllValue = (value: string, allLabel: string) =>
   !value || value === "All" || value === allLabel;

@@ -14,7 +14,9 @@ export default function GlobalModalScrollLock() {
       const isBodyHidden = document.body.style.overflow === "hidden";
       const hasOpenDialog = Boolean(
         document.querySelector(".MuiDialog-root:not([aria-hidden='true'])") ||
-        document.querySelector(".MuiModal-root:not(.MuiMenu-root):not(.MuiPopover-root):not([aria-hidden='true'])")
+        document.querySelector(
+          ".MuiModal-root:not(.MuiMenu-root):not(.MuiPopover-root):not([aria-hidden='true'])",
+        ),
       );
 
       if (isBodyHidden || hasOpenDialog) {

@@ -2,7 +2,8 @@
 import { FONTS } from "@/utils/fonts";
 import { COLORS } from "@/utils/enums";
 import React, { useState, useEffect } from 'react';
-import { Box, Typography, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Chip, TablePagination, CircularProgress, Skeleton } from '@mui/material';
+import AppTablePagination from "@/components/widgets/AppTablePagination";
+import { Box, Typography, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Chip, CircularProgress, Skeleton } from '@mui/material';
 import { getAdminPayoutsAPI, getAdminFinanceStatsAPI } from '@/api/paymentControllers';
 
 
@@ -249,34 +250,21 @@ export default function AdminFinancialsContent() {
             </TableBody>
           </Table>
         </TableContainer>
-        <TablePagination
-          rowsPerPageOptions={[5, 10, 25]}
-          component="div"
+        <AppTablePagination
           count={totalCount}
-          rowsPerPage={rowsPerPage}
           page={page}
-          onPageChange={(_, newPage) => setPage(newPage)}
-          onRowsPerPageChange={(e) => {
-            setRowsPerPage(parseInt(e.target.value, 10));
+          rowsPerPage={rowsPerPage}
+          onPageChange={setPage}
+          onRowsPerPageChange={(newRows) => {
+            setRowsPerPage(newRows);
             setPage(0);
           }}
-          slotProps={{
-            select: {
-              MenuProps: {
-                variant: "menu",
-                anchorOrigin: {
-                  vertical: "top",
-                  horizontal: "left",
-                },
-                transformOrigin: {
-                  vertical: "bottom",
-                  horizontal: "left",
-                },
-                disableScrollLock: true,
-              },
-            },
+          rowsPerPageOptions={[5, 10, 25, 50]}
+          itemName="payouts"
+          sx={{
+            borderBottomLeftRadius: "16px",
+            borderBottomRightRadius: "16px",
           }}
-          sx={{ borderTop: '1px solid #e2e8f0', '& .MuiTablePagination-selectLabel, & .MuiTablePagination-displayedRows': { fontFamily: FONTS.OUTFIT } }}
         />
       </Paper>
     </Box>

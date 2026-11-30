@@ -37,6 +37,12 @@ const fieldSx = {
     fontSize: { xs: '12.5px', sm: '13.5px' },
     py: { xs: '8px', sm: '10px' },
   },
+  '& input:-webkit-autofill, & input:-webkit-autofill:hover, & input:-webkit-autofill:focus, & input:-webkit-autofill:active': {
+    WebkitBoxShadow: '0 0 0 1000px #FFFFFF inset !important',
+    WebkitTextFillColor: '#1e293b !important',
+    caretColor: '#1e293b',
+    transition: 'background-color 50000s ease-in-out 0s',
+  },
   '& .MuiInputLabel-root': {
     fontFamily: `${FONTS.OUTFIT} !important`,
     fontSize: { xs: '12.5px', sm: '13.5px' },
@@ -77,44 +83,53 @@ export default function Step3BankDetails({ formik, hideTitle = false }: Step3Pro
       </Typography>
       )}
 
-      <Box sx={{ mb: { xs: 3, md: 4 }, display: 'flex', justifyContent: 'center' }}>
+      <Box sx={{ mb: { xs: 2.5, md: 3.5 } }}>
         <FormControl component="fieldset">
           <RadioGroup
-            row
             name="paymentMethod"
             value={formik.values.paymentMethod}
             onChange={formik.handleChange}
+            sx={{
+              display: 'flex',
+              flexDirection: { xs: 'column', sm: 'row' },
+              gap: { xs: 1.2, sm: 3 },
+            }}
           >
             <FormControlLabel
               value="BANK"
-              control={<Radio sx={{ '&.Mui-checked': { color: COLORS.PRIMARY } }} />}
+              control={<Radio size="small" sx={{ color: COLORS.PRIMARY, '&.Mui-checked': { color: COLORS.PRIMARY } }} />}
               label={
                 <Typography
                   sx={{
+                    fontFamily: FONTS.OUTFIT,
                     fontWeight:
-                      formik.values.paymentMethod === 'BANK' ? 700 : 500,
-                    fontSize: { xs: '14px', sm: '16px' },
+                      formik.values.paymentMethod === 'BANK' ? 600 : 500,
+                    fontSize: { xs: '13px', sm: '13.5px' },
+                    color: '#1e293b',
                   }}
                 >
                   Bank Account (बैंक खाता)
                 </Typography>
               }
+              sx={{ m: 0, gap: 0.8 }}
             />
             <FormControlLabel
               value="UPI"
-              control={<Radio sx={{ '&.Mui-checked': { color: COLORS.PRIMARY } }} />}
+              control={<Radio size="small" sx={{ color: COLORS.PRIMARY, '&.Mui-checked': { color: COLORS.PRIMARY } }} />}
               label={
                 <Typography
                   sx={{
+                    fontFamily: FONTS.OUTFIT,
                     fontWeight:
-                      formik.values.paymentMethod === 'UPI' ? 700 : 500,
-                    fontSize: { xs: '14px', sm: '16px' },
+                      formik.values.paymentMethod === 'UPI' ? 600 : 500,
+                    fontSize: { xs: '13px', sm: '13.5px' },
+                    color: '#1e293b',
                   }}
                 >
                   UPI ID (यूपीआई आईडी)
                 </Typography>
               }
-              sx={{ ml: { xs: 2, sm: 4 } }}
+              sx={{ m: 0, gap: 0.8 }}
             />
           </RadioGroup>
         </FormControl>
@@ -125,6 +140,7 @@ export default function Step3BankDetails({ formik, hideTitle = false }: Step3Pro
           <Grid size={{ xs: 12, md: 8 }}>
             <TextField
               fullWidth
+              size="small"
               name="upiId"
               label="UPI ID / यूपीआई आईडी (e.g. 9876543210@ybl) *"
               variant="outlined"
@@ -143,6 +159,7 @@ export default function Step3BankDetails({ formik, hideTitle = false }: Step3Pro
           <Grid size={{ xs: 12, sm: 6 }}>
             <TextField
               fullWidth
+              size="small"
               name="accountName"
               label="Account Holder Name (खाताधारक का नाम) *"
               variant="outlined"
@@ -165,6 +182,7 @@ export default function Step3BankDetails({ formik, hideTitle = false }: Step3Pro
           <Grid size={{ xs: 12, sm: 6 }}>
             <TextField
               fullWidth
+              size="small"
               name="bankName"
               label="Bank Name (बैंक का नाम) *"
               variant="outlined"
@@ -183,6 +201,7 @@ export default function Step3BankDetails({ formik, hideTitle = false }: Step3Pro
           <Grid size={{ xs: 12, sm: 6 }}>
             <TextField
               fullWidth
+              size="small"
               name="accountNumber"
               label="Account Number (खाता संख्या) *"
               variant="outlined"
@@ -215,6 +234,7 @@ export default function Step3BankDetails({ formik, hideTitle = false }: Step3Pro
           <Grid size={{ xs: 12, sm: 6 }}>
             <TextField
               fullWidth
+              size="small"
               name="ifscCode"
               label="IFSC Code (आईएफएससी कोड) *"
               variant="outlined"

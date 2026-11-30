@@ -15,7 +15,6 @@ import {
   Paper,
   Typography,
 } from "@mui/material";
-import EditIcon from "@mui/icons-material/Edit";
 import SaveIcon from "@mui/icons-material/Save";
 import AppBreadcrumbs from "@/components/widgets/AppBreadcrumbs";
 import { useSnackbarStore } from "@/stores/snackbarStore";
@@ -593,32 +592,22 @@ export default function EditPurohitForm({ id }: EditPurohitFormProps) {
           items={[
             { label: "Dashboard", href: "/admin/dashboard" },
             { label: "Purohits", href: "/admin/purohits" },
-            { label: `Edit Purohit (P-${id})` },
+            { label: "Edit Purohit" },
           ]}
         />
-        <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, mt: 1 }}>
-          <EditIcon sx={{ color: COLORS.PRIMARY, fontSize: 32 }} />
-          <Box>
-            <Typography
-              variant="h4"
-              sx={{
-                fontFamily: FONTS.OUTFIT,
-                fontWeight: 800,
-                color: "#1e293b",
-              }}
-            >
-              Edit Purohit Profile
-            </Typography>
-            <Typography
-              sx={{
-                fontFamily: FONTS.OUTFIT,
-                color: "#64748b",
-                fontSize: "14px",
-              }}
-            >
-              Manage all registration details, credentials, and service areas for P-{id}
-            </Typography>
-          </Box>
+        <Box sx={{ mt: 1 }}>
+          <Typography
+            variant="h4"
+            sx={{
+              fontFamily: FONTS.OUTFIT,
+              fontWeight: 800,
+              color: "#1e293b",
+              fontSize: { xs: "22px", sm: "26px", md: "30px" },
+              lineHeight: 1.2,
+            }}
+          >
+            Edit Purohit Profile
+          </Typography>
         </Box>
       </Box>
 
@@ -628,13 +617,21 @@ export default function EditPurohitForm({ id }: EditPurohitFormProps) {
         onSubmit={formik.handleSubmit}
         elevation={0}
         sx={{
-          p: { xs: 2.5, md: 4 },
-          borderRadius: "20px",
-          border: "1px solid #e2e8f0",
-          bgcolor: "#ffffff",
+          p: { xs: 2, sm: 2.5, md: 3.5 },
+          borderRadius: "16px",
+          border: "1px solid #EFEAE3",
+          bgcolor: "white",
+          boxShadow: "0 2px 10px rgba(44, 24, 16, 0.03)",
           display: "flex",
           flexDirection: "column",
-          gap: 4,
+          gap: { xs: 3, sm: 3.5, md: 4 },
+          width: "100%",
+          "& input:-webkit-autofill, & input:-webkit-autofill:hover, & input:-webkit-autofill:focus, & input:-webkit-autofill:active": {
+            WebkitBoxShadow: "0 0 0 1000px #FFFFFF inset !important",
+            WebkitTextFillColor: "#1e293b !important",
+            caretColor: "#1e293b",
+            transition: "background-color 50000s ease-in-out 0s",
+          },
         }}
       >
         {/* SECTION 1: Basic Details */}
@@ -647,7 +644,7 @@ export default function EditPurohitForm({ id }: EditPurohitFormProps) {
           setFieldValue={setFieldValue}
         />
 
-        <Divider />
+        <Divider sx={{ borderColor: "#EFEAE3" }} />
 
         {/* SECTION 2: Purohit Profile & Credentials */}
         <PurohitProfileSection
@@ -661,7 +658,7 @@ export default function EditPurohitForm({ id }: EditPurohitFormProps) {
           cityOptions={cityOptions}
         />
 
-        <Divider />
+        <Divider sx={{ borderColor: "#EFEAE3" }} />
 
         {/* SECTION 3: Document Upload */}
         <VerificationDocsSection
@@ -670,7 +667,7 @@ export default function EditPurohitForm({ id }: EditPurohitFormProps) {
           handleFileUpload={handleFileUpload}
         />
 
-        <Divider />
+        <Divider sx={{ borderColor: "#EFEAE3" }} />
 
         {/* SECTION 4: Service Areas */}
         <ServiceAreasSection
@@ -681,7 +678,7 @@ export default function EditPurohitForm({ id }: EditPurohitFormProps) {
           defaultState={values.state}
         />
 
-        <Divider />
+        <Divider sx={{ borderColor: "#EFEAE3" }} />
 
         {/* SECTION 5: Bank Details & Payout Info */}
         <BankAccountsSection
@@ -695,22 +692,29 @@ export default function EditPurohitForm({ id }: EditPurohitFormProps) {
           sx={{
             display: "flex",
             justifyContent: "flex-end",
-            gap: 2,
-            pt: 2,
-            borderTop: "1px solid #e2e8f0",
+            alignItems: "center",
+            gap: 1.5,
+            pt: 2.5,
+            borderTop: "1px solid #EFEAE3",
+            width: "100%",
           }}
         >
           <Button
             variant="outlined"
             onClick={() => router.push("/admin/purohits")}
+            disabled={isSubmitting}
             sx={{
-              borderRadius: "12px",
-              px: 3,
-              py: 1.2,
-              textTransform: "none",
               color: "#64748b",
-              borderColor: "#cbd5e1",
+              textTransform: "none",
               fontWeight: 600,
+              fontFamily: FONTS.OUTFIT,
+              borderRadius: "10px",
+              width: { xs: "38%", sm: "auto" },
+              height: { xs: "44px", sm: "42px" },
+              px: 2.5,
+              borderColor: "#E2E8F0",
+              fontSize: { xs: "13px", sm: "13.5px" },
+              "&:hover": { borderColor: "#94a3b8", bgcolor: "#f8fafc" },
             }}
           >
             Cancel
@@ -728,20 +732,24 @@ export default function EditPurohitForm({ id }: EditPurohitFormProps) {
             }}
             startIcon={
               isSubmitting ? (
-                <CircularProgress size={20} color="inherit" />
+                <CircularProgress size={18} color="inherit" />
               ) : (
-                <SaveIcon />
+                <SaveIcon sx={{ fontSize: { xs: 18, sm: 20 } }} />
               )
             }
             sx={{
               bgcolor: COLORS.PRIMARY,
-              "&:hover": { bgcolor: "#e05600" },
-              borderRadius: "12px",
-              px: 4,
-              py: 1.2,
+              "&:hover": { bgcolor: COLORS.PRIMARY_DARK },
+              color: "white",
+              borderRadius: "10px",
+              flex: { xs: 1, sm: "none" },
+              height: { xs: "44px", sm: "42px" },
+              px: { xs: 2.5, sm: 4 },
               textTransform: "none",
-              fontWeight: 600,
-              boxShadow: "0 4px 14px rgba(255, 98, 0, 0.3)",
+              fontWeight: 700,
+              fontFamily: FONTS.OUTFIT,
+              fontSize: { xs: "13px", sm: "14px" },
+              boxShadow: "none",
             }}
           >
             {isSubmitting ? "Saving Changes..." : "Save Changes"}

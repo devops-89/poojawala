@@ -89,8 +89,8 @@ export default function BookingServiceCard({
     <Card
       elevation={0}
       sx={{
-        p: 3.5,
-        borderRadius: 4,
+        p: { xs: 2.2, sm: 2.8, md: 3 },
+        borderRadius: { xs: "14px", sm: "16px" },
         border: "1px solid #f1f5f9",
         boxShadow: "0 4px 20px rgba(0,0,0,0.03)",
       }}
@@ -101,26 +101,28 @@ export default function BookingServiceCard({
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
-          mb: 3,
+          mb: { xs: 2, sm: 2.5 },
+          flexWrap: "wrap",
+          gap: 1,
         }}
       >
         <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
           <Box
             sx={{
-              p: 1,
-              borderRadius: 2,
+              p: 0.8,
+              borderRadius: "8px",
               backgroundColor: "#f3e8ff",
               display: "flex",
             }}
           >
-            <DashboardIcon sx={{ fontSize: 24, color: "#9333ea" }} />
+            <DashboardIcon sx={{ fontSize: 22, color: "#9333ea" }} />
           </Box>
           <Typography
-            variant="h6"
             sx={{
               fontWeight: 700,
               color: "#0f172a",
               fontFamily: FONTS.OUTFIT,
+              fontSize: { xs: "15px", sm: "16px" },
             }}
           >
             Service Information
@@ -130,49 +132,52 @@ export default function BookingServiceCard({
         {booking?.plan && (
           <Chip
             label={`${selectedPlanName} PLAN`}
+            size="small"
             sx={{
               bgcolor: "#FFF8F5",
               color: COLORS.PRIMARY,
               fontWeight: 700,
               border: "1px solid #FF6200",
-              fontSize: "0.85rem",
+              fontSize: "11px",
               fontFamily: FONTS.OUTFIT,
+              height: "24px",
             }}
           />
         )}
       </Box>
 
       {/* Main Content */}
-      <Box sx={{ display: "flex", flexDirection: "column", gap: 2.5 }}>
+      <Box sx={{ display: "flex", flexDirection: "column", gap: { xs: 2, sm: 2.5 } }}>
         {/* Service Requested & Price */}
         <Box
           sx={{
             display: "flex",
+            flexDirection: { xs: "column", sm: "row" },
             justifyContent: "space-between",
-            alignItems: "flex-start",
-            flexWrap: "wrap",
+            alignItems: { xs: "flex-start", sm: "flex-start" },
             gap: 2,
           }}
         >
-          <Box sx={{ flex: 1, minWidth: "250px" }}>
+          <Box sx={{ flex: 1, minWidth: 0, width: "100%" }}>
             <Typography
               sx={{
                 color: "#64748b",
                 fontWeight: 600,
                 textTransform: "uppercase",
                 letterSpacing: "0.05em",
-                fontSize: "0.8rem",
-                mb: 0.5,
+                fontSize: "11.5px",
+                fontFamily: FONTS.OUTFIT,
+                mb: 0.3,
               }}
             >
               Service Requested
             </Typography>
             <Typography
-              variant="h6"
               sx={{
                 fontWeight: 700,
                 color: "#0f172a",
                 fontFamily: FONTS.OUTFIT,
+                fontSize: { xs: "16px", sm: "18px" },
               }}
             >
               {service.name ||
@@ -187,7 +192,7 @@ export default function BookingServiceCard({
               <Typography
                 sx={{
                   color: "#64748b",
-                  fontSize: "0.9rem",
+                  fontSize: { xs: "12.5px", sm: "13.5px" },
                   mt: 0.8,
                   fontFamily: FONTS.OUTFIT,
                   lineHeight: 1.5,
@@ -206,31 +211,31 @@ export default function BookingServiceCard({
                 sx={{
                   display: "flex",
                   flexWrap: "wrap",
-                  gap: 2,
-                  mt: 2,
+                  gap: 1.5,
+                  mt: 1.8,
                   pt: 1.5,
                   borderTop: "1px dashed #f1f5f9",
                 }}
               >
                 {booking?.bookingMode && (
                   <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
-                    <Typography sx={{ fontSize: "0.85rem", color: "#64748b", fontWeight: 500 }}>
+                    <Typography sx={{ fontSize: "12.5px", color: "#64748b", fontWeight: 500, fontFamily: FONTS.OUTFIT }}>
                       Mode: <strong style={{ color: "#334155" }}>{booking.bookingMode}</strong>
                     </Typography>
                   </Box>
                 )}
                 {service.durationMinutes && (
                   <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
-                    <AccessTimeIcon sx={{ fontSize: 16, color: "#64748b" }} />
-                    <Typography sx={{ fontSize: "0.85rem", color: "#475569", fontWeight: 500 }}>
+                    <AccessTimeIcon sx={{ fontSize: 15, color: "#64748b" }} />
+                    <Typography sx={{ fontSize: "12.5px", color: "#475569", fontWeight: 500, fontFamily: FONTS.OUTFIT }}>
                       {service.durationMinutes} Mins ({Math.round(service.durationMinutes / 60)} hrs)
                     </Typography>
                   </Box>
                 )}
                 {languagesList && (
                   <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
-                    <TranslateIcon sx={{ fontSize: 16, color: "#64748b" }} />
-                    <Typography sx={{ fontSize: "0.85rem", color: "#475569", fontWeight: 500 }}>
+                    <TranslateIcon sx={{ fontSize: 15, color: "#64748b" }} />
+                    <Typography sx={{ fontSize: "12.5px", color: "#475569", fontWeight: 500, fontFamily: FONTS.OUTFIT }}>
                       {languagesList}
                     </Typography>
                   </Box>
@@ -239,15 +244,26 @@ export default function BookingServiceCard({
             )}
           </Box>
 
-          <Box sx={{ textAlign: "right" }}>
+          <Box
+            sx={{
+              textAlign: { xs: "left", sm: "right" },
+              flexShrink: 0,
+              bgcolor: { xs: "#FAF8F5", sm: "transparent" },
+              p: { xs: 1.5, sm: 0 },
+              borderRadius: "10px",
+              width: { xs: "100%", sm: "auto" },
+              border: { xs: "1px solid #EFEAE3", sm: "none" },
+            }}
+          >
             <Typography
               sx={{
                 color: "#64748b",
                 fontWeight: 600,
                 textTransform: "uppercase",
                 letterSpacing: "0.05em",
-                fontSize: "0.8rem",
-                mb: 0.5,
+                fontSize: "11.5px",
+                fontFamily: FONTS.OUTFIT,
+                mb: 0.3,
               }}
             >
               Service Amount
@@ -256,7 +272,7 @@ export default function BookingServiceCard({
               sx={{
                 fontWeight: 800,
                 color: "#10b981",
-                fontSize: "1.4rem",
+                fontSize: { xs: "1.3rem", sm: "1.5rem" },
                 fontFamily: FONTS.OUTFIT,
               }}
             >

@@ -24,6 +24,48 @@ import { FONTS } from "@/utils/fonts";
 import { COLORS } from "@/utils/enums";
 import { allowOnlyLettersOnKeyDown, sanitizeLettersOnly } from "@/utils/helpers";
 
+const modalFieldSx = {
+  "& .MuiOutlinedInput-root": {
+    borderRadius: "12px",
+    fontFamily: FONTS.OUTFIT,
+    fontSize: { xs: "12.5px", sm: "13.5px" },
+    bgcolor: "#FFFFFF",
+    minHeight: { xs: "40px", sm: "42px" },
+    "& fieldset": { borderColor: "#EFE6D5" },
+    "&:hover fieldset": { borderColor: "#FFD4BC" },
+    "&.Mui-focused fieldset": { borderColor: COLORS.PRIMARY },
+    "&.MuiInputBase-sizeSmall": {
+      py: "4px",
+      px: "8px",
+    },
+  },
+  "& .MuiInputBase-input, & .MuiOutlinedInput-input": {
+    fontFamily: `${FONTS.OUTFIT} !important`,
+    fontSize: { xs: "12.5px", sm: "13.5px" },
+    py: { xs: "8px", sm: "9px" },
+  },
+  "& input:-webkit-autofill, & input:-webkit-autofill:hover, & input:-webkit-autofill:focus, & input:-webkit-autofill:active": {
+    WebkitBoxShadow: "0 0 0 1000px #FFFFFF inset !important",
+    WebkitTextFillColor: "#1e293b !important",
+    caretColor: "#1e293b",
+    transition: "background-color 50000s ease-in-out 0s",
+  },
+  "& .MuiInputLabel-root": {
+    fontFamily: `${FONTS.OUTFIT} !important`,
+    fontSize: { xs: "12.5px", sm: "13.5px" },
+    "&.Mui-focused": { color: COLORS.PRIMARY },
+    "&.MuiInputLabel-shrink": {
+      fontSize: { xs: "11px", sm: "12px" },
+    },
+  },
+  "& .MuiFormHelperText-root": {
+    fontFamily: FONTS.OUTFIT,
+    fontSize: "11px",
+    mx: 0.5,
+    mt: 0.3,
+  },
+};
+
 interface BankModalProps {
   open: boolean;
   onClose: () => void;
@@ -156,12 +198,13 @@ export const BankModal: React.FC<BankModalProps> = ({
         </IconButton>
       </DialogTitle>
       <DialogContent sx={{ p: { xs: 2, sm: 2.5 } }}>
-        <Box sx={{ mb: 3 }}>
+        <Box sx={{ mb: 2.5 }}>
           <Typography
             sx={{
               fontFamily: FONTS.OUTFIT,
-              fontWeight: 600,
-              fontSize: "14px",
+              fontWeight: 700,
+              fontSize: { xs: "13px", sm: "13.5px" },
+              color: "#1e293b",
               mb: 1,
             }}
           >
@@ -173,39 +216,80 @@ export const BankModal: React.FC<BankModalProps> = ({
             onChange={(e) =>
               setBankForm({ ...bankForm, paymentMethod: e.target.value })
             }
+            sx={{ gap: { xs: 1, sm: 2 } }}
           >
             <FormControlLabel
               value="BANK"
-              control={<Radio color="warning" />}
-              label="Bank Account"
+              control={
+                <Radio
+                  size="small"
+                  sx={{
+                    color: "#cbd5e1",
+                    "&.Mui-checked": { color: COLORS.PRIMARY },
+                  }}
+                />
+              }
+              label={
+                <Typography
+                  sx={{
+                    fontFamily: FONTS.OUTFIT,
+                    fontWeight: 600,
+                    fontSize: { xs: "13px", sm: "13.5px" },
+                    color: "#1e293b",
+                  }}
+                >
+                  Bank Account
+                </Typography>
+              }
             />
             <FormControlLabel
               value="UPI"
-              control={<Radio color="warning" />}
-              label="UPI ID"
+              control={
+                <Radio
+                  size="small"
+                  sx={{
+                    color: "#cbd5e1",
+                    "&.Mui-checked": { color: COLORS.PRIMARY },
+                  }}
+                />
+              }
+              label={
+                <Typography
+                  sx={{
+                    fontFamily: FONTS.OUTFIT,
+                    fontWeight: 600,
+                    fontSize: { xs: "13px", sm: "13.5px" },
+                    color: "#1e293b",
+                  }}
+                >
+                  UPI ID
+                </Typography>
+              }
             />
           </RadioGroup>
         </Box>
 
         {bankForm.paymentMethod === "UPI" ? (
-          <Grid container spacing={2}>
+          <Grid container spacing={{ xs: 1.5, sm: 2 }}>
             <Grid size={{ xs: 12 }}>
               <TextField
                 fullWidth
-                label="UPI ID (e.g. mobile@upi, username@okaxis)"
+                size="small"
+                label="UPI ID (e.g. mobile@upi, username@okaxis) *"
                 value={bankForm.upiId}
                 onChange={(e) =>
                   setBankForm({ ...bankForm, upiId: e.target.value.trim() })
                 }
-                required
+                sx={modalFieldSx}
               />
             </Grid>
           </Grid>
         ) : (
-          <Grid container spacing={2}>
+          <Grid container spacing={{ xs: 1.5, sm: 2 }}>
             <Grid size={{ xs: 12 }}>
               <TextField
                 fullWidth
+                size="small"
                 label="Account Holder Name *"
                 value={bankForm.accountHolderName}
                 onKeyDown={allowOnlyLettersOnKeyDown}
@@ -215,24 +299,26 @@ export const BankModal: React.FC<BankModalProps> = ({
                     accountHolderName: sanitizeLettersOnly(e.target.value),
                   })
                 }
-                required
+                sx={modalFieldSx}
               />
             </Grid>
             <Grid size={{ xs: 12, sm: 6 }}>
               <TextField
                 fullWidth
+                size="small"
                 label="Bank Name *"
                 value={bankForm.bankName}
                 onKeyDown={allowOnlyLettersOnKeyDown}
                 onChange={(e) =>
                   setBankForm({ ...bankForm, bankName: sanitizeLettersOnly(e.target.value) })
                 }
-                required
+                sx={modalFieldSx}
               />
             </Grid>
             <Grid size={{ xs: 12, sm: 6 }}>
               <TextField
                 fullWidth
+                size="small"
                 label="Account Number *"
                 value={bankForm.accountNumber}
                 onKeyDown={(e) => {
@@ -250,12 +336,13 @@ export const BankModal: React.FC<BankModalProps> = ({
                   setBankForm({ ...bankForm, accountNumber: val });
                 }}
                 slotProps={{ htmlInput: { maxLength: 18, inputMode: "numeric" } }}
-                required
+                sx={modalFieldSx}
               />
             </Grid>
             <Grid size={{ xs: 12, sm: 6 }}>
               <TextField
                 fullWidth
+                size="small"
                 label="IFSC Code *"
                 value={bankForm.ifscCode}
                 onKeyDown={(e) => {
@@ -276,16 +363,27 @@ export const BankModal: React.FC<BankModalProps> = ({
                   setBankForm({ ...bankForm, ifscCode: val });
                 }}
                 slotProps={{ htmlInput: { maxLength: 11 } }}
-                required
+                sx={modalFieldSx}
               />
             </Grid>
             <Grid size={{ xs: 12, sm: 6 }}>
               <Select
                 fullWidth
+                size="small"
                 value={bankForm.accountType}
                 onChange={(e) =>
                   setBankForm({ ...bankForm, accountType: e.target.value })
                 }
+                sx={{
+                  ...modalFieldSx,
+                  borderRadius: "12px",
+                  bgcolor: "#FFFFFF",
+                  fontFamily: FONTS.OUTFIT,
+                  fontSize: { xs: "12.5px", sm: "13.5px" },
+                  "& fieldset": { borderColor: "#EFE6D5" },
+                  "&:hover fieldset": { borderColor: "#FFD4BC" },
+                  "&.Mui-focused fieldset": { borderColor: COLORS.PRIMARY },
+                }}
               >
                 <MenuItem value="SAVINGS">Savings Account</MenuItem>
                 <MenuItem value="CURRENT">Current Account</MenuItem>
@@ -298,21 +396,59 @@ export const BankModal: React.FC<BankModalProps> = ({
           <FormControlLabel
             control={
               <Checkbox
+                size="small"
                 checked={bankForm.isPrimary}
                 onChange={(e) =>
                   setBankForm({ ...bankForm, isPrimary: e.target.checked })
                 }
-                color="warning"
+                sx={{
+                  color: "#cbd5e1",
+                  "&.Mui-checked": { color: COLORS.PRIMARY },
+                }}
               />
             }
-            label="Set as primary payout account"
+            label={
+              <Typography
+                sx={{
+                  fontFamily: FONTS.OUTFIT,
+                  fontSize: { xs: "13px", sm: "13.5px" },
+                  color: "#1e293b",
+                }}
+              >
+                Set as primary payout account
+              </Typography>
+            }
           />
         </Box>
       </DialogContent>
-      <DialogActions sx={{ px: { xs: 2, sm: 2.5 }, py: 1.5, bgcolor: "#FAF4EE", borderTop: "1px solid #EFE6D5" }}>
+      <DialogActions
+        sx={{
+          px: { xs: 2, sm: 2.5 },
+          py: 1.5,
+          bgcolor: "#FAF4EE",
+          borderTop: "1px solid #EFE6D5",
+          display: "flex",
+          justifyContent: "flex-end",
+          alignItems: "center",
+          gap: 1.5,
+          width: "100%",
+        }}
+      >
         <Button
           onClick={onClose}
-          sx={{ color: "#666", textTransform: "none", fontWeight: 700, fontFamily: FONTS.OUTFIT }}
+          variant="outlined"
+          sx={{
+            color: "#64748b",
+            borderColor: "#cbd5e1",
+            textTransform: "none",
+            fontWeight: 600,
+            fontFamily: FONTS.OUTFIT,
+            borderRadius: "10px",
+            height: { xs: "40px", sm: "38px" },
+            width: { xs: "38%", sm: "auto" },
+            fontSize: { xs: "13px", sm: "13.5px" },
+            "&:hover": { borderColor: "#94a3b8", bgcolor: "#f8fafc" },
+          }}
         >
           Cancel
         </Button>
@@ -321,19 +457,20 @@ export const BankModal: React.FC<BankModalProps> = ({
           variant="contained"
           disabled={isSaveDisabled}
           sx={{
-            background: isSaveDisabled ? "#cbd5e1 !important" : "#FF6200 !important",
+            background: isSaveDisabled ? "#cbd5e1 !important" : `${COLORS.PRIMARY} !important`,
             cursor: isSaveDisabled ? "not-allowed !important" : "pointer",
             color: isSaveDisabled ? "#64748b !important" : "white !important",
-            borderRadius: "8px",
+            borderRadius: "10px",
             fontWeight: 700,
             fontFamily: FONTS.OUTFIT,
-            fontSize: "13.5px",
+            fontSize: { xs: "13px", sm: "13.5px" },
             textTransform: "none",
+            flex: { xs: 1, sm: "none" },
             px: 3,
-            height: "38px",
+            height: { xs: "40px", sm: "38px" },
             boxShadow: isSaveDisabled ? "none" : "0 4px 12px rgba(255, 98, 0, 0.25)",
             "&:hover": {
-              background: isSaveDisabled ? "#cbd5e1 !important" : "#F05A00 !important",
+              background: isSaveDisabled ? "#cbd5e1 !important" : `${COLORS.PRIMARY_DARK} !important`,
             },
           }}
         >

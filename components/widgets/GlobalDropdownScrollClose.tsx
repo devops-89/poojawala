@@ -23,7 +23,7 @@ export default function GlobalDropdownScrollClose() {
         el.closest?.(".MuiPopover-paper") ||
         el.closest?.(".MuiMenu-list") ||
         el.closest?.("[role='listbox']") ||
-        el.closest?.(".MuiSelect-select")
+        el.closest?.(".MuiSelect-select"),
       );
     };
 
@@ -32,7 +32,7 @@ export default function GlobalDropdownScrollClose() {
 
       // 1. Close any Autocomplete poppers
       const hasAutocompletePopper = Boolean(
-        document.querySelector(".MuiAutocomplete-popper")
+        document.querySelector(".MuiAutocomplete-popper"),
       );
       if (hasAutocompletePopper) {
         if (
@@ -50,18 +50,18 @@ export default function GlobalDropdownScrollClose() {
             key: "Escape",
             code: "Escape",
             bubbles: true,
-          })
+          }),
         );
       }
 
       // 2. Close any open Select / Menu / Popover (excluding Dialogs)
       const openPopovers = document.querySelectorAll(
-        ".MuiPopover-root:not(.MuiDialog-root), .MuiMenu-root:not(.MuiDialog-root)"
+        ".MuiPopover-root:not(.MuiDialog-root), .MuiMenu-root:not(.MuiDialog-root)",
       );
       if (openPopovers.length > 0) {
         openPopovers.forEach((popover) => {
           const backdrop = popover.querySelector(
-            ".MuiBackdrop-root"
+            ".MuiBackdrop-root",
           ) as HTMLElement | null;
           if (backdrop) {
             backdrop.click();
@@ -79,7 +79,7 @@ export default function GlobalDropdownScrollClose() {
             key: "Escape",
             code: "Escape",
             bubbles: true,
-          })
+          }),
         );
       }
     };
@@ -90,7 +90,9 @@ export default function GlobalDropdownScrollClose() {
 
       const hasDropdown = Boolean(
         document.querySelector(".MuiAutocomplete-popper") ||
-        document.querySelector(".MuiPopover-root:not(.MuiDialog-root), .MuiMenu-root:not(.MuiDialog-root)")
+        document.querySelector(
+          ".MuiPopover-root:not(.MuiDialog-root), .MuiMenu-root:not(.MuiDialog-root)",
+        ),
       );
 
       if (hasDropdown) {
@@ -104,7 +106,9 @@ export default function GlobalDropdownScrollClose() {
 
       const hasDropdown = Boolean(
         document.querySelector(".MuiAutocomplete-popper") ||
-        document.querySelector(".MuiPopover-root:not(.MuiDialog-root), .MuiMenu-root:not(.MuiDialog-root)")
+        document.querySelector(
+          ".MuiPopover-root:not(.MuiDialog-root), .MuiMenu-root:not(.MuiDialog-root)",
+        ),
       );
 
       if (hasDropdown) {
@@ -112,9 +116,18 @@ export default function GlobalDropdownScrollClose() {
       }
     };
 
-    window.addEventListener("scroll", handleScroll, { passive: true, capture: true });
-    document.addEventListener("scroll", handleScroll, { passive: true, capture: true });
-    window.addEventListener("wheel", handleWheel, { passive: true, capture: true });
+    window.addEventListener("scroll", handleScroll, {
+      passive: true,
+      capture: true,
+    });
+    document.addEventListener("scroll", handleScroll, {
+      passive: true,
+      capture: true,
+    });
+    window.addEventListener("wheel", handleWheel, {
+      passive: true,
+      capture: true,
+    });
 
     return () => {
       window.removeEventListener("scroll", handleScroll, true);

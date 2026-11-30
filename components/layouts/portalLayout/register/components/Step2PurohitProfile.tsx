@@ -846,41 +846,74 @@ export default function Step2PurohitProfile({
           <Grid size={{ xs: 12 }}>
             <Typography
               sx={{
-                fontSize: '14px',
+                fontFamily: FONTS.OUTFIT,
+                fontSize: { xs: '13.5px', sm: '14px' },
                 fontWeight: 600,
                 color:
                   !formik.values.isOnlineAvailable &&
                   !formik.values.isOfflineAvailable &&
                   (formik.submitCount > 0 || Boolean(formik.errors.isOfflineAvailable))
                     ? '#d32f2f'
-                    : '#333',
-                mb: 0.5,
+                    : '#1e293b',
+                mb: 0.8,
               }}
             >
               Service Availability (सेवा उपलब्धता) *
             </Typography>
-            <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
+            <Box
+              sx={{
+                display: 'flex',
+                flexDirection: { xs: 'column', sm: 'row' },
+                gap: { xs: 1.2, sm: 3 },
+              }}
+            >
               <FormControlLabel
                 control={
                   <Checkbox
+                    size="small"
                     checked={Boolean(formik.values.isOnlineAvailable)}
                     onChange={formik.handleChange}
                     name="isOnlineAvailable"
                     sx={{ color: COLORS.PRIMARY, '&.Mui-checked': { color: COLORS.PRIMARY } }}
                   />
                 }
-                label="Available for Online Pooja (ऑनलाइन पूजा)"
+                label={
+                  <Typography
+                    sx={{
+                      fontFamily: FONTS.OUTFIT,
+                      fontSize: { xs: '13px', sm: '13.5px' },
+                      fontWeight: 500,
+                      color: '#334155',
+                    }}
+                  >
+                    Available for Online Pooja (ऑनलाइन पूजा)
+                  </Typography>
+                }
+                sx={{ m: 0, gap: 0.8 }}
               />
               <FormControlLabel
                 control={
                   <Checkbox
+                    size="small"
                     checked={Boolean(formik.values.isOfflineAvailable)}
                     onChange={formik.handleChange}
                     name="isOfflineAvailable"
                     sx={{ color: COLORS.PRIMARY, '&.Mui-checked': { color: COLORS.PRIMARY } }}
                   />
                 }
-                label="Available for Offline Pooja (ऑफ़लाइन पूजा)"
+                label={
+                  <Typography
+                    sx={{
+                      fontFamily: FONTS.OUTFIT,
+                      fontSize: { xs: '13px', sm: '13.5px' },
+                      fontWeight: 500,
+                      color: '#334155',
+                    }}
+                  >
+                    Available for Offline Pooja (ऑफ़लाइन पूजा)
+                  </Typography>
+                }
+                sx={{ m: 0, gap: 0.8 }}
               />
             </Box>
             {!formik.values.isOnlineAvailable &&
