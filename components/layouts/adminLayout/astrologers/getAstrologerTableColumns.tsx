@@ -1,6 +1,6 @@
 "use client";
 import React from "react";
-import { Box, Typography } from "@mui/material";
+import { Avatar, Box, Typography } from "@mui/material";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import EditIcon from "@mui/icons-material/Edit";
 import { Column } from "@/components/layouts/adminLayout/common/AdminDataTable";
@@ -37,27 +37,51 @@ export const getAstrologerTableColumns = ({
       id: "name",
       label: "ASTROLOGER NAME",
       width: "24%",
-      minWidth: 180,
+      minWidth: 190,
       render: (astrologer) => (
-        <Box>
-          <Typography
+        <Box sx={{ display: "flex", alignItems: "center", gap: 1.2 }}>
+          <Avatar
             sx={{
+              width: 34,
+              height: 34,
+              bgcolor: "#FFF0E6",
+              color: COLORS.PRIMARY,
+              fontFamily: FONTS.OUTFIT,
               fontWeight: 700,
-              color: "#1e293b",
-              fontFamily: FONTS.OUTFIT,
+              fontSize: "13.5px",
+              border: "1px solid #FFD4BC",
+              flexShrink: 0,
             }}
           >
-            {astrologer.name}
-          </Typography>
-          <Typography
-            sx={{
-              color: "#64748b",
-              fontSize: "0.85rem",
-              fontFamily: FONTS.OUTFIT,
-            }}
-          >
-            {astrologer.email}
-          </Typography>
+            {astrologer.name ? astrologer.name.charAt(0).toUpperCase() : "A"}
+          </Avatar>
+          <Box sx={{ minWidth: 0 }}>
+            <Typography
+              sx={{
+                fontWeight: 700,
+                color: "#1e293b",
+                fontFamily: FONTS.OUTFIT,
+                fontSize: "13.5px",
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+                whiteSpace: "nowrap",
+              }}
+            >
+              {astrologer.name}
+            </Typography>
+            <Typography
+              sx={{
+                color: "#64748b",
+                fontSize: "0.82rem",
+                fontFamily: FONTS.OUTFIT,
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+                whiteSpace: "nowrap",
+              }}
+            >
+              {astrologer.email}
+            </Typography>
+          </Box>
         </Box>
       ),
     },
@@ -156,7 +180,7 @@ export const getAstrologerTableColumns = ({
           <AdminTableActionMenu
             actions={[
               {
-                label: "View Profile",
+                label: "View Details",
                 icon: <VisibilityIcon fontSize="small" />,
                 href: `/admin/purohits/${astrologer.id}`,
               },

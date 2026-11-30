@@ -124,8 +124,8 @@ export default function ServiceCitiesFields({
       <Box
         sx={{
           border: "1px solid #e2e8f0",
-          borderRadius: "16px",
-          p: 3,
+          borderRadius: { xs: "12px", sm: "16px" },
+          p: { xs: 2, sm: 3 },
           bgcolor: "#f8fafc",
         }}
       >

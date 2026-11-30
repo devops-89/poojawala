@@ -1,4 +1,6 @@
 import { Metadata } from 'next';
+import { Suspense } from 'react';
+import { Box, CircularProgress } from '@mui/material';
 import AdminServiceCategoriesContent from '@/components/layouts/adminLayout/services/AdminServiceCategoriesContent';
 
 export const metadata: Metadata = {
@@ -7,5 +9,22 @@ export const metadata: Metadata = {
 };
 
 export default function AdminServiceCategoriesPage() {
-  return <AdminServiceCategoriesContent />;
+  return (
+    <Suspense
+      fallback={
+        <Box
+          sx={{
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            minHeight: '60vh',
+          }}
+        >
+          <CircularProgress sx={{ color: '#FF6200' }} />
+        </Box>
+      }
+    >
+      <AdminServiceCategoriesContent />
+    </Suspense>
+  );
 }

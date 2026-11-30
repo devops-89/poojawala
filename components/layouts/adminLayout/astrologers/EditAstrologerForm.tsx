@@ -479,7 +479,7 @@ export default function EditAstrologerForm({ id }: EditAstrologerFormProps) {
           items={[
             { label: "Dashboard", href: "/admin/dashboard" },
             { label: "Astrologers", href: "/admin/astrologers" },
-            { label: `Edit Astrologer AST-${id}` },
+            { label: "Edit Astrologer" },
           ]}
         />
         <Box
@@ -497,20 +497,10 @@ export default function EditAstrologerForm({ id }: EditAstrologerFormProps) {
                 fontFamily: FONTS.OUTFIT,
                 fontWeight: 800,
                 color: "#1e293b",
-                display: "flex",
-                alignItems: "center",
-                gap: 1.5,
+                fontSize: { xs: "22px", sm: "26px", md: "28px" },
               }}
             >
-              <EditIcon sx={{ color: COLORS.PRIMARY, fontSize: 32 }} />
               Edit Astrologer Profile
-            </Typography>
-            <Typography
-              variant="body2"
-              sx={{ color: "#64748b", fontFamily: FONTS.OUTFIT, mt: 0.5 }}
-            >
-              Manage all registration details, consultation rate, and
-              credentials for AST-{id}
             </Typography>
           </Box>
         </Box>
@@ -522,13 +512,13 @@ export default function EditAstrologerForm({ id }: EditAstrologerFormProps) {
         onSubmit={formik.handleSubmit}
         elevation={0}
         sx={{
-          p: { xs: 2.5, md: 4 },
-          borderRadius: "20px",
-          border: "1px solid #e2e8f0",
+          p: { xs: 2, sm: 3, md: 3.5 },
+          borderRadius: { xs: "14px", sm: "16px" },
+          border: "1px solid #EFEAE3",
           bgcolor: "#ffffff",
           display: "flex",
           flexDirection: "column",
-          gap: 4,
+          gap: { xs: 3, sm: 4 },
         }}
       >
         {/* TOP: Admin Platform Commission Percentage Card */}
@@ -593,23 +583,29 @@ export default function EditAstrologerForm({ id }: EditAstrologerFormProps) {
         <Box
           sx={{
             display: "flex",
+            flexDirection: { xs: "row" },
             justifyContent: "flex-end",
-            gap: 2,
-            pt: 2,
-            borderTop: "1px solid #e2e8f0",
+            alignItems: "center",
+            gap: { xs: 1.5, sm: 2 },
+            pt: 2.5,
+            borderTop: "1px solid #EFEAE3",
           }}
         >
           <Button
             variant="outlined"
             onClick={() => router.push("/admin/astrologers")}
             sx={{
-              borderRadius: "12px",
-              px: 3,
-              py: 1.2,
+              borderRadius: "8px",
+              px: { xs: 2, sm: 3 },
+              height: { xs: "34px", sm: "36px" },
+              fontSize: { xs: "12.5px", sm: "13px" },
               textTransform: "none",
-              color: "#64748b",
-              borderColor: "#cbd5e1",
+              color: "#64748B",
+              borderColor: "#CBD5E1",
               fontWeight: 600,
+              fontFamily: FONTS.OUTFIT,
+              width: { xs: "38%", sm: "auto" },
+              "&:hover": { bgcolor: "#F8FAFC", borderColor: "#94A3B8" },
             }}
           >
             Cancel
@@ -630,20 +626,23 @@ export default function EditAstrologerForm({ id }: EditAstrologerFormProps) {
             }}
             startIcon={
               isSubmitting ? (
-                <CircularProgress size={20} color="inherit" />
+                <CircularProgress size={16} color="inherit" />
               ) : (
-                <SaveIcon />
+                <SaveIcon sx={{ fontSize: "16px !important" }} />
               )
             }
             sx={{
               bgcolor: COLORS.PRIMARY,
-              "&:hover": { bgcolor: "#e05600" },
-              borderRadius: "12px",
-              px: 4,
-              py: 1.2,
+              "&:hover": { bgcolor: "#E05600" },
+              borderRadius: "8px",
+              px: { xs: 2.5, sm: 3.5 },
+              height: { xs: "34px", sm: "36px" },
+              fontSize: { xs: "12.5px", sm: "13px" },
               textTransform: "none",
               fontWeight: 600,
-              boxShadow: "0 4px 14px rgba(255, 98, 0, 0.3)",
+              fontFamily: FONTS.OUTFIT,
+              boxShadow: "none",
+              flex: { xs: 1, sm: "initial" },
             }}
           >
             {isSubmitting ? "Saving Changes..." : "Save Changes"}

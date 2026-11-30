@@ -1,16 +1,22 @@
 "use client";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { Box } from "@mui/material";
+import { Avatar, Box, Button, IconButton, Paper, Typography } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
-import { useSearchParams } from "next/navigation";
+import EditIcon from "@mui/icons-material/Edit";
+import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
+import NextLink from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   getAstrologersAPI,
   updatePurohitVerificationAPI,
 } from "@/api/userControllers";
 import AdminDataTable from "@/components/layouts/adminLayout/common/AdminDataTable";
 import AdminPageHeader from "@/components/layouts/adminLayout/common/AdminPageHeader";
+import AdminStatusSelect from "@/components/layouts/adminLayout/common/AdminStatusSelect";
 import { useSnackbarStore } from "@/stores/snackbarStore";
 import { formatPhoneNumber } from "@/utils/helpers";
+import { FONTS } from "@/utils/fonts";
+import { COLORS } from "@/utils/enums";
 import { parseList } from "./EditAstrologerForm";
 import { AstrologyCommissionBanner } from "./AstrologyCommissionBanner";
 import { getAstrologerTableColumns } from "./getAstrologerTableColumns";
@@ -29,6 +35,7 @@ import {
 } from "@/utils/paginationHelper";
 
 export default function AdminAstrologersContent() {
+  const router = useRouter();
   const initialPagination = getTablePaginationState("admin_astrologers_state", {
     defaultStatus: "All",
     defaultLimit: 10,
@@ -191,8 +198,254 @@ export default function AdminAstrologersContent() {
     []
   );
 
+  const renderMobileAstrologerCard = (astrologer: any) => {
+    const currentStatus = String(astrologer.status || "").trim().toLowerCase();
+    const statusOptions =
+      currentStatus === "approved"
+        ? [
+            { value: "Approved", label: "Approved" },
+            { value: "Rejected", label: "Rejected" },
+          ]
+        : currentStatus === "rejected"
+        ? [
+            { value: "Rejected", label: "Rejected" },
+            { value: "Approved", label: "Approved" },
+          ]
+        : [
+            { value: "Pending", label: "Pending" },
+            { value: "Approved", label: "Approved" },
+            { value: "Rejected", label: "Rejected" },
+          ];
+
+    return (
+      <Paper
+        key={astrologer.id}
+        elevation={0}
+        onClick={() => router.push(`/admin/purohits/${astrologer.id}`)}
+        sx={{
+          p: { xs: 1.8, sm: 2 },
+          borderRadius: "14px",
+          bgcolor: "#FFFFFF",
+          border: "1px solid #EFEAE3",
+          boxShadow: "0 2px 8px rgba(44, 24, 16, 0.03)",
+          display: "flex",
+          flexDirection: "column",
+          gap: 1.2,
+          cursor: "pointer",
+          transition: "all 0.2s ease",
+          "&:active": { bgcolor: "#FAF8F5" },
+        }}
+      >
+        {/* Top Header: ID + Status Select */}
+        <Box
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            flexWrap: "wrap",
+            gap: 1,
+          }}
+        >
+          <Typography
+            sx={{
+              fontFamily: FONTS.OUTFIT,
+              fontWeight: 800,
+              fontSize: "14px",
+              color: COLORS.PRIMARY,
+            }}
+          >
+            AST-{astrologer.id}
+          </Typography>
+
+          <Box onClick={(e) => e.stopPropagation()}>
+            <AdminStatusSelect
+              size="small"
+              value={astrologer.status}
+              options={statusOptions}
+              onChange={(newStatus) => {
+                if (newStatus !== astrologer.status) {
+                  setRejectionReason("");
+                  setStatusChangeTarget({ astrologer, newStatus });
+                }
+              }}
+            />
+          </Box>
+        </Box>
+
+        {/* Astrologer Name & Email */}
+        <Box sx={{ display: "flex", alignItems: "center", gap: 1.2 }}>
+          <Avatar
+            sx={{
+              width: 38,
+              height: 38,
+              bgcolor: "#FFF0E6",
+              color: COLORS.PRIMARY,
+              fontFamily: FONTS.OUTFIT,
+              fontWeight: 700,
+              fontSize: "15px",
+              border: "1px solid #FFD4BC",
+              flexShrink: 0,
+            }}
+          >
+            {astrologer.name ? astrologer.name.charAt(0).toUpperCase() : "A"}
+          </Avatar>
+          <Box sx={{ flex: 1, minWidth: 0 }}>
+            <Typography
+              sx={{
+                fontFamily: FONTS.OUTFIT,
+                fontWeight: 700,
+                fontSize: "14.5px",
+                color: "#1e293b",
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+                whiteSpace: "nowrap",
+              }}
+            >
+              {astrologer.name}
+            </Typography>
+            <Typography
+              sx={{
+                fontFamily: FONTS.OUTFIT,
+                fontSize: "12.5px",
+                color: "#64748b",
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+                whiteSpace: "nowrap",
+              }}
+            >
+              {astrologer.email}
+            </Typography>
+          </Box>
+        </Box>
+
+        {/* Info Grid (Price/Comm & Phone) */}
+        <Box
+          sx={{
+            display: "grid",
+            gridTemplateColumns: "1fr 1fr",
+            gap: 1,
+            bgcolor: "#FAF8F5",
+            p: 1.2,
+            borderRadius: "10px",
+            border: "1px solid #F0ECE4",
+          }}
+        >
+          <Box>
+            <Typography
+              sx={{
+                fontFamily: FONTS.OUTFIT,
+                fontSize: "11px",
+                color: "#94a3b8",
+                fontWeight: 600,
+                textTransform: "uppercase",
+              }}
+            >
+              Price / Comm
+            </Typography>
+            <Typography
+              sx={{
+                fontFamily: FONTS.OUTFIT,
+                fontSize: "12.5px",
+                color: COLORS.PRIMARY,
+                fontWeight: 700,
+              }}
+            >
+              {astrologer.ratePerMinute}
+              <span style={{ color: "#64748b", fontWeight: 500, fontSize: "11px", marginLeft: 4 }}>
+                ({astrologer.commissionPrice})
+              </span>
+            </Typography>
+          </Box>
+          <Box>
+            <Typography
+              sx={{
+                fontFamily: FONTS.OUTFIT,
+                fontSize: "11px",
+                color: "#94a3b8",
+                fontWeight: 600,
+                textTransform: "uppercase",
+              }}
+            >
+              Phone
+            </Typography>
+            <Typography
+              sx={{
+                fontFamily: FONTS.OUTFIT,
+                fontSize: "12.5px",
+                color: "#334155",
+                fontWeight: 600,
+              }}
+            >
+              {astrologer.phone || "-"}
+            </Typography>
+          </Box>
+        </Box>
+
+        {/* Footer: Date & Quick Actions */}
+        <Box
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            pt: 0.3,
+          }}
+        >
+          <Typography
+            sx={{
+              fontFamily: FONTS.OUTFIT,
+              fontSize: "12px",
+              color: "#94a3b8",
+            }}
+          >
+            Applied: {astrologer.appliedAt}
+          </Typography>
+          <Box
+            sx={{ display: "flex", alignItems: "center", gap: 1 }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <IconButton
+              size="small"
+              component={NextLink}
+              href={`/admin/astrologers/edit/${astrologer.id}`}
+              sx={{
+                color: "#64748b",
+                p: 0.6,
+                border: "1px solid #E2E8F0",
+                borderRadius: "8px",
+                "&:hover": {
+                  color: COLORS.PRIMARY,
+                  borderColor: COLORS.PRIMARY,
+                  bgcolor: "#FFF7ED",
+                },
+              }}
+            >
+              <EditIcon sx={{ fontSize: 16 }} />
+            </IconButton>
+            <Button
+              size="small"
+              component={NextLink}
+              href={`/admin/purohits/${astrologer.id}`}
+              endIcon={<ArrowForwardIcon sx={{ fontSize: 14 }} />}
+              sx={{
+                textTransform: "none",
+                fontFamily: FONTS.OUTFIT,
+                fontSize: "12px",
+                fontWeight: 700,
+                color: COLORS.PRIMARY,
+                p: "3px 8px",
+                "&:hover": { bgcolor: "#FFF7ED" },
+              }}
+            >
+              Details
+            </Button>
+          </Box>
+        </Box>
+      </Paper>
+    );
+  };
+
   return (
-    <Box sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
+    <Box sx={{ display: "flex", flexDirection: "column", gap: { xs: 2, sm: 2.5, md: 3 } }}>
       <AstrologyCommissionBanner
         onCommissionLoaded={(val) => setPlatformCommission(val)}
         onCommissionUpdated={(val) => {
@@ -217,6 +470,7 @@ export default function AdminAstrologersContent() {
 
       <AdminDataTable
         minWidth={850}
+        renderMobileCard={renderMobileAstrologerCard}
         columns={columns}
         data={astrologers}
         isLoading={loading}

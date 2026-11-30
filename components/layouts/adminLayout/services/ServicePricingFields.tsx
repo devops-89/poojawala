@@ -1,7 +1,8 @@
 "use client";
 
-import { Grid, TextField, Typography } from "@mui/material";
+import { Grid, TextField } from "@mui/material";
 import React from "react";
+import { adminFieldSx } from "./ServiceBasicFields";
 
 interface ServicePricingFieldsProps {
   values: {
@@ -28,6 +29,7 @@ export default function ServicePricingFields({
       <Grid size={{ xs: 12, md: 4 }}>
         <TextField
           fullWidth
+          size="small"
           name="tokenPercentage"
           label="Token Percentage (%) *"
           placeholder="e.g. 30.00"
@@ -52,9 +54,7 @@ export default function ServicePricingFields({
           error={touched.tokenPercentage && Boolean(errors.tokenPercentage)}
           helperText={touched.tokenPercentage && errors.tokenPercentage}
           slotProps={{ htmlInput: { min: 0, max: 100 } }}
-          sx={{
-            "& .MuiOutlinedInput-root": { borderRadius: "12px" },
-          }}
+          sx={adminFieldSx}
         />
       </Grid>
 
@@ -62,6 +62,7 @@ export default function ServicePricingFields({
       <Grid size={{ xs: 12, md: 4 }}>
         <TextField
           fullWidth
+          size="small"
           name="commissionPercentage"
           label="Commission Percentage (%) *"
           placeholder="e.g. 10"
@@ -91,9 +92,7 @@ export default function ServicePricingFields({
             touched.commissionPercentage && errors.commissionPercentage
           }
           slotProps={{ htmlInput: { min: 0, max: 100 } }}
-          sx={{
-            "& .MuiOutlinedInput-root": { borderRadius: "12px" },
-          }}
+          sx={adminFieldSx}
         />
       </Grid>
 
@@ -101,6 +100,7 @@ export default function ServicePricingFields({
       <Grid size={{ xs: 12, md: 4 }}>
         <TextField
           fullWidth
+          size="small"
           name="durationMinutes"
           label="Duration (Minutes) *"
           placeholder="e.g. 120"
@@ -119,9 +119,7 @@ export default function ServicePricingFields({
           error={touched.durationMinutes && Boolean(errors.durationMinutes)}
           helperText={touched.durationMinutes && errors.durationMinutes}
           slotProps={{ htmlInput: { min: 0 } }}
-          sx={{
-            "& .MuiOutlinedInput-root": { borderRadius: "12px" },
-          }}
+          sx={adminFieldSx}
         />
       </Grid>
     </>

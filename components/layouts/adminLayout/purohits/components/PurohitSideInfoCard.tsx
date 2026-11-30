@@ -39,15 +39,15 @@ export default function PurohitSideInfoCard({
     : [];
 
   return (
-    <Grid container spacing={3}>
+    <Grid container spacing={{ xs: 2, sm: 2.5 }}>
       {/* Contact Information */}
       <Grid size={{ xs: 12 }}>
         <Paper
           elevation={0}
           sx={{
-            p: 3,
-            borderRadius: "16px",
-            border: "1px solid #e2e8f0",
+            p: { xs: 2, sm: 2.5 },
+            borderRadius: { xs: "12px", sm: "16px" },
+            border: "1px solid #EFEAE3",
             bgcolor: "white",
           }}
         >
@@ -55,42 +55,42 @@ export default function PurohitSideInfoCard({
             sx={{
               fontFamily: FONTS.OUTFIT,
               fontWeight: 700,
-              color: "#1e293b",
-              mb: 2.5,
-              fontSize: "1.05rem",
+              color: "#0F172A",
+              mb: 2,
+              fontSize: { xs: "0.95rem", sm: "1.05rem" },
               display: "flex",
               alignItems: "center",
               gap: 1,
             }}
           >
-            <PhoneIcon sx={{ color: COLORS.PRIMARY, fontSize: 20 }} />
+            <PhoneIcon sx={{ color: COLORS.PRIMARY, fontSize: 18 }} />
             Contact Information
           </Typography>
 
-          <Box sx={{ mb: 2 }}>
-            <Typography sx={{ color: "#64748b", fontSize: "0.8rem", fontWeight: 600 }}>
+          <Box sx={{ mb: 1.75 }}>
+            <Typography sx={{ color: "#64748B", fontSize: "0.78rem", fontWeight: 600, fontFamily: FONTS.OUTFIT }}>
               Phone Number
             </Typography>
-            <Typography sx={{ fontWeight: 700, color: "#1e293b", fontSize: "0.95rem" }}>
+            <Typography sx={{ fontWeight: 700, color: "#0F172A", fontSize: "0.9rem", fontFamily: FONTS.OUTFIT, mt: 0.25 }}>
               {formatPhoneNumber(purohit.phone, purohit.countryCode)}
             </Typography>
           </Box>
 
-          <Box sx={{ mb: 2 }}>
-            <Typography sx={{ color: "#64748b", fontSize: "0.8rem", fontWeight: 600 }}>
+          <Box sx={{ mb: purohit.emergencyContact ? 1.75 : 0 }}>
+            <Typography sx={{ color: "#64748B", fontSize: "0.78rem", fontWeight: 600, fontFamily: FONTS.OUTFIT }}>
               Email Address
             </Typography>
-            <Typography sx={{ fontWeight: 600, color: "#1e293b", fontSize: "0.95rem", wordBreak: "break-all" }}>
+            <Typography sx={{ fontWeight: 600, color: "#0F172A", fontSize: "0.875rem", fontFamily: FONTS.OUTFIT, wordBreak: "break-word", mt: 0.25 }}>
               {purohit.email || "N/A"}
             </Typography>
           </Box>
 
           {purohit.emergencyContact && (
             <Box>
-              <Typography sx={{ color: "#64748b", fontSize: "0.8rem", fontWeight: 600 }}>
+              <Typography sx={{ color: "#64748B", fontSize: "0.78rem", fontWeight: 600, fontFamily: FONTS.OUTFIT }}>
                 Emergency Contact
               </Typography>
-              <Typography sx={{ fontWeight: 600, color: "#1e293b", fontSize: "0.95rem" }}>
+              <Typography sx={{ fontWeight: 600, color: "#0F172A", fontSize: "0.875rem", fontFamily: FONTS.OUTFIT, mt: 0.25 }}>
                 {purohit.emergencyContact}
               </Typography>
             </Box>
@@ -103,9 +103,9 @@ export default function PurohitSideInfoCard({
         <Paper
           elevation={0}
           sx={{
-            p: 3,
-            borderRadius: "16px",
-            border: "1px solid #e2e8f0",
+            p: { xs: 2, sm: 2.5 },
+            borderRadius: { xs: "12px", sm: "16px" },
+            border: "1px solid #EFEAE3",
             bgcolor: "white",
           }}
         >
@@ -113,33 +113,33 @@ export default function PurohitSideInfoCard({
             sx={{
               fontFamily: FONTS.OUTFIT,
               fontWeight: 700,
-              color: "#1e293b",
-              mb: 2.5,
-              fontSize: "1.05rem",
+              color: "#0F172A",
+              mb: 2,
+              fontSize: { xs: "0.95rem", sm: "1.05rem" },
               display: "flex",
               alignItems: "center",
               gap: 1,
             }}
           >
-            <PersonIcon sx={{ color: COLORS.PRIMARY, fontSize: 20 }} />
+            <PersonIcon sx={{ color: COLORS.PRIMARY, fontSize: 18 }} />
             Personal Details
           </Typography>
 
-          <Grid container spacing={2}>
+          <Grid container spacing={1.5}>
             <Grid size={{ xs: 6 }}>
-              <Typography sx={{ color: "#64748b", fontSize: "0.8rem", fontWeight: 600 }}>
+              <Typography sx={{ color: "#64748B", fontSize: "0.78rem", fontWeight: 600, fontFamily: FONTS.OUTFIT }}>
                 Date of Birth
               </Typography>
-              <Typography sx={{ fontWeight: 600, color: "#1e293b", fontSize: "0.9rem", mt: 0.5 }}>
+              <Typography sx={{ fontWeight: 600, color: "#0F172A", fontSize: "0.875rem", mt: 0.25, fontFamily: FONTS.OUTFIT }}>
                 {formatDate(purohit.dob)}
               </Typography>
             </Grid>
 
             <Grid size={{ xs: 6 }}>
-              <Typography sx={{ color: "#64748b", fontSize: "0.8rem", fontWeight: 600 }}>
+              <Typography sx={{ color: "#64748B", fontSize: "0.78rem", fontWeight: 600, fontFamily: FONTS.OUTFIT }}>
                 {isAstrologer ? "Location / City" : "Birth Place"}
               </Typography>
-              <Typography sx={{ fontWeight: 600, color: "#1e293b", fontSize: "0.9rem", mt: 0.5 }}>
+              <Typography sx={{ fontWeight: 600, color: "#0F172A", fontSize: "0.875rem", mt: 0.25, fontFamily: FONTS.OUTFIT, wordBreak: "break-word" }}>
                 {purohit.birthPlace ||
                   (profile.city
                     ? `${profile.city}${profile.state ? `, ${profile.state}` : ""}`
@@ -148,10 +148,10 @@ export default function PurohitSideInfoCard({
             </Grid>
 
             <Grid size={{ xs: 12 }}>
-              <Typography sx={{ color: "#64748b", fontSize: "0.8rem", fontWeight: 600 }}>
+              <Typography sx={{ color: "#64748B", fontSize: "0.78rem", fontWeight: 600, fontFamily: FONTS.OUTFIT }}>
                 Aadhaar Number
               </Typography>
-              <Typography sx={{ fontWeight: 600, color: "#1e293b", fontSize: "0.9rem", mt: 0.5 }}>
+              <Typography sx={{ fontWeight: 600, color: "#0F172A", fontSize: "0.875rem", mt: 0.25, fontFamily: FONTS.OUTFIT, wordBreak: "break-all" }}>
                 {profile.aadhaarNumber || "N/A"}
               </Typography>
             </Grid>
@@ -161,131 +161,131 @@ export default function PurohitSideInfoCard({
 
       {/* Bank & Payment Accounts */}
       <Grid size={{ xs: 12 }}>
-          <Paper
-            elevation={0}
+        <Paper
+          elevation={0}
+          sx={{
+            p: { xs: 2, sm: 2.5 },
+            borderRadius: { xs: "12px", sm: "16px" },
+            border: "1px solid #EFEAE3",
+            bgcolor: "white",
+          }}
+        >
+          <Typography
             sx={{
-              p: 3,
-              borderRadius: "16px",
-              border: "1px solid #e2e8f0",
-              bgcolor: "white",
+              fontFamily: FONTS.OUTFIT,
+              fontWeight: 700,
+              color: "#0F172A",
+              mb: 2,
+              fontSize: { xs: "0.95rem", sm: "1.05rem" },
+              display: "flex",
+              alignItems: "center",
+              gap: 1,
             }}
           >
-            <Typography
-              sx={{
-                fontFamily: FONTS.OUTFIT,
-                fontWeight: 700,
-                color: "#1e293b",
-                mb: 2.5,
-                fontSize: "1.05rem",
-                display: "flex",
-                alignItems: "center",
-                gap: 1,
-              }}
-            >
-              <AccountBalanceIcon sx={{ color: COLORS.PRIMARY, fontSize: 20 }} />
-              Bank & Payment Accounts ({bankAccounts.length})
-            </Typography>
+            <AccountBalanceIcon sx={{ color: COLORS.PRIMARY, fontSize: 18 }} />
+            Bank & Payment Accounts ({bankAccounts.length})
+          </Typography>
 
-            {bankAccounts.length > 0 ? (
-              <Box sx={{ display: "flex", flexDirection: "column", gap: 2.5 }}>
-                {bankAccounts.map((acc: any, index: number) => (
-                  <Box
-                    key={acc.id || index}
-                    sx={{
-                      p: 2,
-                      bgcolor: "#f8fafc",
-                      borderRadius: "12px",
-                      border: "1px solid #e2e8f0",
-                    }}
-                  >
-                    <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 1.5 }}>
+          {bankAccounts.length > 0 ? (
+            <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
+              {bankAccounts.map((acc: any, index: number) => (
+                <Box
+                  key={acc.id || index}
+                  sx={{
+                    p: { xs: 1.75, sm: 2 },
+                    bgcolor: "#FAF4EE",
+                    borderRadius: "12px",
+                    border: "1px solid #EFEAE3",
+                  }}
+                >
+                  <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 1.5, gap: 1, flexWrap: "wrap" }}>
+                    <Chip
+                      label={acc.paymentMethod || "BANK"}
+                      size="small"
+                      sx={{ bgcolor: "#e0f2fe", color: "#0369a1", fontWeight: 700, fontSize: "0.72rem", height: "22px", borderRadius: "5px", fontFamily: FONTS.OUTFIT }}
+                    />
+                    {acc.isPrimary && (
                       <Chip
-                        label={acc.paymentMethod || "BANK"}
+                        label="Primary Account"
                         size="small"
-                        sx={{ bgcolor: "#e0f2fe", color: "#0369a1", fontWeight: 700, fontSize: "0.75rem" }}
+                        sx={{ bgcolor: "#d1fae5", color: "#059669", fontWeight: 700, fontSize: "0.72rem", height: "22px", borderRadius: "5px", fontFamily: FONTS.OUTFIT }}
                       />
-                      {acc.isPrimary && (
-                        <Chip
-                          label="Primary Account"
-                          size="small"
-                          sx={{ bgcolor: "#d1fae5", color: "#059669", fontWeight: 700, fontSize: "0.75rem" }}
-                        />
-                      )}
-                    </Box>
-
-                    {acc.paymentMethod === "UPI" || acc.upiId ? (
-                      <>
-                        <Box sx={{ mb: 1 }}>
-                          <Typography sx={{ color: "#64748b", fontSize: "0.8rem", fontWeight: 600 }}>
-                            UPI ID
-                          </Typography>
-                          <Typography sx={{ fontWeight: 700, color: "#1e293b", fontSize: "0.9rem" }}>
-                            {acc.upiId || "N/A"}
-                          </Typography>
-                        </Box>
-                        {acc.accountType && (
-                          <Box>
-                            <Typography sx={{ color: "#64748b", fontSize: "0.8rem", fontWeight: 600 }}>
-                              Account Type
-                            </Typography>
-                            <Typography sx={{ fontWeight: 600, color: "#1e293b", fontSize: "0.85rem" }}>
-                              {acc.accountType}
-                            </Typography>
-                          </Box>
-                        )}
-                      </>
-                    ) : (
-                      <>
-                        {acc.bankName && (
-                          <Box sx={{ mb: 1 }}>
-                            <Typography sx={{ color: "#64748b", fontSize: "0.8rem", fontWeight: 600 }}>
-                              Bank Name
-                            </Typography>
-                            <Typography sx={{ fontWeight: 700, color: "#1e293b", fontSize: "0.9rem" }}>
-                              {acc.bankName}
-                            </Typography>
-                          </Box>
-                        )}
-                        {acc.accountHolderName && (
-                          <Box sx={{ mb: 1 }}>
-                            <Typography sx={{ color: "#64748b", fontSize: "0.8rem", fontWeight: 600 }}>
-                              Account Holder Name
-                            </Typography>
-                            <Typography sx={{ fontWeight: 600, color: "#1e293b", fontSize: "0.9rem" }}>
-                              {acc.accountHolderName}
-                            </Typography>
-                          </Box>
-                        )}
-                        <Box sx={{ mb: 1 }}>
-                          <Typography sx={{ color: "#64748b", fontSize: "0.8rem", fontWeight: 600 }}>
-                            Account Number
-                          </Typography>
-                          <Typography sx={{ fontWeight: 700, color: "#1e293b", fontSize: "0.9rem" }}>
-                            {acc.accountNumber || "N/A"}
-                          </Typography>
-                        </Box>
-                        {acc.ifscCode && (
-                          <Box>
-                            <Typography sx={{ color: "#64748b", fontSize: "0.8rem", fontWeight: 600 }}>
-                              IFSC Code
-                            </Typography>
-                            <Typography sx={{ fontWeight: 700, color: "#1e293b", fontSize: "0.85rem" }}>
-                              {acc.ifscCode}
-                            </Typography>
-                          </Box>
-                        )}
-                      </>
                     )}
                   </Box>
-                ))}
-              </Box>
-            ) : (
-              <Typography sx={{ color: "#64748b", fontSize: "0.9rem" }}>
-                No bank account added.
-              </Typography>
-            )}
-          </Paper>
-        </Grid>
+
+                  {acc.paymentMethod === "UPI" || acc.upiId ? (
+                    <>
+                      <Box sx={{ mb: 1 }}>
+                        <Typography sx={{ color: "#64748B", fontSize: "0.78rem", fontWeight: 600, fontFamily: FONTS.OUTFIT }}>
+                          UPI ID
+                        </Typography>
+                        <Typography sx={{ fontWeight: 700, color: "#0F172A", fontSize: "0.875rem", fontFamily: FONTS.OUTFIT, wordBreak: "break-all", mt: 0.25 }}>
+                          {acc.upiId || "N/A"}
+                        </Typography>
+                      </Box>
+                      {acc.accountType && (
+                        <Box>
+                          <Typography sx={{ color: "#64748B", fontSize: "0.78rem", fontWeight: 600, fontFamily: FONTS.OUTFIT }}>
+                            Account Type
+                          </Typography>
+                          <Typography sx={{ fontWeight: 600, color: "#0F172A", fontSize: "0.85rem", fontFamily: FONTS.OUTFIT, mt: 0.25 }}>
+                            {acc.accountType}
+                          </Typography>
+                        </Box>
+                      )}
+                    </>
+                  ) : (
+                    <>
+                      {acc.bankName && (
+                        <Box sx={{ mb: 1 }}>
+                          <Typography sx={{ color: "#64748B", fontSize: "0.78rem", fontWeight: 600, fontFamily: FONTS.OUTFIT }}>
+                            Bank Name
+                          </Typography>
+                          <Typography sx={{ fontWeight: 700, color: "#0F172A", fontSize: "0.875rem", fontFamily: FONTS.OUTFIT, mt: 0.25 }}>
+                            {acc.bankName}
+                          </Typography>
+                        </Box>
+                      )}
+                      {acc.accountHolderName && (
+                        <Box sx={{ mb: 1 }}>
+                          <Typography sx={{ color: "#64748B", fontSize: "0.78rem", fontWeight: 600, fontFamily: FONTS.OUTFIT }}>
+                            Account Holder Name
+                          </Typography>
+                          <Typography sx={{ fontWeight: 600, color: "#0F172A", fontSize: "0.875rem", fontFamily: FONTS.OUTFIT, mt: 0.25 }}>
+                            {acc.accountHolderName}
+                          </Typography>
+                        </Box>
+                      )}
+                      <Box sx={{ mb: acc.ifscCode ? 1 : 0 }}>
+                        <Typography sx={{ color: "#64748B", fontSize: "0.78rem", fontWeight: 600, fontFamily: FONTS.OUTFIT }}>
+                          Account Number
+                        </Typography>
+                        <Typography sx={{ fontWeight: 700, color: "#0F172A", fontSize: "0.875rem", fontFamily: FONTS.OUTFIT, wordBreak: "break-all", mt: 0.25 }}>
+                          {acc.accountNumber || "N/A"}
+                        </Typography>
+                      </Box>
+                      {acc.ifscCode && (
+                        <Box>
+                          <Typography sx={{ color: "#64748B", fontSize: "0.78rem", fontWeight: 600, fontFamily: FONTS.OUTFIT }}>
+                            IFSC Code
+                          </Typography>
+                          <Typography sx={{ fontWeight: 700, color: "#0F172A", fontSize: "0.85rem", fontFamily: FONTS.OUTFIT, mt: 0.25 }}>
+                            {acc.ifscCode}
+                          </Typography>
+                        </Box>
+                      )}
+                    </>
+                  )}
+                </Box>
+              ))}
+            </Box>
+          ) : (
+            <Typography sx={{ color: "#64748B", fontSize: "0.875rem", fontFamily: FONTS.OUTFIT }}>
+              No bank account added.
+            </Typography>
+          )}
+        </Paper>
+      </Grid>
     </Grid>
   );
 }

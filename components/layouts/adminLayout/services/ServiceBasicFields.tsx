@@ -1,5 +1,6 @@
 "use client";
 import { FONTS } from "@/utils/fonts";
+import { COLORS } from "@/utils/enums";
 import {
   allowOnlyTitleCharsOnKeyDown,
   sanitizeTitleInput,
@@ -22,6 +23,62 @@ import {
 import React, { useEffect, useState } from "react";
 
 import { ServiceBasicFieldsProps } from "@/utils/types";
+
+export const adminFieldSx = {
+  "& .MuiOutlinedInput-root": {
+    borderRadius: "12px",
+    fontFamily: FONTS.OUTFIT,
+    fontSize: { xs: "13px", sm: "13.5px" },
+    bgcolor: "#FFFFFF",
+    "& fieldset": { borderColor: "#EFE6D5" },
+    "&:hover fieldset": { borderColor: "#FFD4BC" },
+    "&.Mui-focused fieldset": { borderColor: COLORS.PRIMARY },
+    "&.Mui-error fieldset": { borderColor: "#EF4444" },
+    "&.MuiInputBase-sizeSmall:not(.MuiInputBase-multiline)": {
+      minHeight: { xs: "40px", sm: "42px" },
+    },
+  },
+  "& .MuiInputBase-input:not(textarea), & .MuiOutlinedInput-input:not(textarea)": {
+    fontFamily: `${FONTS.OUTFIT} !important`,
+    fontSize: { xs: "13px", sm: "13.5px" },
+    color: "#1E293B",
+  },
+  "& textarea": {
+    fontFamily: `${FONTS.OUTFIT} !important`,
+    fontSize: { xs: "13px", sm: "13.5px" },
+    color: "#1E293B",
+    lineHeight: 1.5,
+  },
+  "& .MuiSelect-select": {
+    fontFamily: `${FONTS.OUTFIT} !important`,
+    fontSize: { xs: "13px", sm: "13.5px" },
+    color: "#1E293B",
+    display: "flex",
+    alignItems: "center",
+  },
+  "& input:-webkit-autofill, & input:-webkit-autofill:hover, & input:-webkit-autofill:focus, & input:-webkit-autofill:active": {
+    WebkitBoxShadow: "0 0 0 1000px #FFFFFF inset !important",
+    WebkitTextFillColor: "#1e293b !important",
+    caretColor: "#1e293b",
+    transition: "background-color 50000s ease-in-out 0s",
+  },
+  "& .MuiInputLabel-root": {
+    fontFamily: `${FONTS.OUTFIT} !important`,
+    fontSize: { xs: "13px", sm: "13.5px" },
+    color: "#64748B",
+    "&.Mui-focused": { color: COLORS.PRIMARY },
+    "&.Mui-error": { color: "#EF4444" },
+    "&.MuiInputLabel-shrink": {
+      fontSize: { xs: "11px", sm: "12px" },
+    },
+  },
+  "& .MuiFormHelperText-root": {
+    fontFamily: FONTS.OUTFIT,
+    fontSize: "11px",
+    mx: 0.5,
+    mt: 0.3,
+  },
+};
 
 export default function ServiceBasicFields({
   values,
@@ -83,6 +140,7 @@ export default function ServiceBasicFields({
       <Grid size={{ xs: 12 }}>
         <TextField
           fullWidth
+          size="small"
           name="name"
           label="Service Name *"
           placeholder="e.g., Satyanarayan Katha"
@@ -106,9 +164,7 @@ export default function ServiceBasicFields({
           helperText={
             (touched.name || Boolean(values.name)) ? errors.name : undefined
           }
-          sx={{
-            "& .MuiOutlinedInput-root": { borderRadius: "12px" },
-          }}
+          sx={adminFieldSx}
         />
       </Grid>
 
@@ -116,11 +172,13 @@ export default function ServiceBasicFields({
       <Grid size={{ xs: 12, md: 4 }}>
         <FormControl
           fullWidth
+          size="small"
           variant="outlined"
           error={
             Boolean(errors.categoryId) &&
             (touched.categoryId || Boolean(values.categoryId))
           }
+          sx={adminFieldSx}
         >
           <InputLabel id="service-category-label" shrink>
             Select Category *
@@ -139,7 +197,7 @@ export default function ServiceBasicFields({
                     sx={{
                       color: "#94a3b8",
                       fontFamily: FONTS.OUTFIT,
-                      fontSize: "0.95rem",
+                      fontSize: { xs: "13px", sm: "13.5px" },
                     }}
                   >
                     Select Service Category
@@ -181,13 +239,13 @@ export default function ServiceBasicFields({
                 },
               },
             }}
-            sx={{
-              borderRadius: "12px",
-              fontFamily: FONTS.OUTFIT,
-            }}
           >
             {categories.map((cat: any) => (
-              <MenuItem key={cat.id || cat._id} value={cat.id || cat._id}>
+              <MenuItem
+                key={cat.id || cat._id}
+                value={cat.id || cat._id}
+                sx={{ fontFamily: FONTS.OUTFIT, fontSize: { xs: "13px", sm: "13.5px" } }}
+              >
                 {cat.name || cat.title}
               </MenuItem>
             ))}
@@ -202,8 +260,10 @@ export default function ServiceBasicFields({
       <Grid size={{ xs: 12, md: 4 }}>
         <FormControl
           fullWidth
+          size="small"
           variant="outlined"
           error={touched.templeId && Boolean(errors.templeId)}
+          sx={adminFieldSx}
         >
           <InputLabel id="service-temple-label" shrink>
             Select Temple
@@ -222,7 +282,7 @@ export default function ServiceBasicFields({
                     sx={{
                       color: "#94a3b8",
                       fontFamily: FONTS.OUTFIT,
-                      fontSize: "0.95rem",
+                      fontSize: { xs: "13px", sm: "13.5px" },
                     }}
                   >
                     Select Temple
@@ -263,13 +323,13 @@ export default function ServiceBasicFields({
                 },
               },
             }}
-            sx={{
-              borderRadius: "12px",
-              fontFamily: FONTS.OUTFIT,
-            }}
           >
             {temples.map((temple: any) => (
-              <MenuItem key={temple.id || temple._id} value={temple.id || temple._id}>
+              <MenuItem
+                key={temple.id || temple._id}
+                value={temple.id || temple._id}
+                sx={{ fontFamily: FONTS.OUTFIT, fontSize: { xs: "13px", sm: "13.5px" } }}
+              >
                 {temple.name}
               </MenuItem>
             ))}
@@ -284,6 +344,7 @@ export default function ServiceBasicFields({
       <Grid size={{ xs: 12, md: 4 }}>
         <TextField
           fullWidth
+          size="small"
           name="sortOrder"
           label="Sort Order"
           placeholder="e.g. 1, 2, 3..."
@@ -314,17 +375,16 @@ export default function ServiceBasicFields({
               step: 1,
             },
           }}
-          sx={{
-            "& .MuiOutlinedInput-root": { borderRadius: "12px" },
-          }}
+          sx={adminFieldSx}
         />
       </Grid>
 
       <Grid size={{ xs: 12 }}>
         <TextField
           fullWidth
+          size="small"
           multiline
-          rows={4}
+          rows={3.5}
           name="description"
           label="Description *"
           placeholder="Describe the ritual..."
@@ -350,15 +410,14 @@ export default function ServiceBasicFields({
               ? errors.description
               : undefined
           }
-          sx={{
-            "& .MuiOutlinedInput-root": { borderRadius: "12px" },
-          }}
+          sx={adminFieldSx}
         />
       </Grid>
 
       <Grid size={{ xs: 12 }}>
         <TextField
           fullWidth
+          size="small"
           name="metaTitle"
           label="Meta Title (SEO)"
           placeholder="e.g., Book Online Annaprashan Pooja | Expert Vedic Acharya"
@@ -368,17 +427,16 @@ export default function ServiceBasicFields({
           onBlur={handleBlur}
           error={Boolean(touched.metaTitle && errors.metaTitle)}
           helperText={touched.metaTitle ? errors.metaTitle : undefined}
-          sx={{
-            "& .MuiOutlinedInput-root": { borderRadius: "12px" },
-          }}
+          sx={adminFieldSx}
         />
       </Grid>
 
       <Grid size={{ xs: 12 }}>
         <TextField
           fullWidth
+          size="small"
           multiline
-          rows={3}
+          rows={2.5}
           name="metaDescription"
           label="Meta Description (SEO)"
           placeholder="Enter meta description for search engines..."
@@ -388,9 +446,7 @@ export default function ServiceBasicFields({
           onBlur={handleBlur}
           error={Boolean(touched.metaDescription && errors.metaDescription)}
           helperText={touched.metaDescription ? errors.metaDescription : undefined}
-          sx={{
-            "& .MuiOutlinedInput-root": { borderRadius: "12px" },
-          }}
+          sx={adminFieldSx}
         />
       </Grid>
     </>

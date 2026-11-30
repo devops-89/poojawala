@@ -143,30 +143,6 @@ export default function AdminBookingDetailsContent() {
           },
           { label: "Booking Details" },
         ]}
-        actionButton={
-          <Button
-            variant="outlined"
-            startIcon={<ArrowBackIcon sx={{ fontSize: 16 }} />}
-            onClick={() =>
-              router.push(isAstrology ? "/admin/astrology-bookings" : "/admin/bookings")
-            }
-            sx={{
-              color: "#64748B",
-              borderColor: "#E2E8F0",
-              borderRadius: "10px",
-              fontSize: "13px",
-              fontFamily: FONTS.OUTFIT,
-              textTransform: "none",
-              fontWeight: 600,
-              px: { xs: 1.5, sm: 2 },
-              py: 0.6,
-              height: { xs: "34px", sm: "38px" },
-              "&:hover": { borderColor: "#CBD5E1", bgcolor: "#F8FAFC" },
-            }}
-          >
-            Back
-          </Button>
-        }
       >
         <Box
           sx={{

@@ -264,12 +264,11 @@ export default function AddPurohitForm() {
                 textTransform: "none",
                 fontWeight: 600,
                 fontFamily: FONTS.OUTFIT,
-                borderRadius: "10px",
-                width: { xs: "38%", sm: "auto" },
-                height: { xs: "44px", sm: "42px" },
-                px: 2.5,
+                borderRadius: "8px",
+                height: { xs: "34px", sm: "36px" },
+                px: { xs: 2, sm: 2.5 },
                 borderColor: "#E2E8F0",
-                fontSize: { xs: "13px", sm: "13.5px" },
+                fontSize: { xs: "12px", sm: "13px" },
                 "&:hover": { borderColor: "#94a3b8", bgcolor: "#f8fafc" },
               }}
             >
@@ -280,26 +279,25 @@ export default function AddPurohitForm() {
               variant="contained"
               type="submit"
               disabled={isSubmitting}
-              startIcon={!isSubmitting ? <CheckCircleIcon /> : undefined}
+              startIcon={!isSubmitting ? <CheckCircleIcon sx={{ fontSize: { xs: 16, sm: 18 } }} /> : undefined}
               sx={{
                 background: COLORS.PRIMARY,
                 color: "white",
                 textTransform: "none",
-                borderRadius: "10px",
-                fontWeight: 700,
-                fontSize: { xs: "13px", sm: "14px" },
+                borderRadius: "8px",
+                fontWeight: 600,
+                fontSize: { xs: "12px", sm: "13px" },
                 fontFamily: FONTS.OUTFIT,
                 boxShadow: "none",
-                flex: { xs: 1, sm: "none" },
-                height: { xs: "44px", sm: "42px" },
-                px: 3.5,
+                height: { xs: "34px", sm: "36px" },
+                px: { xs: 2.5, sm: 3 },
                 "&:hover": {
                   background: COLORS.PRIMARY_DARK,
                   boxShadow: "none",
                 },
               }}
             >
-              {isSubmitting ? "Onboarding Purohit..." : "Onboard Purohit"}
+              {isSubmitting ? "Onboarding..." : "Onboard Purohit"}
             </Button>
           </Box>
         </Paper>

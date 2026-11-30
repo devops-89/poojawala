@@ -25,6 +25,7 @@ import {
   allowOnlyTitleCharsOnKeyDown,
   sanitizeTitleInput,
 } from "@/utils/helpers";
+import { adminFieldSx } from "./ServiceBasicFields";
 
 export interface PlanFeatureItem {
   title?: string;
@@ -148,10 +149,10 @@ export default function ServicePlansTabConfig({
       {selectedPlanTab === "basic" && (
         <Box
           sx={{
-            p: 3,
+            p: { xs: 2, sm: 3 },
             bgcolor: "#fffbf7",
             border: "1px solid #fed7aa",
-            borderRadius: "16px",
+            borderRadius: { xs: "12px", sm: "16px" },
           }}
         >
           <Typography
@@ -173,6 +174,7 @@ export default function ServicePlansTabConfig({
             <Grid size={{ xs: 12 }}>
               <TextField
                 fullWidth
+                size="small"
                 name="basicPrice"
                 label={
                   isOnlineOnly
@@ -184,7 +186,6 @@ export default function ServicePlansTabConfig({
                 type="number"
                 value={values.basicPrice}
                 onChange={(e: any) => {
-                  
                   handleChange(e as any);
                 }}
                 onKeyDown={(e) => {
@@ -195,12 +196,7 @@ export default function ServicePlansTabConfig({
                 error={touched.basicPrice && Boolean(errors.basicPrice)}
                 helperText={touched.basicPrice && errors.basicPrice}
                 slotProps={{ htmlInput: { min: 1, max: 1000000 } }}
-                sx={{
-                  "& .MuiOutlinedInput-root": {
-                    borderRadius: "12px",
-                    bgcolor: "white",
-                  },
-                }}
+                sx={adminFieldSx}
               />
             </Grid>
 
@@ -489,10 +485,10 @@ export default function ServicePlansTabConfig({
       {!isOnlineOnly && selectedPlanTab === "standard" && (
         <Box
           sx={{
-            p: 3,
+            p: { xs: 2, sm: 3 },
             bgcolor: "#f0fdf4",
             border: "1px solid #bbf7d0",
-            borderRadius: "16px",
+            borderRadius: { xs: "12px", sm: "16px" },
           }}
         >
           <Typography
@@ -512,6 +508,7 @@ export default function ServicePlansTabConfig({
             <Grid size={{ xs: 12 }}>
               <TextField
                 fullWidth
+                size="small"
                 name="standardPrice"
                 label="Standard Plan Price (₹) *"
                 placeholder="e.g. 8100"
@@ -519,7 +516,6 @@ export default function ServicePlansTabConfig({
                 type="number"
                 value={values.standardPrice}
                 onChange={(e: any) => {
-                  
                   handleChange(e as any);
                 }}
                 onKeyDown={(e) => {
@@ -530,12 +526,7 @@ export default function ServicePlansTabConfig({
                 error={touched.standardPrice && Boolean(errors.standardPrice)}
                 helperText={touched.standardPrice && errors.standardPrice}
                 slotProps={{ htmlInput: { min: 1, max: 1000000 } }}
-                sx={{
-                  "& .MuiOutlinedInput-root": {
-                    borderRadius: "12px",
-                    bgcolor: "white",
-                  },
-                }}
+                sx={adminFieldSx}
               />
             </Grid>
 
