@@ -34,7 +34,6 @@ export async function executePartnerOnboarding({
   if (values.countryCode) fd.append("countryCode", values.countryCode || "+91");
   if (values.email) fd.append("email", values.email.trim());
   if (values.password) fd.append("password", values.password);
-  if (values.confirmPassword) fd.append("confirmPassword", values.confirmPassword);
   if (values.dob) fd.append("dob", values.dob);
 
   // Note: Do NOT append "role". Backend handles role automatically based on endpoint (/add-purohit vs /add-astrologer)

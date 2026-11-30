@@ -289,7 +289,6 @@ export default function PortalRegisterContent() {
             fd.append("countryCode", values.countryCode);
             fd.append("email", values.email);
             fd.append("password", values.password);
-            fd.append("confirmPassword", values.confirmPassword);
             fd.append("dob", values.dob);
           }
 

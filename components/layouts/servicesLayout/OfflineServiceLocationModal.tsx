@@ -901,6 +901,7 @@ export default function OfflineServiceLocationModal({
         formData.append("countryCode", signupPayload.countryCode || "+91");
 
         Object.keys(signupPayload).forEach((key) => {
+          if (key === "confirmPassword") return;
           if (key === "latitude" || key === "longitude") {
             const val = signupPayload[key];
             if (val && val !== "0" && String(val).trim() !== "") {
@@ -1238,78 +1239,6 @@ export default function OfflineServiceLocationModal({
     }
   }, [profile]);
 
-  // Reset or initialize when modal opens
-  useEffect(() => {
-    if (open) {
-      setStep("LOCATION");
-      setSelectedPlan(initialPlan === "basic" ? "basic" : "standard");
-      setSubmitting(false);
-      setServiceSearch("");
-      setSelectedCategory("ALL");
-
-      const storedState =
-        (typeof window !== "undefined" &&
-          (sessionStorage.getItem("user_selected_state") ||
-            localStorage.getItem("user_selected_state"))) ||
-        "";
-      const storedCity =
-        (typeof window !== "undefined" &&
-          (sessionStorage.getItem("user_selected_city") ||
-            localStorage.getItem("user_selected_city"))) ||
-        "";
-
-      setSelectedState(storedState);
-      setSelectedCity(storedCity);
-      setSavedSignupValues(null);
-      setOtp(["", "", "", "", "", ""]);
-      setSignInIdentifier("");
-      setSignInPassword("");
-
-      // Auto-match current service from props
-      if (service) {
-        const found = STATIC_OFFLINE_SERVICES.find(
-          (s) =>
-            s.id === service.slug ||
-            s.id === service.id ||
-            s.name.toLowerCase().includes((service.name || "").toLowerCase()),
-        );
-        if (found) {
-          setSelectedService(found);
-        } else {
-          // Construct service object from current service props
-          setSelectedService({
-            id: service.slug || service.id || "custom-service",
-            name: service.name || service.title || "Selected Pooja Service",
-            hindiName: service.hindiName || "वैदिक पूजा",
-            category: "Offline Services",
-            basicPrice: Number(
-              service?.plans?.basic?.price || service?.minPrice || 5100,
-            ),
-            standardPrice: Number(
-              service?.plans?.standard?.price || service?.maxPrice || 11000,
-            ),
-            description:
-              service.description ||
-              "Authentic Vedic pooja ceremony performed by verified Purohits.",
-            isAvailable: true,
-            image:
-              service.bannerDownloadurl ||
-              service.bannerUrl ||
-              service.iconDownloadurl ||
-              service.iconUrl ||
-              (String(service?.slug || service?.name || "").toLowerCase().includes("engagement") ||
-               String(service?.slug || service?.name || "").toLowerCase().includes("sagai")
-                ? "/images/home/poojaPackages/engagement-sagai.jpg"
-                : "/images/home/poojaPackages/bhoomi.webp"),
-            duration: service.durationMinutes
-              ? `${service.durationMinutes} mins`
-              : "2 - 3 Hours",
-          });
-        }
-      }
-    }
-  }, [open, service, initialPlan]);
-
   // Indian States & Cities
   const indianStates = useMemo(() => State.getStatesOfCountry("IN") || [], []);
   const selectedStateObj = useMemo(() => {
@@ -1366,7 +1295,7 @@ export default function OfflineServiceLocationModal({
           service.iconDownloadurl ||
           service.iconUrl ||
           (String(service?.slug || service?.name || "").toLowerCase().includes("engagement") ||
-           String(service?.slug || service?.name || "").toLowerCase().includes("sagai")
+            String(service?.slug || service?.name || "").toLowerCase().includes("sagai")
             ? "/images/home/poojaPackages/engagement-sagai.jpg"
             : "/images/home/poojaPackages/bhoomi.webp"),
         duration: "2 - 3 Hours",
@@ -1394,21 +1323,24 @@ export default function OfflineServiceLocationModal({
   }, [serviceSearch, selectedCategory, service]);
 
   // Continue from Step 1 (Location): Check service availability via API or proceed
-  const handleProceedToServices = async () => {
-    if (!selectedState.trim()) {
+  const handleProceedToServices = async (overrideCity?: string, overrideState?: string) => {
+    const stateVal = (overrideState || selectedState || "").trim();
+    const cityVal = (overrideCity || effectiveCity || "").trim();
+
+    if (!stateVal) {
       showSnackbar("Please select your state", "warning");
       return;
     }
-    if (!effectiveCity.trim()) {
+    if (!cityVal) {
       showSnackbar("Please select or enter your city", "warning");
       return;
     }
 
     if (typeof window !== "undefined") {
-      sessionStorage.setItem("user_selected_state", selectedState.trim());
-      sessionStorage.setItem("user_selected_city", effectiveCity.trim());
-      localStorage.setItem("user_selected_state", selectedState.trim());
-      localStorage.setItem("user_selected_city", effectiveCity.trim());
+      sessionStorage.setItem("user_selected_state", stateVal);
+      sessionStorage.setItem("user_selected_city", cityVal);
+      localStorage.setItem("user_selected_state", stateVal);
+      localStorage.setItem("user_selected_city", cityVal);
     }
 
     // Determine target service ID
@@ -1423,8 +1355,8 @@ export default function OfflineServiceLocationModal({
       try {
         setCheckingAvailability(true);
         const res = await checkServiceAvailabilityAPI(targetServiceId, {
-          city: effectiveCity.trim(),
-          state: selectedState.trim(),
+          city: cityVal,
+          state: stateVal,
         });
 
         // Backend response format:
@@ -1441,7 +1373,7 @@ export default function OfflineServiceLocationModal({
           if (resServiceId) {
             setConfirmedServiceId(resServiceId);
           }
-          showSnackbar(res?.message || `Service is available in ${effectiveCity}!`, "success");
+          showSnackbar(res?.message || `Service is available in ${cityVal}!`, "success");
           setSelectedService((prev: any) => ({
             ...(prev || service || {}),
             name: prev?.name || service?.name || service?.title || "Selected Pooja Service",
@@ -1449,11 +1381,11 @@ export default function OfflineServiceLocationModal({
             basicPrice: Number(prev?.basicPrice || service?.plans?.basic?.price || service?.minPrice || 3500),
             standardPrice: Number(prev?.standardPrice || service?.plans?.standard?.price || service?.maxPrice || 6500),
             isAvailable: true,
-            city: effectiveCity.trim(),
-            state: selectedState.trim(),
+            city: cityVal,
+            state: stateVal,
           }));
           if (!addressDetails) {
-            setAddressDetails(`${effectiveCity}, ${selectedState}`);
+            setAddressDetails(`${cityVal}, ${stateVal}`);
           }
           // Direct to Registration Step 1 for guest users; direct to checkout if already logged in
           const currentUser = useUserStore.getState().profile;
@@ -1462,14 +1394,14 @@ export default function OfflineServiceLocationModal({
           } else {
             setRegData((prev) => ({
               ...prev,
-              city: effectiveCity.trim(),
-              state: selectedState.trim(),
+              city: cityVal,
+              state: stateVal,
             }));
             setStep("REGISTER_PERSONAL");
           }
         } else {
           showSnackbar(
-            res?.message || `Service is currently unavailable in ${effectiveCity}. Please leave your details to request it.`,
+            res?.message || `Service is currently unavailable in ${cityVal}. Please leave your details to request it.`,
             "info"
           );
           setSelectedService((prev: any) => ({
@@ -1477,8 +1409,8 @@ export default function OfflineServiceLocationModal({
             name: prev?.name || service?.name || service?.title || "Selected Pooja Service",
             hindiName: prev?.hindiName || service?.hindiName || "वैदिक पूजा",
             isAvailable: false,
-            city: effectiveCity.trim(),
-            state: selectedState.trim(),
+            city: cityVal,
+            state: stateVal,
           }));
           // Direct to lead enquiry form
           setStep("UNAVAILABLE_FORM");
@@ -1492,7 +1424,7 @@ export default function OfflineServiceLocationModal({
             errData.success === false)
         ) {
           showSnackbar(
-            errData.message || `Service is not available in ${effectiveCity}. Please leave your details to request it.`,
+            errData.message || `Service is not available in ${cityVal}. Please leave your details to request it.`,
             "info"
           );
           setSelectedService((prev: any) => ({
@@ -1500,8 +1432,8 @@ export default function OfflineServiceLocationModal({
             name: prev?.name || service?.name || service?.title || "Selected Pooja Service",
             hindiName: prev?.hindiName || service?.hindiName || "वैदिक पूजा",
             isAvailable: false,
-            city: effectiveCity.trim(),
-            state: selectedState.trim(),
+            city: cityVal,
+            state: stateVal,
           }));
           setStep("UNAVAILABLE_FORM");
         } else {
@@ -1518,8 +1450,8 @@ export default function OfflineServiceLocationModal({
             basicPrice: Number(prev?.basicPrice || service?.plans?.basic?.price || service?.minPrice || 3500),
             standardPrice: Number(prev?.standardPrice || service?.plans?.standard?.price || service?.maxPrice || 6500),
             isAvailable: true,
-            city: effectiveCity.trim(),
-            state: selectedState.trim(),
+            city: cityVal,
+            state: stateVal,
           }));
           const currentUser = useUserStore.getState().profile;
           if (currentUser) {
@@ -1527,8 +1459,8 @@ export default function OfflineServiceLocationModal({
           } else {
             setRegData((prev) => ({
               ...prev,
-              city: effectiveCity.trim(),
-              state: selectedState.trim(),
+              city: cityVal,
+              state: stateVal,
             }));
             setStep("REGISTER_PERSONAL");
           }
@@ -1541,6 +1473,88 @@ export default function OfflineServiceLocationModal({
       setStep("SERVICES");
     }
   };
+
+  // Reset or initialize when modal opens:
+  // If location was previously selected (e.g. from Home page or Services filter),
+  // skip the Location popup completely and proceed directly with booking!
+  useEffect(() => {
+    if (open) {
+      setSelectedPlan(initialPlan === "basic" ? "basic" : "standard");
+      setSubmitting(false);
+      setServiceSearch("");
+      setSelectedCategory("ALL");
+      setSavedSignupValues(null);
+      setOtp(["", "", "", "", "", ""]);
+      setSignInIdentifier("");
+      setSignInPassword("");
+
+      const storedState =
+        (typeof window !== "undefined" &&
+          (sessionStorage.getItem("user_selected_state") ||
+            localStorage.getItem("user_selected_state"))) ||
+        profile?.state ||
+        "";
+      const storedCity =
+        (typeof window !== "undefined" &&
+          (sessionStorage.getItem("user_selected_city") ||
+            localStorage.getItem("user_selected_city"))) ||
+        profile?.city ||
+        "";
+
+      if (storedState) setSelectedState(storedState);
+      if (storedCity) setSelectedCity(storedCity);
+
+      // Auto-match current service from props
+      if (service) {
+        const found = STATIC_OFFLINE_SERVICES.find(
+          (s) =>
+            s.id === service.slug ||
+            s.id === service.id ||
+            s.name.toLowerCase().includes((service.name || "").toLowerCase()),
+        );
+        if (found) {
+          setSelectedService(found);
+        } else {
+          // Construct service object from current service props
+          setSelectedService({
+            id: service.slug || service.id || "custom-service",
+            name: service.name || service.title || "Selected Pooja Service",
+            hindiName: service.hindiName || "वैदिक पूजा",
+            category: "Offline Services",
+            basicPrice: Number(
+              service?.plans?.basic?.price || service?.minPrice || 5100,
+            ),
+            standardPrice: Number(
+              service?.plans?.standard?.price || service?.maxPrice || 11000,
+            ),
+            description:
+              service.description ||
+              "Authentic Vedic pooja ceremony performed by verified Purohits.",
+            isAvailable: true,
+            image:
+              service.bannerDownloadurl ||
+              service.bannerUrl ||
+              service.iconDownloadurl ||
+              service.iconUrl ||
+              (String(service?.slug || service?.name || "").toLowerCase().includes("engagement") ||
+                String(service?.slug || service?.name || "").toLowerCase().includes("sagai")
+                ? "/images/home/poojaPackages/engagement-sagai.jpg"
+                : "/images/home/poojaPackages/bhoomi.webp"),
+            duration: service.durationMinutes
+              ? `${service.durationMinutes} mins`
+              : "2 - 3 Hours",
+          });
+        }
+      }
+
+      // If State and City are already selected in storage, bypass the LOCATION popup!
+      if (storedCity && storedState && service) {
+        handleProceedToServices(storedCity, storedState);
+      } else {
+        setStep("LOCATION");
+      }
+    }
+  }, [open, service, initialPlan]);
 
   // Handle Service Selection
   const handleSelectServiceCard = (item: IOfflinePoojaService) => {
@@ -1617,7 +1631,7 @@ export default function OfflineServiceLocationModal({
             date: new Date().toISOString(),
           });
           localStorage.setItem("offline_pooja_enquiries", JSON.stringify(prev));
-        } catch (e) {}
+        } catch (e) { }
       }
 
       setIsSuccessForUnavailable(true);
@@ -1845,17 +1859,22 @@ export default function OfflineServiceLocationModal({
             pr: 1,
           }}
         >
-          {step !== "LOCATION" && step !== "SUCCESS" && (
+          {!checkingAvailability && step !== "LOCATION" && step !== "SUCCESS" && (
             <IconButton
               size="small"
               onClick={() => {
-                if (step === "SERVICES") setStep("LOCATION");
-                else if (step === "REGISTER_PERSONAL") setStep(service ? "LOCATION" : "SERVICES");
-                else if (step === "REGISTER_ADDRESS") setStep("REGISTER_PERSONAL");
-                else if (step === "REGISTER_OTP") setStep("REGISTER_ADDRESS");
-                else if (step === "SIGN_IN") setStep("REGISTER_PERSONAL");
-                else if (step === "AVAILABLE_CHECKOUT" || step === "UNAVAILABLE_FORM") {
-                  setStep(service ? "LOCATION" : "SERVICES");
+                if (step === "SERVICES") {
+                  onClose();
+                } else if (step === "REGISTER_PERSONAL") {
+                  onClose();
+                } else if (step === "REGISTER_ADDRESS") {
+                  setStep("REGISTER_PERSONAL");
+                } else if (step === "REGISTER_OTP") {
+                  setStep("REGISTER_ADDRESS");
+                } else if (step === "SIGN_IN") {
+                  setStep("REGISTER_PERSONAL");
+                } else if (step === "AVAILABLE_CHECKOUT" || step === "UNAVAILABLE_FORM") {
+                  onClose();
                 }
               }}
               sx={{
@@ -1911,15 +1930,16 @@ export default function OfflineServiceLocationModal({
                 lineHeight: 1.25,
               }}
             >
-              {step === "LOCATION" && "Select Pooja Location"}
-              {step === "SERVICES" && `Available Poojas in ${effectiveCity}`}
-              {step === "REGISTER_PERSONAL" && "Create an Account"}
-              {step === "REGISTER_ADDRESS" && "Delivery Address Details"}
-              {step === "REGISTER_OTP" && "Verify OTP"}
-              {step === "SIGN_IN" && "Sign In to 1Pooja"}
-              {step === "AVAILABLE_CHECKOUT" && "Pooja Booking Checkout"}
-              {step === "UNAVAILABLE_FORM" && "Send a Message"}
-              {step === "SUCCESS" && (isSuccessForUnavailable ? "Message Sent!" : "Booking Received")}
+              {checkingAvailability && "Checking Pandit Availability"}
+              {!checkingAvailability && step === "LOCATION" && "Select Pooja Location"}
+              {!checkingAvailability && step === "SERVICES" && `Available Poojas in ${effectiveCity}`}
+              {!checkingAvailability && step === "REGISTER_PERSONAL" && "Create an Account"}
+              {!checkingAvailability && step === "REGISTER_ADDRESS" && "Delivery Address Details"}
+              {!checkingAvailability && step === "REGISTER_OTP" && "Verify OTP"}
+              {!checkingAvailability && step === "SIGN_IN" && "Sign In to 1Pooja"}
+              {!checkingAvailability && step === "AVAILABLE_CHECKOUT" && "Pooja Booking Checkout"}
+              {!checkingAvailability && step === "UNAVAILABLE_FORM" && "Send a Message"}
+              {!checkingAvailability && step === "SUCCESS" && (isSuccessForUnavailable ? "Message Sent!" : "Booking Received")}
             </Typography>
             <Typography
               sx={{
@@ -1930,15 +1950,16 @@ export default function OfflineServiceLocationModal({
                 fontWeight: 500,
               }}
             >
-              {step === "LOCATION" && "Certified Vedic Pandits & complete samagri at your venue"}
-              {step === "SERVICES" && "Browse authentic pooja packages and check pandit availability"}
-              {step === "REGISTER_PERSONAL" && "Step 1 of 2: Personal & Account Details"}
-              {step === "REGISTER_ADDRESS" && "Step 2 of 2: Enter Delivery & Venue Details"}
-              {step === "REGISTER_OTP" && "Enter the 6-digit verification code sent to your email to complete registration"}
-              {step === "SIGN_IN" && "Sign in with your registered mobile or email to book"}
-              {step === "AVAILABLE_CHECKOUT" && "Fill in your address and preferred muhurat date"}
-              {step === "UNAVAILABLE_FORM" && "Fill out the form below and we will get back to you as soon as possible."}
-              {step === "SUCCESS" && (isSuccessForUnavailable ? "Thank you for reaching out. Our team will get back to you shortly." : "We have received your puja request")}
+              {checkingAvailability && `Verifying Pandit availability in ${effectiveCity || selectedCity || "your location"}, ${selectedState}`}
+              {!checkingAvailability && step === "LOCATION" && "Certified Vedic Pandits & complete samagri at your venue"}
+              {!checkingAvailability && step === "SERVICES" && "Browse authentic pooja packages and check pandit availability"}
+              {!checkingAvailability && step === "REGISTER_PERSONAL" && "Step 1 of 2: Personal & Account Details"}
+              {!checkingAvailability && step === "REGISTER_ADDRESS" && "Step 2 of 2: Enter Delivery & Venue Details"}
+              {!checkingAvailability && step === "REGISTER_OTP" && "Enter the 6-digit verification code sent to your email to complete registration"}
+              {!checkingAvailability && step === "SIGN_IN" && "Sign in with your registered mobile or email to book"}
+              {!checkingAvailability && step === "AVAILABLE_CHECKOUT" && "Fill in your address and preferred muhurat date"}
+              {!checkingAvailability && step === "UNAVAILABLE_FORM" && "Fill out the form below and we will get back to you as soon as possible."}
+              {!checkingAvailability && step === "SUCCESS" && (isSuccessForUnavailable ? "Thank you for reaching out. Our team will get back to you shortly." : "We have received your puja request")}
             </Typography>
           </Box>
         </Box>
@@ -1965,10 +1986,46 @@ export default function OfflineServiceLocationModal({
       <DialogContent
         sx={{ p: { xs: 2, sm: 3.5 }, bgcolor: "#FFFFFF", overflowY: "auto" }}
       >
+        {checkingAvailability && (
+          <Box
+            sx={{
+              py: 7,
+              px: 2,
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              justifyContent: "center",
+              textAlign: "center",
+              gap: 2,
+            }}
+          >
+            <CircularProgress sx={{ color: COLORS.PRIMARY }} size={42} />
+            <Typography
+              sx={{
+                fontFamily: FONTS.PRIMARY,
+                fontWeight: 700,
+                fontSize: "16px",
+                color: "#1F1A17",
+              }}
+            >
+              Checking Pandit Availability...
+            </Typography>
+            <Typography
+              sx={{
+                fontFamily: FONTS.OUTFIT,
+                fontSize: "13.5px",
+                color: "#64748B",
+              }}
+            >
+              Verifying verified Purohits in {effectiveCity || selectedCity}, {selectedState}
+            </Typography>
+          </Box>
+        )}
+
         {/* ============================================================ */}
         {/* STEP 1: LOCATION SELECTION (STATE & CITY)                    */}
         {/* ============================================================ */}
-        {step === "LOCATION" && (
+        {!checkingAvailability && step === "LOCATION" && (
           <Box sx={{ pt: 1 }}>
             {/* State & City Searchable Dropdowns with Typeable Placeholders */}
             <Grid container spacing={2.5}>
@@ -2013,10 +2070,12 @@ export default function OfflineServiceLocationModal({
                             borderColor: COLORS.PRIMARY,
                             borderWidth: "2px",
                           },
+
                         },
                       }}
                     />
                   )}
+
                 />
               </Grid>
 
@@ -2097,7 +2156,7 @@ export default function OfflineServiceLocationModal({
             >
               <Button
                 variant="contained"
-                onClick={handleProceedToServices}
+                onClick={() => handleProceedToServices()}
                 disabled={!effectiveCity.trim() || !selectedState.trim() || checkingAvailability}
                 sx={{
                   background:

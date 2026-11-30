@@ -207,6 +207,7 @@ export default function VerifyOtpContent() {
         showLoader("Creating your account...");
         const formData = new FormData();
         Object.keys(signupData).forEach((key) => {
+          if (key === "confirmPassword") return;
           if (key === "latitude" || key === "longitude") {
             const val = signupData[key];
             if (val && val !== "0" && String(val).trim() !== "") {
