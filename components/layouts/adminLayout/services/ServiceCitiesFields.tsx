@@ -20,6 +20,7 @@ import {
 import { City, State } from "@/utils/indianLocations";
 import { useFormikContext } from "formik";
 import React, { useMemo, useState } from "react";
+import { adminFieldSx } from "./ServiceBasicFields";
 
 interface ServiceCitiesFieldsProps {
   cities: Array<{ name: string; state: string }>;
@@ -135,29 +136,26 @@ export default function ServiceCitiesFields({
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
-            mb: 2.5,
+            gap: 1.5,
+            flexWrap: "wrap",
+            mb: { xs: 1.75, sm: 2 },
           }}
         >
-          <Box>
-            <Typography
-              sx={{
-                fontFamily: FONTS.OUTFIT,
-                fontWeight: 700,
-                color: "#1e293b",
-                fontSize: "1.05rem",
-              }}
-            >
-              Service Cities
-            </Typography>
-            <Typography sx={{ fontSize: "0.85rem", color: "#64748b" }}>
-              Specify cities and states where this service is available.
-            </Typography>
-          </Box>
+          <Typography
+            sx={{
+              fontFamily: FONTS.OUTFIT,
+              fontWeight: 700,
+              color: "#1e293b",
+              fontSize: { xs: "0.98rem", sm: "1.05rem" },
+            }}
+          >
+            Service Cities
+          </Typography>
           {!isAdding && (
             <Button
               size="small"
               variant="contained"
-              startIcon={<AddIcon />}
+              startIcon={<AddIcon sx={{ fontSize: { xs: 16, sm: 18 } }} />}
               onClick={handleStartAdd}
               sx={{
                 bgcolor: COLORS.PRIMARY,
@@ -166,6 +164,11 @@ export default function ServiceCitiesFields({
                 borderRadius: "10px",
                 fontWeight: 600,
                 fontFamily: FONTS.OUTFIT,
+                fontSize: { xs: "12px", sm: "13px" },
+                px: { xs: 1.5, sm: 2 },
+                height: { xs: "32px", sm: "36px" },
+                whiteSpace: "nowrap",
+                flexShrink: 0,
                 boxShadow: "none",
                 "&:hover": {
                   bgcolor: COLORS.PRIMARY_DARK,
@@ -182,9 +185,9 @@ export default function ServiceCitiesFields({
         {isAdding && (
           <Box
             sx={{
-              p: 2.5,
-              mb: 3,
-              borderRadius: "14px",
+              p: { xs: 1.75, sm: 2.5 },
+              mb: { xs: 2, sm: 3 },
+              borderRadius: { xs: "12px", sm: "14px" },
               border: "1.5px solid #fed7aa",
               bgcolor: "#fffbf5",
               boxShadow: "0 2px 8px rgba(234, 88, 12, 0.05)",
@@ -236,12 +239,7 @@ export default function ServiceCitiesFields({
                       size="small"
                       label="State"
                       placeholder="Select or type state (e.g. Uttar Pradesh)"
-                      sx={{
-                        "& .MuiOutlinedInput-root": {
-                          borderRadius: "10px",
-                          bgcolor: "white",
-                        },
-                      }}
+                      sx={adminFieldSx}
                     />
                   )}
                 />
@@ -281,12 +279,7 @@ export default function ServiceCitiesFields({
                       }}
                       error={Boolean(inputError)}
                       helperText={inputError || undefined}
-                      sx={{
-                        "& .MuiOutlinedInput-root": {
-                          borderRadius: "10px",
-                          bgcolor: "white",
-                        },
-                      }}
+                      sx={adminFieldSx}
                     />
                   )}
                 />
@@ -320,6 +313,7 @@ export default function ServiceCitiesFields({
                       bgcolor: COLORS.PRIMARY,
                       fontWeight: 700,
                       fontFamily: FONTS.OUTFIT,
+                      whiteSpace: "nowrap",
                       boxShadow: "none",
                       "&:hover": {
                         bgcolor: COLORS.PRIMARY_DARK,
@@ -339,19 +333,19 @@ export default function ServiceCitiesFields({
         {cities.length === 0 && !isAdding ? (
           <Box
             sx={{
-              p: 3,
+              p: { xs: 2, sm: 3 },
               textAlign: "center",
               bgcolor: "white",
               borderRadius: "12px",
               border: "1px dashed #cbd5e1",
             }}
           >
-            <Typography sx={{ color: "#94a3b8", fontSize: "0.9rem", fontFamily: FONTS.OUTFIT }}>
+            <Typography sx={{ color: "#94a3b8", fontSize: { xs: "0.82rem", sm: "0.9rem" }, fontFamily: FONTS.OUTFIT }}>
               No cities added yet. Click &quot;Add City&quot; above to specify service locations.
             </Typography>
           </Box>
         ) : (
-          <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1.5 }}>
+          <Box sx={{ display: "flex", flexWrap: "wrap", gap: { xs: 1, sm: 1.5 } }}>
             {cities.map((city, index) => {
               const displayLabel = city.state
                 ? `${city.name}, ${city.state}`
@@ -365,12 +359,12 @@ export default function ServiceCitiesFields({
                   sx={{
                     borderRadius: "10px",
                     bgcolor: "white",
-                    border: "1px solid #e2e8f0",
-                    py: 2.2,
+                    border: "1px solid #EFE6D5",
+                    height: { xs: 34, sm: 38 },
                     px: 0.5,
                     fontFamily: FONTS.OUTFIT,
                     fontWeight: 600,
-                    fontSize: "0.88rem",
+                    fontSize: { xs: "0.82rem", sm: "0.88rem" },
                     color: "#1e293b",
                     boxShadow: "0 1px 3px rgba(0,0,0,0.04)",
                     "& .MuiChip-deleteIcon": {
@@ -378,7 +372,7 @@ export default function ServiceCitiesFields({
                       "&:hover": { color: "#ef4444" },
                     },
                     "&:hover": {
-                      borderColor: "#cbd5e1",
+                      borderColor: "#FFD4BC",
                       bgcolor: "#fffbf5",
                     },
                   }}

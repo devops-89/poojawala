@@ -21,22 +21,24 @@ export default function ServiceDescriptionCard({
     <Paper
       elevation={0}
       sx={{
-        p: 4,
-        borderRadius: "24px",
-        border: "1px solid #e2e8f0",
+        p: { xs: 2, sm: 3, md: 3.5 },
+        borderRadius: { xs: "16px", sm: "20px" },
+        border: "1px solid #EFEAE3",
+        boxShadow: "0 2px 10px rgba(44, 24, 16, 0.03)",
         bgcolor: "white",
       }}
     >
       {/* Description Section */}
       {description && (
-        <Box sx={{ mb: benefitsList.length > 0 ? 4 : 0 }}>
+        <Box sx={{ mb: benefitsList.length > 0 ? { xs: 2.5, sm: 3.5 } : 0 }}>
           <Typography
             variant="h5"
             sx={{
               fontFamily: FONTS.OUTFIT,
               fontWeight: 800,
               color: "#1e293b",
-              mb: 2,
+              fontSize: { xs: "1.05rem", sm: "1.2rem" },
+              mb: { xs: 1.25, sm: 1.75 },
               display: "flex",
               alignItems: "center",
               gap: 1,
@@ -45,8 +47,8 @@ export default function ServiceDescriptionCard({
             <Box
               component="span"
               sx={{
-                width: 8,
-                height: 24,
+                width: 6,
+                height: { xs: 18, sm: 22 },
                 bgcolor: COLORS.PRIMARY,
                 borderRadius: 4,
                 display: "inline-block",
@@ -58,8 +60,8 @@ export default function ServiceDescriptionCard({
             sx={{
               fontFamily: FONTS.OUTFIT,
               color: "#475569",
-              fontSize: "1.05rem",
-              lineHeight: 1.7,
+              fontSize: { xs: "0.9rem", sm: "0.98rem" },
+              lineHeight: 1.65,
             }}
           >
             {description}
@@ -67,7 +69,9 @@ export default function ServiceDescriptionCard({
         </Box>
       )}
 
-      {description && benefitsList.length > 0 && <Divider sx={{ my: 3.5 }} />}
+      {description && benefitsList.length > 0 && (
+        <Divider sx={{ my: { xs: 2.25, sm: 3 }, borderColor: "#F1F5F9" }} />
+      )}
 
       {/* Benefits Points Section */}
       {benefitsList.length > 0 && (
@@ -78,7 +82,8 @@ export default function ServiceDescriptionCard({
               fontFamily: FONTS.OUTFIT,
               fontWeight: 800,
               color: "#1e293b",
-              mb: 2.5,
+              fontSize: { xs: "1.05rem", sm: "1.2rem" },
+              mb: { xs: 1.5, sm: 2 },
               display: "flex",
               alignItems: "center",
               gap: 1,
@@ -87,8 +92,8 @@ export default function ServiceDescriptionCard({
             <Box
               component="span"
               sx={{
-                width: 8,
-                height: 24,
+                width: 6,
+                height: { xs: 18, sm: 22 },
                 bgcolor: COLORS.PRIMARY,
                 borderRadius: 4,
                 display: "inline-block",
@@ -96,29 +101,29 @@ export default function ServiceDescriptionCard({
             />
             Benefits
           </Typography>
-          <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
+          <Box sx={{ display: "flex", flexDirection: "column", gap: { xs: 1.25, sm: 1.75 } }}>
             {benefitsList.map((benefit: any, index: number) => (
               <Box
                 key={`benefit-point-${index}`}
-                sx={{ display: "flex", alignItems: "flex-start", gap: 1.5 }}
+                sx={{ display: "flex", alignItems: "flex-start", gap: { xs: 1.1, sm: 1.5 } }}
               >
                 <Box
                   sx={{
                     color: COLORS.PRIMARY,
-                    mt: 0.5,
+                    mt: "2px",
                     display: "flex",
                     alignItems: "center",
                     flexShrink: 0,
                   }}
                 >
-                  <CheckCircleOutlinedIcon fontSize="small" />
+                  <CheckCircleOutlinedIcon sx={{ fontSize: { xs: 18, sm: 20 } }} />
                 </Box>
                 <Typography
                   sx={{
                     fontFamily: FONTS.OUTFIT,
                     color: "#334155",
-                    fontSize: "1rem",
-                    lineHeight: 1.6,
+                    fontSize: { xs: "0.88rem", sm: "0.95rem" },
+                    lineHeight: 1.55,
                   }}
                 >
                   {benefit.title && (

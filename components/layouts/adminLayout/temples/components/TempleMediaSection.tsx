@@ -96,57 +96,46 @@ export default function TempleMediaSection({
     <Paper
       elevation={0}
       sx={{
-        p: { xs: 2.5, sm: 3.5 },
-        borderRadius: "18px",
+        p: { xs: 2, sm: 3, md: 3.5 },
+        borderRadius: { xs: "14px", sm: "18px" },
         border: "1px solid #E2E8F0",
         bgcolor: "#FFFFFF",
         boxShadow: "0 1px 3px rgba(0,0,0,0.03)",
         display: "flex",
         flexDirection: "column",
-        gap: 2.5,
+        gap: { xs: 2, sm: 2.5 },
       }}
     >
       {/* Section Header */}
-      <Box sx={{ display: "flex", alignItems: "flex-start", gap: 1.5 }}>
+      <Box sx={{ display: "flex", alignItems: "center", gap: { xs: 1.25, sm: 1.5 } }}>
         <Box
           sx={{
-            p: 1,
+            p: { xs: 0.85, sm: 1 },
             borderRadius: "10px",
             bgcolor: "#FFF7ED",
             color: "#EA580C",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            mt: 0.3,
+            flexShrink: 0,
           }}
         >
-          <VerifiedUserOutlinedIcon sx={{ fontSize: 24 }} />
+          <VerifiedUserOutlinedIcon sx={{ fontSize: { xs: 20, sm: 24 } }} />
         </Box>
-        <Box>
-          <Typography
-            sx={{
-              fontFamily: FONTS.OUTFIT,
-              fontWeight: 700,
-              fontSize: "1.15rem",
-              color: "#1E293B",
-            }}
-          >
-            3. Trust Verification & Media Uploads
-          </Typography>
-          <Typography
-            sx={{
-              fontFamily: FONTS.OUTFIT,
-              color: "#64748B",
-              fontSize: "0.85rem",
-              mt: 0.25,
-            }}
-          >
-            Legal registration details and temple photos for public profile setup.
-          </Typography>
-        </Box>
+        <Typography
+          sx={{
+            fontFamily: FONTS.OUTFIT,
+            fontWeight: 700,
+            fontSize: { xs: "1rem", sm: "1.15rem" },
+            color: "#1E293B",
+            lineHeight: 1.3,
+          }}
+        >
+          3. Trust Verification & Media Uploads
+        </Typography>
       </Box>
 
-      <Divider sx={{ my: 0.5 }} />
+      <Divider sx={{ my: { xs: 0, sm: 0.5 } }} />
 
       {/* Trust Registration Number */}
       <Box>
@@ -179,13 +168,13 @@ export default function TempleMediaSection({
               display: "flex",
               alignItems: "center",
               justifyContent: "space-between",
-              px: 2.5,
+              px: { xs: 1.5, sm: 2.5 },
               py: 1.5,
-              gap: 2,
+              gap: { xs: 1.5, sm: 2 },
               flexWrap: "wrap",
             }}
           >
-            <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
+            <Box sx={{ display: "flex", alignItems: "center", gap: { xs: 1.5, sm: 2 }, minWidth: 0, flex: { xs: "1 1 200px", sm: "0 1 auto" } }}>
               <Box
                 component="img"
                 src={imagePreview}
@@ -196,15 +185,16 @@ export default function TempleMediaSection({
                   objectFit: "cover",
                   borderRadius: "8px",
                   border: "1px solid #E2E8F0",
+                  flexShrink: 0,
                 }}
               />
-              <Box>
+              <Box sx={{ minWidth: 0 }}>
                 <Typography
                   sx={{
                     fontFamily: FONTS.OUTFIT,
                     fontWeight: 600,
                     color: "#1E293B",
-                    fontSize: "0.95rem",
+                    fontSize: { xs: "13.5px", sm: "0.95rem" },
                   }}
                 >
                   {imageFile ? "New Cover Selected" : "Main Temple Cover"}
@@ -215,7 +205,16 @@ export default function TempleMediaSection({
               </Box>
             </Box>
 
-            <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
+            <Box
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                gap: 1,
+                flexWrap: "wrap",
+                width: { xs: "100%", sm: "auto" },
+                justifyContent: { xs: "flex-end", sm: "flex-start" },
+              }}
+            >
               <Button
                 variant="outlined"
                 size="small"
@@ -348,7 +347,7 @@ export default function TempleMediaSection({
       </Box>
 
       {/* Side-by-Side Uploads: Trust Deed & Deity Photo */}
-      <Grid container spacing={2.5}>
+      <Grid container spacing={{ xs: 2, sm: 2.5 }}>
         {/* 1. Trust Deed Upload */}
         <Grid size={{ xs: 12, sm: 6 }}>
           <Typography sx={labelSx}>
@@ -364,9 +363,10 @@ export default function TempleMediaSection({
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "space-between",
-                px: 2,
+                flexWrap: "wrap",
+                px: { xs: 1.5, sm: 2 },
                 py: 1.5,
-                gap: 1.5,
+                gap: 1.25,
               }}
             >
               <Box
@@ -375,6 +375,7 @@ export default function TempleMediaSection({
                   alignItems: "center",
                   gap: 1.5,
                   minWidth: 0,
+                  flex: "1 1 160px",
                 }}
               >
                 {!isPdf && trustDocPreview ? (
@@ -409,7 +410,7 @@ export default function TempleMediaSection({
                     <PictureAsPdfIcon sx={{ color: "#DC2626", fontSize: 26 }} />
                   </Box>
                 )}
-                <Box sx={{ minWidth: 0 }}>
+                <Box sx={{ minWidth: 0, flex: 1 }}>
                   <Typography
                     noWrap
                     sx={{
@@ -417,7 +418,6 @@ export default function TempleMediaSection({
                       fontWeight: 600,
                       color: "#1E293B",
                       fontSize: "0.85rem",
-                      maxWidth: "180px",
                     }}
                   >
                     {trustDocName || (isPdf ? "Trust Document (PDF)" : "Trust Document")}
@@ -427,7 +427,15 @@ export default function TempleMediaSection({
                   </Typography>
                 </Box>
               </Box>
-              <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+              <Box
+                sx={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 0.75,
+                  width: { xs: "100%", sm: "auto" },
+                  justifyContent: { xs: "flex-end", sm: "flex-start" },
+                }}
+              >
                 <Button
                   variant="outlined"
                   size="small"
@@ -548,12 +556,13 @@ export default function TempleMediaSection({
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "space-between",
-                px: 2,
+                flexWrap: "wrap",
+                px: { xs: 1.5, sm: 2 },
                 py: 1.5,
-                gap: 1.5,
+                gap: 1.25,
               }}
             >
-              <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
+              <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, minWidth: 0, flex: "1 1 160px" }}>
                 <Box
                   component="img"
                   src={deityPhotoPreview || ""}
@@ -564,9 +573,10 @@ export default function TempleMediaSection({
                     objectFit: "cover",
                     borderRadius: "8px",
                     border: "1px solid #E2E8F0",
+                    flexShrink: 0,
                   }}
                 />
-                <Box>
+                <Box sx={{ minWidth: 0 }}>
                   <Typography
                     sx={{
                       fontFamily: FONTS.OUTFIT,
@@ -582,7 +592,15 @@ export default function TempleMediaSection({
                   </Typography>
                 </Box>
               </Box>
-              <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+              <Box
+                sx={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 0.75,
+                  width: { xs: "100%", sm: "auto" },
+                  justifyContent: { xs: "flex-end", sm: "flex-start" },
+                }}
+              >
                 <Button
                   variant="outlined"
                   size="small"
@@ -699,24 +717,34 @@ export default function TempleMediaSection({
         }
         maxWidth="md"
         fullWidth
+        disableScrollLock
         slotProps={{
           paper: {
-            sx: { borderRadius: "16px", overflow: "hidden" },
+            sx: {
+              borderRadius: "16px",
+              overflow: "hidden",
+              border: "1px solid #EFEAE3",
+              width: { xs: "calc(100% - 24px)", sm: "100%" },
+              m: { xs: 1.5, sm: "auto" },
+              outline: "none !important",
+              "&:focus, &:focus-visible": { outline: "none !important" },
+            },
           },
         }}
       >
         <DialogTitle
           sx={{
+            bgcolor: "#FAF4EE",
+            borderBottom: "1px solid #F0ECE4",
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
             fontFamily: FONTS.OUTFIT,
             fontWeight: 700,
-            fontSize: "1.05rem",
+            fontSize: { xs: "15px", sm: "1.05rem" },
             color: "#1e293b",
-            px: 2.5,
-            py: 1.75,
-            borderBottom: "1px solid #E2E8F0",
+            px: { xs: 2, sm: 2.5 },
+            py: { xs: 1.4, sm: 1.75 },
           }}
         >
           {previewModal.title}
@@ -794,7 +822,12 @@ export default function TempleMediaSection({
             ))}
         </DialogContent>
         <DialogActions
-          sx={{ px: 2.5, py: 1.5, borderTop: "1px solid #E2E8F0" }}
+          sx={{
+            bgcolor: "#FAF4EE",
+            px: { xs: 2, sm: 2.5 },
+            py: 1.5,
+            borderTop: "1px solid #F0ECE4",
+          }}
         >
           {previewModal.url && (
             <Button

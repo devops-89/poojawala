@@ -18,37 +18,38 @@ export default function OrderShippingCard({
     <Card
       elevation={0}
       sx={{
-        p: 3.5,
-        borderRadius: 4,
+        p: { xs: 2, sm: 2.5, md: 3 },
+        borderRadius: { xs: "14px", sm: "16px" },
         height: "100%",
-        border: "1px solid #f1f5f9",
-        boxShadow: "0 4px 20px rgba(0,0,0,0.03)",
+        border: "1px solid #EFEAE3",
+        boxShadow: "0 2px 10px rgba(44, 24, 16, 0.03)",
       }}
     >
       <Box
         sx={{
           display: "flex",
           alignItems: "center",
-          gap: 1.5,
-          mb: 3,
-          pb: 2,
+          gap: 1.25,
+          mb: { xs: 2, sm: 2.5 },
+          pb: { xs: 1.5, sm: 2 },
           borderBottom: "1px dashed #e2e8f0",
         }}
       >
         <Box
           sx={{
-            p: 1,
-            borderRadius: 2,
+            p: { xs: 0.85, sm: 1 },
+            borderRadius: "10px",
             backgroundColor: "#eff6ff",
             display: "flex",
           }}
         >
-          <LocationOnIcon sx={{ fontSize: 24, color: "#2563eb" }} />
+          <LocationOnIcon sx={{ fontSize: { xs: 20, sm: 22 }, color: "#2563eb" }} />
         </Box>
         <Typography
           variant="h6"
           sx={{
             fontWeight: 700,
+            fontSize: { xs: "1rem", sm: "1.125rem" },
             color: "#0f172a",
             fontFamily: FONTS.OUTFIT,
           }}
@@ -57,12 +58,12 @@ export default function OrderShippingCard({
         </Typography>
       </Box>
 
-      <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5 }}>
+      <Box sx={{ display: "flex", flexDirection: "column", gap: 1.25 }}>
         <Typography
           sx={{
             fontWeight: 700,
             color: "#0f172a",
-            fontSize: "1.05rem",
+            fontSize: { xs: "15px", sm: "1.05rem" },
             fontFamily: FONTS.OUTFIT,
           }}
         >
@@ -72,8 +73,10 @@ export default function OrderShippingCard({
         <Typography
           sx={{
             color: "#475569",
+            fontSize: { xs: "13.5px", sm: "0.95rem" },
             fontFamily: FONTS.OUTFIT,
             lineHeight: 1.6,
+            wordBreak: "break-word",
           }}
         >
           {[
@@ -91,8 +94,9 @@ export default function OrderShippingCard({
             variant="body2"
             sx={{
               color: "#64748b",
+              fontSize: { xs: "13px", sm: "0.875rem" },
               fontFamily: FONTS.OUTFIT,
-              mt: 1,
+              mt: 0.5,
             }}
           >
             Contact Phone: <strong>{shippingAddr.phone}</strong>

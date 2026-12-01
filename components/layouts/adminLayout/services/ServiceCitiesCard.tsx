@@ -19,9 +19,10 @@ export default function ServiceCitiesCard({
     <Paper
       elevation={0}
       sx={{
-        p: 4,
-        borderRadius: "24px",
-        border: "1px solid #e2e8f0",
+        p: { xs: 2, sm: 3, md: 3.5 },
+        borderRadius: { xs: "16px", sm: "20px" },
+        border: "1px solid #EFEAE3",
+        boxShadow: "0 2px 10px rgba(44, 24, 16, 0.03)",
         bgcolor: "white",
       }}
     >
@@ -31,7 +32,8 @@ export default function ServiceCitiesCard({
           fontFamily: FONTS.OUTFIT,
           fontWeight: 800,
           color: "#1e293b",
-          mb: 3,
+          fontSize: { xs: "1.05rem", sm: "1.2rem" },
+          mb: { xs: 1.75, sm: 2.5 },
           display: "flex",
           alignItems: "center",
           gap: 1,
@@ -40,8 +42,8 @@ export default function ServiceCitiesCard({
         <Box
           component="span"
           sx={{
-            width: 8,
-            height: 24,
+            width: 6,
+            height: { xs: 18, sm: 22 },
             bgcolor: COLORS.PRIMARY,
             borderRadius: 4,
             display: "inline-block",
@@ -49,7 +51,7 @@ export default function ServiceCitiesCard({
         />
         {citiesList.length === 1 ? "City" : "Cities"}
       </Typography>
-      <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1.5 }}>
+      <Box sx={{ display: "flex", flexWrap: "wrap", gap: { xs: 1, sm: 1.5 } }}>
         {citiesList.map((city: any, idx: number) => {
           const label =
             typeof city === "string"
@@ -60,18 +62,23 @@ export default function ServiceCitiesCard({
               key={`city-chip-${idx}`}
               icon={
                 <LocationOnIcon
-                  style={{ color: COLORS.PRIMARY, fontSize: "1.1rem" }}
+                  style={{ color: COLORS.PRIMARY, fontSize: "1rem" }}
                 />
               }
               label={label}
               sx={{
-                bgcolor: "#f8fafc",
-                border: "1px solid #e2e8f0",
-                borderRadius: "10px",
+                bgcolor: "#FAF8F5",
+                border: "1px solid #EFE6D5",
+                borderRadius: "8px",
                 fontWeight: 600,
+                fontSize: { xs: "0.8rem", sm: "0.88rem" },
                 color: "#334155",
-                py: 2,
-                px: 1,
+                height: { xs: 30, sm: 34 },
+                maxWidth: "100%",
+                "& .MuiChip-label": {
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                },
                 fontFamily: FONTS.OUTFIT,
               }}
             />

@@ -26,9 +26,13 @@ export default function AppBreadcrumbs({ items, sx }: AppBreadcrumbsProps) {
       }
       aria-label="breadcrumb"
       sx={{
-        mb: 1.5,
+        mb: { xs: 0.5, sm: 1 },
         fontFamily: FONTS.THEME_DEFAULT,
-        fontSize: "14px",
+        fontSize: { xs: "12.5px", sm: "13.5px" },
+        "& .MuiBreadcrumbs-ol": {
+          flexWrap: "nowrap",
+          alignItems: "center",
+        },
         ...sx,
       }}
     >
@@ -40,9 +44,14 @@ export default function AppBreadcrumbs({ items, sx }: AppBreadcrumbsProps) {
               key={index}
               sx={{
                 fontFamily: FONTS.THEME_DEFAULT,
-                fontSize: "14px",
+                fontSize: { xs: "12.5px", sm: "13.5px" },
                 fontWeight: 700,
                 color: COLORS.BRAND_ORANGE,
+                maxWidth: { xs: 210, sm: 340, md: 460 },
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+                whiteSpace: "nowrap",
+                display: "block",
               }}
             >
               {item.label}
@@ -58,8 +67,9 @@ export default function AppBreadcrumbs({ items, sx }: AppBreadcrumbsProps) {
               textDecoration: "none",
               color: COLORS.SLATE_MUTED,
               fontFamily: FONTS.THEME_DEFAULT,
-              fontSize: "14px",
+              fontSize: "inherit",
               fontWeight: 600,
+              whiteSpace: "nowrap",
               transition: "color 0.2s ease",
             }}
           >

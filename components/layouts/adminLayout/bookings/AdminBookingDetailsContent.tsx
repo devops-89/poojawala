@@ -15,15 +15,13 @@ import AdminDetailsHeader from "@/components/layouts/adminLayout/common/AdminDet
 import AdminStatusSelect from "@/components/layouts/adminLayout/common/AdminStatusSelect";
 import { useSnackbarStore } from "@/stores/snackbarStore";
 import CalendarTodayIcon from "@mui/icons-material/CalendarToday";
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
-import { Box, Button, Chip, CircularProgress, Grid, Typography } from "@mui/material";
-import { useParams, useRouter } from "next/navigation";
+import { Box, Chip, CircularProgress, Grid, Typography } from "@mui/material";
+import { useParams } from "next/navigation";
 import React, { useEffect, useState } from "react";
 
 import { useSocketStore } from "@/stores/socketStore";
 
 export default function AdminBookingDetailsContent() {
-  const router = useRouter();
   const params = useParams();
   const id = params.id as string;
   const { showSnackbar } = useSnackbarStore();
@@ -121,61 +119,37 @@ export default function AdminBookingDetailsContent() {
     : "Not Assigned";
 
   const isAstrology = booking?.bookingType === "ASTROLOGY";
+  const backRoute = isAstrology ? "/admin/astrology-bookings" : "/admin/bookings";
 
   return (
     <Box
       sx={{
         display: "flex",
         flexDirection: "column",
-        gap: { xs: 2.5, sm: 3 },
+        gap: { xs: 2, sm: 2.5, md: 3 },
         pb: { xs: 4, sm: 6 },
         width: "100%",
-        maxWidth: "1400px",
-        mx: "auto",
+        minWidth: 0,
       }}
     >
       <AdminDetailsHeader
-        title="Booking Details"
+        title={`Booking B-${booking.id}`}
         breadcrumbs={[
           {
             label: isAstrology ? "Astrology Bookings" : "Bookings",
-            href: isAstrology ? "/admin/astrology-bookings" : "/admin/bookings",
+            href: backRoute,
           },
-          { label: "Booking Details" },
+          { label: `B-${booking.id}` },
         ]}
-        actionButton={
-          <Button
-            variant="outlined"
-            startIcon={<ArrowBackIcon sx={{ fontSize: 16 }} />}
-            onClick={() =>
-              router.push(isAstrology ? "/admin/astrology-bookings" : "/admin/bookings")
-            }
-            sx={{
-              color: "#64748B",
-              borderColor: "#E2E8F0",
-              borderRadius: "10px",
-              fontSize: "13px",
-              fontFamily: FONTS.OUTFIT,
-              textTransform: "none",
-              fontWeight: 600,
-              px: { xs: 1.5, sm: 2 },
-              py: 0.6,
-              height: { xs: "34px", sm: "38px" },
-              "&:hover": { borderColor: "#CBD5E1", bgcolor: "#F8FAFC" },
-            }}
-          >
-            Back
-          </Button>
-        }
+        backHref={backRoute}
+        backLabel="Back"
       >
         <Box
           sx={{
             display: "flex",
             alignItems: "center",
-            gap: 1,
+            gap: 0.85,
             flexWrap: "wrap",
-            width: "100%",
-            mt: 0.5,
           }}
         >
           <AdminStatusSelect value={booking.status || "PENDING"} readOnly />
@@ -185,13 +159,13 @@ export default function AdminBookingDetailsContent() {
               size="small"
               sx={{
                 fontWeight: 700,
-                fontSize: "11px",
+                fontSize: "10.5px",
                 fontFamily: FONTS.OUTFIT,
-                height: "24px",
+                height: 22,
+                borderRadius: "6px",
                 bgcolor: booking.bookingMode === "ONLINE" ? "#E0F2FE" : "#FEF3C7",
                 color: booking.bookingMode === "ONLINE" ? "#0369A1" : "#92400E",
-                border: "1px solid",
-                borderColor: booking.bookingMode === "ONLINE" ? "#BAE6FD" : "#FDE68A",
+                "& .MuiChip-label": { px: 1 },
               }}
             />
           )}
@@ -201,12 +175,13 @@ export default function AdminBookingDetailsContent() {
               size="small"
               sx={{
                 fontWeight: 700,
-                fontSize: "11px",
+                fontSize: "10.5px",
                 fontFamily: FONTS.OUTFIT,
-                height: "24px",
+                height: 22,
+                borderRadius: "6px",
                 bgcolor: "#FFF0E6",
                 color: COLORS.PRIMARY,
-                border: "1px solid #FFD4BC",
+                "& .MuiChip-label": { px: 1 },
               }}
             />
           )}
@@ -217,14 +192,14 @@ export default function AdminBookingDetailsContent() {
             fontSize: { xs: "12px", sm: "13px" },
             fontFamily: FONTS.OUTFIT,
             width: "100%",
-            mt: 0.5,
+            mt: 0.25,
             display: "flex",
             alignItems: "center",
-            gap: 0.8,
+            gap: 0.75,
             flexWrap: "wrap",
           }}
         >
-          <CalendarTodayIcon sx={{ fontSize: 15, color: COLORS.PRIMARY }} />
+          <CalendarTodayIcon sx={{ fontSize: 14, color: COLORS.PRIMARY }} />
           Scheduled for{" "}
           <strong style={{ color: "#1E293B" }}>
             {formatScheduledDateTime(booking.scheduledAt)}

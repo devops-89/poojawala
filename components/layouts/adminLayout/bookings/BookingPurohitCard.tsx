@@ -29,44 +29,40 @@ export default function BookingPurohitCard({
       <Card
         elevation={0}
         sx={{
-          p: { xs: 2.2, sm: 2.8, md: 3 },
-          borderRadius: { xs: "14px", sm: "16px" },
+          p: { xs: 2, sm: 2.5, md: 3 },
+          borderRadius: { xs: "14px", sm: "18px" },
           height: "100%",
-          border: "1px solid #f1f5f9",
-          boxShadow: "0 4px 20px rgba(0,0,0,0.03)",
-          transition: "transform 0.2s ease",
-          "&:hover": {
-            transform: "translateY(-2px)",
-            boxShadow: "0 8px 30px rgba(0,0,0,0.06)",
-          },
+          border: "1px solid #EFEAE3",
+          bgcolor: "#FFFFFF",
+          boxShadow: "0 2px 10px rgba(44, 24, 16, 0.03)",
         }}
       >
         <Box
           sx={{
             display: "flex",
             alignItems: "center",
-            gap: 1.5,
-            mb: { xs: 2, sm: 2.5 },
-            pb: 1.5,
+            gap: 1.25,
+            mb: { xs: 1.75, sm: 2.25 },
+            pb: 1.25,
             borderBottom: "1px dashed #e2e8f0",
           }}
         >
           <Box
             sx={{
-              p: 0.8,
+              p: 0.75,
               borderRadius: "8px",
               backgroundColor: "#eff6ff",
               display: "flex",
             }}
           >
-            <HandymanIcon sx={{ fontSize: 22, color: "#2563eb" }} />
+            <HandymanIcon sx={{ fontSize: { xs: 19, sm: 21 }, color: "#2563eb" }} />
           </Box>
           <Typography
             sx={{
               fontWeight: 700,
               color: "#0f172a",
               fontFamily: FONTS.OUTFIT,
-              fontSize: { xs: "15px", sm: "16px" },
+              fontSize: { xs: "14.5px", sm: "16px" },
             }}
           >
             Purohit Assigned
@@ -74,7 +70,7 @@ export default function BookingPurohitCard({
         </Box>
 
         {assignedPartner ? (
-          <Box sx={{ display: "flex", flexDirection: "column", gap: { xs: 1.8, sm: 2 } }}>
+          <Box sx={{ display: "flex", flexDirection: "column", gap: { xs: 1.4, sm: 1.75 } }}>
             <Box
               sx={{
                 display: "flex",
@@ -218,44 +214,40 @@ export default function BookingPurohitCard({
     <Card
       elevation={0}
       sx={{
-        p: { xs: 2.2, sm: 2.8, md: 3 },
-        borderRadius: { xs: "14px", sm: "16px" },
+        p: { xs: 2, sm: 2.5, md: 3 },
+        borderRadius: { xs: "14px", sm: "18px" },
         height: "100%",
-        border: "1px solid #f1f5f9",
-        boxShadow: "0 4px 20px rgba(0,0,0,0.03)",
-        transition: "transform 0.2s ease",
-        "&:hover": {
-          transform: "translateY(-2px)",
-          boxShadow: "0 8px 30px rgba(0,0,0,0.06)",
-        },
+        border: "1px solid #EFEAE3",
+        bgcolor: "#FFFFFF",
+        boxShadow: "0 2px 10px rgba(44, 24, 16, 0.03)",
       }}
     >
       <Box
         sx={{
           display: "flex",
           alignItems: "center",
-          gap: 1.5,
-          mb: { xs: 2, sm: 2.5 },
-          pb: 1.5,
+          gap: 1.25,
+          mb: { xs: 1.75, sm: 2.25 },
+          pb: 1.25,
           borderBottom: "1px dashed #e2e8f0",
         }}
       >
         <Box
           sx={{
-            p: 0.8,
+            p: 0.75,
             borderRadius: "8px",
             backgroundColor: "#fdf4ff",
             display: "flex",
           }}
         >
-          <AutoAwesomeIcon sx={{ fontSize: 22, color: "#c026d3" }} />
+          <AutoAwesomeIcon sx={{ fontSize: { xs: 19, sm: 21 }, color: "#c026d3" }} />
         </Box>
         <Typography
           sx={{
             fontWeight: 700,
             color: "#0f172a",
             fontFamily: FONTS.OUTFIT,
-            fontSize: { xs: "15px", sm: "16px" },
+            fontSize: { xs: "14.5px", sm: "16px" },
           }}
         >
           Astrologer Assigned
@@ -263,7 +255,7 @@ export default function BookingPurohitCard({
       </Box>
 
       {astrologer ? (
-        <Box sx={{ display: "flex", flexDirection: "column", gap: { xs: 1.8, sm: 2 } }}>
+        <Box sx={{ display: "flex", flexDirection: "column", gap: { xs: 1.4, sm: 1.75 } }}>
           <Box
             sx={{
               display: "flex",

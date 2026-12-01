@@ -70,14 +70,6 @@ export default function AdminServicesContent() {
       if (urlType === "OFFLINE" || urlType === "OFFLINE_POOJA") return "OFFLINE_POOJA";
       if (urlType === "ONLINE" || urlType === "ONLINE_POOJA") return "ONLINE_POOJA";
       if (urlType === "POOJA") return "ONLINE_POOJA";
-      const saved = sessionStorage.getItem("admin_services_type")?.toUpperCase();
-      if (
-        saved === "TEMPLE" ||
-        saved === "ONLINE_POOJA" ||
-        saved === "OFFLINE_POOJA"
-      ) {
-        return saved as ServiceTypeTab;
-      }
     }
     return "ONLINE_POOJA";
   };
@@ -95,13 +87,10 @@ export default function AdminServicesContent() {
     }
     const initialType = getInitialServiceType();
     setServiceType(initialType);
-    if (typeof window !== "undefined") {
-      sessionStorage.setItem("admin_services_type", initialType);
-    }
     setIsMounted(true);
   }, []);
 
-  // Sync serviceType if URL query parameter changes
+  // Sync serviceType only when an explicit URL query parameter is passed
   useEffect(() => {
     if (!urlTypeParam || !isMounted) return;
     const upper = urlTypeParam.toUpperCase();
@@ -110,27 +99,22 @@ export default function AdminServicesContent() {
     else if (upper === "OFFLINE" || upper === "OFFLINE_POOJA") detectedType = "OFFLINE_POOJA";
     else if (upper === "ONLINE" || upper === "ONLINE_POOJA" || upper === "POOJA") detectedType = "ONLINE_POOJA";
 
-    if (detectedType && detectedType !== serviceType) {
-      setServiceType(detectedType);
-      setPage(0);
-      if (typeof window !== "undefined") {
-        sessionStorage.setItem("admin_services_type", detectedType);
-      }
+    if (detectedType) {
+      setServiceType((prev) => {
+        if (prev === detectedType) return prev;
+        setPage(0);
+        return detectedType as ServiceTypeTab;
+      });
     }
-  }, [urlTypeParam, isMounted, serviceType]);
+  }, [urlTypeParam, isMounted]);
 
   const handleServiceTypeChange = (newType: ServiceTypeTab) => {
     setServiceType(newType);
     setPage(0);
     if (typeof window !== "undefined") {
-      sessionStorage.setItem("admin_services_type", newType);
-      let typeParam = "online_pooja";
-      if (newType === "OFFLINE_POOJA") typeParam = "offline_pooja";
-      else if (newType === "TEMPLE") typeParam = "temple";
-
       const url = new URL(window.location.href);
-      url.searchParams.set("type", typeParam);
-      url.searchParams.set("page", "1");
+      url.searchParams.delete("type");
+      url.searchParams.delete("page");
       window.history.replaceState(null, "", url.toString());
     }
   };
@@ -202,17 +186,13 @@ export default function AdminServicesContent() {
 
   useEffect(() => {
     if (!isMounted) return;
-    let typeParam = "online_pooja";
-    if (serviceType === "OFFLINE_POOJA") typeParam = "offline_pooja";
-    else if (serviceType === "TEMPLE") typeParam = "temple";
-
     syncTablePagination(
       "admin_services_state",
       { page, rowsPerPage, status: statusFilter },
       {
         defaultStatus: "All Status",
         defaultLimit: 10,
-        extraUrlParams: { type: typeParam },
+        extraUrlParams: { type: null },
       }
     );
   }, [page, rowsPerPage, statusFilter, serviceType, isMounted]);
@@ -269,7 +249,7 @@ export default function AdminServicesContent() {
       {
         id: "details",
         label: "SERVICE DETAILS",
-        width: isTemple ? "32%" : "40%",
+        width: isTemple ? "32%" : "38%",
         minWidth: 220,
         render: (service) => {
           const title = service.name || "Untitled Service";
@@ -349,8 +329,8 @@ export default function AdminServicesContent() {
       {
         id: "price",
         label: "PRICE",
-        width: isTemple ? "18%" : "20%",
-        minWidth: 130,
+        width: isTemple ? "18%" : "22%",
+        minWidth: 145,
         render: (service) => {
           const priceDisplay = formatServicePriceRange(service);
 
@@ -361,6 +341,7 @@ export default function AdminServicesContent() {
                 fontWeight: 700,
                 fontSize: "0.92rem",
                 color: "#1e293b",
+                whiteSpace: "nowrap",
               }}
             >
               {priceDisplay}
@@ -442,6 +423,7 @@ export default function AdminServicesContent() {
           const isAct = service.isActive ?? true;
           return (
             <AdminStatusSelect
+              size="small"
               value={isAct ? "Active" : "Inactive"}
               options={[
                 { value: "Active", label: "Active" },
@@ -535,36 +517,19 @@ export default function AdminServicesContent() {
           },
         }}
       >
-        {/* Card Header: Mode / ID Tag on Left, Status + Actions on Right */}
+        {/* Card Header: Category/Temple Tag on Left, Status + Actions on Right */}
         <Box
           sx={{
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
-            flexWrap: "wrap",
             gap: 1,
           }}
         >
-          <Box sx={{ display: "flex", alignItems: "center", gap: 0.8 }}>
-            <Typography
-              sx={{
-                fontFamily: FONTS.OUTFIT,
-                fontWeight: 800,
-                fontSize: "12px",
-                color: COLORS.PRIMARY,
-                bgcolor: "#FFF0E6",
-                border: "1px solid #FFD4BC",
-                borderRadius: "6px",
-                px: 0.8,
-                py: 0.2,
-                letterSpacing: "0.02em",
-              }}
-            >
-              #{service.id}
-            </Typography>
-            {serviceType === "TEMPLE" && templeName ? (
+          <Box sx={{ display: "flex", alignItems: "center", gap: 0.75, minWidth: 0, flex: 1 }}>
+            {(serviceType === "TEMPLE" && templeName) || service.category?.name ? (
               <Chip
-                label={templeName}
+                label={serviceType === "TEMPLE" && templeName ? templeName : service.category.name}
                 size="small"
                 sx={{
                   fontFamily: FONTS.OUTFIT,
@@ -574,22 +539,12 @@ export default function AdminServicesContent() {
                   color: "#334155",
                   borderRadius: "6px",
                   height: 22,
-                  maxWidth: 150,
-                }}
-              />
-            ) : service.category?.name ? (
-              <Chip
-                label={service.category.name}
-                size="small"
-                sx={{
-                  fontFamily: FONTS.OUTFIT,
-                  fontWeight: 600,
-                  fontSize: "11px",
-                  bgcolor: "#F1F5F9",
-                  color: "#334155",
-                  borderRadius: "6px",
-                  height: 22,
-                  maxWidth: 140,
+                  maxWidth: "100%",
+                  "& .MuiChip-label": {
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
+                    whiteSpace: "nowrap",
+                  },
                 }}
               />
             ) : null}
@@ -683,7 +638,7 @@ export default function AdminServicesContent() {
         <Box
           sx={{
             display: "grid",
-            gridTemplateColumns: "1fr 1fr",
+            gridTemplateColumns: "minmax(0, 1.35fr) minmax(0, 0.85fr)",
             gap: 1,
             bgcolor: "#FAF8F5",
             p: 1.2,
@@ -691,7 +646,7 @@ export default function AdminServicesContent() {
             border: "1px solid #F0ECE4",
           }}
         >
-          <Box>
+          <Box sx={{ minWidth: 0 }}>
             <Typography
               sx={{
                 fontFamily: FONTS.OUTFIT,
@@ -707,19 +662,18 @@ export default function AdminServicesContent() {
             <Typography
               sx={{
                 fontFamily: FONTS.OUTFIT,
-                fontSize: "13px",
+                fontSize: "12.5px",
                 color: "#1e293b",
                 fontWeight: 700,
-                overflow: "hidden",
-                textOverflow: "ellipsis",
-                whiteSpace: "nowrap",
+                lineHeight: 1.35,
+                wordBreak: "break-word",
               }}
             >
               {priceDisplay}
             </Typography>
           </Box>
 
-          <Box>
+          <Box sx={{ minWidth: 0 }}>
             <Typography
               sx={{
                 fontFamily: FONTS.OUTFIT,
@@ -735,9 +689,10 @@ export default function AdminServicesContent() {
             <Typography
               sx={{
                 fontFamily: FONTS.OUTFIT,
-                fontSize: "13px",
+                fontSize: "12.5px",
                 color: "#64748b",
                 fontWeight: 600,
+                whiteSpace: "nowrap",
               }}
             >
               {bookingsCount} Bookings
@@ -749,7 +704,7 @@ export default function AdminServicesContent() {
   };
 
   const createServiceHref = useMemo(() => {
-    if (serviceType === "ONLINE_POOJA") return "/admin/services/add?type=online_pooja";
+    if (serviceType === "ONLINE_POOJA") return "/admin/services/add";
     if (serviceType === "TEMPLE") return "/admin/services/add?type=temple";
     return "/admin/services/add?type=offline_pooja";
   }, [serviceType]);
@@ -767,11 +722,6 @@ export default function AdminServicesContent() {
         }}
         actionButtonText="Create Service"
         actionButtonHref={createServiceHref}
-        onActionButtonClick={() => {
-          if (typeof window !== "undefined") {
-            sessionStorage.setItem("admin_services_type", serviceType);
-          }
-        }}
         actionButtonIcon={<AddIcon />}
       />
 
@@ -784,6 +734,9 @@ export default function AdminServicesContent() {
           scrollButtons="auto"
           allowScrollButtonsMobile
           sx={{
+            "& .MuiTabs-scrollButtons": {
+              display: { xs: "none", sm: "inline-flex" },
+            },
             "& .MuiTab-root": {
               fontFamily: FONTS.OUTFIT,
               fontWeight: 700,

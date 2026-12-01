@@ -28,94 +28,96 @@ export default function ProductHeaderCard({
     <Paper
       elevation={0}
       sx={{
-        p: 4,
-        borderRadius: "24px",
-        border: "1px solid #e2e8f0",
+        p: { xs: 2, sm: 3, md: 3.5 },
+        borderRadius: { xs: "16px", sm: "20px" },
+        border: "1px solid #EFEAE3",
+        boxShadow: "0 2px 10px rgba(44, 24, 16, 0.03)",
         background: "linear-gradient(135deg, #ffffff 0%, #fff7f2 100%)",
+        overflow: "hidden",
       }}
     >
       <Box
         sx={{
           display: "flex",
-          alignItems: "center",
-          gap: 4,
-          flexWrap: { xs: "wrap", sm: "nowrap" },
+          flexDirection: { xs: "column", sm: "row" },
+          alignItems: { xs: "flex-start", sm: "center" },
+          gap: { xs: 2, sm: 3, md: 3.5 },
         }}
       >
         <Box
           sx={{
-            width: 120,
-            height: 120,
+            width: { xs: "100%", sm: 108, md: 120 },
+            height: { xs: 190, sm: 108, md: 120 },
             position: "relative",
-            borderRadius: "20px",
+            borderRadius: { xs: "14px", sm: "18px" },
             overflow: "hidden",
-            border: "4px solid white",
-            boxShadow: "0 10px 25px -5px rgba(0,0,0,0.08)",
+            border: "3px solid white",
+            boxShadow: "0 6px 18px rgba(44, 24, 16, 0.08)",
+            bgcolor: "#FFF0E6",
             flexShrink: 0,
           }}
         >
           <Image
             src={imgUrl}
-            alt={product.name}
+            alt={product.name || "Product Image"}
             fill
             style={{ objectFit: "cover" }}
             unoptimized={true}
           />
         </Box>
-        <Box sx={{ flex: 1 }}>
-          <Box
-            sx={{
-              display: "flex",
-              alignItems: "center",
-              gap: 2,
-              mb: 1,
-              flexWrap: "wrap",
-            }}
-          >
-            <Chip
-              label={`P-${product.id}`}
-              sx={{
-                bgcolor: "#FFF0E6",
-                color: COLORS.PRIMARY,
-                fontWeight: 800,
-                fontFamily: FONTS.OUTFIT,
-                borderRadius: "8px",
-              }}
-            />
-            <Chip
-              label={isActive ? "Available" : "Unavailable"}
-              sx={{
-                bgcolor: isActive ? "#d1fae5" : "#fee2e2",
-                color: isActive ? "#065f46" : "#991b1b",
-                fontWeight: 700,
-                fontFamily: FONTS.OUTFIT,
-                borderRadius: "8px",
-              }}
-            />
-            {product.category?.name && (
-              <Chip
-                label={product.category.name}
-                sx={{
-                  bgcolor: "#e0f2fe",
-                  color: "#0369a1",
-                  fontWeight: 700,
-                  fontFamily: FONTS.OUTFIT,
-                  borderRadius: "8px",
-                }}
-              />
-            )}
-          </Box>
+        <Box sx={{ flex: 1, minWidth: 0, width: "100%" }}>
           <Typography
             variant="h3"
             sx={{
               fontFamily: FONTS.OUTFIT,
               fontWeight: 800,
               color: "#1e293b",
-              fontSize: { xs: "1.75rem", md: "2.25rem" },
+              fontSize: { xs: "1.25rem", sm: "1.65rem", md: "2rem" },
+              lineHeight: 1.25,
+              mb: { xs: 1.25, sm: 1.5 },
             }}
           >
             {product.name}
           </Typography>
+
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              gap: { xs: 0.85, sm: 1.2 },
+              flexWrap: "wrap",
+            }}
+          >
+            <Chip
+              size="small"
+              label={isActive ? "Available" : "Unavailable"}
+              sx={{
+                bgcolor: isActive ? "#dcfce7" : "#fee2e2",
+                color: isActive ? "#166534" : "#991b1b",
+                fontWeight: 700,
+                fontSize: { xs: "11.5px", sm: "12.5px" },
+                fontFamily: FONTS.OUTFIT,
+                borderRadius: "7px",
+                height: { xs: 24, sm: 26 },
+              }}
+            />
+            {product.category?.name && (
+              <Chip
+                size="small"
+                label={product.category.name}
+                sx={{
+                  bgcolor: "#e0f2fe",
+                  color: "#0369a1",
+                  border: "1px solid #bae6fd",
+                  fontWeight: 700,
+                  fontSize: { xs: "11.5px", sm: "12.5px" },
+                  fontFamily: FONTS.OUTFIT,
+                  borderRadius: "7px",
+                  height: { xs: 24, sm: 26 },
+                }}
+              />
+            )}
+          </Box>
         </Box>
       </Box>
     </Paper>

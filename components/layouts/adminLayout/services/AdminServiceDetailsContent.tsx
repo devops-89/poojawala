@@ -8,7 +8,6 @@ import ServiceDescriptionCard from "@/components/layouts/adminLayout/services/Se
 import ServiceHeaderCard from "@/components/layouts/adminLayout/services/ServiceHeaderCard";
 import ServiceSpecsPricingCard from "@/components/layouts/adminLayout/services/ServiceSpecsPricingCard";
 import { useSnackbarStore } from "@/stores/snackbarStore";
-import EditIcon from "@mui/icons-material/Edit";
 import { Box, Button, CircularProgress, Typography } from "@mui/material";
 import NextLink from "next/link";
 import { useParams } from "next/navigation";
@@ -113,38 +112,23 @@ export default function AdminServiceDetailsContent() {
     .filter(Boolean)
     .join(", ");
 
+  const backServicesHref =
+    service.templeId || service.temple
+      ? "/admin/services?type=temple"
+      : service.isOffline
+        ? "/admin/services?type=offline_pooja"
+        : "/admin/services";
+
   return (
-    <Box sx={{ display: "flex", flexDirection: "column", gap: 4 }}>
+    <Box sx={{ display: "flex", flexDirection: "column", gap: { xs: 2, sm: 2.5, md: 3 } }}>
       <AdminDetailsHeader
         title="Service Details"
         breadcrumbs={[
-          { label: "Services", href: "/admin/services" },
+          { label: "Services", href: backServicesHref },
           { label: service.name || "Service Details" },
         ]}
-        actionButton={
-          <Button
-            component={NextLink}
-            href={`/admin/services/edit/${service?.slug || service?.id || params.id}`}
-            variant="contained"
-            sx={{
-              background: COLORS.PRIMARY,
-              color: "white",
-              textTransform: "none",
-              borderRadius: "12px",
-              fontWeight: 600,
-              py: 1.5,
-              px: 3,
-              boxShadow: "0 4px 14px 0 rgba(255, 98, 0, 0.39)",
-              "&:hover": {
-                background: COLORS.PRIMARY_DARK,
-                boxShadow: "0 6px 20px rgba(255, 98, 0, 0.23)",
-              },
-            }}
-            startIcon={<EditIcon />}
-          >
-            Edit Service
-          </Button>
-        }
+        backHref={backServicesHref}
+        backLabel="Back to Services"
       />
 
       <ServiceHeaderCard

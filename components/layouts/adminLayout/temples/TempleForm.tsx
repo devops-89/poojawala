@@ -15,19 +15,17 @@ import {
   updateTempleAPI,
 } from "@/api/templeControllers";
 import FormikValidationSnackbar from "@/components/widgets/FormikValidationSnackbar";
+import AdminDetailsHeader from "@/components/layouts/adminLayout/common/AdminDetailsHeader";
 import { useSnackbarStore } from "@/stores/snackbarStore";
 import { convertImageToWebP } from "@/utils/imageHelper";
 import {
   formatSecondsToTimeInput,
   formatTimeToSeconds,
 } from "@/utils/templeFormUtils";
-import NavigateNextIcon from "@mui/icons-material/NavigateNext";
 import {
   Box,
-  Breadcrumbs,
   Button,
   CircularProgress,
-  Typography,
 } from "@mui/material";
 import { City, State } from "@/utils/indianLocations";
 import { FormikProvider, useFormik } from "formik";
@@ -758,54 +756,20 @@ export default function TempleForm({ isEdit = false, id }: TempleFormProps) {
   return (
     <FormikProvider value={formik}>
       <FormikValidationSnackbar />
-      <Box sx={{ display: "flex", flexDirection: "column", gap: 3, pb: 6 }}>
+      <Box sx={{ display: "flex", flexDirection: "column", gap: { xs: 2, sm: 2.5, md: 3 }, pb: { xs: 4, sm: 6 } }}>
         {/* Header & Breadcrumbs */}
-        <Box>
-          <Breadcrumbs
-            separator={<NavigateNextIcon fontSize="small" />}
-            sx={{ mb: 1, color: "#64748b" }}
-          >
-            <NextLink
-              href="/admin/dashboard"
-              style={{ textDecoration: "none", color: "#64748b" }}
-            >
-              Dashboard
-            </NextLink>
-            <NextLink
-              href="/admin/temples"
-              style={{ textDecoration: "none", color: "#64748b" }}
-            >
-              Temples
-            </NextLink>
-            <Typography color="text.primary" sx={{ fontWeight: 600 }}>
-              {isEdit ? "Edit Temple" : "Add Temple"}
-            </Typography>
-          </Breadcrumbs>
-          <Typography
-            variant="h4"
-            sx={{
-              fontFamily: FONTS.OUTFIT,
-              fontWeight: 800,
-              color: "#1e293b",
-            }}
-          >
-            {isEdit ? "Edit Temple" : "Add New Temple"}
-          </Typography>
-          <Typography
-            sx={{
-              fontFamily: FONTS.OUTFIT,
-              color: "#64748b",
-              mt: 0.5,
-            }}
-          >
-            {isEdit
-              ? "Update shrine profile, timings, trust verification, and media."
-              : "Register a sacred shrine with trust details, visiting hours, aartis, and photos."}
-          </Typography>
-        </Box>
+        <AdminDetailsHeader
+          title={isEdit ? "Edit Temple" : "Add New Temple"}
+          breadcrumbs={[
+            { label: "Temples", href: "/admin/temples" },
+            { label: isEdit ? "Edit Temple" : "Add Temple" },
+          ]}
+          backHref="/admin/temples"
+          backLabel="Back to Temples"
+        />
 
         <form onSubmit={formik.handleSubmit}>
-          <Box sx={{ display: "flex", flexDirection: "column", gap: 3.5 }}>
+          <Box sx={{ display: "flex", flexDirection: "column", gap: { xs: 2, sm: 2.5, md: 3.5 } }}>
             {/* 1. Temple Profile & Location Details */}
             <TempleProfileSection
               formik={formik}
@@ -857,9 +821,9 @@ export default function TempleForm({ isEdit = false, id }: TempleFormProps) {
             <Box
               sx={{
                 display: "flex",
-                justifyContent: "flex-end",
-                gap: 2,
-                mt: 1,
+                justifyContent: { xs: "stretch", sm: "flex-end" },
+                gap: { xs: 1.5, sm: 2 },
+                mt: 0.5,
               }}
             >
               <Button
@@ -867,13 +831,15 @@ export default function TempleForm({ isEdit = false, id }: TempleFormProps) {
                 component={NextLink}
                 href="/admin/temples"
                 sx={{
-                  borderRadius: "12px",
+                  flex: { xs: 1, sm: "initial" },
+                  height: { xs: 42, sm: 44 },
+                  borderRadius: "10px",
                   textTransform: "none",
                   borderColor: "#CBD5E1",
                   color: "#64748B",
                   fontWeight: 600,
-                  px: 3.5,
-                  py: 1.2,
+                  fontSize: { xs: "13.5px", sm: "14px" },
+                  px: { xs: 2, sm: 3.5 },
                   fontFamily: FONTS.OUTFIT,
                   "&:hover": { borderColor: "#94A3B8", bgcolor: "#F8FAFC" },
                 }}
@@ -885,19 +851,22 @@ export default function TempleForm({ isEdit = false, id }: TempleFormProps) {
                 variant="contained"
                 disabled={isSubmitting}
                 sx={{
-                  borderRadius: "12px",
+                  flex: { xs: 1.4, sm: "initial" },
+                  height: { xs: 42, sm: 44 },
+                  borderRadius: "10px",
                   textTransform: "none",
                   bgcolor: COLORS.PRIMARY,
                   color: "white",
-                  fontWeight: 600,
-                  px: 4,
-                  py: 1.2,
+                  fontWeight: 700,
+                  fontSize: { xs: "13.5px", sm: "14px" },
+                  px: { xs: 2.5, sm: 4 },
                   fontFamily: FONTS.OUTFIT,
-                  "&:hover": { bgcolor: COLORS.PRIMARY_DARK },
+                  boxShadow: "none",
+                  "&:hover": { bgcolor: COLORS.PRIMARY_DARK, boxShadow: "none" },
                 }}
               >
                 {isSubmitting ? (
-                  <CircularProgress size={24} sx={{ color: "white" }} />
+                  <CircularProgress size={20} sx={{ color: "white" }} />
                 ) : isEdit ? (
                   "Update Temple"
                 ) : (

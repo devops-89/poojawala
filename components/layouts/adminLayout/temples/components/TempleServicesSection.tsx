@@ -142,14 +142,14 @@ export default function TempleServicesSection({
     <Paper
       elevation={0}
       sx={{
-        p: { xs: 2.5, sm: 3.5 },
-        borderRadius: "18px",
+        p: { xs: 2, sm: 3, md: 3.5 },
+        borderRadius: { xs: "14px", sm: "18px" },
         border: "1px solid #E2E8F0",
         bgcolor: "#FFFFFF",
         boxShadow: "0 1px 3px rgba(0,0,0,0.03)",
         display: "flex",
         flexDirection: "column",
-        gap: 2.5,
+        gap: { xs: 2, sm: 2.5 },
       }}
     >
       {/* Section Header */}
@@ -157,48 +157,37 @@ export default function TempleServicesSection({
         sx={{
           display: "flex",
           justifyContent: "space-between",
-          alignItems: "flex-start",
-          gap: 2,
-          flexWrap: "wrap",
+          alignItems: { xs: "stretch", sm: "flex-start" },
+          flexDirection: { xs: "column", sm: "row" },
+          gap: { xs: 1.5, sm: 2 },
         }}
       >
-        <Box sx={{ display: "flex", alignItems: "flex-start", gap: 1.5 }}>
+        <Box sx={{ display: "flex", alignItems: "center", gap: { xs: 1.25, sm: 1.5 } }}>
           <Box
             sx={{
-              p: 1,
+              p: { xs: 0.85, sm: 1 },
               borderRadius: "10px",
               bgcolor: "#FFF7ED",
               color: "#EA580C",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              mt: 0.3,
+              flexShrink: 0,
             }}
           >
-            <MiscellaneousServicesIcon sx={{ fontSize: 24 }} />
+            <MiscellaneousServicesIcon sx={{ fontSize: { xs: 20, sm: 24 } }} />
           </Box>
-          <Box>
-            <Typography
-              sx={{
-                fontFamily: FONTS.OUTFIT,
-                fontWeight: 700,
-                fontSize: "1.15rem",
-                color: "#1E293B",
-              }}
-            >
-              4. Temple Services Offered (Pooja / Seva)
-            </Typography>
-            <Typography
-              sx={{
-                fontFamily: FONTS.OUTFIT,
-                color: "#64748B",
-                fontSize: "0.85rem",
-                mt: 0.25,
-              }}
-            >
-              Configure ritual offerings available at this temple with online / offline modes, packages, and pricing.
-            </Typography>
-          </Box>
+          <Typography
+            sx={{
+              fontFamily: FONTS.OUTFIT,
+              fontWeight: 700,
+              fontSize: { xs: "1rem", sm: "1.15rem" },
+              color: "#1E293B",
+              lineHeight: 1.3,
+            }}
+          >
+            4. Temple Services Offered (Pooja / Seva)
+          </Typography>
         </Box>
 
         <Button
@@ -216,8 +205,10 @@ export default function TempleServicesSection({
             textTransform: "none",
             borderRadius: "10px",
             px: 2,
-            py: 0.75,
+            py: { xs: 0.85, sm: 0.75 },
             fontSize: "13.5px",
+            alignSelf: { xs: "flex-start", sm: "auto" },
+            flexShrink: 0,
             "&:hover": { bgcolor: "#FFEDD5", borderColor: "#FB923C" },
           }}
         >
@@ -225,7 +216,7 @@ export default function TempleServicesSection({
         </Button>
       </Box>
 
-      <Divider sx={{ my: 0.5 }} />
+      <Divider sx={{ my: { xs: 0, sm: 0.5 } }} />
 
       {/* Services List */}
       {services.length === 0 ? (
@@ -418,6 +409,74 @@ export default function TempleServicesSection({
               });
             };
 
+            const renderFeatureRows = (
+              planType: "basic" | "standard",
+              features: TempleServicePlanFeature[],
+              idPrefix: string,
+              placeholderText: string
+            ) =>
+              features.map((feat, fIdx) => (
+                <Box
+                  key={fIdx}
+                  sx={{
+                    display: "flex",
+                    flexDirection: { xs: "column", sm: "row" },
+                    gap: { xs: 1, sm: 1.25 },
+                    alignItems: { xs: "stretch", sm: "center" },
+                    p: { xs: 1.25, sm: 0 },
+                    borderRadius: { xs: "10px", sm: 0 },
+                    bgcolor: { xs: "#F8FAFC", sm: "transparent" },
+                    border: { xs: "1px solid #E2E8F0", sm: "none" },
+                  }}
+                >
+                  <TextField
+                    fullWidth
+                    size="small"
+                    placeholder={placeholderText}
+                    value={feat.title}
+                    onChange={(e) => updateFeature(planType, fIdx, "title", e.target.value)}
+                    sx={{ flex: { sm: 3 }, ...inputSx }}
+                  />
+                  <Box
+                    sx={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 1,
+                      width: { xs: "100%", sm: "auto" },
+                    }}
+                  >
+                    <FormControl size="small" sx={{ minWidth: { xs: 0, sm: 110 }, flex: { xs: 1, sm: "initial" }, ...inputSx }}>
+                      <InputLabel id={`${idPrefix}-${fIdx}`}>Type</InputLabel>
+                      <Select
+                        labelId={`${idPrefix}-${fIdx}`}
+                        label="Type"
+                        value={feat.type || "NORMAL"}
+                        onChange={(e) => updateFeature(planType, fIdx, "type", e.target.value)}
+                      >
+                        <MenuItem value="NORMAL">NORMAL</MenuItem>
+                        <MenuItem value="PRICE">PRICE</MenuItem>
+                      </Select>
+                    </FormControl>
+                    {feat.type === "PRICE" && (
+                      <TextField
+                        size="small"
+                        placeholder="₹ Value"
+                        value={feat.value || ""}
+                        onChange={(e) => updateFeature(planType, fIdx, "value", e.target.value)}
+                        sx={{ width: { xs: 100, sm: 95 }, ...inputSx }}
+                      />
+                    )}
+                    <IconButton
+                      size="small"
+                      onClick={() => removeFeature(planType, fIdx)}
+                      sx={{ color: "#EF4444", flexShrink: 0, "&:hover": { bgcolor: "#FEE2E2" } }}
+                    >
+                      <DeleteOutlineIcon sx={{ fontSize: 20 }} />
+                    </IconButton>
+                  </Box>
+                </Box>
+              ));
+
             return (
               <Box
                 key={index}
@@ -433,18 +492,27 @@ export default function TempleServicesSection({
                 {/* Header bar of the service */}
                 <Box
                   sx={{
-                    px: 2.5,
-                    py: 1.75,
+                    px: { xs: 1.5, sm: 2.5 },
+                    py: { xs: 1.4, sm: 1.75 },
                     bgcolor: isExpanded ? "#FFFDF9" : "#FFFFFF",
                     display: "flex",
-                    alignItems: "center",
+                    alignItems: { xs: "flex-start", sm: "center" },
                     justifyContent: "space-between",
+                    gap: 1.25,
                     cursor: "pointer",
                     borderBottom: isExpanded ? "1px solid #E2E8F0" : "none",
                   }}
                   onClick={() => toggleExpand(index)}
                 >
-                  <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, minWidth: 0 }}>
+                  <Box
+                    sx={{
+                      display: "flex",
+                      alignItems: { xs: "flex-start", sm: "center" },
+                      gap: { xs: 1, sm: 1.5 },
+                      minWidth: 0,
+                      flex: 1,
+                    }}
+                  >
                     <Box
                       sx={{
                         width: 28,
@@ -458,57 +526,76 @@ export default function TempleServicesSection({
                         fontWeight: 700,
                         fontSize: "13px",
                         flexShrink: 0,
+                        mt: { xs: 0.15, sm: 0 },
                       }}
                     >
                       {index + 1}
                     </Box>
-                    <Typography
-                      noWrap
+                    <Box
                       sx={{
-                        fontFamily: FONTS.OUTFIT,
-                        fontWeight: 700,
-                        fontSize: "0.95rem",
-                        color: "#1E293B",
+                        display: "flex",
+                        flexDirection: { xs: "column", sm: "row" },
+                        alignItems: { xs: "flex-start", sm: "center" },
+                        gap: { xs: 0.75, sm: 1.25 },
+                        minWidth: 0,
+                        flex: 1,
                       }}
                     >
-                      {service.name.trim() || `Service ${index + 1} (Click to configure)`}
-                    </Typography>
-                    <Chip
-                      icon={
-                        service.isOnline ? (
-                          <VideocamOutlinedIcon sx={{ fontSize: "14px !important" }} />
-                        ) : (
-                          <PlaceOutlinedIcon sx={{ fontSize: "14px !important" }} />
-                        )
-                      }
-                      label={service.isOnline ? "Online (Live Stream)" : "Offline (In-Person)"}
-                      size="small"
-                      sx={{
-                        fontFamily: FONTS.OUTFIT,
-                        fontWeight: 600,
-                        fontSize: "11px",
-                        bgcolor: service.isOnline ? "#EFF6FF" : "#FFF7ED",
-                        color: service.isOnline ? "#1D4ED8" : "#C2410C",
-                        border: "1px solid",
-                        borderColor: service.isOnline ? "#BFDBFE" : "#FFEDD5",
-                      }}
-                    />
-                    {service.plans.basic.price && (
                       <Typography
                         sx={{
                           fontFamily: FONTS.OUTFIT,
                           fontWeight: 700,
-                          fontSize: "0.85rem",
-                          color: "#059669",
-                          display: { xs: "none", sm: "block" },
+                          fontSize: { xs: "14px", sm: "0.95rem" },
+                          color: "#1E293B",
+                          lineHeight: 1.3,
+                          overflow: "hidden",
+                          textOverflow: "ellipsis",
+                          display: "-webkit-box",
+                          WebkitLineClamp: { xs: 2, sm: 1 },
+                          WebkitBoxOrient: "vertical",
                         }}
                       >
-                        ₹{service.plans.basic.price}
+                        {service.name.trim() || `Service ${index + 1} (Click to configure)`}
                       </Typography>
-                    )}
+                      <Box sx={{ display: "flex", alignItems: "center", gap: 1, flexWrap: "wrap" }}>
+                        <Chip
+                          icon={
+                            service.isOnline ? (
+                              <VideocamOutlinedIcon sx={{ fontSize: "14px !important" }} />
+                            ) : (
+                              <PlaceOutlinedIcon sx={{ fontSize: "14px !important" }} />
+                            )
+                          }
+                          label={service.isOnline ? "Online (Live Stream)" : "Offline (In-Person)"}
+                          size="small"
+                          sx={{
+                            fontFamily: FONTS.OUTFIT,
+                            fontWeight: 600,
+                            fontSize: "11px",
+                            height: 24,
+                            bgcolor: service.isOnline ? "#EFF6FF" : "#FFF7ED",
+                            color: service.isOnline ? "#1D4ED8" : "#C2410C",
+                            border: "1px solid",
+                            borderColor: service.isOnline ? "#BFDBFE" : "#FFEDD5",
+                          }}
+                        />
+                        {service.plans.basic.price && (
+                          <Typography
+                            sx={{
+                              fontFamily: FONTS.OUTFIT,
+                              fontWeight: 700,
+                              fontSize: { xs: "12.5px", sm: "0.85rem" },
+                              color: "#059669",
+                            }}
+                          >
+                            ₹{service.plans.basic.price}
+                          </Typography>
+                        )}
+                      </Box>
+                    </Box>
                   </Box>
 
-                  <Box sx={{ display: "flex", alignItems: "center", gap: 1 }} onClick={(e) => e.stopPropagation()}>
+                  <Box sx={{ display: "flex", alignItems: "center", gap: 0.5, flexShrink: 0 }} onClick={(e) => e.stopPropagation()}>
                     <IconButton
                       size="small"
                       color="error"
@@ -528,14 +615,14 @@ export default function TempleServicesSection({
 
                 {/* Collapsible Form Body (Single page inline) */}
                 {isExpanded && (
-                  <Box sx={{ p: 2.5, display: "flex", flexDirection: "column", gap: 2.5, bgcolor: "#FFFFFF" }}>
+                  <Box sx={{ p: { xs: 1.5, sm: 2.5 }, display: "flex", flexDirection: "column", gap: { xs: 2, sm: 2.5 }, bgcolor: "#FFFFFF" }}>
                     {/* Row 1: Mode Switch & Service Image Upload */}
                     <Box
                       sx={{
                         display: "grid",
                         gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" },
-                        gap: 2,
-                        p: 2,
+                        gap: { xs: 1.75, sm: 2 },
+                        p: { xs: 1.5, sm: 2 },
                         borderRadius: "12px",
                         bgcolor: "#F8FAFC",
                         border: "1px solid #E2E8F0",
@@ -544,7 +631,14 @@ export default function TempleServicesSection({
                       {/* Service Mode */}
                       <Box>
                         <Typography sx={labelSx}>SERVICE MODE *</Typography>
-                        <Box sx={{ display: "flex", gap: 1, mt: 0.5 }}>
+                        <Box
+                          sx={{
+                            display: "flex",
+                            flexDirection: { xs: "column", sm: "row" },
+                            gap: 1,
+                            mt: 0.5,
+                          }}
+                        >
                           <Button
                             variant={service.isOffline ? "contained" : "outlined"}
                             size="small"
@@ -605,15 +699,16 @@ export default function TempleServicesSection({
                               display: "flex",
                               alignItems: "center",
                               justifyContent: "space-between",
+                              flexWrap: "wrap",
                               p: 1,
                               px: 1.5,
                               borderRadius: "10px",
                               border: "1px solid #CBD5E1",
                               bgcolor: "#FFFFFF",
-                              gap: 1.5,
+                              gap: 1.25,
                             }}
                           >
-                            <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, minWidth: 0 }}>
+                            <Box sx={{ display: "flex", alignItems: "center", gap: 1.25, minWidth: 0, flex: "1 1 140px" }}>
                               <Box
                                 component="img"
                                 src={service.iconPreview}
@@ -624,13 +719,14 @@ export default function TempleServicesSection({
                                   objectFit: "cover",
                                   borderRadius: "6px",
                                   border: "1px solid #E2E8F0",
+                                  flexShrink: 0,
                                 }}
                               />
                               <Typography noWrap sx={{ fontSize: "12px", fontWeight: 600, color: "#334155" }}>
                                 {service.iconFile ? service.iconFile.name : "Service Image"}
                               </Typography>
                             </Box>
-                            <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                            <Box sx={{ display: "flex", alignItems: "center", gap: 0.75, flexShrink: 0 }}>
                               <Button
                                 component="label"
                                 size="small"
@@ -738,13 +834,13 @@ export default function TempleServicesSection({
                     <Box
                       sx={{
                         display: "grid",
-                        gridTemplateColumns: { xs: "1fr", md: "2fr 1fr 1fr 1fr" },
-                        gap: 2,
+                        gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr 1fr", md: "2fr 1fr 1fr 1fr" },
+                        gap: { xs: 1.75, sm: 2 },
                         alignItems: "flex-start",
                       }}
                     >
                       {/* Supported Languages */}
-                      <Box>
+                      <Box sx={{ gridColumn: { sm: "1 / -1", md: "auto" } }}>
                         <Typography sx={labelSx}>SUPPORTED LANGUAGES</Typography>
                         <Autocomplete
                           multiple
@@ -757,6 +853,13 @@ export default function TempleServicesSection({
                               (newValues || []).map((name) => ({ name }))
                             )
                           }
+                          sx={{
+                            "& .MuiChip-root": {
+                              height: 24,
+                              fontSize: "12px",
+                              fontFamily: FONTS.OUTFIT,
+                            },
+                          }}
                           renderInput={(params) => (
                             <TextField
                               {...params}
@@ -816,22 +919,26 @@ export default function TempleServicesSection({
 
                     {/* Venue Switch (Only when Offline) */}
                     {service.isOffline && (
-                      <Box sx={{ pt: 0.5 }}>
+                      <Box sx={{ pt: 0.25 }}>
                         <FormControlLabel
+                          sx={{ ml: 0, mr: 0, alignItems: "center" }}
                           control={
                             <Switch
+                              size="small"
                               checked={service.requiresVenue}
                               onChange={(e) => updateField("requiresVenue", e.target.checked)}
                               color="primary"
+                              sx={{ mr: 0.75 }}
                             />
                           }
                           label={
                             <Typography
                               sx={{
                                 fontFamily: FONTS.OUTFIT,
-                                fontSize: "13px",
+                                fontSize: { xs: "12.5px", sm: "13px" },
                                 fontWeight: 600,
                                 color: "#334155",
+                                lineHeight: 1.35,
                               }}
                             >
                               Requires Temple Venue Visit (Devotee visits temple)
@@ -857,21 +964,21 @@ export default function TempleServicesSection({
                           {/* Basic Plan Box */}
                           <Box
                             sx={{
-                              p: 2.5,
+                              p: { xs: 1.5, sm: 2.5 },
                               borderRadius: "14px",
                               border: "1px solid #FED7AA",
                               bgcolor: "#FFFDF9",
                               display: "flex",
                               flexDirection: "column",
-                              gap: 2,
+                              gap: { xs: 1.5, sm: 2 },
                             }}
                           >
-                            <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                            <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 1 }}>
                               <Typography
                                 sx={{
                                   fontFamily: FONTS.OUTFIT,
                                   fontWeight: 800,
-                                  fontSize: "15px",
+                                  fontSize: { xs: "14px", sm: "15px" },
                                   color: "#9A3412",
                                 }}
                               >
@@ -899,7 +1006,7 @@ export default function TempleServicesSection({
 
                             {/* Features Container */}
                             <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5, mt: 0.5 }}>
-                              <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                              <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 1 }}>
                                 <Typography sx={{ fontFamily: FONTS.OUTFIT, fontWeight: 700, fontSize: "13px", color: "#1E293B" }}>
                                   Basic Plan Features & Inclusions
                                 </Typography>
@@ -932,6 +1039,7 @@ export default function TempleServicesSection({
                                     color: "#94A3B8",
                                     fontStyle: "italic",
                                     py: 1.5,
+                                    px: 1,
                                     textAlign: "center",
                                     bgcolor: "#F8FAFC",
                                     borderRadius: "8px",
@@ -942,67 +1050,33 @@ export default function TempleServicesSection({
                                 </Typography>
                               )}
 
-                              {(service.plans.basic.features || []).map((feat, fIdx) => (
-                                <Box key={fIdx} sx={{ display: "flex", gap: 1.25, alignItems: "center" }}>
-                                  <TextField
-                                    fullWidth
-                                    size="small"
-                                    placeholder="e.g. Live Sankalp via Video Call"
-                                    value={feat.title}
-                                    onChange={(e) => updateFeature("basic", fIdx, "title", e.target.value)}
-                                    sx={{ flex: 3, ...inputSx }}
-                                  />
-                                  <FormControl size="small" sx={{ minWidth: 110, ...inputSx }}>
-                                    <InputLabel id={`type-basic-${fIdx}`}>Type</InputLabel>
-                                    <Select
-                                      labelId={`type-basic-${fIdx}`}
-                                      label="Type"
-                                      value={feat.type || "NORMAL"}
-                                      onChange={(e) => updateFeature("basic", fIdx, "type", e.target.value)}
-                                    >
-                                      <MenuItem value="NORMAL">NORMAL</MenuItem>
-                                      <MenuItem value="PRICE">PRICE</MenuItem>
-                                    </Select>
-                                  </FormControl>
-                                  {feat.type === "PRICE" && (
-                                    <TextField
-                                      size="small"
-                                      placeholder="₹ Value"
-                                      value={feat.value || ""}
-                                      onChange={(e) => updateFeature("basic", fIdx, "value", e.target.value)}
-                                      sx={{ width: 95, ...inputSx }}
-                                    />
-                                  )}
-                                  <IconButton
-                                    size="small"
-                                    onClick={() => removeFeature("basic", fIdx)}
-                                    sx={{ color: "#EF4444", "&:hover": { bgcolor: "#FEE2E2" } }}
-                                  >
-                                    <DeleteOutlineIcon sx={{ fontSize: 20 }} />
-                                  </IconButton>
-                                </Box>
-                              ))}
+                              {renderFeatureRows(
+                                "basic",
+                                service.plans.basic.features || [],
+                                "type-basic",
+                                "e.g. Live Sankalp via Video Call"
+                              )}
                             </Box>
                           </Box>
 
                           {/* Standard Plan Box */}
                           <Box
                             sx={{
-                              p: 2.5,
+                              p: { xs: 1.5, sm: 2.5 },
                               borderRadius: "14px",
                               border: "1px solid #FED7AA",
                               bgcolor: "#FFFDF9",
                               display: "flex",
                               flexDirection: "column",
-                              gap: 2,
+                              gap: { xs: 1.5, sm: 2 },
                             }}
                           >
-                            <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                            <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 1 }}>
                               <Typography
                                 sx={{
                                   fontFamily: FONTS.OUTFIT,
                                   fontWeight: 800,
-                                  fontSize: "15px",
+                                  fontSize: { xs: "14px", sm: "15px" },
                                   color: "#9A3412",
                                 }}
                               >
@@ -1030,7 +1104,7 @@ export default function TempleServicesSection({
 
                             {/* Features Container */}
                             <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5, mt: 0.5 }}>
-                              <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                              <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 1 }}>
                                 <Typography sx={{ fontFamily: FONTS.OUTFIT, fontWeight: 700, fontSize: "13px", color: "#1E293B" }}>
                                   Standard Plan Features & Inclusions
                                 </Typography>
@@ -1063,6 +1137,7 @@ export default function TempleServicesSection({
                                     color: "#94A3B8",
                                     fontStyle: "italic",
                                     py: 1.5,
+                                    px: 1,
                                     textAlign: "center",
                                     bgcolor: "#F8FAFC",
                                     borderRadius: "8px",
@@ -1073,67 +1148,33 @@ export default function TempleServicesSection({
                                 </Typography>
                               )}
 
-                              {(service.plans.standard?.features || []).map((feat, fIdx) => (
-                                <Box key={fIdx} sx={{ display: "flex", gap: 1.25, alignItems: "center" }}>
-                                  <TextField
-                                    fullWidth
-                                    size="small"
-                                    placeholder="e.g. Special Havan & Purnahuti"
-                                    value={feat.title}
-                                    onChange={(e) => updateFeature("standard", fIdx, "title", e.target.value)}
-                                    sx={{ flex: 3, ...inputSx }}
-                                  />
-                                  <FormControl size="small" sx={{ minWidth: 110, ...inputSx }}>
-                                    <InputLabel id={`type-std-${fIdx}`}>Type</InputLabel>
-                                    <Select
-                                      labelId={`type-std-${fIdx}`}
-                                      label="Type"
-                                      value={feat.type || "NORMAL"}
-                                      onChange={(e) => updateFeature("standard", fIdx, "type", e.target.value)}
-                                    >
-                                      <MenuItem value="NORMAL">NORMAL</MenuItem>
-                                      <MenuItem value="PRICE">PRICE</MenuItem>
-                                    </Select>
-                                  </FormControl>
-                                  {feat.type === "PRICE" && (
-                                    <TextField
-                                      size="small"
-                                      placeholder="₹ Value"
-                                      value={feat.value || ""}
-                                      onChange={(e) => updateFeature("standard", fIdx, "value", e.target.value)}
-                                      sx={{ width: 95, ...inputSx }}
-                                    />
-                                  )}
-                                  <IconButton
-                                    size="small"
-                                    onClick={() => removeFeature("standard", fIdx)}
-                                    sx={{ color: "#EF4444", "&:hover": { bgcolor: "#FEE2E2" } }}
-                                  >
-                                    <DeleteOutlineIcon sx={{ fontSize: 20 }} />
-                                  </IconButton>
-                                </Box>
-                              ))}
+                              {renderFeatureRows(
+                                "standard",
+                                service.plans.standard?.features || [],
+                                "type-std",
+                                "e.g. Special Havan & Purnahuti"
+                              )}
                             </Box>
                           </Box>
                         </Box>
                       ) : (
-                        /* Online Mode: Online Pooja Package (Basic Plan Only) - Exact Match to Screenshot */
+                        /* Online Mode: Online Pooja Package (Basic Plan Only) */
                         <Box
                           sx={{
-                            p: 2.5,
+                            p: { xs: 1.5, sm: 2.5 },
                             borderRadius: "14px",
                             border: "1px solid #FED7AA",
                             bgcolor: "#FFFDF9",
                             display: "flex",
                             flexDirection: "column",
-                            gap: 2,
+                            gap: { xs: 1.5, sm: 2 },
                           }}
                         >
                           <Typography
                             sx={{
                               fontFamily: FONTS.OUTFIT,
                               fontWeight: 800,
-                              fontSize: "15px",
+                              fontSize: { xs: "14px", sm: "15px" },
                               color: "#9A3412",
                             }}
                           >
@@ -1155,7 +1196,7 @@ export default function TempleServicesSection({
 
                           {/* Online Features */}
                           <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5, mt: 0.5 }}>
-                            <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                            <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 1 }}>
                               <Typography sx={{ fontFamily: FONTS.OUTFIT, fontWeight: 700, fontSize: "13px", color: "#1E293B" }}>
                                 Online Pooja Features & Inclusions
                               </Typography>
@@ -1188,6 +1229,7 @@ export default function TempleServicesSection({
                                   color: "#94A3B8",
                                   fontStyle: "italic",
                                   py: 1.5,
+                                  px: 1,
                                   textAlign: "center",
                                   bgcolor: "#F8FAFC",
                                   borderRadius: "8px",
@@ -1198,46 +1240,12 @@ export default function TempleServicesSection({
                               </Typography>
                             )}
 
-                            {(service.plans.basic.features || []).map((feat, fIdx) => (
-                              <Box key={fIdx} sx={{ display: "flex", gap: 1.25, alignItems: "center" }}>
-                                <TextField
-                                  fullWidth
-                                  size="small"
-                                  placeholder="e.g. Live Sankalp via Video Call"
-                                  value={feat.title}
-                                  onChange={(e) => updateFeature("basic", fIdx, "title", e.target.value)}
-                                  sx={{ flex: 3, ...inputSx }}
-                                />
-                                <FormControl size="small" sx={{ minWidth: 110, ...inputSx }}>
-                                  <InputLabel id={`type-online-${fIdx}`}>Type</InputLabel>
-                                  <Select
-                                    labelId={`type-online-${fIdx}`}
-                                    label="Type"
-                                    value={feat.type || "NORMAL"}
-                                    onChange={(e) => updateFeature("basic", fIdx, "type", e.target.value)}
-                                  >
-                                    <MenuItem value="NORMAL">NORMAL</MenuItem>
-                                    <MenuItem value="PRICE">PRICE</MenuItem>
-                                  </Select>
-                                </FormControl>
-                                {feat.type === "PRICE" && (
-                                  <TextField
-                                    size="small"
-                                    placeholder="₹ Value"
-                                    value={feat.value || ""}
-                                    onChange={(e) => updateFeature("basic", fIdx, "value", e.target.value)}
-                                    sx={{ width: 95, ...inputSx }}
-                                  />
-                                )}
-                                <IconButton
-                                  size="small"
-                                  onClick={() => removeFeature("basic", fIdx)}
-                                  sx={{ color: "#EF4444", "&:hover": { bgcolor: "#FEE2E2" } }}
-                                >
-                                  <DeleteOutlineIcon sx={{ fontSize: 20 }} />
-                                </IconButton>
-                              </Box>
-                            ))}
+                            {renderFeatureRows(
+                              "basic",
+                              service.plans.basic.features || [],
+                              "type-online",
+                              "e.g. Live Sankalp via Video Call"
+                            )}
                           </Box>
                         </Box>
                       )}

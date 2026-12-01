@@ -71,48 +71,483 @@ export default function ServicePlansTabConfig({
     }
   }, [isOnlineOnly, selectedPlanTab]);
 
+  const hasBasicError = Boolean(touched.basicPrice && errors.basicPrice);
+  const hasStandardError = Boolean(touched.standardPrice && errors.standardPrice);
+
+  const renderPlanPanel = (planKey: "basic" | "standard") => {
+    const isBasic = planKey === "basic";
+    const accentColor = isBasic ? COLORS.PRIMARY : "#16a34a";
+    const accentDark = isBasic ? COLORS.PRIMARY_DARK : "#15803d";
+    const hoverBg = isBasic ? "#fff7ed" : "#f0fdf4";
+
+    const priceFieldName = isBasic ? "basicPrice" : "standardPrice";
+    const priceValue = isBasic ? values.basicPrice : values.standardPrice;
+    const priceError = isBasic ? errors.basicPrice : errors.standardPrice;
+    const priceTouched = isBasic ? touched.basicPrice : touched.standardPrice;
+    const priceLabel = isBasic
+      ? isOnlineOnly
+        ? "Online Pooja Price (₹) *"
+        : "Basic Plan Price (₹) *"
+      : "Standard Plan Price (₹) *";
+    const pricePlaceholder = isBasic
+      ? isOnlineOnly
+        ? "e.g. 2100"
+        : "e.g. 5100"
+      : "e.g. 8100";
+
+    const featuresFieldName = isBasic ? "basicFeatures" : "standardFeatures";
+    const featuresList = isBasic ? values.basicFeatures : values.standardFeatures;
+    const featuresTitle = isBasic
+      ? isOnlineOnly
+        ? "Online Pooja Features & Inclusions"
+        : "Basic Plan Features"
+      : "Standard Plan Features";
+    const featureTitlePlaceholder = isBasic
+      ? isOnlineOnly
+        ? "Feature Title (e.g. Live Sankalp via Video Call)"
+        : "Feature Title (e.g. 1 Vedic Purohit)"
+      : "Feature Title (e.g. 2 Senior Vedic Purohits)";
+    const featurePricePlaceholder = isBasic
+      ? "Price (₹) e.g. 500"
+      : "Price (₹) e.g. 800";
+
+    const carryFieldName = isBasic
+      ? "basicPurohitCarryItems"
+      : "standardPurohitCarryItems";
+    const carryList = isBasic
+      ? values.basicPurohitCarryItems
+      : values.standardPurohitCarryItems;
+    const carryTitle = isBasic
+      ? "Purohit Carry Items"
+      : "Purohit Carry Items (Standard Plan)";
+    const carryPlaceholder = isBasic
+      ? "e.g. Ganapati Idol, Pooja Thali, Kalash"
+      : "e.g. Ganapati Idol, Premium Pooja Aasan, Navagraha Items";
+
+    const showCarryItems = isBasic ? !isOnlineOnly : true;
+
+    return (
+      <Box
+        sx={{
+          p: { xs: 2, sm: 3 },
+          bgcolor: isBasic ? "#fffbf7" : "#f0fdf4",
+          border: `1px solid ${isBasic ? "#fed7aa" : "#bbf7d0"}`,
+          borderRadius: { xs: "14px", sm: "16px" },
+        }}
+      >
+        <Typography
+          sx={{
+            fontWeight: 800,
+            fontSize: { xs: "0.98rem", sm: "1.05rem" },
+            color: isBasic ? "#c2410c" : "#15803d",
+            mb: { xs: 1.75, sm: 2.25 },
+            fontFamily: FONTS.OUTFIT,
+          }}
+        >
+          {isBasic
+            ? isOnlineOnly
+              ? "Online Pooja Package Configuration"
+              : "Basic Plan Configuration"
+            : "Standard Plan Configuration"}
+        </Typography>
+
+        <Grid container spacing={{ xs: 2, sm: 2.5 }}>
+          {/* Pricing Details */}
+          <Grid size={{ xs: 12 }}>
+            <TextField
+              fullWidth
+              size="small"
+              name={priceFieldName}
+              label={priceLabel}
+              placeholder={pricePlaceholder}
+              variant="outlined"
+              type="number"
+              value={priceValue}
+              onChange={(e: any) => handleChange(e as any)}
+              onKeyDown={(e) => {
+                if (["-", "+", "e", "E"].includes(e.key)) e.preventDefault();
+              }}
+              onWheel={(e: any) => e.target.blur()}
+              onBlur={handleBlur}
+              error={Boolean(priceTouched && priceError)}
+              helperText={priceTouched && priceError}
+              slotProps={{ htmlInput: { min: 1, max: 1000000 } }}
+              sx={adminFieldSx}
+            />
+          </Grid>
+
+          {/* Plan Features */}
+          <Grid size={{ xs: 12 }}>
+            <Divider sx={{ my: 0.75, borderColor: isBasic ? "#ffedd5" : "#dcfce7" }} />
+            <FieldArray name={featuresFieldName}>
+              {({ push, remove }) => (
+                <Box sx={{ mt: 1.5 }}>
+                  <Box
+                    sx={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                      width: "100%",
+                      gap: 1.25,
+                      flexWrap: "wrap",
+                      mb: { xs: 1.5, sm: 2 },
+                    }}
+                  >
+                    <Typography
+                      sx={{
+                        fontFamily: FONTS.OUTFIT,
+                        fontWeight: 700,
+                        fontSize: { xs: "0.92rem", sm: "1rem" },
+                        color: "#1e293b",
+                      }}
+                    >
+                      {featuresTitle}
+                    </Typography>
+                    <Button
+                      size="small"
+                      variant="outlined"
+                      startIcon={<AddIcon sx={{ fontSize: { xs: 16, sm: 18 } }} />}
+                      onClick={() =>
+                        push({ title: "", type: "NORMAL", value: "true" })
+                      }
+                      sx={{
+                        ml: "auto",
+                        borderColor: accentColor,
+                        color: accentColor,
+                        bgcolor: "white",
+                        textTransform: "none",
+                        borderRadius: "8px",
+                        fontWeight: 600,
+                        fontFamily: FONTS.OUTFIT,
+                        fontSize: { xs: "12px", sm: "13px" },
+                        px: { xs: 1.4, sm: 2 },
+                        height: { xs: "32px", sm: "34px" },
+                        whiteSpace: "nowrap",
+                        flexShrink: 0,
+                        "&:hover": {
+                          borderColor: accentDark,
+                          bgcolor: hoverBg,
+                        },
+                      }}
+                    >
+                      Add Feature
+                    </Button>
+                  </Box>
+
+                  {(featuresList || []).map((item: any, index: number) => {
+                    const featTitle =
+                      item?.title ??
+                      (typeof item === "string" ? item : item?.key ?? "");
+                    const featType = item?.type || "NORMAL";
+                    const featValue =
+                      item?.value !== undefined ? item.value : "";
+
+                    return (
+                      <Box
+                        key={`${planKey}-feat-${index}`}
+                        sx={{
+                          display: "flex",
+                          flexDirection: { xs: "column", sm: "row" },
+                          gap: { xs: 1.25, sm: 1.5 },
+                          alignItems: { xs: "stretch", sm: "center" },
+                          mb: 1.5,
+                          p: { xs: 1.5, sm: 0 },
+                          bgcolor: { xs: "#FFFFFF", sm: "transparent" },
+                          border: { xs: "1px solid #EFEAE3", sm: "none" },
+                          borderRadius: "12px",
+                        }}
+                      >
+                        <TextField
+                          size="small"
+                          name={`${featuresFieldName}.${index}.title`}
+                          placeholder={featureTitlePlaceholder}
+                          value={featTitle}
+                          onKeyDown={allowOnlyTitleCharsOnKeyDown}
+                          onChange={(e) => {
+                            const sanitized = sanitizeTitleInput(e.target.value);
+                            if (formik?.setFieldValue) {
+                              formik.setFieldValue(
+                                `${featuresFieldName}.${index}.title`,
+                                sanitized,
+                              );
+                            } else {
+                              handleChange(e as any);
+                            }
+                          }}
+                          onBlur={handleBlur}
+                          sx={{
+                            ...adminFieldSx,
+                            flex:
+                              featType === "PRICE"
+                                ? { xs: "none", sm: 3 }
+                                : { xs: "none", sm: 4 },
+                          }}
+                        />
+
+                        <Box
+                          sx={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: 1,
+                            flex:
+                              featType === "PRICE"
+                                ? { xs: "none", sm: 2.7 }
+                                : { xs: "none", sm: 1.5 },
+                          }}
+                        >
+                          <FormControl
+                            size="small"
+                            sx={{
+                              ...adminFieldSx,
+                              flex: 1,
+                              minWidth: { xs: 0, sm: "115px" },
+                            }}
+                          >
+                            <InputLabel id={`${planKey}-type-label-${index}`}>
+                              Type
+                            </InputLabel>
+                            <Select
+                              labelId={`${planKey}-type-label-${index}`}
+                              label="Type"
+                              name={`${featuresFieldName}.${index}.type`}
+                              value={featType}
+                              onChange={handleChange as any}
+                              onBlur={handleBlur as any}
+                            >
+                              <MenuItem
+                                value="NORMAL"
+                                sx={{ fontFamily: FONTS.OUTFIT, fontSize: "13px" }}
+                              >
+                                NORMAL
+                              </MenuItem>
+                              <MenuItem
+                                value="PRICE"
+                                sx={{ fontFamily: FONTS.OUTFIT, fontSize: "13px" }}
+                              >
+                                PRICE
+                              </MenuItem>
+                            </Select>
+                          </FormControl>
+
+                          {featType === "PRICE" && (
+                            <TextField
+                              size="small"
+                              name={`${featuresFieldName}.${index}.value`}
+                              placeholder={featurePricePlaceholder}
+                              type="number"
+                              value={featValue === "true" ? "" : featValue}
+                              onChange={(e: any) => handleChange(e)}
+                              onKeyDown={(e) => {
+                                if (e.key === "-" || e.key === "e")
+                                  e.preventDefault();
+                              }}
+                              onWheel={(e: any) => e.target.blur()}
+                              onBlur={handleBlur}
+                              slotProps={{
+                                htmlInput: isBasic
+                                  ? { min: 1, max: 1000000 }
+                                  : { min: 0 },
+                              }}
+                              sx={{
+                                ...adminFieldSx,
+                                flex: 1.25,
+                              }}
+                            />
+                          )}
+
+                          <IconButton
+                            size="small"
+                            onClick={() => remove(index)}
+                            sx={{
+                              color: "#ef4444",
+                              bgcolor: "#fef2f2",
+                              borderRadius: "10px",
+                              width: { xs: "38px", sm: "40px" },
+                              height: { xs: "38px", sm: "40px" },
+                              flexShrink: 0,
+                              "&:hover": { bgcolor: "#fee2e2" },
+                            }}
+                          >
+                            <DeleteIcon sx={{ fontSize: 18 }} />
+                          </IconButton>
+                        </Box>
+                      </Box>
+                    );
+                  })}
+                </Box>
+              )}
+            </FieldArray>
+          </Grid>
+
+          {/* Purohit Carry Items */}
+          {showCarryItems && (
+            <Grid size={{ xs: 12 }}>
+              <Divider sx={{ my: 0.75, borderColor: isBasic ? "#ffedd5" : "#dcfce7" }} />
+              <FieldArray name={carryFieldName}>
+                {({ push, remove }) => (
+                  <Box sx={{ mt: 1.5 }}>
+                    <Box
+                      sx={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        width: "100%",
+                        gap: 1.25,
+                        flexWrap: "wrap",
+                        mb: { xs: 1.5, sm: 2 },
+                      }}
+                    >
+                      <Box sx={{ display: "flex", alignItems: "center", gap: 0.9 }}>
+                        <InventoryIcon
+                          sx={{ color: accentColor, fontSize: "1.15rem" }}
+                        />
+                        <Typography
+                          sx={{
+                            fontFamily: FONTS.OUTFIT,
+                            fontWeight: 700,
+                            fontSize: { xs: "0.92rem", sm: "1rem" },
+                            color: "#1e293b",
+                          }}
+                        >
+                          {carryTitle}
+                        </Typography>
+                      </Box>
+                      <Button
+                        size="small"
+                        variant="outlined"
+                        startIcon={<AddIcon sx={{ fontSize: { xs: 16, sm: 18 } }} />}
+                        onClick={() => push("")}
+                        sx={{
+                          ml: "auto",
+                          borderColor: accentColor,
+                          color: accentColor,
+                          bgcolor: "white",
+                          textTransform: "none",
+                          borderRadius: "8px",
+                          fontWeight: 600,
+                          fontFamily: FONTS.OUTFIT,
+                          fontSize: { xs: "12px", sm: "13px" },
+                          px: { xs: 1.4, sm: 2 },
+                          height: { xs: "32px", sm: "34px" },
+                          whiteSpace: "nowrap",
+                          flexShrink: 0,
+                          "&:hover": {
+                            borderColor: accentDark,
+                            bgcolor: hoverBg,
+                          },
+                        }}
+                      >
+                        Add Carry Item
+                      </Button>
+                    </Box>
+
+                    {(carryList || []).map((item: string, index: number) => (
+                      <Box
+                        key={`${planKey}-carry-${index}`}
+                        sx={{
+                          display: "flex",
+                          gap: { xs: 1, sm: 1.5 },
+                          alignItems: "center",
+                          mb: 1.25,
+                        }}
+                      >
+                        <TextField
+                          fullWidth
+                          size="small"
+                          name={`${carryFieldName}.${index}`}
+                          placeholder={carryPlaceholder}
+                          value={item}
+                          onKeyDown={allowOnlyTitleCharsOnKeyDown}
+                          onChange={(e) => {
+                            const sanitized = sanitizeTitleInput(e.target.value);
+                            if (formik?.setFieldValue) {
+                              formik.setFieldValue(
+                                `${carryFieldName}.${index}`,
+                                sanitized,
+                              );
+                            } else {
+                              handleChange(e as any);
+                            }
+                          }}
+                          onBlur={handleBlur}
+                          sx={adminFieldSx}
+                        />
+                        <IconButton
+                          size="small"
+                          onClick={() => remove(index)}
+                          sx={{
+                            color: "#ef4444",
+                            bgcolor: "#fef2f2",
+                            borderRadius: "10px",
+                            width: { xs: "38px", sm: "40px" },
+                            height: { xs: "38px", sm: "40px" },
+                            flexShrink: 0,
+                            "&:hover": { bgcolor: "#fee2e2" },
+                          }}
+                        >
+                          <DeleteIcon sx={{ fontSize: 18 }} />
+                        </IconButton>
+                      </Box>
+                    ))}
+                  </Box>
+                )}
+              </FieldArray>
+            </Grid>
+          )}
+        </Grid>
+      </Box>
+    );
+  };
+
   return (
     <Grid size={{ xs: 12 }}>
-      <Divider sx={{ my: 2 }} />
+      <Divider sx={{ my: { xs: 1.5, sm: 2 } }} />
       <Typography
         variant="h6"
         sx={{
           fontFamily: FONTS.OUTFIT,
           fontWeight: 800,
+          fontSize: { xs: "1.02rem", sm: "1.15rem" },
           color: "#1e293b",
-          mb: 0.5,
+          mb: { xs: 1.75, sm: 2.25 },
         }}
       >
         {isOnlineOnly
           ? "Online Pooja Package"
           : "Service Plans & Purohit Carry Items"}
       </Typography>
-      <Typography sx={{ color: "#64748b", fontSize: "0.85rem", mb: 2 }}>
-        {isOnlineOnly
-          ? "Configure package price and features/inclusions for this online virtual ritual."
-          : "Click on Basic or Standard plan below to set price, feature key-values, and Purohit carry items."}
-      </Typography>
 
-      <Box sx={{ display: "flex", gap: 2, mb: 3 }}>
+      <Box
+        sx={{
+          display: "flex",
+          gap: { xs: 1.2, sm: 1.75 },
+          flexWrap: "wrap",
+          mb: { xs: 2.25, sm: 2.75 },
+        }}
+      >
         <Button
           variant={selectedPlanTab === "basic" ? "contained" : "outlined"}
           onClick={() => setSelectedPlanTab("basic")}
           startIcon={isOnlineOnly ? <VideocamIcon /> : undefined}
           sx={{
-            borderRadius: "20px",
-            px: 3,
-            py: 1,
+            borderRadius: "10px",
+            px: { xs: 2, sm: 3 },
+            height: { xs: "36px", sm: "40px" },
+            fontSize: { xs: "13px", sm: "14px" },
+            whiteSpace: "nowrap",
             fontWeight: 700,
             textTransform: "none",
             fontFamily: FONTS.OUTFIT,
+            boxShadow: "none",
+            "&:hover": { boxShadow: "none" },
             ...(selectedPlanTab === "basic"
               ? {
                   bgcolor: "#FF6200 !important",
                   color: "white !important",
                 }
               : {
-                  borderColor: errors.basicPrice ? "#ef4444" : "#cbd5e1",
-                  color: errors.basicPrice ? "#ef4444" : "#475569",
+                  borderColor: hasBasicError ? "#ef4444" : "#cbd5e1",
+                  color: hasBasicError ? "#ef4444" : "#475569",
                 }),
           }}
         >
@@ -123,20 +558,24 @@ export default function ServicePlansTabConfig({
             variant={selectedPlanTab === "standard" ? "contained" : "outlined"}
             onClick={() => setSelectedPlanTab("standard")}
             sx={{
-              borderRadius: "20px",
-              px: 3,
-              py: 1,
+              borderRadius: "10px",
+              px: { xs: 2, sm: 3 },
+              height: { xs: "36px", sm: "40px" },
+              fontSize: { xs: "13px", sm: "14px" },
+              whiteSpace: "nowrap",
               fontWeight: 700,
               textTransform: "none",
               fontFamily: FONTS.OUTFIT,
+              boxShadow: "none",
+              "&:hover": { boxShadow: "none" },
               ...(selectedPlanTab === "standard"
                 ? {
                     bgcolor: "#FF6200 !important",
                     color: "white !important",
                   }
                 : {
-                    borderColor: errors.standardPrice ? "#ef4444" : "#cbd5e1",
-                    color: errors.standardPrice ? "#ef4444" : "#475569",
+                    borderColor: hasStandardError ? "#ef4444" : "#cbd5e1",
+                    color: hasStandardError ? "#ef4444" : "#475569",
                   }),
             }}
           >
@@ -145,663 +584,10 @@ export default function ServicePlansTabConfig({
         )}
       </Box>
 
-      {/* Basic Plan Tab Content */}
-      {selectedPlanTab === "basic" && (
-        <Box
-          sx={{
-            p: { xs: 2, sm: 3 },
-            bgcolor: "#fffbf7",
-            border: "1px solid #fed7aa",
-            borderRadius: { xs: "12px", sm: "16px" },
-          }}
-        >
-          <Typography
-            sx={{
-              fontWeight: 800,
-              fontSize: "1.05rem",
-              color: "#c2410c",
-              mb: 2,
-              fontFamily: FONTS.OUTFIT,
-            }}
-          >
-            {isOnlineOnly
-              ? "Online Pooja Package Configuration"
-              : "Basic Plan Configuration"}
-          </Typography>
-
-          <Grid container spacing={3}>
-            {/* Pricing Details */}
-            <Grid size={{ xs: 12 }}>
-              <TextField
-                fullWidth
-                size="small"
-                name="basicPrice"
-                label={
-                  isOnlineOnly
-                    ? "Online Pooja Price (₹) *"
-                    : "Basic Plan Price (₹) *"
-                }
-                placeholder={isOnlineOnly ? "e.g. 2100" : "e.g. 5100"}
-                variant="outlined"
-                type="number"
-                value={values.basicPrice}
-                onChange={(e: any) => {
-                  handleChange(e as any);
-                }}
-                onKeyDown={(e) => {
-                  if (["-", "+", "e", "E"].includes(e.key)) e.preventDefault();
-                }}
-                onWheel={(e: any) => e.target.blur()}
-                onBlur={handleBlur}
-                error={touched.basicPrice && Boolean(errors.basicPrice)}
-                helperText={touched.basicPrice && errors.basicPrice}
-                slotProps={{ htmlInput: { min: 1, max: 1000000 } }}
-                sx={adminFieldSx}
-              />
-            </Grid>
-
-            {/* Basic Plan Features */}
-            <Grid size={{ xs: 12 }}>
-              <Divider sx={{ my: 1 }} />
-              <FieldArray name="basicFeatures">
-                {({ push, remove }) => (
-                  <Box sx={{ mt: 1 }}>
-                    <Box
-                      sx={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        alignItems: "center",
-                        width: "100%",
-                        mb: 2,
-                      }}
-                    >
-                      <Typography
-                        sx={{
-                          fontFamily: FONTS.OUTFIT,
-                          fontWeight: 700,
-                          color: "#1e293b",
-                        }}
-                      >
-                        {isOnlineOnly
-                          ? "Online Pooja Features & Inclusions"
-                          : "Basic Plan Features"}
-                      </Typography>
-                      <Button
-                        size="small"
-                        variant="outlined"
-                        startIcon={<AddIcon />}
-                        onClick={() =>
-                          push({ title: "", type: "NORMAL", value: "true" })
-                        }
-                        sx={{
-                          ml: "auto",
-                          borderColor: COLORS.PRIMARY,
-                          color: COLORS.PRIMARY,
-                          textTransform: "none",
-                          borderRadius: "8px",
-                          fontWeight: 600,
-                          "&:hover": {
-                            borderColor: COLORS.PRIMARY_DARK,
-                            bgcolor: "#fff7ed",
-                          },
-                        }}
-                      >
-                        Add Feature
-                      </Button>
-                    </Box>
-
-                    {(values.basicFeatures || []).map(
-                      (item: any, index: number) => {
-                        const featTitle =
-                          item?.title ??
-                          (typeof item === "string" ? item : item?.key ?? "");
-                        const featType = item?.type || "NORMAL";
-                        const featValue =
-                          item?.value !== undefined ? item.value : "";
-
-                        return (
-                          <Box
-                            key={`basic-feat-${index}`}
-                            sx={{
-                              display: "flex",
-                              flexDirection: { xs: "column", sm: "row" },
-                              gap: 1.5,
-                              alignItems: { xs: "stretch", sm: "center" },
-                              mb: 1.5,
-                              p: { xs: 1.5, sm: 0 },
-                              bgcolor: { xs: "#f8fafc", sm: "transparent" },
-                              borderRadius: "8px",
-                            }}
-                          >
-                            <TextField
-                              size="small"
-                              name={`basicFeatures.${index}.title`}
-                              placeholder={
-                                isOnlineOnly
-                                  ? "Feature Title (e.g. Live Sankalp via Video Call, 1 Vedic Purohit)"
-                                  : "Feature Title (e.g. 1 Vedic Purohit)"
-                              }
-                              value={featTitle}
-                              onKeyDown={allowOnlyTitleCharsOnKeyDown}
-                              onChange={(e) => {
-                                const sanitized = sanitizeTitleInput(e.target.value);
-                                if (formik?.setFieldValue) {
-                                  formik.setFieldValue(`basicFeatures.${index}.title`, sanitized);
-                                } else {
-                                  handleChange(e as any);
-                                }
-                              }}
-                              onBlur={handleBlur}
-                              sx={{
-                                flex:
-                                  featType === "PRICE"
-                                    ? { xs: "1", sm: "3" }
-                                    : { xs: "1", sm: "4" },
-                                "& .MuiOutlinedInput-root": {
-                                  borderRadius: "8px",
-                                  bgcolor: "white",
-                                },
-                              }}
-                            />
-                            <FormControl
-                              size="small"
-                              sx={{
-                                flex: { xs: "1", sm: "1.2" },
-                                minWidth: "120px",
-                              }}
-                            >
-                              <InputLabel id={`basic-type-label-${index}`}>
-                                Type
-                              </InputLabel>
-                              <Select
-                                labelId={`basic-type-label-${index}`}
-                                label="Type"
-                                name={`basicFeatures.${index}.type`}
-                                value={featType}
-                                onChange={handleChange as any}
-                                onBlur={handleBlur as any}
-                                sx={{ borderRadius: "8px", bgcolor: "white" }}
-                              >
-                                <MenuItem value="NORMAL">NORMAL</MenuItem>
-                                <MenuItem value="PRICE">PRICE</MenuItem>
-                              </Select>
-                            </FormControl>
-                            {featType === "PRICE" && (
-                              <TextField
-                                size="small"
-                                name={`basicFeatures.${index}.value`}
-                                placeholder="Price (₹) e.g. 500"
-                                type="number"
-                                value={featValue === "true" ? "" : featValue}
-                                onChange={(e: any) => {
-                                  
-                                  handleChange(e);
-                                }}
-                                onKeyDown={(e) => {
-                                  if (e.key === "-" || e.key === "e")
-                                    e.preventDefault();
-                                }}
-                                onWheel={(e: any) => e.target.blur()}
-                                onBlur={handleBlur}
-                                slotProps={{ htmlInput: { min: 1, max: 1000000 } }}
-                                sx={{
-                                  flex: { xs: "1", sm: "1.5" },
-                                  "& .MuiOutlinedInput-root": {
-                                    borderRadius: "8px",
-                                    bgcolor: "white",
-                                  },
-                                }}
-                              />
-                            )}
-                            <IconButton
-                              onClick={() => remove(index)}
-                              sx={{
-                                color: "#ef4444",
-                                alignSelf: { xs: "flex-end", sm: "center" },
-                                "&:hover": { bgcolor: "#fee2e2" },
-                              }}
-                            >
-                              <DeleteIcon fontSize="small" />
-                            </IconButton>
-                          </Box>
-                        );
-                      },
-                    )}
-                  </Box>
-                )}
-              </FieldArray>
-            </Grid>
-
-            {/* Basic Plan Purohit Carry Items (Offline Only) */}
-            {!isOnlineOnly && (
-              <Grid size={{ xs: 12 }}>
-                <Divider sx={{ my: 1 }} />
-                <FieldArray name="basicPurohitCarryItems">
-                  {({ push, remove }) => (
-                    <Box sx={{ mt: 1 }}>
-                      <Box
-                        sx={{
-                          display: "flex",
-                          justifyContent: "space-between",
-                          alignItems: "center",
-                          width: "100%",
-                          mb: 2,
-                        }}
-                      >
-                        <Box
-                          sx={{ display: "flex", alignItems: "center", gap: 1 }}
-                        >
-                          <InventoryIcon
-                            sx={{ color: COLORS.PRIMARY, fontSize: "1.2rem" }}
-                          />
-                          <Typography
-                            sx={{
-                              fontFamily: FONTS.OUTFIT,
-                              fontWeight: 700,
-                              color: "#1e293b",
-                            }}
-                          >
-                            Purohit Carry Items
-                          </Typography>
-                        </Box>
-                        <Button
-                          size="small"
-                          variant="outlined"
-                          startIcon={<AddIcon />}
-                          onClick={() => push("")}
-                          sx={{
-                            ml: "auto",
-                            borderColor: COLORS.PRIMARY,
-                            color: COLORS.PRIMARY,
-                            textTransform: "none",
-                            borderRadius: "8px",
-                            fontWeight: 600,
-                            "&:hover": {
-                              borderColor: COLORS.PRIMARY_DARK,
-                              bgcolor: "#fff7ed",
-                            },
-                          }}
-                        >
-                          Add Carry Item
-                        </Button>
-                      </Box>
-
-                      {(values.basicPurohitCarryItems || []).map(
-                        (item: string, index: number) => (
-                          <Box
-                            key={`basic-carry-${index}`}
-                            sx={{
-                              display: "flex",
-                              gap: 2,
-                              alignItems: "center",
-                              mb: 1.5,
-                            }}
-                          >
-                            <TextField
-                              fullWidth
-                              size="small"
-                              name={`basicPurohitCarryItems.${index}`}
-                              placeholder="e.g. Ganapati Idol, Pooja Thali, Kalash"
-                              value={item}
-                              onKeyDown={allowOnlyTitleCharsOnKeyDown}
-                              onChange={(e) => {
-                                const sanitized = sanitizeTitleInput(e.target.value);
-                                if (formik?.setFieldValue) {
-                                  formik.setFieldValue(`basicPurohitCarryItems.${index}`, sanitized);
-                                } else {
-                                  handleChange(e as any);
-                                }
-                              }}
-                              onBlur={handleBlur}
-                              sx={{
-                                "& .MuiOutlinedInput-root": {
-                                  borderRadius: "8px",
-                                  bgcolor: "white",
-                                },
-                              }}
-                            />
-                            <IconButton
-                              onClick={() => remove(index)}
-                              sx={{
-                                color: "#ef4444",
-                                "&:hover": { bgcolor: "#fee2e2" },
-                              }}
-                            >
-                              <DeleteIcon fontSize="small" />
-                            </IconButton>
-                          </Box>
-                        ),
-                      )}
-                    </Box>
-                  )}
-                </FieldArray>
-              </Grid>
-            )}
-          </Grid>
-        </Box>
-      )}
-
-      {/* Standard Plan Tab Content */}
-      {!isOnlineOnly && selectedPlanTab === "standard" && (
-        <Box
-          sx={{
-            p: { xs: 2, sm: 3 },
-            bgcolor: "#f0fdf4",
-            border: "1px solid #bbf7d0",
-            borderRadius: { xs: "12px", sm: "16px" },
-          }}
-        >
-          <Typography
-            sx={{
-              fontWeight: 800,
-              fontSize: "1.05rem",
-              color: "#15803d",
-              mb: 2,
-              fontFamily: FONTS.OUTFIT,
-            }}
-          >
-            Standard Plan Configuration
-          </Typography>
-
-          <Grid container spacing={3}>
-            {/* Pricing Details */}
-            <Grid size={{ xs: 12 }}>
-              <TextField
-                fullWidth
-                size="small"
-                name="standardPrice"
-                label="Standard Plan Price (₹) *"
-                placeholder="e.g. 8100"
-                variant="outlined"
-                type="number"
-                value={values.standardPrice}
-                onChange={(e: any) => {
-                  handleChange(e as any);
-                }}
-                onKeyDown={(e) => {
-                  if (["-", "+", "e", "E"].includes(e.key)) e.preventDefault();
-                }}
-                onWheel={(e: any) => e.target.blur()}
-                onBlur={handleBlur}
-                error={touched.standardPrice && Boolean(errors.standardPrice)}
-                helperText={touched.standardPrice && errors.standardPrice}
-                slotProps={{ htmlInput: { min: 1, max: 1000000 } }}
-                sx={adminFieldSx}
-              />
-            </Grid>
-
-            {/* Standard Plan Features */}
-            <Grid size={{ xs: 12 }}>
-              <Divider sx={{ my: 1 }} />
-              <FieldArray name="standardFeatures">
-                {({ push, remove }) => (
-                  <Box sx={{ mt: 1 }}>
-                    <Box
-                      sx={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        alignItems: "center",
-                        width: "100%",
-                        mb: 2,
-                      }}
-                    >
-                      <Typography
-                        sx={{
-                          fontFamily: FONTS.OUTFIT,
-                          fontWeight: 700,
-                          color: "#1e293b",
-                        }}
-                      >
-                        Standard Plan Features
-                      </Typography>
-                      <Button
-                        size="small"
-                        variant="outlined"
-                        startIcon={<AddIcon />}
-                        onClick={() =>
-                          push({ title: "", type: "NORMAL", value: "true" })
-                        }
-                        sx={{
-                          ml: "auto",
-                          borderColor: "#16a34a",
-                          color: "#16a34a",
-                          textTransform: "none",
-                          borderRadius: "8px",
-                          fontWeight: 600,
-                          "&:hover": {
-                            borderColor: "#15803d",
-                            bgcolor: "#f0fdf4",
-                          },
-                        }}
-                      >
-                        Add Feature
-                      </Button>
-                    </Box>
-
-                    {(values.standardFeatures || []).map(
-                      (item: any, index: number) => {
-                        const featTitle =
-                          item?.title ??
-                          (typeof item === "string" ? item : item?.key ?? "");
-                        const featType = item?.type || "NORMAL";
-                        const featValue =
-                          item?.value !== undefined ? item.value : "";
-
-                        return (
-                          <Box
-                            key={`std-feat-${index}`}
-                            sx={{
-                              display: "flex",
-                              flexDirection: { xs: "column", sm: "row" },
-                              gap: 1.5,
-                              alignItems: { xs: "stretch", sm: "center" },
-                              mb: 1.5,
-                              p: { xs: 1.5, sm: 0 },
-                              bgcolor: { xs: "#f8fafc", sm: "transparent" },
-                              borderRadius: "8px",
-                            }}
-                          >
-                            <TextField
-                              size="small"
-                              name={`standardFeatures.${index}.title`}
-                              placeholder="Feature Title (e.g. 2 Senior Vedic Purohits)"
-                              value={featTitle}
-                              onKeyDown={allowOnlyTitleCharsOnKeyDown}
-                              onChange={(e) => {
-                                const sanitized = sanitizeTitleInput(e.target.value);
-                                if (formik?.setFieldValue) {
-                                  formik.setFieldValue(`standardFeatures.${index}.title`, sanitized);
-                                } else {
-                                  handleChange(e as any);
-                                }
-                              }}
-                              onBlur={handleBlur}
-                              sx={{
-                                flex:
-                                  featType === "PRICE"
-                                    ? { xs: "1", sm: "3" }
-                                    : { xs: "1", sm: "4" },
-                                "& .MuiOutlinedInput-root": {
-                                  borderRadius: "8px",
-                                  bgcolor: "white",
-                                },
-                              }}
-                            />
-                            <FormControl
-                              size="small"
-                              sx={{
-                                flex: { xs: "1", sm: "1.2" },
-                                minWidth: "120px",
-                              }}
-                            >
-                              <InputLabel id={`std-type-label-${index}`}>
-                                Type
-                              </InputLabel>
-                              <Select
-                                labelId={`std-type-label-${index}`}
-                                label="Type"
-                                name={`standardFeatures.${index}.type`}
-                                value={featType}
-                                onChange={handleChange as any}
-                                onBlur={handleBlur as any}
-                                sx={{ borderRadius: "8px", bgcolor: "white" }}
-                              >
-                                <MenuItem value="NORMAL">NORMAL</MenuItem>
-                                <MenuItem value="PRICE">PRICE</MenuItem>
-                              </Select>
-                            </FormControl>
-                            {featType === "PRICE" && (
-                              <TextField
-                                size="small"
-                                name={`standardFeatures.${index}.value`}
-                                placeholder="Price (₹) e.g. 800"
-                                type="number"
-                                value={featValue === "true" ? "" : featValue}
-                                onChange={(e: any) => {
-                                  
-                                  handleChange(e);
-                                }}
-                                onKeyDown={(e) => {
-                                  if (e.key === "-" || e.key === "e")
-                                    e.preventDefault();
-                                }}
-                                onWheel={(e: any) => e.target.blur()}
-                                onBlur={handleBlur}
-                                slotProps={{ htmlInput: { min: 0 } }}
-                                sx={{
-                                  flex: { xs: "1", sm: "1.5" },
-                                  "& .MuiOutlinedInput-root": {
-                                    borderRadius: "8px",
-                                    bgcolor: "white",
-                                  },
-                                }}
-                              />
-                            )}
-                            <IconButton
-                              onClick={() => remove(index)}
-                              sx={{
-                                color: "#ef4444",
-                                alignSelf: { xs: "flex-end", sm: "center" },
-                                "&:hover": { bgcolor: "#fee2e2" },
-                              }}
-                            >
-                              <DeleteIcon fontSize="small" />
-                            </IconButton>
-                          </Box>
-                        );
-                      },
-                    )}
-                  </Box>
-                )}
-              </FieldArray>
-            </Grid>
-
-            {/* Standard Plan Purohit Carry Items */}
-            <Grid size={{ xs: 12 }}>
-              <Divider sx={{ my: 1 }} />
-              <FieldArray name="standardPurohitCarryItems">
-                {({ push, remove }) => (
-                  <Box sx={{ mt: 1 }}>
-                    <Box
-                      sx={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        alignItems: "center",
-                        width: "100%",
-                        mb: 2,
-                      }}
-                    >
-                      <Box
-                        sx={{ display: "flex", alignItems: "center", gap: 1 }}
-                      >
-                        <InventoryIcon
-                          sx={{ color: "#16a34a", fontSize: "1.2rem" }}
-                        />
-                        <Typography
-                          sx={{
-                            fontFamily: FONTS.OUTFIT,
-                            fontWeight: 700,
-                            color: "#1e293b",
-                          }}
-                        >
-                          Purohit Carry Items (Standard Plan)
-                        </Typography>
-                      </Box>
-                      <Button
-                        size="small"
-                        variant="outlined"
-                        startIcon={<AddIcon />}
-                        onClick={() => push("")}
-                        sx={{
-                          ml: "auto",
-                          borderColor: "#16a34a",
-                          color: "#16a34a",
-                          textTransform: "none",
-                          borderRadius: "8px",
-                          fontWeight: 600,
-                          "&:hover": {
-                            borderColor: "#15803d",
-                            bgcolor: "#f0fdf4",
-                          },
-                        }}
-                      >
-                        Add Carry Item
-                      </Button>
-                    </Box>
-
-                    {(values.standardPurohitCarryItems || []).map(
-                      (item: string, index: number) => (
-                        <Box
-                          key={`std-carry-${index}`}
-                          sx={{
-                            display: "flex",
-                            gap: 2,
-                            alignItems: "center",
-                            mb: 1.5,
-                          }}
-                        >
-                          <TextField
-                            fullWidth
-                            size="small"
-                            name={`standardPurohitCarryItems.${index}`}
-                            placeholder="e.g. Ganapati Idol, Premium Pooja Aasan, Navagraha Pooja Items"
-                            value={item}
-                            onKeyDown={allowOnlyTitleCharsOnKeyDown}
-                            onChange={(e) => {
-                              const sanitized = sanitizeTitleInput(e.target.value);
-                              if (formik?.setFieldValue) {
-                                formik.setFieldValue(`standardPurohitCarryItems.${index}`, sanitized);
-                              } else {
-                                handleChange(e as any);
-                              }
-                            }}
-                            onBlur={handleBlur}
-                            sx={{
-                              "& .MuiOutlinedInput-root": {
-                                borderRadius: "8px",
-                                bgcolor: "white",
-                              },
-                            }}
-                          />
-                          <IconButton
-                            onClick={() => remove(index)}
-                            sx={{
-                              color: "#ef4444",
-                              "&:hover": { bgcolor: "#fee2e2" },
-                            }}
-                          >
-                            <DeleteIcon fontSize="small" />
-                          </IconButton>
-                        </Box>
-                      ),
-                    )}
-                  </Box>
-                )}
-              </FieldArray>
-            </Grid>
-          </Grid>
-        </Box>
-      )}
+      {selectedPlanTab === "basic" && renderPlanPanel("basic")}
+      {!isOnlineOnly &&
+        selectedPlanTab === "standard" &&
+        renderPlanPanel("standard")}
     </Grid>
   );
 }

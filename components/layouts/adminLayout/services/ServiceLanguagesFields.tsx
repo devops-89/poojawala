@@ -16,6 +16,7 @@ import {
 import { useFormikContext } from "formik";
 import React, { forwardRef, useImperativeHandle, useState } from "react";
 import { ALL_INDIAN_LANGUAGES } from "@/utils/serviceDetailsUtils";
+import { adminFieldSx } from "./ServiceBasicFields";
 
 const COMMON_LANGUAGES = ALL_INDIAN_LANGUAGES;
 
@@ -139,19 +140,16 @@ const ServiceLanguagesFields = forwardRef<
         }}
       >
         {/* Header */}
-        <Box sx={{ mb: 2.5 }}>
+        <Box sx={{ mb: { xs: 1.75, sm: 2 } }}>
           <Typography
             sx={{
               fontFamily: FONTS.OUTFIT,
               fontWeight: 700,
               color: "#1e293b",
-              fontSize: "1.05rem",
+              fontSize: { xs: "0.98rem", sm: "1.05rem" },
             }}
           >
             Languages *
-          </Typography>
-          <Typography sx={{ fontSize: "0.85rem", color: "#64748b" }}>
-            Add languages supported for this ritual. Type or choose from common Vedic languages.
           </Typography>
         </Box>
 
@@ -160,9 +158,9 @@ const ServiceLanguagesFields = forwardRef<
           sx={{
             display: "flex",
             flexDirection: { xs: "column", sm: "row" },
-            gap: 1.5,
+            gap: { xs: 1.2, sm: 1.5 },
             alignItems: { xs: "stretch", sm: "flex-start" },
-            mb: 2.5,
+            mb: { xs: 2, sm: 2.5 },
           }}
         >
           <Box sx={{ flex: 1 }}>
@@ -200,19 +198,14 @@ const ServiceLanguagesFields = forwardRef<
                   }}
                   error={Boolean(activeError)}
                   helperText={activeError || undefined}
-                  sx={{
-                    "& .MuiOutlinedInput-root": {
-                      borderRadius: "10px",
-                      bgcolor: "white",
-                    },
-                  }}
+                  sx={adminFieldSx}
                 />
               )}
             />
           </Box>
           <Button
             variant="contained"
-            startIcon={<AddIcon />}
+            startIcon={<AddIcon sx={{ fontSize: { xs: 17, sm: 18 } }} />}
             onClick={handleSaveLanguage}
             sx={{
               bgcolor: COLORS.PRIMARY,
@@ -221,9 +214,11 @@ const ServiceLanguagesFields = forwardRef<
               borderRadius: "10px",
               fontWeight: 600,
               fontFamily: FONTS.OUTFIT,
-              px: 3,
-              py: 1,
+              fontSize: { xs: "13px", sm: "13.5px" },
+              px: { xs: 2.5, sm: 3 },
+              height: { xs: "38px", sm: "40px" },
               whiteSpace: "nowrap",
+              flexShrink: 0,
               boxShadow: "none",
               "&:hover": {
                 bgcolor: COLORS.PRIMARY_DARK,
@@ -239,7 +234,7 @@ const ServiceLanguagesFields = forwardRef<
         {languages.length === 0 ? (
           <Box
             sx={{
-              p: 3,
+              p: { xs: 2, sm: 3 },
               textAlign: "center",
               bgcolor: activeError ? "#fef2f2" : "white",
               borderRadius: "12px",
@@ -249,7 +244,7 @@ const ServiceLanguagesFields = forwardRef<
             <Typography
               sx={{
                 color: activeError ? "#dc2626" : "#94a3b8",
-                fontSize: "0.9rem",
+                fontSize: { xs: "0.82rem", sm: "0.9rem" },
                 fontFamily: FONTS.OUTFIT,
                 fontWeight: activeError ? 600 : 400,
               }}
@@ -260,7 +255,7 @@ const ServiceLanguagesFields = forwardRef<
             </Typography>
           </Box>
         ) : (
-          <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1.5 }}>
+          <Box sx={{ display: "flex", flexWrap: "wrap", gap: { xs: 1, sm: 1.5 } }}>
             {languages.map((lang, index) => (
               <Chip
                 key={`lang-chip-${index}`}
@@ -270,12 +265,12 @@ const ServiceLanguagesFields = forwardRef<
                 sx={{
                   borderRadius: "10px",
                   bgcolor: "white",
-                  border: "1px solid #e2e8f0",
-                  py: 2.2,
+                  border: "1px solid #EFE6D5",
+                  height: { xs: 34, sm: 38 },
                   px: 0.5,
                   fontFamily: FONTS.OUTFIT,
                   fontWeight: 600,
-                  fontSize: "0.88rem",
+                  fontSize: { xs: "0.82rem", sm: "0.88rem" },
                   color: "#1e293b",
                   boxShadow: "0 1px 3px rgba(0,0,0,0.04)",
                   "& .MuiChip-deleteIcon": {
@@ -283,7 +278,7 @@ const ServiceLanguagesFields = forwardRef<
                     "&:hover": { color: "#ef4444" },
                   },
                   "&:hover": {
-                    borderColor: "#cbd5e1",
+                    borderColor: "#FFD4BC",
                     bgcolor: "#fffbf5",
                   },
                 }}

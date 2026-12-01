@@ -20,11 +20,15 @@ import AddIcon from "@mui/icons-material/Add";
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
 import VisibilityIcon from "@mui/icons-material/Visibility";
-import { Box, IconButton, Typography } from "@mui/material";
+import { Box, Chip, Paper, Typography } from "@mui/material";
+import Image from "next/image";
 import NextLink from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import AdminTableActionMenu from "../common/AdminTableActionMenu";
+
+const PLACEHOLDER =
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='8' fill='%23e2e8f0'/%3E%3Cpath d='M16 30 Q24 18 32 30' stroke='%2394a3b8' stroke-width='2' fill='none'/%3E%3Ccircle cx='20' cy='22' r='3' fill='%2394a3b8'/%3E%3C/svg%3E";
 
 const STATUS_TABS = [
   { id: "All", label: "All Products" },
@@ -38,26 +42,38 @@ import {
 } from "@/utils/paginationHelper";
 
 export default function AdminProductsContent() {
-  const initialPagination = getTablePaginationState("admin_products_state", {
-    defaultStatus: "All",
-    defaultLimit: 10,
-  });
+  const router = useRouter();
 
+  const [isMounted, setIsMounted] = useState(false);
   const [searchValue, setSearchValue] = useState("");
-  const [statusFilter, setStatusFilter] = useState(initialPagination.status);
+  const [statusFilter, setStatusFilter] = useState("All");
   const [products, setProducts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const [page, setPage] = useState(initialPagination.page);
-  const [rowsPerPage, setRowsPerPage] = useState(initialPagination.rowsPerPage);
+  const [page, setPage] = useState(0);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
   const [totalCount, setTotalCount] = useState(0);
 
   useEffect(() => {
+    const savedPagination = getTablePaginationState("admin_products_state", {
+      defaultStatus: "All",
+      defaultLimit: 10,
+    });
+    setPage(savedPagination.page);
+    setRowsPerPage(savedPagination.rowsPerPage);
+    if (savedPagination.status) {
+      setStatusFilter(savedPagination.status);
+    }
+    setIsMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (!isMounted) return;
     syncTablePagination(
       "admin_products_state",
       { page, rowsPerPage, status: statusFilter },
       { defaultStatus: "All", defaultLimit: 10 }
     );
-  }, [statusFilter, page, rowsPerPage]);
+  }, [statusFilter, page, rowsPerPage, isMounted]);
 
   const [statusChangeTarget, setStatusChangeTarget] = useState<any>(null);
   const [deleteTarget, setDeleteTarget] = useState<number | string | null>(
@@ -116,11 +132,12 @@ export default function AdminProductsContent() {
   }, [page, rowsPerPage, searchValue, statusFilter, showSnackbar]);
 
   useEffect(() => {
+    if (!isMounted) return;
     const timer = setTimeout(() => {
       fetchProducts();
     }, 400);
     return () => clearTimeout(timer);
-  }, [fetchProducts]);
+  }, [fetchProducts, isMounted]);
 
   const handleStatusChangeConfirm = async () => {
     if (!statusChangeTarget) return;
@@ -181,64 +198,169 @@ export default function AdminProductsContent() {
     }
   };
 
+  const getProductImage = (product: any) =>
+    product.imageDownloadUrl ||
+    product.iconDownloadurl ||
+    product.imageUrl ||
+    product.iconUrl ||
+    product.image ||
+    PLACEHOLDER;
+
+  const getProductIdentifier = (product: any) => product.slug || product.id;
+
+  const getProductPrice = (product: any) => {
+    const num = Number(product.price);
+    return !isNaN(num) && product.price !== "" && product.price !== null && product.price !== undefined
+      ? `₹${num.toLocaleString("en-IN")}`
+      : `₹${product.price ?? 0}`;
+  };
+
+  const getProductStockUnit = (product: any) => {
+    const qty = product.stockQuantity ?? product.quantity ?? 0;
+    const unit = formatPricingUnit(product.pricingUnit || product.unit) || "Unit";
+    return `${qty} ${unit}`;
+  };
+
+  const getProductActions = (product: any) => {
+    const identifier = getProductIdentifier(product);
+    return [
+      {
+        label: "View Details",
+        icon: <VisibilityIcon fontSize="small" />,
+        href: `/admin/products/${identifier}`,
+      },
+      {
+        label: "Edit",
+        icon: <EditIcon fontSize="small" />,
+        href: `/admin/products/edit/${identifier}`,
+      },
+      {
+        label: "Delete",
+        icon: <DeleteIcon fontSize="small" />,
+        onClick: () => setDeleteTarget(product.id),
+        color: "#ef4444",
+      },
+    ];
+  };
+
+  const renderStatusControl = (product: any) => {
+    const isAct = product.isActive !== false;
+    return (
+      <AdminStatusSelect
+        size="small"
+        value={isAct ? "Available" : "Unavailable"}
+        options={[
+          { value: "Available", label: "Available" },
+          { value: "Unavailable", label: "Unavailable" },
+        ]}
+        onChange={(val) =>
+          setStatusChangeTarget({
+            product,
+            isActive: val === "Available",
+          })
+        }
+      />
+    );
+  };
+
   const columns: Column<any>[] = [
-    {
-      id: "id",
-      label: "ID",
-      render: (product) => (
-        <Typography
-          sx={{
-            fontWeight: 700,
-            color: COLORS.PRIMARY,
-            fontFamily: FONTS.OUTFIT,
-            fontSize: "0.85rem",
-          }}
-        >
-          P-{product.id}
-        </Typography>
-      ),
-    },
     {
       id: "product",
       label: "PRODUCT",
-      render: (product) => (
-        <Typography
-          component={NextLink}
-          href={`/admin/products/${product.id}`}
-          sx={{
-            fontWeight: 700,
-            color: "#1e293b",
-            fontFamily: FONTS.OUTFIT,
-            fontSize: "0.95rem",
-            textDecoration: "none",
-            "&:hover": {
-              color: COLORS.PRIMARY,
-              textDecoration: "underline",
-            },
-          }}
-        >
-          {product.name || "Untitled Product"}
-        </Typography>
-      ),
+      width: "40%",
+      minWidth: 260,
+      render: (product) => {
+        const identifier = getProductIdentifier(product);
+        const title = product.name || "Untitled Product";
+        return (
+          <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, minWidth: 0 }}>
+            <Box
+              sx={{
+                width: 44,
+                height: 44,
+                borderRadius: "10px",
+                overflow: "hidden",
+                bgcolor: "#f1f5f9",
+                flexShrink: 0,
+                position: "relative",
+                border: "1px solid #E2E8F0",
+              }}
+            >
+              <Image
+                src={getProductImage(product)}
+                alt={title}
+                fill
+                sizes="44px"
+                style={{ objectFit: "cover" }}
+                unoptimized
+              />
+            </Box>
+            <Box sx={{ minWidth: 0, flex: 1 }}>
+              <Typography
+                component={NextLink}
+                href={`/admin/products/${identifier}`}
+                sx={{
+                  fontWeight: 700,
+                  color: "#1e293b",
+                  fontFamily: FONTS.OUTFIT,
+                  fontSize: "0.95rem",
+                  textDecoration: "none",
+                  lineHeight: 1.3,
+                  display: "-webkit-box",
+                  WebkitLineClamp: 2,
+                  WebkitBoxOrient: "vertical",
+                  overflow: "hidden",
+                  "&:hover": {
+                    color: COLORS.PRIMARY,
+                  },
+                }}
+              >
+                {title}
+              </Typography>
+              {product.category?.name && (
+                <Typography
+                  sx={{
+                    fontFamily: FONTS.OUTFIT,
+                    fontSize: "0.78rem",
+                    color: "#94a3b8",
+                    mt: 0.2,
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  {product.category.name}
+                </Typography>
+              )}
+            </Box>
+          </Box>
+        );
+      },
     },
     {
       id: "price",
       label: "PRICE",
+      width: "16%",
+      minWidth: 110,
       render: (product) => (
         <Typography
           sx={{
             fontWeight: 700,
             color: "#1e293b",
             fontFamily: FONTS.OUTFIT,
+            fontSize: "0.92rem",
+            whiteSpace: "nowrap",
           }}
         >
-          ₹{product.price}
+          {getProductPrice(product)}
         </Typography>
       ),
     },
     {
       id: "stock",
       label: "QUANTITY & UNIT",
+      width: "18%",
+      minWidth: 135,
       render: (product) => (
         <Typography
           sx={{
@@ -246,68 +368,215 @@ export default function AdminProductsContent() {
             fontFamily: FONTS.OUTFIT,
             fontWeight: 500,
             fontSize: "0.9rem",
+            whiteSpace: "nowrap",
           }}
         >
-          {product.stockQuantity ?? product.quantity ?? 0}{" "}
-          {formatPricingUnit(product.pricingUnit || product.unit) || "Unit"}
+          {getProductStockUnit(product)}
         </Typography>
       ),
     },
     {
       id: "status",
       label: "STATUS",
-      render: (product) => {
-        const isAct = product.isActive !== false;
-        return (
-          <AdminStatusSelect
-            value={isAct ? "Available" : "Unavailable"}
-            options={[
-              { value: "Available", label: "Available" },
-              { value: "Unavailable", label: "Unavailable" },
-            ]}
-            onChange={(val) =>
-              setStatusChangeTarget({
-                product,
-                isActive: val === "Available",
-              })
-            }
-          />
-        );
-      },
+      width: "16%",
+      minWidth: 130,
+      render: (product) => renderStatusControl(product),
     },
     {
       id: "actions",
       label: "ACTIONS",
-      align: "center",
+      align: "right",
+      width: "10%",
+      minWidth: 75,
       render: (product) => (
-        <Box sx={{ display: "flex", justifyContent: "center" }}>
-          <AdminTableActionMenu
-            actions={[
-              {
-                label: "View Details",
-                icon: <VisibilityIcon fontSize="small" />,
-                href: `/admin/products/${product.id}`,
-              },
-              {
-                label: "Edit",
-                icon: <EditIcon fontSize="small" />,
-                href: `/admin/products/edit/${product.id}`,
-              },
-              {
-                label: "Delete",
-                icon: <DeleteIcon fontSize="small" />,
-                onClick: () => setDeleteTarget(product.id),
-                color: "#ef4444",
-              },
-            ]}
-          />
+        <Box sx={{ display: "flex", justifyContent: "flex-end" }}>
+          <AdminTableActionMenu actions={getProductActions(product)} />
         </Box>
       ),
     },
   ];
 
+  const renderMobileProductCard = (product: any, index: number) => {
+    const identifier = getProductIdentifier(product);
+    const title = product.name || "Untitled Product";
+
+    return (
+      <Paper
+        key={product.id || index}
+        elevation={0}
+        onClick={() => router.push(`/admin/products/${identifier}`)}
+        sx={{
+          p: 1.8,
+          borderRadius: "14px",
+          border: "1px solid #EFEAE3",
+          bgcolor: "#FFFFFF",
+          boxShadow: "0 1px 4px rgba(44, 24, 16, 0.04)",
+          cursor: "pointer",
+          display: "flex",
+          flexDirection: "column",
+          gap: 1.4,
+          transition: "all 0.2s ease",
+          "&:hover": {
+            borderColor: "#E2D9CC",
+            boxShadow: "0 4px 12px rgba(44, 24, 16, 0.08)",
+          },
+        }}
+      >
+        {/* Top Row: Category Tag on Left, Status + Actions on Right */}
+        <Box
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 1,
+          }}
+        >
+          <Box sx={{ display: "flex", alignItems: "center", minWidth: 0, flex: 1 }}>
+            {product.category?.name ? (
+              <Chip
+                label={product.category.name}
+                size="small"
+                sx={{
+                  fontFamily: FONTS.OUTFIT,
+                  fontWeight: 600,
+                  fontSize: "11px",
+                  bgcolor: "#F1F5F9",
+                  color: "#334155",
+                  borderRadius: "6px",
+                  height: 22,
+                  maxWidth: "100%",
+                  "& .MuiChip-label": {
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
+                    whiteSpace: "nowrap",
+                  },
+                }}
+              />
+            ) : null}
+          </Box>
+
+          <Box
+            sx={{ display: "flex", alignItems: "center", gap: 0.8 }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            {renderStatusControl(product)}
+            <AdminTableActionMenu actions={getProductActions(product)} />
+          </Box>
+        </Box>
+
+        {/* Body: Thumbnail + Product Title */}
+        <Box sx={{ display: "flex", alignItems: "center", gap: 1.4 }}>
+          <Box
+            sx={{
+              width: 48,
+              height: 48,
+              borderRadius: "10px",
+              overflow: "hidden",
+              bgcolor: "#f1f5f9",
+              flexShrink: 0,
+              position: "relative",
+              border: "1px solid #E2E8F0",
+            }}
+          >
+            <Image
+              src={getProductImage(product)}
+              alt={title}
+              fill
+              sizes="48px"
+              style={{ objectFit: "cover" }}
+              unoptimized
+            />
+          </Box>
+          <Box sx={{ minWidth: 0, flex: 1 }}>
+            <Typography
+              sx={{
+                fontFamily: FONTS.OUTFIT,
+                fontWeight: 700,
+                fontSize: "14px",
+                color: "#1e293b",
+                lineHeight: 1.3,
+                display: "-webkit-box",
+                WebkitLineClamp: 2,
+                WebkitBoxOrient: "vertical",
+                overflow: "hidden",
+              }}
+            >
+              {title}
+            </Typography>
+          </Box>
+        </Box>
+
+        {/* Info Grid: Price & Stock/Unit */}
+        <Box
+          sx={{
+            display: "grid",
+            gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)",
+            gap: 1,
+            bgcolor: "#FAF8F5",
+            p: 1.2,
+            borderRadius: "10px",
+            border: "1px solid #F0ECE4",
+          }}
+        >
+          <Box sx={{ minWidth: 0 }}>
+            <Typography
+              sx={{
+                fontFamily: FONTS.OUTFIT,
+                fontSize: "11px",
+                color: "#94a3b8",
+                fontWeight: 600,
+                textTransform: "uppercase",
+                letterSpacing: "0.02em",
+              }}
+            >
+              Price
+            </Typography>
+            <Typography
+              sx={{
+                fontFamily: FONTS.OUTFIT,
+                fontSize: "13px",
+                color: "#1e293b",
+                fontWeight: 700,
+                lineHeight: 1.35,
+              }}
+            >
+              {getProductPrice(product)}
+            </Typography>
+          </Box>
+
+          <Box sx={{ minWidth: 0 }}>
+            <Typography
+              sx={{
+                fontFamily: FONTS.OUTFIT,
+                fontSize: "11px",
+                color: "#94a3b8",
+                fontWeight: 600,
+                textTransform: "uppercase",
+                letterSpacing: "0.02em",
+              }}
+            >
+              Stock &amp; Unit
+            </Typography>
+            <Typography
+              sx={{
+                fontFamily: FONTS.OUTFIT,
+                fontSize: "13px",
+                color: "#475569",
+                fontWeight: 600,
+                lineHeight: 1.35,
+                wordBreak: "break-word",
+              }}
+            >
+              {getProductStockUnit(product)}
+            </Typography>
+          </Box>
+        </Box>
+      </Paper>
+    );
+  };
+
   return (
-    <Box sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
+    <Box sx={{ display: "flex", flexDirection: "column", gap: { xs: 2, sm: 2.5, md: 3 } }}>
       <AdminPageHeader
         title="Product Catalog"
         subtitle="Manage sacred items, pooja samagri, and product inventory"
@@ -341,7 +610,9 @@ export default function AdminProductsContent() {
           setPage(0);
         }}
         keyExtractor={(product) => product.id}
-        getRowHref={(product) => `/admin/products/${product.id}`}
+        getRowHref={(product) => `/admin/products/${getProductIdentifier(product)}`}
+        renderMobileCard={renderMobileProductCard}
+        minWidth={850}
         emptyMessage="No products found matching your criteria."
       />
 

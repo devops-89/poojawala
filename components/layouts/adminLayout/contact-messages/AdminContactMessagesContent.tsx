@@ -13,9 +13,11 @@ import AdminDataTable, {
 } from "@/components/layouts/adminLayout/common/AdminDataTable";
 import AdminPageHeader from "@/components/layouts/adminLayout/common/AdminPageHeader";
 import AdminStatusSelect from "@/components/layouts/adminLayout/common/AdminStatusSelect";
+import { adminFieldSx } from "@/components/layouts/adminLayout/services/ServiceBasicFields";
 import ConfirmDeleteDialog from "@/components/widgets/ConfirmDeleteDialog";
 import { useSnackbarStore } from "@/stores/snackbarStore";
 import DeleteIcon from "@mui/icons-material/Delete";
+import RefreshIcon from "@mui/icons-material/Refresh";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import CloseIcon from "@mui/icons-material/Close";
 import CalendarMonthIcon from "@mui/icons-material/CalendarMonth";
@@ -35,11 +37,10 @@ import {
   IconButton,
   Paper,
   TextField,
-  Tooltip,
   Typography,
 } from "@mui/material";
 import moment from "moment";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import AdminTableActionMenu from "../common/AdminTableActionMenu";
 
 const STATUS_TABS = [
@@ -113,19 +114,7 @@ export default function AdminContactMessagesContent() {
     }
   }, []);
 
-  useEffect(() => {
-    fetchMessages();
-  }, [page, rowsPerPage, search, statusFilter]);
-
-  useEffect(() => {
-    syncTablePagination(
-      "admin_contact_messages_state",
-      { page, rowsPerPage, status: statusFilter },
-      { defaultStatus: "ALL", defaultLimit: 10 }
-    );
-  }, [page, rowsPerPage, statusFilter]);
-
-  const fetchMessages = async () => {
+  const fetchMessages = useCallback(async () => {
     setLoading(true);
     try {
       const res = await getContactMessagesAPI(
@@ -143,24 +132,39 @@ export default function AdminContactMessagesContent() {
       } else {
         showSnackbar(res.message || "Failed to fetch messages", "error");
       }
-    } catch (error) {
+    } catch {
       showSnackbar("Error fetching messages", "error");
     } finally {
       setLoading(false);
     }
-  };
+  }, [page, rowsPerPage, statusFilter, search, showSnackbar]);
 
-  const fetchMessageById = async (id: number) => {
-    try {
-      const res = await getContactMessageByIdAPI(id);
-      if (res.success) {
-        setSelectedMessage(res.data?.data || res.data);
-        setViewModalOpen(true);
+  useEffect(() => {
+    fetchMessages();
+  }, [fetchMessages]);
+
+  useEffect(() => {
+    syncTablePagination(
+      "admin_contact_messages_state",
+      { page, rowsPerPage, status: statusFilter },
+      { defaultStatus: "ALL", defaultLimit: 10 }
+    );
+  }, [page, rowsPerPage, statusFilter]);
+
+  const fetchMessageById = useCallback(
+    async (id: number) => {
+      try {
+        const res = await getContactMessageByIdAPI(id);
+        if (res.success) {
+          setSelectedMessage(res.data?.data || res.data);
+          setViewModalOpen(true);
+        }
+      } catch {
+        showSnackbar("Error fetching message details", "error");
       }
-    } catch (error) {
-      showSnackbar("Error fetching message details", "error");
-    }
-  };
+    },
+    [showSnackbar],
+  );
 
   const handleStatusChange = async () => {
     if (!statusToChange) return;
@@ -218,107 +222,281 @@ export default function AdminContactMessagesContent() {
     setMessageToDelete(null);
   };
 
-  const columns: Column<any>[] = [
-    {
-      id: "id",
-      label: "ID",
-      width: "12%",
-      minWidth: 80,
-      render: (msg) => (
-        <Typography sx={{ fontWeight: 700, color: COLORS.PRIMARY, fontFamily: FONTS.OUTFIT }}>
-          CM-{msg.id}
-        </Typography>
-      ),
-    },
-    {
-      id: "date",
-      label: "DATE",
-      width: "18%",
-      minWidth: 120,
-      render: (msg) => (
-        <Typography sx={{ fontFamily: FONTS.OUTFIT, color: "#64748b", fontSize: "0.85rem" }}>
-          {moment(msg.createdAt).format("MMM DD, YYYY")}
-        </Typography>
-      ),
-    },
-    {
-      id: "name",
-      label: "NAME",
-      width: "25%",
-      minWidth: 150,
-      render: (msg) => (
-        <Typography sx={{ fontWeight: 700, color: "#1e293b", fontFamily: FONTS.OUTFIT }}>
+  const renderStatusControl = (msg: any) => {
+    const isRead = msg.status === "READ";
+    return (
+      <AdminStatusSelect
+        size="small"
+        value={msg.status || "DRAFT"}
+        readOnly={isRead}
+        textTransform="none"
+        options={[
+          { value: "DRAFT", label: "Draft" },
+          { value: "READ", label: "Read" },
+        ]}
+        onChange={(newStatus) => {
+          setStatusToChange({ id: msg.id, status: newStatus, messageObj: msg });
+          setReplyText("");
+          setReplyError("");
+          setStatusModalOpen(true);
+        }}
+      />
+    );
+  };
+
+  const getMessageActions = useCallback(
+    (msg: any) => [
+      {
+        label: "View Message",
+        icon: <VisibilityIcon fontSize="small" />,
+        onClick: () => fetchMessageById(msg.id),
+      },
+      {
+        label: "Delete",
+        icon: <DeleteIcon fontSize="small" />,
+        onClick: () => setMessageToDelete(msg.id),
+        color: "#ef4444",
+      },
+    ],
+    [fetchMessageById],
+  );
+
+  const columns: Column<any>[] = useMemo(
+    () => [
+      {
+        id: "id",
+        label: "ID",
+        width: "11%",
+        minWidth: 85,
+        render: (msg) => (
+          <Typography
+            sx={{
+              fontWeight: 700,
+              color: COLORS.PRIMARY,
+              fontFamily: FONTS.OUTFIT,
+              fontSize: "13.5px",
+              whiteSpace: "nowrap",
+            }}
+          >
+            CM-{msg.id}
+          </Typography>
+        ),
+      },
+      {
+        id: "date",
+        label: "DATE",
+        width: "15%",
+        minWidth: 120,
+        render: (msg) => (
+          <Typography
+            sx={{
+              fontFamily: FONTS.OUTFIT,
+              color: "#64748B",
+              fontSize: "13px",
+              whiteSpace: "nowrap",
+            }}
+          >
+            {moment(msg.createdAt).format("MMM DD, YYYY")}
+          </Typography>
+        ),
+      },
+      {
+        id: "name",
+        label: "NAME",
+        width: "24%",
+        minWidth: 155,
+        render: (msg) => (
+          <Typography
+            noWrap
+            sx={{
+              fontWeight: 700,
+              color: "#1E293B",
+              fontFamily: FONTS.OUTFIT,
+              fontSize: "13.5px",
+            }}
+          >
+            {msg.name}
+          </Typography>
+        ),
+      },
+      {
+        id: "email",
+        label: "EMAIL",
+        width: "28%",
+        minWidth: 185,
+        render: (msg) => (
+          <Typography
+            noWrap
+            sx={{
+              fontFamily: FONTS.OUTFIT,
+              color: "#64748B",
+              fontSize: "13px",
+            }}
+          >
+            {msg.email}
+          </Typography>
+        ),
+      },
+      {
+        id: "status",
+        label: "STATUS",
+        width: "14%",
+        minWidth: 125,
+        render: (msg) => renderStatusControl(msg),
+      },
+      {
+        id: "actions",
+        label: "ACTIONS",
+        width: "8%",
+        minWidth: 75,
+        align: "right",
+        render: (msg) => (
+          <Box sx={{ display: "flex", justifyContent: "flex-end" }}>
+            <AdminTableActionMenu actions={getMessageActions(msg)} />
+          </Box>
+        ),
+      },
+    ],
+    [getMessageActions],
+  );
+
+  const renderMobileContactCard = (msg: any, index: number) => (
+    <Paper
+      key={msg.id ?? index}
+      elevation={0}
+      onClick={() => fetchMessageById(msg.id)}
+      sx={{
+        p: 1.8,
+        borderRadius: "14px",
+        border: "1px solid #EFEAE3",
+        bgcolor: "#FFFFFF",
+        boxShadow: "0 1px 4px rgba(44, 24, 16, 0.04)",
+        cursor: "pointer",
+        display: "flex",
+        flexDirection: "column",
+        gap: 1.3,
+        transition: "all 0.2s ease",
+        "&:hover": {
+          borderColor: "#E2D9CC",
+          boxShadow: "0 4px 12px rgba(44, 24, 16, 0.08)",
+        },
+      }}
+    >
+      {/* Top Row: ID + Date on Left, Status + Actions on Right */}
+      <Box
+        sx={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 1,
+        }}
+      >
+        <Box sx={{ display: "flex", alignItems: "center", gap: 1, minWidth: 0 }}>
+          <Typography
+            sx={{
+              fontFamily: FONTS.OUTFIT,
+              fontWeight: 700,
+              fontSize: "13px",
+              color: COLORS.PRIMARY,
+              whiteSpace: "nowrap",
+            }}
+          >
+            CM-{msg.id}
+          </Typography>
+          <Typography
+            noWrap
+            sx={{
+              fontFamily: FONTS.OUTFIT,
+              fontSize: "11.5px",
+              color: "#64748B",
+              fontWeight: 500,
+            }}
+          >
+            {moment(msg.createdAt).format("MMM DD, YYYY")}
+          </Typography>
+        </Box>
+
+        <Box
+          sx={{ display: "flex", alignItems: "center", gap: 0.75 }}
+          onClick={(e) => e.stopPropagation()}
+        >
+          {renderStatusControl(msg)}
+          <AdminTableActionMenu actions={getMessageActions(msg)} />
+        </Box>
+      </Box>
+
+      {/* Middle Row: Name & Email */}
+      <Box sx={{ minWidth: 0 }}>
+        <Typography
+          noWrap
+          sx={{
+            fontFamily: FONTS.OUTFIT,
+            fontWeight: 700,
+            fontSize: "14px",
+            color: "#1E293B",
+            lineHeight: 1.3,
+          }}
+        >
           {msg.name}
         </Typography>
-      ),
-    },
-    {
-      id: "email",
-      label: "EMAIL",
-      width: "25%",
-      minWidth: 180,
-      render: (msg) => (
-        <Typography sx={{ fontFamily: FONTS.OUTFIT, color: "#64748b", fontSize: "0.9rem" }}>
+        <Typography
+          noWrap
+          sx={{
+            fontFamily: FONTS.OUTFIT,
+            fontSize: "12px",
+            color: "#64748B",
+            mt: 0.2,
+          }}
+        >
           {msg.email}
         </Typography>
-      ),
-    },
-    {
-      id: "status",
-      label: "STATUS",
-      width: "12%",
-      minWidth: 120,
-      render: (msg) => {
-        const isRead = msg.status === "READ";
-        return (
-          <AdminStatusSelect
-            value={msg.status || "DRAFT"}
-            readOnly={isRead}
-            textTransform="none"
-            options={[
-              { value: "DRAFT", label: "Draft" },
-              { value: "READ", label: "Read" },
-            ]}
-            onChange={(newStatus) => {
-              setStatusToChange({ id: msg.id, status: newStatus, messageObj: msg });
-              setReplyText("");
-              setReplyError("");
-              setStatusModalOpen(true);
-            }}
-          />
-        );
-      },
-    },
-    {
-      id: "actions",
-      label: "ACTIONS",
-      width: "8%",
-      minWidth: 80,
-      align: "right",
-      render: (msg) => (
-        <Box sx={{ display: "flex", justifyContent: "flex-end" }}>
-          <AdminTableActionMenu
-            actions={[
-              {
-                label: "View Message",
-                icon: <VisibilityIcon fontSize="small" />,
-                onClick: () => fetchMessageById(msg.id),
-              },
-              {
-                label: "Delete",
-                icon: <DeleteIcon fontSize="small" />,
-                onClick: () => setMessageToDelete(msg.id),
-                color: "#ef4444",
-              },
-            ]}
-          />
+      </Box>
+
+      {/* Bottom Info Box: Subject & Message Preview */}
+      {(msg.subject || msg.message) && (
+        <Box
+          sx={{
+            bgcolor: "#FAF8F5",
+            p: 1.2,
+            borderRadius: "10px",
+            border: "1px solid #F0ECE4",
+            minWidth: 0,
+          }}
+        >
+          {msg.subject && (
+            <Typography
+              noWrap
+              sx={{
+                fontFamily: FONTS.OUTFIT,
+                fontSize: "12.5px",
+                color: "#1E293B",
+                fontWeight: 700,
+                lineHeight: 1.35,
+              }}
+            >
+              {msg.subject}
+            </Typography>
+          )}
+          {msg.message && (
+            <Typography
+              noWrap
+              sx={{
+                fontFamily: FONTS.OUTFIT,
+                fontSize: "12px",
+                color: "#64748B",
+                mt: msg.subject ? 0.25 : 0,
+              }}
+            >
+              {msg.message}
+            </Typography>
+          )}
         </Box>
-      ),
-    },
-  ];
+      )}
+    </Paper>
+  );
 
   return (
-    <Box sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
+    <Box sx={{ display: "flex", flexDirection: "column", gap: { xs: 2, sm: 2.5, md: 3 } }}>
       <AdminPageHeader
         title="Contact Messages"
         subtitle="Manage and respond to user inquiries from the contact page."
@@ -328,6 +506,9 @@ export default function AdminContactMessagesContent() {
           setSearch(val);
           setPage(0);
         }}
+        actionButtonText="Refresh Data"
+        actionButtonIcon={<RefreshIcon />}
+        onActionButtonClick={fetchMessages}
       />
 
       <AdminDataTable
@@ -348,8 +529,10 @@ export default function AdminContactMessagesContent() {
           setStatusFilter(sanitizeContactStatus(tab));
           setPage(0);
         }}
+        minWidth={850}
         keyExtractor={(msg) => msg.id}
         onRowClick={(msg) => fetchMessageById(msg.id)}
+        renderMobileCard={renderMobileContactCard}
         emptyMessage="No contact messages found."
       />
 
@@ -361,11 +544,15 @@ export default function AdminContactMessagesContent() {
         slotProps={{
           paper: {
             sx: {
-              borderRadius: "20px",
+              borderRadius: { xs: "16px", sm: "18px" },
+              border: "1px solid #F0E6DC",
+              bgcolor: "#FFFFFF",
               maxWidth: 720,
-              width: "100%",
-              m: { xs: 2, sm: "auto" },
-              boxShadow: "0 24px 60px rgba(0, 0, 0, 0.12)",
+              width: { xs: "calc(100% - 32px)", sm: "100%" },
+              m: { xs: 2, sm: 3 },
+              overflow: "hidden",
+              outline: "none !important",
+              boxShadow: "0 20px 50px rgba(44, 24, 16, 0.14)",
             },
           },
         }}
@@ -376,17 +563,19 @@ export default function AdminContactMessagesContent() {
               sx={{
                 fontFamily: FONTS.OUTFIT,
                 fontWeight: 800,
-                color: "#1e293b",
-                borderBottom: "1px solid #f1f5f9",
-                px: { xs: 2.5, sm: 3.5 },
-                py: 2,
+                color: "#0F172A",
+                bgcolor: "#FFF8F3",
+                borderBottom: "1px solid #F5EBE0",
+                px: { xs: 2, sm: 3 },
+                py: { xs: 1.75, sm: 2.25 },
                 display: "flex",
                 alignItems: "center",
-                justifyContent: "space-between"
+                justifyContent: "space-between",
+                gap: 1.5,
               }}
             >
-              <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
-                <Typography sx={{ fontFamily: FONTS.OUTFIT, fontWeight: 800, fontSize: "1.25rem", color: "#1e293b" }}>
+              <Box sx={{ display: "flex", alignItems: "center", gap: 1, flexWrap: "wrap", minWidth: 0 }}>
+                <Typography sx={{ fontFamily: FONTS.OUTFIT, fontWeight: 800, fontSize: { xs: "16px", sm: "18px" }, color: "#0F172A" }}>
                   Enquiry Details
                 </Typography>
                 <Chip
@@ -395,9 +584,12 @@ export default function AdminContactMessagesContent() {
                   sx={{
                     fontWeight: 700,
                     fontFamily: FONTS.OUTFIT,
-                    bgcolor: "rgba(255, 98, 0, 0.08)",
+                    fontSize: "11px",
+                    height: 22,
+                    bgcolor: "#FFF0E6",
                     color: COLORS.PRIMARY,
-                    borderRadius: "6px"
+                    borderRadius: "6px",
+                    "& .MuiChip-label": { px: 1 },
                   }}
                 />
               </Box>
@@ -405,15 +597,27 @@ export default function AdminContactMessagesContent() {
                 onClick={() => setViewModalOpen(false)}
                 size="small"
                 sx={{
-                  color: "#94a3b8",
-                  "&:hover": { color: "#1e293b", bgcolor: "#f1f5f9" },
+                  color: "#64748B",
+                  bgcolor: "#FFFFFF",
+                  border: "1px solid #E2E8F0",
+                  flexShrink: 0,
+                  "&:hover": { color: "#0F172A", bgcolor: "#F8FAFC" },
                 }}
               >
                 <CloseIcon fontSize="small" />
               </IconButton>
             </DialogTitle>
 
-            <DialogContent sx={{ px: { xs: 2.5, sm: 3.5 }, py: 3, display: "flex", flexDirection: "column", gap: 2.5 }}>
+            <DialogContent
+              sx={{
+                px: { xs: 2, sm: 3 },
+                pt: { xs: "18px !important", sm: "24px !important" },
+                pb: { xs: 2, sm: 3 },
+                display: "flex",
+                flexDirection: "column",
+                gap: { xs: 2, sm: 2.25 },
+              }}
+            >
               {/* 1. Associated Service Box if present */}
               {selectedMessage.service && (
                 <Box
@@ -617,28 +821,28 @@ export default function AdminContactMessagesContent() {
               )}
 
               {/* 2. Key Details Grid (Customer, Date/Status, Preferred Date, Address) */}
-              <Grid container spacing={2}>
+              <Grid container spacing={{ xs: 1.5, sm: 2 }}>
                 {/* Customer Details */}
                 <Grid size={{ xs: 12, sm: 6 }}>
                   <Box
                     sx={{
-                      p: 2,
-                      bgcolor: "#f8fafc",
-                      border: "1px solid #e2e8f0",
-                      borderRadius: "14px",
+                      p: { xs: 1.5, sm: 2 },
+                      bgcolor: "#FAF8F5",
+                      border: "1px solid #EFEAE3",
+                      borderRadius: "12px",
                       height: "100%",
                       display: "flex",
                       flexDirection: "column",
                       justifyContent: "center",
                     }}
                   >
-                    <Typography sx={{ fontFamily: FONTS.OUTFIT, fontWeight: 700, color: "#64748b", fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.5px", mb: 0.6 }}>
+                    <Typography sx={{ fontFamily: FONTS.OUTFIT, fontWeight: 700, color: "#94A3B8", fontSize: "11px", textTransform: "uppercase", letterSpacing: "0.04em", mb: 0.5 }}>
                       From Customer
                     </Typography>
-                    <Typography sx={{ fontFamily: FONTS.OUTFIT, fontWeight: 700, color: "#1e293b", fontSize: "1rem" }}>
+                    <Typography sx={{ fontFamily: FONTS.OUTFIT, fontWeight: 700, color: "#0F172A", fontSize: { xs: "14px", sm: "15px" }, wordBreak: "break-word" }}>
                       {selectedMessage.name}
                     </Typography>
-                    <Typography sx={{ fontFamily: FONTS.OUTFIT, color: "#64748b", fontSize: "0.85rem", mt: 0.2 }}>
+                    <Typography sx={{ fontFamily: FONTS.OUTFIT, color: "#64748B", fontSize: { xs: "12.5px", sm: "13px" }, mt: 0.25, wordBreak: "break-all" }}>
                       {selectedMessage.email}
                     </Typography>
                   </Box>
@@ -648,21 +852,21 @@ export default function AdminContactMessagesContent() {
                 <Grid size={{ xs: 12, sm: 6 }}>
                   <Box
                     sx={{
-                      p: 2,
-                      bgcolor: "#f8fafc",
-                      border: "1px solid #e2e8f0",
-                      borderRadius: "14px",
+                      p: { xs: 1.5, sm: 2 },
+                      bgcolor: "#FAF8F5",
+                      border: "1px solid #EFEAE3",
+                      borderRadius: "12px",
                       height: "100%",
                       display: "flex",
                       flexDirection: "column",
                       justifyContent: "center",
                     }}
                   >
-                    <Typography sx={{ fontFamily: FONTS.OUTFIT, fontWeight: 700, color: "#64748b", fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.5px", mb: 0.6 }}>
+                    <Typography sx={{ fontFamily: FONTS.OUTFIT, fontWeight: 700, color: "#94A3B8", fontSize: "11px", textTransform: "uppercase", letterSpacing: "0.04em", mb: 0.5 }}>
                       Received Date & Status
                     </Typography>
                     <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 1 }}>
-                      <Typography sx={{ fontFamily: FONTS.OUTFIT, fontWeight: 700, color: "#1e293b", fontSize: "0.95rem" }}>
+                      <Typography sx={{ fontFamily: FONTS.OUTFIT, fontWeight: 700, color: "#0F172A", fontSize: { xs: "13px", sm: "14px" } }}>
                         {moment(selectedMessage.createdAt).format("MMM DD, YYYY · hh:mm A")}
                       </Typography>
                       <Chip
@@ -671,14 +875,16 @@ export default function AdminContactMessagesContent() {
                         sx={{
                           fontWeight: 700,
                           fontFamily: FONTS.OUTFIT,
-                          fontSize: "0.75rem",
+                          fontSize: "11px",
+                          height: 20,
                           borderRadius: "6px",
                           textTransform: "none !important",
                           "& .MuiChip-label": {
+                            px: 1,
                             textTransform: "none !important",
                           },
-                          bgcolor: String(selectedMessage.status).toUpperCase() === "READ" ? "#dcfce7" : "#fef3c7",
-                          color: String(selectedMessage.status).toUpperCase() === "READ" ? "#166534" : "#92400e",
+                          bgcolor: String(selectedMessage.status).toUpperCase() === "READ" ? "#DCFCE7" : "#FEF3C7",
+                          color: String(selectedMessage.status).toUpperCase() === "READ" ? "#15803D" : "#B45309",
                         }}
                       />
                     </Box>
@@ -690,10 +896,10 @@ export default function AdminContactMessagesContent() {
                   <Grid size={{ xs: 12, sm: selectedMessage.address ? 6 : 12 }}>
                     <Box
                       sx={{
-                        p: 2,
-                        bgcolor: "#f8fafc",
-                        border: "1px solid #e2e8f0",
-                        borderRadius: "14px",
+                        p: { xs: 1.5, sm: 2 },
+                        bgcolor: "#FAF8F5",
+                        border: "1px solid #EFEAE3",
+                        borderRadius: "12px",
                         height: "100%",
                         display: "flex",
                         alignItems: "flex-start",
@@ -702,22 +908,22 @@ export default function AdminContactMessagesContent() {
                     >
                       <Box
                         sx={{
-                          p: 1,
+                          p: 0.9,
                           borderRadius: "10px",
-                          bgcolor: "rgba(255, 98, 0, 0.08)",
+                          bgcolor: "#FFF0E6",
                           color: COLORS.PRIMARY,
                           display: "flex",
                           alignItems: "center",
                           justifyContent: "center",
                         }}
                       >
-                        <CalendarMonthIcon sx={{ fontSize: 20 }} />
+                        <CalendarMonthIcon sx={{ fontSize: 19 }} />
                       </Box>
-                      <Box>
-                        <Typography sx={{ fontFamily: FONTS.OUTFIT, fontWeight: 700, color: "#64748b", fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.5px", mb: 0.3 }}>
+                      <Box sx={{ minWidth: 0 }}>
+                        <Typography sx={{ fontFamily: FONTS.OUTFIT, fontWeight: 700, color: "#94A3B8", fontSize: "11px", textTransform: "uppercase", letterSpacing: "0.04em", mb: 0.25 }}>
                           Preferred Date & Time
                         </Typography>
-                        <Typography sx={{ fontFamily: FONTS.OUTFIT, fontWeight: 700, color: "#1e293b", fontSize: "0.95rem" }}>
+                        <Typography sx={{ fontFamily: FONTS.OUTFIT, fontWeight: 700, color: "#0F172A", fontSize: { xs: "13px", sm: "14px" } }}>
                           {moment(selectedMessage.preferredDateTime).format("MMM DD, YYYY · hh:mm A")}
                         </Typography>
                       </Box>
@@ -730,10 +936,10 @@ export default function AdminContactMessagesContent() {
                   <Grid size={{ xs: 12, sm: selectedMessage.preferredDateTime ? 6 : 12 }}>
                     <Box
                       sx={{
-                        p: 2,
-                        bgcolor: "#f8fafc",
-                        border: "1px solid #e2e8f0",
-                        borderRadius: "14px",
+                        p: { xs: 1.5, sm: 2 },
+                        bgcolor: "#FAF8F5",
+                        border: "1px solid #EFEAE3",
+                        borderRadius: "12px",
                         height: "100%",
                         display: "flex",
                         alignItems: "flex-start",
@@ -742,22 +948,22 @@ export default function AdminContactMessagesContent() {
                     >
                       <Box
                         sx={{
-                          p: 1,
+                          p: 0.9,
                           borderRadius: "10px",
-                          bgcolor: "rgba(255, 98, 0, 0.08)",
+                          bgcolor: "#FFF0E6",
                           color: COLORS.PRIMARY,
                           display: "flex",
                           alignItems: "center",
                           justifyContent: "center",
                         }}
                       >
-                        <LocationOnIcon sx={{ fontSize: 20 }} />
+                        <LocationOnIcon sx={{ fontSize: 19 }} />
                       </Box>
-                      <Box>
-                        <Typography sx={{ fontFamily: FONTS.OUTFIT, fontWeight: 700, color: "#64748b", fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.5px", mb: 0.3 }}>
+                      <Box sx={{ minWidth: 0 }}>
+                        <Typography sx={{ fontFamily: FONTS.OUTFIT, fontWeight: 700, color: "#94A3B8", fontSize: "11px", textTransform: "uppercase", letterSpacing: "0.04em", mb: 0.25 }}>
                           Service Address / Location
                         </Typography>
-                        <Typography sx={{ fontFamily: FONTS.OUTFIT, fontWeight: 600, color: "#1e293b", fontSize: "0.92rem", lineHeight: 1.4 }}>
+                        <Typography sx={{ fontFamily: FONTS.OUTFIT, fontWeight: 600, color: "#1E293B", fontSize: { xs: "13px", sm: "13.5px" }, lineHeight: 1.45, wordBreak: "break-word" }}>
                           {selectedMessage.address}
                         </Typography>
                       </Box>
@@ -767,38 +973,50 @@ export default function AdminContactMessagesContent() {
               </Grid>
 
               {/* 3. Subject and Message */}
-              <Box sx={{ display: "flex", flexDirection: "column", gap: 1.8 }}>
-                <Box>
-                  <Typography sx={{ fontFamily: FONTS.OUTFIT, fontWeight: 700, color: "#64748b", fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.5px", mb: 0.5 }}>
+              <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5 }}>
+                <Box
+                  sx={{
+                    p: { xs: 1.5, sm: 2 },
+                    bgcolor: "#FAF8F5",
+                    border: "1px solid #EFEAE3",
+                    borderRadius: "12px",
+                  }}
+                >
+                  <Typography sx={{ fontFamily: FONTS.OUTFIT, fontWeight: 700, color: "#94A3B8", fontSize: "11px", textTransform: "uppercase", letterSpacing: "0.04em", mb: 0.4 }}>
                     Subject
                   </Typography>
-                  <Typography sx={{ fontFamily: FONTS.OUTFIT, fontWeight: 700, color: "#1e293b", fontSize: "1.02rem" }}>
+                  <Typography sx={{ fontFamily: FONTS.OUTFIT, fontWeight: 700, color: "#0F172A", fontSize: { xs: "14px", sm: "15px" }, wordBreak: "break-word" }}>
                     {selectedMessage.subject}
                   </Typography>
                 </Box>
 
-                <Box>
-                  <Typography sx={{ fontFamily: FONTS.OUTFIT, fontWeight: 700, color: "#64748b", fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.5px", mb: 0.6 }}>
+                <Paper
+                  elevation={0}
+                  sx={{
+                    p: { xs: 1.5, sm: 2 },
+                    bgcolor: "#FAF8F5",
+                    border: "1px solid #EFEAE3",
+                    borderRadius: "12px",
+                  }}
+                >
+                  <Typography sx={{ fontFamily: FONTS.OUTFIT, fontWeight: 700, color: "#94A3B8", fontSize: "11px", textTransform: "uppercase", letterSpacing: "0.04em", mb: 0.5 }}>
                     Enquiry Message
                   </Typography>
-                  <Paper
-                    elevation={0}
-                    sx={{
-                      p: 2.2,
-                      bgcolor: "#f8fafc",
-                      border: "1px solid #e2e8f0",
-                      borderRadius: "12px"
-                    }}
-                  >
-                    <Typography sx={{ fontFamily: FONTS.OUTFIT, color: "#334155", whiteSpace: "pre-wrap", lineHeight: 1.6, fontSize: "0.92rem" }}>
-                      {selectedMessage.message}
-                    </Typography>
-                  </Paper>
-                </Box>
+                  <Typography sx={{ fontFamily: FONTS.OUTFIT, color: "#334155", whiteSpace: "pre-wrap", lineHeight: 1.6, fontSize: { xs: "13px", sm: "14px" }, wordBreak: "break-word" }}>
+                    {selectedMessage.message}
+                  </Typography>
+                </Paper>
               </Box>
             </DialogContent>
 
-            <DialogActions sx={{ px: { xs: 2.5, sm: 3.5 }, pb: 2.5, pt: 1, borderTop: "1px solid #f1f5f9" }}>
+            <DialogActions
+              sx={{
+                px: { xs: 2, sm: 3 },
+                py: { xs: 1.5, sm: 2 },
+                bgcolor: "#FCFAF8",
+                borderTop: "1px solid #F2EAE1",
+              }}
+            >
               <Button
                 onClick={() => setViewModalOpen(false)}
                 variant="contained"
@@ -809,13 +1027,15 @@ export default function AdminContactMessagesContent() {
                   textTransform: "none",
                   fontWeight: 700,
                   fontFamily: FONTS.OUTFIT,
-                  px: 3.5,
-                  py: 1,
-                  boxShadow: "0 4px 12px rgba(255, 98, 0, 0.25)",
+                  fontSize: { xs: "13.5px", sm: "14px" },
+                  height: { xs: 38, sm: 40 },
+                  px: { xs: 3, sm: 3.5 },
+                  width: { xs: "100%", sm: "auto" },
+                  boxShadow: "none",
                   "&:hover": {
                     bgcolor: COLORS.PRIMARY_DARK,
-                    boxShadow: "0 6px 16px rgba(255, 98, 0, 0.35)",
-                  }
+                    boxShadow: "none",
+                  },
                 }}
               >
                 Close
@@ -833,51 +1053,92 @@ export default function AdminContactMessagesContent() {
         onConfirm={handleDelete}
       />
 
-      <Dialog open={statusModalOpen} onClose={() => setStatusModalOpen(false)} maxWidth="sm" fullWidth sx={{ "& .MuiDialog-paper": { borderRadius: "16px" } }}>
-        <DialogTitle sx={{ fontFamily: FONTS.OUTFIT, fontWeight: 800, color: "#1e293b", borderBottom: "1px solid #e2e8f0", pb: 2 }}>
+      <Dialog
+        open={statusModalOpen}
+        onClose={() => setStatusModalOpen(false)}
+        maxWidth="sm"
+        fullWidth
+        sx={{
+          "& .MuiDialog-paper": {
+            borderRadius: { xs: "16px", sm: "18px" },
+            border: "1px solid #F0E6DC",
+            bgcolor: "#FFFFFF",
+            overflow: "hidden",
+            m: { xs: 2, sm: 3 },
+            width: { xs: "calc(100% - 32px)", sm: "100%" },
+            outline: "none !important",
+          },
+        }}
+      >
+        <DialogTitle
+          sx={{
+            fontFamily: FONTS.OUTFIT,
+            fontWeight: 800,
+            color: "#0F172A",
+            bgcolor: "#FFF8F3",
+            borderBottom: "1px solid #F5EBE0",
+            px: { xs: 2, sm: 3 },
+            py: { xs: 1.75, sm: 2.25 },
+            fontSize: { xs: "16px", sm: "18px" },
+          }}
+        >
           {statusToChange?.status === "READ" ? "Update Message Status to Read" : "Change Status"}
         </DialogTitle>
-        <DialogContent sx={{ pt: 3 }}>
+        <DialogContent
+          sx={{
+            px: { xs: 2, sm: 3 },
+            pt: { xs: "18px !important", sm: "24px !important" },
+            pb: { xs: 2, sm: 2.5 },
+          }}
+        >
           {statusToChange?.messageObj && (
-            <Box sx={{ mb: 2.5, p: 2, bgcolor: "#f8fafc", borderRadius: "12px", border: "1px solid #e2e8f0" }}>
-              <Typography sx={{ fontFamily: FONTS.OUTFIT, fontWeight: 700, color: "#1e293b", fontSize: "0.9rem" }}>
+            <Box
+              sx={{
+                mb: 2,
+                p: { xs: 1.5, sm: 2 },
+                bgcolor: "#FAF8F5",
+                borderRadius: "12px",
+                border: "1px solid #EFEAE3",
+              }}
+            >
+              <Typography sx={{ fontFamily: FONTS.OUTFIT, fontWeight: 700, color: "#0F172A", fontSize: { xs: "13.5px", sm: "14.5px" }, wordBreak: "break-word" }}>
                 {statusToChange.messageObj.name} ({statusToChange.messageObj.email})
               </Typography>
               {statusToChange.messageObj.service && (
-                <Box sx={{ display: "flex", alignItems: "center", gap: 1, mt: 0.8, flexWrap: "wrap" }}>
-                  <Typography sx={{ fontFamily: FONTS.OUTFIT, color: "#64748b", fontSize: "0.85rem" }}>
+                <Box sx={{ display: "flex", alignItems: "center", gap: 0.75, mt: 0.75, flexWrap: "wrap" }}>
+                  <Typography sx={{ fontFamily: FONTS.OUTFIT, color: "#64748B", fontSize: "12.5px" }}>
                     <b>Service:</b> {statusToChange.messageObj.service.name}
                   </Typography>
                   {statusToChange.messageObj.service.isOnline && (
                     <Chip
                       label="Online"
                       size="small"
-                      sx={{ height: 20, fontSize: "0.65rem", bgcolor: "#e0f2fe", color: "#0369a1", fontWeight: 700 }}
+                      sx={{ height: 20, fontSize: "10.5px", fontFamily: FONTS.OUTFIT, bgcolor: "#E0F2FE", color: "#0369A1", fontWeight: 700, "& .MuiChip-label": { px: 0.9 } }}
                     />
                   )}
                   {statusToChange.messageObj.service.isOffline && (
                     <Chip
                       label="Offline"
                       size="small"
-                      sx={{ height: 20, fontSize: "0.65rem", bgcolor: "#fef3c7", color: "#92400e", fontWeight: 700 }}
+                      sx={{ height: 20, fontSize: "10.5px", fontFamily: FONTS.OUTFIT, bgcolor: "#FEF3C7", color: "#92400E", fontWeight: 700, "& .MuiChip-label": { px: 0.9 } }}
                     />
                   )}
                 </Box>
               )}
               {statusToChange.messageObj.preferredDateTime && (
-                <Typography sx={{ fontFamily: FONTS.OUTFIT, color: "#64748b", fontSize: "0.85rem", mt: 0.5 }}>
+                <Typography sx={{ fontFamily: FONTS.OUTFIT, color: "#64748B", fontSize: "12.5px", mt: 0.5 }}>
                   <b>Preferred Date:</b> {moment(statusToChange.messageObj.preferredDateTime).format("MMM DD, YYYY · hh:mm A")}
                 </Typography>
               )}
               {statusToChange.messageObj.address && (
-                <Typography sx={{ fontFamily: FONTS.OUTFIT, color: "#64748b", fontSize: "0.85rem", mt: 0.5 }}>
+                <Typography sx={{ fontFamily: FONTS.OUTFIT, color: "#64748B", fontSize: "12.5px", mt: 0.5, wordBreak: "break-word" }}>
                   <b>Address:</b> {statusToChange.messageObj.address}
                 </Typography>
               )}
-              <Typography sx={{ fontFamily: FONTS.OUTFIT, color: "#64748b", fontSize: "0.85rem", mt: 0.5 }}>
+              <Typography sx={{ fontFamily: FONTS.OUTFIT, color: "#64748B", fontSize: "12.5px", mt: 0.5, wordBreak: "break-word" }}>
                 <b>Subject:</b> {statusToChange.messageObj.subject}
               </Typography>
-              <Typography sx={{ fontFamily: FONTS.OUTFIT, color: "#475569", fontSize: "0.85rem", mt: 1, whiteSpace: "pre-wrap" }}>
+              <Typography sx={{ fontFamily: FONTS.OUTFIT, color: "#334155", fontSize: "12.5px", mt: 0.85, whiteSpace: "pre-wrap", wordBreak: "break-word" }}>
                 &quot;{statusToChange.messageObj.message}&quot;
               </Typography>
             </Box>
@@ -885,11 +1146,12 @@ export default function AdminContactMessagesContent() {
 
           {statusToChange?.status === "READ" ? (
             <Box>
-              <Typography sx={{ fontFamily: FONTS.OUTFIT, fontWeight: 700, color: "#1e293b", mb: 1, fontSize: "0.9rem" }}>
-                Reply / Note Message <span style={{ color: "#ef4444" }}>*</span>
+              <Typography sx={{ fontFamily: FONTS.OUTFIT, fontWeight: 700, color: "#1E293B", mb: 0.85, fontSize: "13.5px" }}>
+                Reply / Note Message <span style={{ color: "#EF4444" }}>*</span>
               </Typography>
               <TextField
                 fullWidth
+                size="small"
                 multiline
                 rows={4}
                 placeholder="Write reply or note message here..."
@@ -902,28 +1164,66 @@ export default function AdminContactMessagesContent() {
                 }}
                 error={Boolean(replyError)}
                 helperText={replyError}
-                sx={{
-                  "& .MuiOutlinedInput-root": {
-                    borderRadius: "12px",
-                    fontFamily: FONTS.OUTFIT,
-                  },
-                  "& .MuiFormHelperText-root": {
-                    fontFamily: FONTS.OUTFIT,
-                    fontSize: "0.78rem",
-                    mt: 0.5,
-                  },
-                }}
+                sx={adminFieldSx}
               />
             </Box>
           ) : (
-            <Typography sx={{ fontFamily: FONTS.OUTFIT, color: "#64748b" }}>
+            <Typography sx={{ fontFamily: FONTS.OUTFIT, color: "#64748B", fontSize: { xs: "13.5px", sm: "14px" } }}>
               Are you sure you want to change the status of this message to <b>{formatContactStatus(statusToChange?.status)}</b>?
             </Typography>
           )}
         </DialogContent>
-        <DialogActions sx={{ p: 3, pt: 1 }}>
-          <Button onClick={() => { setStatusModalOpen(false); setReplyError(""); }} sx={{ color: "#64748b", fontWeight: 600 }}>Cancel</Button>
-          <Button onClick={handleStatusChange} disabled={statusUpdating} variant="contained" sx={{ bgcolor: COLORS.PRIMARY, color: "white", "&:hover": { bgcolor: COLORS.PRIMARY_DARK }, boxShadow: "none", borderRadius: "8px", px: 3 }}>
+        <DialogActions
+          sx={{
+            px: { xs: 2, sm: 3 },
+            py: { xs: 1.5, sm: 2 },
+            bgcolor: "#FCFAF8",
+            borderTop: "1px solid #F2EAE1",
+            gap: { xs: 1.25, sm: 1.5 },
+            flexDirection: { xs: "column-reverse", sm: "row" },
+          }}
+        >
+          <Button
+            onClick={() => {
+              setStatusModalOpen(false);
+              setReplyError("");
+            }}
+            variant="outlined"
+            sx={{
+              color: "#64748B",
+              borderColor: "#CBD5E1",
+              fontWeight: 600,
+              fontFamily: FONTS.OUTFIT,
+              textTransform: "none",
+              borderRadius: "10px",
+              height: { xs: 38, sm: 40 },
+              px: 2.5,
+              width: { xs: "100%", sm: "auto" },
+              m: "0 !important",
+              "&:hover": { borderColor: "#94A3B8", bgcolor: "#F8FAFC" },
+            }}
+          >
+            Cancel
+          </Button>
+          <Button
+            onClick={handleStatusChange}
+            disabled={statusUpdating}
+            variant="contained"
+            sx={{
+              bgcolor: COLORS.PRIMARY,
+              color: "white",
+              fontWeight: 700,
+              fontFamily: FONTS.OUTFIT,
+              textTransform: "none",
+              "&:hover": { bgcolor: COLORS.PRIMARY_DARK, boxShadow: "none" },
+              boxShadow: "none",
+              borderRadius: "10px",
+              height: { xs: 38, sm: 40 },
+              px: 3,
+              width: { xs: "100%", sm: "auto" },
+              m: "0 !important",
+            }}
+          >
             {statusUpdating ? "Submitting..." : "Submit"}
           </Button>
         </DialogActions>

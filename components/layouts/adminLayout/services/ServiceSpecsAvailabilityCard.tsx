@@ -30,9 +30,10 @@ export default function ServiceSpecsAvailabilityCard({
     <Paper
       elevation={0}
       sx={{
-        p: 4,
-        borderRadius: "24px",
-        border: "1px solid #e2e8f0",
+        p: { xs: 2, sm: 3, md: 3.5 },
+        borderRadius: { xs: "16px", sm: "20px" },
+        border: "1px solid #EFEAE3",
+        boxShadow: "0 2px 10px rgba(44, 24, 16, 0.03)",
         bgcolor: "white",
         height: "100%",
       }}
@@ -43,7 +44,8 @@ export default function ServiceSpecsAvailabilityCard({
           fontFamily: FONTS.OUTFIT,
           fontWeight: 800,
           color: "#1e293b",
-          mb: 3,
+          fontSize: { xs: "1.05rem", sm: "1.2rem" },
+          mb: { xs: 2, sm: 2.5 },
           display: "flex",
           alignItems: "center",
           gap: 1,
@@ -52,8 +54,8 @@ export default function ServiceSpecsAvailabilityCard({
         <Box
           component="span"
           sx={{
-            width: 8,
-            height: 24,
+            width: 6,
+            height: { xs: 18, sm: 22 },
             bgcolor: COLORS.PRIMARY,
             borderRadius: 4,
             display: "inline-block",
@@ -62,7 +64,7 @@ export default function ServiceSpecsAvailabilityCard({
         Specifications & Availability
       </Typography>
 
-      <Grid container spacing={3}>
+      <Grid container spacing={{ xs: 1.5, sm: 2.5 }}>
         {/* Associated Temple if Temple Service */}
         {isTempleService && (
           <Grid size={{ xs: 12, sm: 6 }}>
@@ -70,13 +72,13 @@ export default function ServiceSpecsAvailabilityCard({
               component={templeIdentifier ? NextLink : "div"}
               href={templeIdentifier ? `/admin/temples/${templeIdentifier}` : undefined}
               sx={{
-                p: 3,
+                p: { xs: 1.75, sm: 2.25 },
                 bgcolor: "#fffbeb",
-                borderRadius: "16px",
+                borderRadius: { xs: "12px", sm: "16px" },
                 border: "1px solid #fde68a",
                 display: "flex",
                 alignItems: "flex-start",
-                gap: 2,
+                gap: { xs: 1.5, sm: 2 },
                 textDecoration: "none",
                 transition: "all 0.2s",
                 "&:hover": {
@@ -87,31 +89,34 @@ export default function ServiceSpecsAvailabilityCard({
             >
               <Box
                 sx={{
-                  p: 1.5,
+                  p: { xs: 1, sm: 1.25 },
                   bgcolor: "#fef3c7",
-                  borderRadius: "12px",
+                  borderRadius: "10px",
                   color: "#d97706",
                   display: "flex",
+                  flexShrink: 0,
                 }}
               >
                 <TempleHinduIcon />
               </Box>
-              <Box>
+              <Box sx={{ minWidth: 0 }}>
                 <Typography
                   sx={{
-                    fontSize: "0.9rem",
+                    fontFamily: FONTS.OUTFIT,
+                    fontSize: { xs: "0.78rem", sm: "0.85rem" },
                     color: "#92400e",
                     fontWeight: 600,
-                    mb: 0.5,
+                    mb: 0.3,
                   }}
                 >
                   Associated Temple
                 </Typography>
                 <Typography
                   sx={{
+                    fontFamily: FONTS.OUTFIT,
                     fontWeight: 800,
                     color: "#78350f",
-                    fontSize: "1.1rem",
+                    fontSize: { xs: "0.95rem", sm: "1.05rem" },
                   }}
                 >
                   {templeName || (templeId ? `Temple #${templeId}` : "Temple Service")}
@@ -124,13 +129,13 @@ export default function ServiceSpecsAvailabilityCard({
         <Grid size={{ xs: 12, sm: 6 }}>
           <Box
             sx={{
-              p: 3,
-              bgcolor: "#f8fafc",
-              borderRadius: "16px",
-              border: "1px solid #e2e8f0",
+              p: { xs: 1.75, sm: 2.25 },
+              bgcolor: "#FAF8F5",
+              borderRadius: { xs: "12px", sm: "16px" },
+              border: "1px solid #F0ECE4",
               display: "flex",
               alignItems: "flex-start",
-              gap: 2,
+              gap: { xs: 1.5, sm: 2 },
               transition: "all 0.2s",
               "&:hover": {
                 borderColor: service.requiresVenue ? "#3b82f6" : "#94a3b8",
@@ -141,31 +146,34 @@ export default function ServiceSpecsAvailabilityCard({
           >
             <Box
               sx={{
-                p: 1.5,
+                p: { xs: 1, sm: 1.25 },
                 bgcolor: service.requiresVenue ? "#dbeafe" : "#f1f5f9",
-                borderRadius: "12px",
+                borderRadius: "10px",
                 color: service.requiresVenue ? "#3b82f6" : "#64748b",
                 display: "flex",
+                flexShrink: 0,
               }}
             >
               <LocationOnIcon />
             </Box>
-            <Box>
+            <Box sx={{ minWidth: 0 }}>
               <Typography
                 sx={{
-                  fontSize: "0.9rem",
+                  fontFamily: FONTS.OUTFIT,
+                  fontSize: { xs: "0.78rem", sm: "0.85rem" },
                   color: "#64748b",
                   fontWeight: 600,
-                  mb: 0.5,
+                  mb: 0.3,
                 }}
               >
                 Requires Venue
               </Typography>
               <Typography
                 sx={{
+                  fontFamily: FONTS.OUTFIT,
                   fontWeight: 800,
                   color: service.requiresVenue ? "#3b82f6" : "#64748b",
-                  fontSize: "1.1rem",
+                  fontSize: { xs: "0.95rem", sm: "1.05rem" },
                 }}
               >
                 {service.requiresVenue ? "Yes, Required" : "Not Required"}
@@ -178,13 +186,13 @@ export default function ServiceSpecsAvailabilityCard({
         <Grid size={{ xs: 12, sm: 6 }}>
           <Box
             sx={{
-              p: 3,
-              bgcolor: "#f8fafc",
-              borderRadius: "16px",
-              border: "1px solid #e2e8f0",
+              p: { xs: 1.75, sm: 2.25 },
+              bgcolor: "#FAF8F5",
+              borderRadius: { xs: "12px", sm: "16px" },
+              border: "1px solid #F0ECE4",
               display: "flex",
               alignItems: "flex-start",
-              gap: 2,
+              gap: { xs: 1.5, sm: 2 },
               transition: "all 0.2s",
               "&:hover": {
                 borderColor: COLORS.PRIMARY,
@@ -195,31 +203,34 @@ export default function ServiceSpecsAvailabilityCard({
           >
             <Box
               sx={{
-                p: 1.5,
+                p: { xs: 1, sm: 1.25 },
                 bgcolor: "#FFF0E6",
-                borderRadius: "12px",
+                borderRadius: "10px",
                 color: COLORS.PRIMARY,
                 display: "flex",
+                flexShrink: 0,
               }}
             >
               {service.isOnline ? <WifiIcon /> : <WifiOffIcon />}
             </Box>
-            <Box>
+            <Box sx={{ minWidth: 0 }}>
               <Typography
                 sx={{
-                  fontSize: "0.9rem",
+                  fontFamily: FONTS.OUTFIT,
+                  fontSize: { xs: "0.78rem", sm: "0.85rem" },
                   color: "#64748b",
                   fontWeight: 600,
-                  mb: 0.5,
+                  mb: 0.3,
                 }}
               >
                 Service Mode
               </Typography>
               <Typography
                 sx={{
+                  fontFamily: FONTS.OUTFIT,
                   fontWeight: 800,
                   color: COLORS.PRIMARY,
-                  fontSize: "1.1rem",
+                  fontSize: { xs: "0.95rem", sm: "1.05rem" },
                 }}
               >
                 {service.isOnline && service.isOffline
@@ -238,13 +249,13 @@ export default function ServiceSpecsAvailabilityCard({
         <Grid size={{ xs: 12, sm: 6 }}>
           <Box
             sx={{
-              p: 3,
-              bgcolor: "#f8fafc",
-              borderRadius: "16px",
-              border: "1px solid #e2e8f0",
+              p: { xs: 1.75, sm: 2.25 },
+              bgcolor: "#FAF8F5",
+              borderRadius: { xs: "12px", sm: "16px" },
+              border: "1px solid #F0ECE4",
               display: "flex",
               alignItems: "flex-start",
-              gap: 2,
+              gap: { xs: 1.5, sm: 2 },
               transition: "all 0.2s",
               "&:hover": {
                 borderColor: "#10b981",
@@ -255,31 +266,34 @@ export default function ServiceSpecsAvailabilityCard({
           >
             <Box
               sx={{
-                p: 1.5,
+                p: { xs: 1, sm: 1.25 },
                 bgcolor: "#d1fae5",
-                borderRadius: "12px",
+                borderRadius: "10px",
                 color: "#10b981",
                 display: "flex",
+                flexShrink: 0,
               }}
             >
               <ConfirmationNumberIcon />
             </Box>
-            <Box>
+            <Box sx={{ minWidth: 0 }}>
               <Typography
                 sx={{
-                  fontSize: "0.9rem",
+                  fontFamily: FONTS.OUTFIT,
+                  fontSize: { xs: "0.78rem", sm: "0.85rem" },
                   color: "#64748b",
                   fontWeight: 600,
-                  mb: 0.5,
+                  mb: 0.3,
                 }}
               >
                 Total Bookings
               </Typography>
               <Typography
                 sx={{
+                  fontFamily: FONTS.OUTFIT,
                   fontWeight: 800,
                   color: "#10b981",
-                  fontSize: "1.1rem",
+                  fontSize: { xs: "0.95rem", sm: "1.05rem" },
                 }}
               >
                 {service.totalBookings ?? service.bookings ?? 0}
@@ -292,13 +306,13 @@ export default function ServiceSpecsAvailabilityCard({
         <Grid size={{ xs: 12, sm: 6 }}>
           <Box
             sx={{
-              p: 3,
-              bgcolor: "#f8fafc",
-              borderRadius: "16px",
-              border: "1px solid #e2e8f0",
+              p: { xs: 1.75, sm: 2.25 },
+              bgcolor: "#FAF8F5",
+              borderRadius: { xs: "12px", sm: "16px" },
+              border: "1px solid #F0ECE4",
               display: "flex",
               alignItems: "flex-start",
-              gap: 2,
+              gap: { xs: 1.5, sm: 2 },
               transition: "all 0.2s",
               "&:hover": {
                 borderColor: "#0284c7",
@@ -309,31 +323,34 @@ export default function ServiceSpecsAvailabilityCard({
           >
             <Box
               sx={{
-                p: 1.5,
+                p: { xs: 1, sm: 1.25 },
                 bgcolor: "#e0f2fe",
-                borderRadius: "12px",
+                borderRadius: "10px",
                 color: "#0284c7",
                 display: "flex",
+                flexShrink: 0,
               }}
             >
               <WifiIcon />
             </Box>
-            <Box>
+            <Box sx={{ minWidth: 0 }}>
               <Typography
                 sx={{
-                  fontSize: "0.9rem",
+                  fontFamily: FONTS.OUTFIT,
+                  fontSize: { xs: "0.78rem", sm: "0.85rem" },
                   color: "#64748b",
                   fontWeight: 600,
-                  mb: 0.5,
+                  mb: 0.3,
                 }}
               >
                 Online Purohits
               </Typography>
               <Typography
                 sx={{
+                  fontFamily: FONTS.OUTFIT,
                   fontWeight: 800,
                   color: "#0284c7",
-                  fontSize: "1.1rem",
+                  fontSize: { xs: "0.95rem", sm: "1.05rem" },
                 }}
               >
                 {service.onlinepurohitCount ?? 0}
@@ -346,13 +363,13 @@ export default function ServiceSpecsAvailabilityCard({
         <Grid size={{ xs: 12, sm: 6 }}>
           <Box
             sx={{
-              p: 3,
-              bgcolor: "#f8fafc",
-              borderRadius: "16px",
-              border: "1px solid #e2e8f0",
+              p: { xs: 1.75, sm: 2.25 },
+              bgcolor: "#FAF8F5",
+              borderRadius: { xs: "12px", sm: "16px" },
+              border: "1px solid #F0ECE4",
               display: "flex",
               alignItems: "flex-start",
-              gap: 2,
+              gap: { xs: 1.5, sm: 2 },
               transition: "all 0.2s",
               "&:hover": {
                 borderColor: "#9333ea",
@@ -363,31 +380,34 @@ export default function ServiceSpecsAvailabilityCard({
           >
             <Box
               sx={{
-                p: 1.5,
+                p: { xs: 1, sm: 1.25 },
                 bgcolor: "#f3e8ff",
-                borderRadius: "12px",
+                borderRadius: "10px",
                 color: "#9333ea",
                 display: "flex",
+                flexShrink: 0,
               }}
             >
               <WifiOffIcon />
             </Box>
-            <Box>
+            <Box sx={{ minWidth: 0 }}>
               <Typography
                 sx={{
-                  fontSize: "0.9rem",
+                  fontFamily: FONTS.OUTFIT,
+                  fontSize: { xs: "0.78rem", sm: "0.85rem" },
                   color: "#64748b",
                   fontWeight: 600,
-                  mb: 0.5,
+                  mb: 0.3,
                 }}
               >
                 Offline Purohits
               </Typography>
               <Typography
                 sx={{
+                  fontFamily: FONTS.OUTFIT,
                   fontWeight: 800,
                   color: "#9333ea",
-                  fontSize: "1.1rem",
+                  fontSize: { xs: "0.95rem", sm: "1.05rem" },
                 }}
               >
                 {service.offlinepurohitCount ?? 0}
@@ -402,13 +422,13 @@ export default function ServiceSpecsAvailabilityCard({
             <Grid size={{ xs: 12, sm: 6 }}>
               <Box
                 sx={{
-                  p: 3,
-                  bgcolor: "#f8fafc",
-                  borderRadius: "16px",
-                  border: "1px solid #e2e8f0",
+                  p: { xs: 1.75, sm: 2.25 },
+                  bgcolor: "#FAF8F5",
+                  borderRadius: { xs: "12px", sm: "16px" },
+                  border: "1px solid #F0ECE4",
                   display: "flex",
                   alignItems: "flex-start",
-                  gap: 2,
+                  gap: { xs: 1.5, sm: 2 },
                   transition: "all 0.2s",
                   "&:hover": {
                     borderColor: "#8b5cf6",
@@ -419,31 +439,34 @@ export default function ServiceSpecsAvailabilityCard({
               >
                 <Box
                   sx={{
-                    p: 1.5,
+                    p: { xs: 1, sm: 1.25 },
                     bgcolor: "#ede9fe",
-                    borderRadius: "12px",
+                    borderRadius: "10px",
                     color: "#8b5cf6",
                     display: "flex",
+                    flexShrink: 0,
                   }}
                 >
                   <EventIcon />
                 </Box>
-                <Box>
+                <Box sx={{ minWidth: 0 }}>
                   <Typography
                     sx={{
-                      fontSize: "0.9rem",
+                      fontFamily: FONTS.OUTFIT,
+                      fontSize: { xs: "0.78rem", sm: "0.85rem" },
                       color: "#64748b",
                       fontWeight: 600,
-                      mb: 0.5,
+                      mb: 0.3,
                     }}
                   >
                     Festival Start
                   </Typography>
                   <Typography
                     sx={{
+                      fontFamily: FONTS.OUTFIT,
                       fontWeight: 800,
                       color: "#1e293b",
-                      fontSize: "1rem",
+                      fontSize: { xs: "0.9rem", sm: "0.98rem" },
                     }}
                   >
                     {service.festivalStartDate
@@ -463,13 +486,13 @@ export default function ServiceSpecsAvailabilityCard({
             <Grid size={{ xs: 12, sm: 6 }}>
               <Box
                 sx={{
-                  p: 3,
-                  bgcolor: "#f8fafc",
-                  borderRadius: "16px",
-                  border: "1px solid #e2e8f0",
+                  p: { xs: 1.75, sm: 2.25 },
+                  bgcolor: "#FAF8F5",
+                  borderRadius: { xs: "12px", sm: "16px" },
+                  border: "1px solid #F0ECE4",
                   display: "flex",
                   alignItems: "flex-start",
-                  gap: 2,
+                  gap: { xs: 1.5, sm: 2 },
                   transition: "all 0.2s",
                   "&:hover": {
                     borderColor: "#8b5cf6",
@@ -480,31 +503,34 @@ export default function ServiceSpecsAvailabilityCard({
               >
                 <Box
                   sx={{
-                    p: 1.5,
+                    p: { xs: 1, sm: 1.25 },
                     bgcolor: "#ede9fe",
-                    borderRadius: "12px",
+                    borderRadius: "10px",
                     color: "#8b5cf6",
                     display: "flex",
+                    flexShrink: 0,
                   }}
                 >
                   <EventIcon />
                 </Box>
-                <Box>
+                <Box sx={{ minWidth: 0 }}>
                   <Typography
                     sx={{
-                      fontSize: "0.9rem",
+                      fontFamily: FONTS.OUTFIT,
+                      fontSize: { xs: "0.78rem", sm: "0.85rem" },
                       color: "#64748b",
                       fontWeight: 600,
-                      mb: 0.5,
+                      mb: 0.3,
                     }}
                   >
                     Festival End
                   </Typography>
                   <Typography
                     sx={{
+                      fontFamily: FONTS.OUTFIT,
                       fontWeight: 800,
                       color: "#1e293b",
-                      fontSize: "1rem",
+                      fontSize: { xs: "0.9rem", sm: "0.98rem" },
                     }}
                   >
                     {service.festivalEndDate

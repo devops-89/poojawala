@@ -136,7 +136,7 @@ export default function ServiceSpecsPricingCard({
     : [];
 
   return (
-    <Grid container spacing={4}>
+    <Grid container spacing={{ xs: 2, sm: 2.5, md: 3 }}>
       {/* Specifications & Availability */}
       <Grid size={{ xs: 12, md: 8 }}>
         <ServiceSpecsAvailabilityCard service={service} />
@@ -156,9 +156,10 @@ export default function ServiceSpecsPricingCard({
         <Paper
           elevation={0}
           sx={{
-            p: 4,
-            borderRadius: "24px",
-            border: "1px solid #e2e8f0",
+            p: { xs: 2, sm: 3, md: 3.5 },
+            borderRadius: { xs: "16px", sm: "20px" },
+            border: "1px solid #EFEAE3",
+            boxShadow: "0 2px 10px rgba(44, 24, 16, 0.03)",
             bgcolor: "white",
           }}
         >
@@ -168,7 +169,8 @@ export default function ServiceSpecsPricingCard({
               fontFamily: FONTS.OUTFIT,
               fontWeight: 800,
               color: "#1e293b",
-              mb: 3,
+              fontSize: { xs: "1.05rem", sm: "1.2rem" },
+              mb: { xs: 2, sm: 2.5 },
               display: "flex",
               alignItems: "center",
               gap: 1,
@@ -177,8 +179,8 @@ export default function ServiceSpecsPricingCard({
             <Box
               component="span"
               sx={{
-                width: 8,
-                height: 24,
+                width: 6,
+                height: { xs: 18, sm: 22 },
                 bgcolor: COLORS.PRIMARY,
                 borderRadius: 4,
                 display: "inline-block",
@@ -189,7 +191,7 @@ export default function ServiceSpecsPricingCard({
               : "Service Plans & Purohit Carry Items"}
           </Typography>
 
-          <Grid container spacing={3}>
+          <Grid container spacing={{ xs: 2, sm: 2.5, md: 3 }}>
             {/* Basic Plan Box */}
             <Grid size={{ xs: 12, md: isOnlineService ? 8 : 6 }}>
               <ServicePlanCard

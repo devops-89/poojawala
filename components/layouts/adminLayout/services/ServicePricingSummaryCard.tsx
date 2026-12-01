@@ -18,13 +18,36 @@ export default function ServicePricingSummaryCard({
   basicPrice,
   standardPrice,
 }: ServicePricingSummaryCardProps) {
+  const isOnlineService = Boolean(service?.isOnline && !service?.isOffline);
+
+  const rowSx = {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 1.5,
+    p: { xs: 1.5, sm: 1.75 },
+    bgcolor: "#FAF8F5",
+    borderRadius: "12px",
+    border: "1px solid #F0ECE4",
+  };
+
+  const iconBoxSx = {
+    p: { xs: 0.85, sm: 1 },
+    bgcolor: "#FFF0E6",
+    borderRadius: "8px",
+    color: COLORS.PRIMARY,
+    display: "flex",
+    flexShrink: 0,
+  };
+
   return (
     <Paper
       elevation={0}
       sx={{
-        p: 4,
-        borderRadius: "24px",
-        border: "1px solid #e2e8f0",
+        p: { xs: 2, sm: 3, md: 3.5 },
+        borderRadius: { xs: "16px", sm: "20px" },
+        border: "1px solid #EFEAE3",
+        boxShadow: "0 2px 10px rgba(44, 24, 16, 0.03)",
         bgcolor: "white",
         height: "100%",
       }}
@@ -35,7 +58,8 @@ export default function ServicePricingSummaryCard({
           fontFamily: FONTS.OUTFIT,
           fontWeight: 800,
           color: "#1e293b",
-          mb: 3,
+          fontSize: { xs: "1.05rem", sm: "1.2rem" },
+          mb: { xs: 2, sm: 2.5 },
           display: "flex",
           alignItems: "center",
           gap: 1,
@@ -44,8 +68,8 @@ export default function ServicePricingSummaryCard({
         <Box
           component="span"
           sx={{
-            width: 8,
-            height: 24,
+            width: 6,
+            height: { xs: 18, sm: 22 },
             bgcolor: COLORS.PRIMARY,
             borderRadius: 4,
             display: "inline-block",
@@ -54,151 +78,124 @@ export default function ServicePricingSummaryCard({
         Pricing Summary
       </Typography>
 
-      <Box
-        sx={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          p: 2,
-          bgcolor: "#f8fafc",
-          borderRadius: "12px",
-          mb: 2,
-          border: "1px solid #f1f5f9",
-        }}
-      >
-        <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
-          <Box
-            sx={{
-              p: 1,
-              bgcolor: "#FFF0E6",
-              borderRadius: "8px",
-              color: COLORS.PRIMARY,
-              display: "flex",
-            }}
-          >
-            <CurrencyRupeeIcon fontSize="small" />
+      <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5 }}>
+        <Box sx={rowSx}>
+          <Box sx={{ display: "flex", alignItems: "center", gap: 1.25, minWidth: 0 }}>
+            <Box sx={iconBoxSx}>
+              <CurrencyRupeeIcon fontSize="small" />
+            </Box>
+            <Typography
+              sx={{
+                fontFamily: FONTS.OUTFIT,
+                color: "#64748b",
+                fontWeight: 600,
+                fontSize: { xs: "0.85rem", sm: "0.92rem" },
+              }}
+            >
+              {isOnlineService ? "Online Pooja Price" : "Basic Plan Price"}
+            </Typography>
           </Box>
           <Typography
-            sx={{ color: "#64748b", fontWeight: 600, fontSize: "0.95rem" }}
+            sx={{
+              fontFamily: FONTS.OUTFIT,
+              fontWeight: 800,
+              color: "#1e293b",
+              fontSize: { xs: "1rem", sm: "1.08rem" },
+              whiteSpace: "nowrap",
+            }}
           >
-            Basic Plan Price
+            ₹{basicPrice}
           </Typography>
         </Box>
-        <Typography
-          sx={{ fontWeight: 800, color: "#1e293b", fontSize: "1.1rem" }}
-        >
-          ₹{basicPrice}
-        </Typography>
-      </Box>
 
-      <Box
-        sx={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          p: 2,
-          bgcolor: "#f8fafc",
-          borderRadius: "12px",
-          mb: 2,
-          border: "1px solid #f1f5f9",
-        }}
-      >
-        <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
-          <Box
-            sx={{
-              p: 1,
-              bgcolor: "#FFF0E6",
-              borderRadius: "8px",
-              color: COLORS.PRIMARY,
-              display: "flex",
-            }}
-          >
-            <CurrencyRupeeIcon fontSize="small" />
+        {!isOnlineService && (
+          <Box sx={rowSx}>
+            <Box sx={{ display: "flex", alignItems: "center", gap: 1.25, minWidth: 0 }}>
+              <Box sx={iconBoxSx}>
+                <CurrencyRupeeIcon fontSize="small" />
+              </Box>
+              <Typography
+                sx={{
+                  fontFamily: FONTS.OUTFIT,
+                  color: "#64748b",
+                  fontWeight: 600,
+                  fontSize: { xs: "0.85rem", sm: "0.92rem" },
+                }}
+              >
+                Standard Plan Price
+              </Typography>
+            </Box>
+            <Typography
+              sx={{
+                fontFamily: FONTS.OUTFIT,
+                fontWeight: 800,
+                color: "#1e293b",
+                fontSize: { xs: "1rem", sm: "1.08rem" },
+                whiteSpace: "nowrap",
+              }}
+            >
+              ₹{standardPrice}
+            </Typography>
           </Box>
-          <Typography
-            sx={{ color: "#64748b", fontWeight: 600, fontSize: "0.95rem" }}
-          >
-            Standard Plan Price
-          </Typography>
-        </Box>
-        <Typography
-          sx={{ fontWeight: 800, color: "#1e293b", fontSize: "1.1rem" }}
-        >
-          ₹{standardPrice}
-        </Typography>
-      </Box>
+        )}
 
-      <Box
-        sx={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          p: 2,
-          bgcolor: "#f8fafc",
-          borderRadius: "12px",
-          mb: 2,
-          border: "1px solid #f1f5f9",
-        }}
-      >
-        <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
-          <Box
-            sx={{
-              p: 1,
-              bgcolor: "#FFF0E6",
-              borderRadius: "8px",
-              color: COLORS.PRIMARY,
-              display: "flex",
-            }}
-          >
-            <PercentIcon fontSize="small" />
+        <Box sx={rowSx}>
+          <Box sx={{ display: "flex", alignItems: "center", gap: 1.25, minWidth: 0 }}>
+            <Box sx={iconBoxSx}>
+              <PercentIcon fontSize="small" />
+            </Box>
+            <Typography
+              sx={{
+                fontFamily: FONTS.OUTFIT,
+                color: "#64748b",
+                fontWeight: 600,
+                fontSize: { xs: "0.85rem", sm: "0.92rem" },
+              }}
+            >
+              Token Percentage
+            </Typography>
           </Box>
           <Typography
-            sx={{ color: "#64748b", fontWeight: 600, fontSize: "0.95rem" }}
+            sx={{
+              fontFamily: FONTS.OUTFIT,
+              fontWeight: 800,
+              color: "#1e293b",
+              fontSize: { xs: "1rem", sm: "1.08rem" },
+              whiteSpace: "nowrap",
+            }}
           >
-            Token Percentage
+            {service.tokenPercentage ? `${service.tokenPercentage}%` : "N/A"}
           </Typography>
         </Box>
-        <Typography
-          sx={{ fontWeight: 800, color: "#1e293b", fontSize: "1.1rem" }}
-        >
-          {service.tokenPercentage ? `${service.tokenPercentage}%` : "N/A"}
-        </Typography>
-      </Box>
 
-      <Box
-        sx={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          p: 2,
-          bgcolor: "#f8fafc",
-          borderRadius: "12px",
-          border: "1px solid #f1f5f9",
-        }}
-      >
-        <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
-          <Box
-            sx={{
-              p: 1,
-              bgcolor: "#FFF0E6",
-              borderRadius: "8px",
-              color: COLORS.PRIMARY,
-              display: "flex",
-            }}
-          >
-            <PercentIcon fontSize="small" />
+        <Box sx={rowSx}>
+          <Box sx={{ display: "flex", alignItems: "center", gap: 1.25, minWidth: 0 }}>
+            <Box sx={iconBoxSx}>
+              <PercentIcon fontSize="small" />
+            </Box>
+            <Typography
+              sx={{
+                fontFamily: FONTS.OUTFIT,
+                color: "#64748b",
+                fontWeight: 600,
+                fontSize: { xs: "0.85rem", sm: "0.92rem" },
+              }}
+            >
+              Commission
+            </Typography>
           </Box>
           <Typography
-            sx={{ color: "#64748b", fontWeight: 600, fontSize: "0.95rem" }}
+            sx={{
+              fontFamily: FONTS.OUTFIT,
+              fontWeight: 800,
+              color: "#1e293b",
+              fontSize: { xs: "1rem", sm: "1.08rem" },
+              whiteSpace: "nowrap",
+            }}
           >
-            Commission
+            {service.commissionPercentage}%
           </Typography>
         </Box>
-        <Typography
-          sx={{ fontWeight: 800, color: "#1e293b", fontSize: "1.1rem" }}
-        >
-          {service.commissionPercentage}%
-        </Typography>
       </Box>
     </Paper>
   );

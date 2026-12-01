@@ -30,37 +30,38 @@ export default function OrderCustomerCard({
     <Card
       elevation={0}
       sx={{
-        p: 3.5,
-        borderRadius: 4,
+        p: { xs: 2, sm: 2.5, md: 3 },
+        borderRadius: { xs: "14px", sm: "16px" },
         height: "100%",
-        border: "1px solid #f1f5f9",
-        boxShadow: "0 4px 20px rgba(0,0,0,0.03)",
+        border: "1px solid #EFEAE3",
+        boxShadow: "0 2px 10px rgba(44, 24, 16, 0.03)",
       }}
     >
       <Box
         sx={{
           display: "flex",
           alignItems: "center",
-          gap: 1.5,
-          mb: 3,
-          pb: 2,
+          gap: 1.25,
+          mb: { xs: 2, sm: 2.5 },
+          pb: { xs: 1.5, sm: 2 },
           borderBottom: "1px dashed #e2e8f0",
         }}
       >
         <Box
           sx={{
-            p: 1,
-            borderRadius: 2,
+            p: { xs: 0.85, sm: 1 },
+            borderRadius: "10px",
             backgroundColor: "#fff7ed",
             display: "flex",
           }}
         >
-          <PersonIcon sx={{ fontSize: 24, color: COLORS.PRIMARY }} />
+          <PersonIcon sx={{ fontSize: { xs: 20, sm: 22 }, color: COLORS.PRIMARY }} />
         </Box>
         <Typography
           variant="h6"
           sx={{
             fontWeight: 700,
+            fontSize: { xs: "1rem", sm: "1.125rem" },
             color: "#0f172a",
             fontFamily: FONTS.OUTFIT,
           }}
@@ -69,32 +70,35 @@ export default function OrderCustomerCard({
         </Typography>
       </Box>
 
-      <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
-        <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
+      <Box sx={{ display: "flex", flexDirection: "column", gap: { xs: 1.5, sm: 2 } }}>
+        <Box sx={{ display: "flex", alignItems: "center", gap: { xs: 1.5, sm: 2 } }}>
           {customer?.profileImage ? (
             <Avatar
               src={customer.profileImage}
-              sx={{ width: 52, height: 52 }}
+              sx={{ width: { xs: 44, sm: 50 }, height: { xs: 44, sm: 50 }, flexShrink: 0 }}
             />
           ) : (
             <Avatar
               sx={{
-                width: 52,
-                height: 52,
+                width: { xs: 44, sm: 50 },
+                height: { xs: 44, sm: 50 },
                 bgcolor: COLORS.PRIMARY,
                 fontWeight: 700,
+                fontSize: { xs: "1rem", sm: "1.15rem" },
+                flexShrink: 0,
               }}
             >
               {customerName.charAt(0).toUpperCase()}
             </Avatar>
           )}
-          <Box>
+          <Box sx={{ minWidth: 0 }}>
             <Typography
               sx={{
                 fontWeight: 700,
                 color: "#0f172a",
-                fontSize: "1.1rem",
+                fontSize: { xs: "15px", sm: "1.05rem" },
                 fontFamily: FONTS.OUTFIT,
+                wordBreak: "break-word",
               }}
             >
               {customerName}
@@ -103,6 +107,7 @@ export default function OrderCustomerCard({
               variant="body2"
               sx={{
                 color: "#64748b",
+                fontSize: { xs: "12.5px", sm: "0.85rem" },
                 fontFamily: FONTS.OUTFIT,
               }}
             >
@@ -111,13 +116,14 @@ export default function OrderCustomerCard({
           </Box>
         </Box>
 
-        <Divider sx={{ my: 1 }} />
+        <Divider sx={{ my: 0.5 }} />
 
         <Box sx={{ display: "flex", gap: 1, alignItems: "center" }}>
-          <PhoneIcon sx={{ fontSize: 18, color: "#64748b" }} />
+          <PhoneIcon sx={{ fontSize: 17, color: "#64748b", flexShrink: 0 }} />
           <Typography
             sx={{
               fontWeight: 500,
+              fontSize: { xs: "13.5px", sm: "0.95rem" },
               color: "#334155",
               fontFamily: FONTS.OUTFIT,
             }}
@@ -126,13 +132,16 @@ export default function OrderCustomerCard({
           </Typography>
         </Box>
 
-        <Box sx={{ display: "flex", gap: 1, alignItems: "center" }}>
-          <EmailIcon sx={{ fontSize: 18, color: "#64748b" }} />
+        <Box sx={{ display: "flex", gap: 1, alignItems: "flex-start" }}>
+          <EmailIcon sx={{ fontSize: 17, color: "#64748b", flexShrink: 0, mt: 0.25 }} />
           <Typography
             sx={{
               fontWeight: 500,
+              fontSize: { xs: "13.5px", sm: "0.95rem" },
               color: "#334155",
               fontFamily: FONTS.OUTFIT,
+              wordBreak: "break-word",
+              minWidth: 0,
             }}
           >
             {customer?.email || "N/A"}

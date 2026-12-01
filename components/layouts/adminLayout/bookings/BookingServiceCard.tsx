@@ -89,10 +89,11 @@ export default function BookingServiceCard({
     <Card
       elevation={0}
       sx={{
-        p: { xs: 2.2, sm: 2.8, md: 3 },
-        borderRadius: { xs: "14px", sm: "16px" },
-        border: "1px solid #f1f5f9",
-        boxShadow: "0 4px 20px rgba(0,0,0,0.03)",
+        p: { xs: 2, sm: 2.5, md: 3 },
+        borderRadius: { xs: "14px", sm: "18px" },
+        border: "1px solid #EFEAE3",
+        bgcolor: "#FFFFFF",
+        boxShadow: "0 2px 10px rgba(44, 24, 16, 0.03)",
       }}
     >
       {/* Header */}
@@ -101,28 +102,30 @@ export default function BookingServiceCard({
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
-          mb: { xs: 2, sm: 2.5 },
+          mb: { xs: 1.75, sm: 2.25 },
+          pb: 1.25,
+          borderBottom: "1px dashed #e2e8f0",
           flexWrap: "wrap",
           gap: 1,
         }}
       >
-        <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
+        <Box sx={{ display: "flex", alignItems: "center", gap: 1.25 }}>
           <Box
             sx={{
-              p: 0.8,
+              p: 0.75,
               borderRadius: "8px",
               backgroundColor: "#f3e8ff",
               display: "flex",
             }}
           >
-            <DashboardIcon sx={{ fontSize: 22, color: "#9333ea" }} />
+            <DashboardIcon sx={{ fontSize: { xs: 19, sm: 21 }, color: "#9333ea" }} />
           </Box>
           <Typography
             sx={{
               fontWeight: 700,
               color: "#0f172a",
               fontFamily: FONTS.OUTFIT,
-              fontSize: { xs: "15px", sm: "16px" },
+              fontSize: { xs: "14.5px", sm: "16px" },
             }}
           >
             Service Information
@@ -134,13 +137,14 @@ export default function BookingServiceCard({
             label={`${selectedPlanName} PLAN`}
             size="small"
             sx={{
-              bgcolor: "#FFF8F5",
+              bgcolor: "#FFF0E6",
               color: COLORS.PRIMARY,
               fontWeight: 700,
-              border: "1px solid #FF6200",
-              fontSize: "11px",
+              fontSize: "10.5px",
               fontFamily: FONTS.OUTFIT,
-              height: "24px",
+              height: 22,
+              borderRadius: "6px",
+              "& .MuiChip-label": { px: 1 },
             }}
           />
         )}
@@ -290,10 +294,11 @@ export default function BookingServiceCard({
               <Typography
                 sx={{
                   color: "#64748b",
-                  fontWeight: 600,
+                  fontWeight: 700,
+                  fontFamily: FONTS.OUTFIT,
                   textTransform: "uppercase",
                   letterSpacing: "0.05em",
-                  fontSize: "0.8rem",
+                  fontSize: "11.5px",
                   mb: 1.5,
                 }}
               >

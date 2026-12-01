@@ -25,6 +25,29 @@ export const formatPricingUnit = (unit?: string): string => {
   return PRODUCT_PRICING_UNIT_LABELS[upper] || (unit.charAt(0).toUpperCase() + unit.slice(1).toLowerCase());
 };
 
+const cacheProductSlugMapping = (product: any) => {
+  if (typeof window === "undefined" || !product?.id || !product?.slug) return;
+  try {
+    const s = String(product.slug).toLowerCase();
+    const idStr = String(product.id);
+    localStorage.setItem(`slug_to_id_${s}`, idStr);
+    sessionStorage.setItem(`slug_to_id_${s}`, idStr);
+    localStorage.setItem(`product_slug_${s}`, idStr);
+    sessionStorage.setItem(`product_slug_${s}`, idStr);
+  } catch (e) {}
+};
+
+const cacheProductListSlugs = (payload: any) => {
+  const list = Array.isArray(payload)
+    ? payload
+    : Array.isArray(payload?.data?.data)
+      ? payload.data.data
+      : Array.isArray(payload?.data)
+        ? payload.data
+        : [];
+  list.forEach(cacheProductSlugMapping);
+};
+
 export const getAllProductsAPI = async (
   page: number = 1,
   limit: number = 10,
@@ -45,6 +68,7 @@ export const getAllProductsAPI = async (
     }
 
     const response = await userSecuredApi.get("/products/all", { params });
+    cacheProductListSlugs(response.data);
     return response.data;
   } catch (error) {
     try {
@@ -59,6 +83,7 @@ export const getAllProductsAPI = async (
       }
 
       const response = await userPublicApi.get("/products/all", { params });
+      cacheProductListSlugs(response.data);
       return response.data;
     } catch (err) {
       throw error;
@@ -82,9 +107,7 @@ export const resolveProductId = (id: number | string): number | string => {
         localStorage.getItem(`slug_to_id_${id}`) ||
         sessionStorage.getItem(`slug_to_id_${id}`) ||
         localStorage.getItem(`product_slug_${id}`) ||
-        sessionStorage.getItem(`product_slug_${id}`) ||
-        localStorage.getItem("last_product_id") ||
-        sessionStorage.getItem("last_product_id");
+        sessionStorage.getItem(`product_slug_${id}`);
 
       if (cached && /^\d+$/.test(cached)) {
         return cached;
@@ -95,12 +118,42 @@ export const resolveProductId = (id: number | string): number | string => {
   return id;
 };
 
+const resolveNumericProductIdAsync = async (id: number | string): Promise<string | null> => {
+  const resolvedSync = String(resolveProductId(id)).trim();
+  if (/^\d+$/.test(resolvedSync)) return resolvedSync;
+
+  const target = String(id).trim().toLowerCase();
+  if (!target) return null;
+
+  const extractList = (res: any): any[] =>
+    Array.isArray(res)
+      ? res
+      : Array.isArray(res?.data?.data)
+        ? res.data.data
+        : Array.isArray(res?.data)
+          ? res.data
+          : [];
+
+  const queries = [target.replace(/-\d+$/, "").replace(/-/g, " "), ""];
+  for (const query of queries) {
+    try {
+      const res = await getAllProductsAPI(1, 100, query);
+      const match = extractList(res).find(
+        (p: any) => String(p?.slug || "").trim().toLowerCase() === target
+      );
+      if (match?.id) return String(match.id);
+    } catch (e) {}
+  }
+
+  return null;
+};
+
 export const getProductByIdAPI = async (id: number | string) => {
   try {
-    const numericId = resolveProductId(id);
+    const numericId = await resolveNumericProductIdAsync(id);
 
     // STRICT SAFETY: NEVER call /products/:id with non-numeric string to avoid 400 Validation Error
-    if (!/^\d+$/.test(String(numericId).trim())) {
+    if (!numericId) {
       console.warn(`[getProductByIdAPI] Could not resolve numeric ID for slug: ${id}`);
       return {
         success: false,
@@ -115,20 +168,14 @@ export const getProductByIdAPI = async (id: number | string) => {
       if (data?.id) {
         localStorage.setItem("last_product_id", String(data.id));
         sessionStorage.setItem("last_product_id", String(data.id));
-        if (data.slug) {
-          const s = String(data.slug).toLowerCase();
-          localStorage.setItem(`slug_to_id_${s}`, String(data.id));
-          sessionStorage.setItem(`slug_to_id_${s}`, String(data.id));
-          localStorage.setItem(`product_slug_${s}`, String(data.id));
-          sessionStorage.setItem(`product_slug_${s}`, String(data.id));
-        }
+        cacheProductSlugMapping(data);
       }
     }
     return response.data;
   } catch (error) {
     try {
-      const numericId = resolveProductId(id);
-      if (!/^\d+$/.test(String(numericId).trim())) {
+      const numericId = await resolveNumericProductIdAsync(id);
+      if (!numericId) {
         return {
           success: false,
           message: "Product not found",
@@ -141,13 +188,7 @@ export const getProductByIdAPI = async (id: number | string) => {
         if (data?.id) {
           localStorage.setItem("last_product_id", String(data.id));
           sessionStorage.setItem("last_product_id", String(data.id));
-          if (data.slug) {
-            const s = String(data.slug).toLowerCase();
-            localStorage.setItem(`slug_to_id_${s}`, String(data.id));
-            sessionStorage.setItem(`slug_to_id_${s}`, String(data.id));
-            localStorage.setItem(`product_slug_${s}`, String(data.id));
-            sessionStorage.setItem(`product_slug_${s}`, String(data.id));
-          }
+          cacheProductSlugMapping(data);
         }
       }
       return response.data;

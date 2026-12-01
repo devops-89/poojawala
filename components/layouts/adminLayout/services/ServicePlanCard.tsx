@@ -63,8 +63,8 @@ export default function ServicePlanCard({
   return (
     <Box
       sx={{
-        p: 3,
-        borderRadius: "20px",
+        p: { xs: 2, sm: 2.5, md: 3 },
+        borderRadius: { xs: "14px", sm: "18px" },
         bgcolor: themeConfig.boxBg,
         border: `1px solid ${themeConfig.boxBorder}`,
         height: "100%",
@@ -75,13 +75,15 @@ export default function ServicePlanCard({
         sx={{
           display: "flex",
           justifyContent: "space-between",
-          alignItems: "center",
+          alignItems: "flex-start",
+          flexWrap: "wrap",
+          gap: 1.5,
           mb: 2,
           pb: 2,
           borderBottom: `1px solid ${themeConfig.dividerBorder}`,
         }}
       >
-        <Box>
+        <Box sx={{ minWidth: 0, flex: 1 }}>
           <Chip
             label={planBadgeLabel}
             size="small"
@@ -89,16 +91,20 @@ export default function ServicePlanCard({
               bgcolor: themeConfig.badgeBg,
               color: "white",
               fontWeight: 800,
-              fontSize: "0.75rem",
-              mb: 0.5,
+              fontFamily: FONTS.OUTFIT,
+              fontSize: { xs: "0.7rem", sm: "0.75rem" },
+              height: 22,
+              mb: 0.75,
             }}
           />
           <Typography
             variant="h6"
             sx={{
               fontWeight: 800,
+              fontSize: { xs: "1rem", sm: "1.15rem" },
               color: "#1e293b",
               fontFamily: FONTS.OUTFIT,
+              lineHeight: 1.25,
             }}
           >
             {planTitle}
@@ -108,8 +114,10 @@ export default function ServicePlanCard({
           variant="h5"
           sx={{
             fontWeight: 800,
+            fontSize: { xs: "1.2rem", sm: "1.4rem" },
             color: themeConfig.priceColor,
             fontFamily: FONTS.OUTFIT,
+            whiteSpace: "nowrap",
           }}
         >
           ₹{price}
@@ -120,35 +128,35 @@ export default function ServicePlanCard({
       <Box
         sx={{
           display: "flex",
-          gap: 2,
-          p: 2,
+          gap: { xs: 1.5, sm: 2 },
+          p: { xs: 1.5, sm: 2 },
           bgcolor: "white",
           borderRadius: "12px",
           border: `1px solid ${themeConfig.boxBorder}`,
-          mb: 3,
+          mb: { xs: 2.25, sm: 2.75 },
         }}
       >
-        <Box sx={{ flex: 1 }}>
+        <Box sx={{ flex: 1, minWidth: 0 }}>
           <Typography
-            sx={{ fontSize: "0.75rem", color: "#64748b", fontWeight: 600 }}
+            sx={{ fontFamily: FONTS.OUTFIT, fontSize: "0.75rem", color: "#64748b", fontWeight: 600 }}
           >
             Token Advance
           </Typography>
           <Typography
-            sx={{ fontSize: "1rem", color: "#1e293b", fontWeight: 800 }}
+            sx={{ fontFamily: FONTS.OUTFIT, fontSize: { xs: "0.95rem", sm: "1rem" }, color: "#1e293b", fontWeight: 800 }}
           >
             ₹{tokenAmount}
           </Typography>
         </Box>
         <Divider orientation="vertical" flexItem />
-        <Box sx={{ flex: 1 }}>
+        <Box sx={{ flex: 1, minWidth: 0 }}>
           <Typography
-            sx={{ fontSize: "0.75rem", color: "#64748b", fontWeight: 600 }}
+            sx={{ fontFamily: FONTS.OUTFIT, fontSize: "0.75rem", color: "#64748b", fontWeight: 600 }}
           >
             Purohit Payout
           </Typography>
           <Typography
-            sx={{ fontSize: "1rem", color: "#16a34a", fontWeight: 800 }}
+            sx={{ fontFamily: FONTS.OUTFIT, fontSize: { xs: "0.95rem", sm: "1rem" }, color: "#16a34a", fontWeight: 800 }}
           >
             ₹{purohitPayoutAmount}
           </Typography>
@@ -158,10 +166,11 @@ export default function ServicePlanCard({
       {/* Features */}
       <Typography
         sx={{
+          fontFamily: FONTS.OUTFIT,
           fontWeight: 700,
-          fontSize: "0.95rem",
+          fontSize: { xs: "0.88rem", sm: "0.95rem" },
           color: "#1e293b",
-          mb: 1.5,
+          mb: 1.25,
           display: "flex",
           alignItems: "center",
           gap: 1,
@@ -172,7 +181,7 @@ export default function ServicePlanCard({
         />
         Included Features ({featureList.length})
       </Typography>
-      <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1, mb: 3 }}>
+      <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1, mb: { xs: 2.25, sm: 2.75 } }}>
         {featureList.map((feat: string, idx: number) => {
           const isPriceFeature = feat.includes("₹");
           return (
@@ -194,16 +203,28 @@ export default function ServicePlanCard({
                   isPriceFeature ? "#fde68a" : themeConfig.featureChipBorder
                 }`,
                 color: isPriceFeature ? "#b45309" : themeConfig.featureChipColor,
+                fontFamily: FONTS.OUTFIT,
                 fontWeight: isPriceFeature ? 700 : 600,
-                fontSize: "0.82rem",
-                py: 0.5,
+                fontSize: { xs: "0.78rem", sm: "0.82rem" },
+                height: "auto",
+                minHeight: 28,
+                maxWidth: "100%",
+                "& .MuiChip-label": {
+                  whiteSpace: "normal",
+                  py: 0.45,
+                  lineHeight: 1.35,
+                },
+                "& .MuiChip-icon": {
+                  ml: 0.8,
+                  flexShrink: 0,
+                },
               }}
             />
           );
         })}
         {featureList.length === 0 && (
           <Typography
-            sx={{ fontSize: "0.85rem", color: "#94a3b8", fontStyle: "italic" }}
+            sx={{ fontFamily: FONTS.OUTFIT, fontSize: "0.85rem", color: "#94a3b8", fontStyle: "italic" }}
           >
             No features specified
           </Typography>
@@ -213,10 +234,11 @@ export default function ServicePlanCard({
       {/* Carry Items */}
       <Typography
         sx={{
+          fontFamily: FONTS.OUTFIT,
           fontWeight: 700,
-          fontSize: "0.95rem",
+          fontSize: { xs: "0.88rem", sm: "0.95rem" },
           color: "#1e293b",
-          mb: 1.5,
+          mb: 1.25,
           display: "flex",
           alignItems: "center",
           gap: 1,
@@ -236,14 +258,23 @@ export default function ServicePlanCard({
             sx={{
               bgcolor: themeConfig.carryChipBg,
               color: themeConfig.carryChipColor,
+              fontFamily: FONTS.OUTFIT,
               fontWeight: 700,
-              fontSize: "0.82rem",
+              fontSize: { xs: "0.78rem", sm: "0.82rem" },
+              height: "auto",
+              minHeight: 26,
+              maxWidth: "100%",
+              "& .MuiChip-label": {
+                whiteSpace: "normal",
+                py: 0.35,
+                lineHeight: 1.35,
+              },
             }}
           />
         ))}
         {carryItems.length === 0 && (
           <Typography
-            sx={{ fontSize: "0.85rem", color: "#94a3b8", fontStyle: "italic" }}
+            sx={{ fontFamily: FONTS.OUTFIT, fontSize: "0.85rem", color: "#94a3b8", fontStyle: "italic" }}
           >
             No carry items specified
           </Typography>

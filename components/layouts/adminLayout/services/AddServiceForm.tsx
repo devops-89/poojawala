@@ -2,10 +2,8 @@
 import { FONTS } from "@/utils/fonts";
 import { COLORS } from "@/utils/enums";
 
-import NavigateNextIcon from "@mui/icons-material/NavigateNext";
 import {
   Box,
-  Breadcrumbs,
   Button,
   Divider,
   Grid,
@@ -16,12 +14,12 @@ import {
   Typography,
 } from "@mui/material";
 import { FormikProvider, useFormik } from "formik";
-import NextLink from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import * as Yup from "yup";
 
 import { addServiceAPI } from "@/api/serviceControllers";
+import AdminDetailsHeader from "@/components/layouts/adminLayout/common/AdminDetailsHeader";
 import FormikValidationSnackbar from "@/components/widgets/FormikValidationSnackbar";
 import { useSnackbarStore } from "@/stores/snackbarStore";
 
@@ -225,18 +223,6 @@ export default function AddServiceForm() {
       try {
         const urlParams = new URLSearchParams(window.location.search);
         rawType = (urlParams.get("type") || urlParams.get("mode") || "").toLowerCase();
-        if (!rawType) {
-          const saved = (sessionStorage.getItem("admin_services_type") || "").toLowerCase();
-          if (saved === "temple") {
-            return { isOnline: false, isOffline: false };
-          }
-          if (saved === "offline_pooja" || saved === "offline") {
-            return { isOnline: false, isOffline: true };
-          }
-          if (saved === "online_pooja" || saved === "online") {
-            return { isOnline: true, isOffline: false };
-          }
-        }
       } catch (e) {
         // ignore
       }
@@ -488,24 +474,13 @@ export default function AddServiceForm() {
             Boolean(values.templeId) ||
             searchParams?.get("type")?.toLowerCase() === "temple" ||
             (typeof window !== "undefined" &&
-              new URLSearchParams(window.location.search).get("type")?.toLowerCase() === "temple") ||
-            (typeof window !== "undefined" &&
-              sessionStorage.getItem("admin_services_type")?.toUpperCase() === "TEMPLE");
+              new URLSearchParams(window.location.search).get("type")?.toLowerCase() === "temple");
 
           if (isTemple) {
-            if (typeof window !== "undefined") {
-              sessionStorage.setItem("admin_services_type", "TEMPLE");
-            }
             router.push("/admin/services?type=temple");
           } else if (values.isOnline) {
-            if (typeof window !== "undefined") {
-              sessionStorage.setItem("admin_services_type", "ONLINE_POOJA");
-            }
-            router.push("/admin/services?type=online_pooja");
+            router.push("/admin/services");
           } else {
-            if (typeof window !== "undefined") {
-              sessionStorage.setItem("admin_services_type", "OFFLINE_POOJA");
-            }
             router.push("/admin/services?type=offline_pooja");
           }
         } else {
@@ -603,7 +578,7 @@ export default function AddServiceForm() {
     ) {
       router.push("/admin/services?type=temple");
     } else if (values.isOnline) {
-      router.push("/admin/services?type=online_pooja");
+      router.push("/admin/services");
     } else if (values.isOffline) {
       router.push("/admin/services?type=offline_pooja");
     } else {
@@ -615,103 +590,39 @@ export default function AddServiceForm() {
     setActiveStep((prevStep) => prevStep - 1);
   };
 
+  const backServicesHref =
+    searchParams?.get("type")?.toLowerCase() === "temple" ||
+    (typeof window !== "undefined" &&
+      new URLSearchParams(window.location.search).get("type")?.toLowerCase() === "temple") ||
+    Boolean(values.templeId)
+      ? "/admin/services?type=temple"
+      : values.isOffline
+        ? "/admin/services?type=offline_pooja"
+        : "/admin/services";
+
   return (
     <FormikProvider value={formik}>
       <FormikValidationSnackbar />
-      <Box component="form" onSubmit={handleSubmit} noValidate>
-        <Breadcrumbs
-          separator={<NavigateNextIcon fontSize="small" />}
-          aria-label="breadcrumb"
-          sx={{ mb: { xs: 1.5, sm: 2.5 } }}
-        >
-          <NextLink
-            href={
-              searchParams?.get("type")?.toLowerCase() === "temple" ||
-              (typeof window !== "undefined" &&
-                new URLSearchParams(window.location.search).get("type")?.toLowerCase() === "temple") ||
-              Boolean(values.templeId)
-                ? "/admin/services?type=temple"
-                : values.isOnline
-                ? "/admin/services?type=online_pooja"
-                : "/admin/services?type=offline_pooja"
-            }
-            style={{ textDecoration: "none", color: "#64748b", fontFamily: FONTS.OUTFIT, fontWeight: 600, fontSize: "13.5px" }}
-          >
-            Services
-          </NextLink>
-          <Typography
-            sx={{
-              color: COLORS.PRIMARY,
-              fontFamily: FONTS.OUTFIT,
-              fontWeight: 700,
-              fontSize: "13.5px",
-            }}
-          >
-            Add New Service
-          </Typography>
-        </Breadcrumbs>
-
-        <Box
-          sx={{
-            display: "flex",
-            flexDirection: { xs: "column", sm: "row" },
-            alignItems: { xs: "flex-start", sm: "center" },
-            justifyContent: "space-between",
-            gap: { xs: 1.5, sm: 2 },
-            mb: { xs: 2.5, sm: 3.5 },
-          }}
-        >
-          <Box>
-            <Typography
-              variant="h4"
-              sx={{
-                fontFamily: FONTS.OUTFIT,
-                fontWeight: 800,
-                color: "#1e293b",
-                fontSize: { xs: "22px", sm: "26px", md: "30px" },
-                lineHeight: 1.2,
-              }}
-            >
-              Create New Service
-            </Typography>
-            <Typography
-              sx={{
-                fontFamily: FONTS.OUTFIT,
-                color: "#64748b",
-                mt: 0.5,
-                fontSize: { xs: "0.85rem", sm: "0.95rem" },
-              }}
-            >
-              Configure a new ritual or service to offer on 1Pooja.
-            </Typography>
-          </Box>
-          <Button
-            variant="outlined"
-            onClick={handleCancel}
-            disabled={isSubmitting}
-            sx={{
-              color: "#64748b",
-              borderColor: "#cbd5e1",
-              borderRadius: "10px",
-              px: { xs: 2.5, sm: 3 },
-              height: { xs: "36px", sm: "38px" },
-              fontSize: { xs: "13px", sm: "13.5px" },
-              textTransform: "none",
-              fontWeight: 600,
-              fontFamily: FONTS.OUTFIT,
-              whiteSpace: "nowrap",
-              alignSelf: { xs: "flex-start", sm: "center" },
-              "&:hover": { borderColor: "#94a3b8", bgcolor: "#f1f5f9" },
-            }}
-          >
-            Cancel
-          </Button>
-        </Box>
+      <Box
+        component="form"
+        onSubmit={handleSubmit}
+        noValidate
+        sx={{ display: "flex", flexDirection: "column", gap: { xs: 2, sm: 3 }, width: "100%", minWidth: 0 }}
+      >
+        <AdminDetailsHeader
+          title="Create New Service"
+          breadcrumbs={[
+            { label: "Services", href: backServicesHref },
+            { label: "Add New Service" },
+          ]}
+          backHref={backServicesHref}
+          backLabel="Back to Services"
+        />
 
         <Paper
           elevation={0}
           sx={{
-            p: { xs: 2, sm: 3, md: 4 },
+            p: { xs: 1.75, sm: 3, md: 4 },
             borderRadius: { xs: "14px", sm: "16px" },
             border: "1px solid #EFEAE3",
             bgcolor: "white",
@@ -721,13 +632,14 @@ export default function AddServiceForm() {
           <Stepper
             activeStep={activeStep}
             sx={{
-              mb: { xs: 3, sm: 4, md: 5 },
-              "& .MuiStepIcon-root": { fontSize: { xs: "22px", sm: "24px" } },
+              mb: { xs: 2.5, sm: 3.5, md: 4.5 },
+              "& .MuiStep-root": { px: { xs: 0.5, sm: 1 } },
+              "& .MuiStepIcon-root": { fontSize: { xs: "20px", sm: "24px" } },
               "& .MuiStepIcon-root.Mui-active": { color: COLORS.PRIMARY },
               "& .MuiStepIcon-root.Mui-completed": { color: "#10b981" },
               "& .MuiStepLabel-label": {
                 fontFamily: FONTS.OUTFIT,
-                fontSize: { xs: "12.5px", sm: "14px" },
+                fontSize: { xs: "12px", sm: "14px" },
                 fontWeight: 600,
               },
             }}
@@ -822,28 +734,57 @@ export default function AddServiceForm() {
           <Box
             sx={{
               display: "flex",
-              justifyContent: activeStep === 0 ? "flex-end" : "space-between",
+              justifyContent: "space-between",
               alignItems: "center",
-              gap: 2,
+              gap: { xs: 1, sm: 2 },
+              flexWrap: "wrap",
             }}
           >
-            {activeStep > 0 && (
+            <Box sx={{ display: "flex", alignItems: "center", gap: { xs: 1, sm: 1.5 } }}>
               <Button
-                onClick={handleBack}
+                variant="outlined"
+                onClick={handleCancel}
+                disabled={isSubmitting}
                 sx={{
                   color: "#64748b",
+                  borderColor: "#cbd5e1",
+                  borderRadius: "10px",
+                  px: { xs: 2, sm: 3 },
+                  height: { xs: "36px", sm: "40px" },
+                  fontSize: { xs: "13px", sm: "14px" },
                   textTransform: "none",
                   fontWeight: 600,
                   fontFamily: FONTS.OUTFIT,
-                  fontSize: { xs: "13px", sm: "14px" },
-                  borderRadius: "10px",
-                  px: { xs: 2.5, sm: 3 },
-                  height: { xs: "38px", sm: "40px" },
+                  whiteSpace: "nowrap",
+                  "&:hover": { borderColor: "#94a3b8", bgcolor: "#f1f5f9" },
                 }}
               >
-                Back
+                Cancel
               </Button>
-            )}
+              {activeStep > 0 && (
+                <Button
+                  variant="outlined"
+                  onClick={handleBack}
+                  disabled={isSubmitting}
+                  sx={{
+                    color: "#475569",
+                    borderColor: "#cbd5e1",
+                    bgcolor: "#f8fafc",
+                    textTransform: "none",
+                    fontWeight: 600,
+                    fontFamily: FONTS.OUTFIT,
+                    fontSize: { xs: "13px", sm: "14px" },
+                    borderRadius: "10px",
+                    px: { xs: 2, sm: 3 },
+                    height: { xs: "36px", sm: "40px" },
+                    whiteSpace: "nowrap",
+                    "&:hover": { borderColor: "#94a3b8", bgcolor: "#f1f5f9" },
+                  }}
+                >
+                  Back
+                </Button>
+              )}
+            </Box>
             {activeStep === steps.length - 1 ? (
               <Button
                 key="submit-btn"
@@ -853,13 +794,14 @@ export default function AddServiceForm() {
                 sx={{
                   background: COLORS.PRIMARY,
                   color: "white",
-                  px: { xs: 3, sm: 4 },
-                  height: { xs: "38px", sm: "40px" },
+                  px: { xs: 2.5, sm: 4 },
+                  height: { xs: "36px", sm: "40px" },
                   borderRadius: "10px",
                   textTransform: "none",
                   fontWeight: 600,
                   fontFamily: FONTS.OUTFIT,
                   fontSize: { xs: "13px", sm: "14px" },
+                  whiteSpace: "nowrap",
                   boxShadow: "none",
                   "&:hover": { background: COLORS.PRIMARY_DARK, boxShadow: "none" },
                 }}
@@ -879,13 +821,14 @@ export default function AddServiceForm() {
                 sx={{
                   background: COLORS.PRIMARY,
                   color: "white",
-                  px: { xs: 3, sm: 4 },
-                  height: { xs: "38px", sm: "40px" },
+                  px: { xs: 2.5, sm: 4 },
+                  height: { xs: "36px", sm: "40px" },
                   borderRadius: "10px",
                   textTransform: "none",
                   fontWeight: 600,
                   fontFamily: FONTS.OUTFIT,
                   fontSize: { xs: "13px", sm: "14px" },
+                  whiteSpace: "nowrap",
                   boxShadow: "none",
                   "&:hover": { background: COLORS.PRIMARY_DARK, boxShadow: "none" },
                 }}

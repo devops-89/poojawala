@@ -3,27 +3,21 @@ import { FONTS } from "@/utils/fonts";
 import { COLORS } from "@/utils/enums";
 
 import AddIcon from "@mui/icons-material/Add";
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
-import NavigateNextIcon from "@mui/icons-material/NavigateNext";
 import SaveIcon from "@mui/icons-material/Save";
 import {
   Box,
-  Breadcrumbs,
   Button,
   CircularProgress,
   Divider,
   Grid,
-  IconButton,
   Paper,
-  Typography,
 } from "@mui/material";
 import { FormikProvider, useFormik } from "formik";
 import NextLink from "next/link";
-import { useRouter } from "next/navigation";
 import React, { useState } from "react";
 import * as Yup from "yup";
 
-import { PRODUCT_PRICING_UNIT } from "@/api/productControllers";
+import AdminDetailsHeader from "@/components/layouts/adminLayout/common/AdminDetailsHeader";
 import FormikValidationSnackbar from "@/components/widgets/FormikValidationSnackbar";
 import ProductBasicFields from "./widgets/ProductBasicFields";
 import ProductDescriptionField from "./widgets/ProductDescriptionField";
@@ -106,7 +100,6 @@ export default function ProductForm({
   submitButtonText,
   isEdit = false,
 }: ProductFormProps) {
-  const router = useRouter();
   const { showSnackbar } = useSnackbarStore();
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(
@@ -182,7 +175,13 @@ export default function ProductForm({
       const webpFile = await convertImageToWebP(file);
       setImageFile(webpFile);
       setImagePreview(URL.createObjectURL(webpFile));
+      e.target.value = "";
     }
+  };
+
+  const handleRemoveImage = () => {
+    setImageFile(null);
+    setImagePreview(null);
   };
 
   return (
@@ -190,100 +189,85 @@ export default function ProductForm({
       <Box
         component="form"
         onSubmit={formik.handleSubmit}
+        noValidate
         sx={{
-          maxWidth: 900,
-          mx: "auto",
+          width: "100%",
+          minWidth: 0,
           display: "flex",
           flexDirection: "column",
-          gap: 4,
+          gap: { xs: 2, sm: 2.5, md: 3 },
+          pb: { xs: 3, sm: 4 },
         }}
       >
         <FormikValidationSnackbar />
 
         {/* Header & Breadcrumbs */}
-        <Box
-          sx={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "flex-start",
-          }}
-        >
-          <Box>
-            <Breadcrumbs
-              separator={<NavigateNextIcon fontSize="small" />}
-              sx={{ mb: 2 }}
-            >
-              <NextLink
-                href="/admin/products"
-                style={{
-                  textDecoration: "none",
-                  color: "#64748b",
-                  fontFamily: FONTS.OUTFIT,
-                  fontWeight: 600,
-                  fontSize: "14px",
-                }}
-              >
-                Products
-              </NextLink>
-              <Typography
-                sx={{
-                  color: COLORS.PRIMARY,
-                  fontFamily: FONTS.OUTFIT,
-                  fontWeight: 700,
-                  fontSize: "14px",
-                }}
-              >
-                {isEdit ? "Edit Product" : "Add Product"}
-              </Typography>
-            </Breadcrumbs>
-            <Typography
-              variant="h4"
-              sx={{
-                fontFamily: FONTS.OUTFIT,
-                fontWeight: 800,
-                color: "#1e293b",
-              }}
-            >
-              {title}
-            </Typography>
-          </Box>
-        </Box>
+        <AdminDetailsHeader
+          title={title}
+          breadcrumbs={[
+            { label: "Products", href: "/admin/products" },
+            { label: isEdit ? "Edit Product" : "Add Product" },
+          ]}
+          backHref="/admin/products"
+          backLabel="Back to Products"
+        />
 
         {/* Main Form Paper */}
         <Paper
           elevation={0}
           sx={{
-            p: 4,
-            borderRadius: "20px",
-            border: "1px solid #e2e8f0",
+            p: { xs: 2, sm: 3, md: 3.5 },
+            borderRadius: { xs: "14px", sm: "18px" },
+            border: "1px solid #EFEAE3",
             bgcolor: "white",
+            boxShadow: "0 2px 10px rgba(44, 24, 16, 0.03)",
           }}
         >
-          <Grid container spacing={3}>
+          <Grid container spacing={{ xs: 2, sm: 2.5 }}>
             {/* Image Upload Widget */}
             <Grid size={{ xs: 12 }}>
               <ProductImageUpload
                 imagePreview={imagePreview}
                 imageFile={imageFile}
                 onImageChange={handleImageChange}
+                onRemoveImage={handleRemoveImage}
               />
             </Grid>
 
-            {/* Basic Detail Fields Widget (Name, Price, Pricing Unit) */}
+            {/* Basic Detail Fields Widget (Name, Category, Price, Pricing Unit, Quantity) */}
             <ProductBasicFields />
 
             {/* Description Field Widget */}
             <ProductDescriptionField />
           </Grid>
 
-          <Divider sx={{ my: 4 }} />
+          <Divider sx={{ my: { xs: 2.5, sm: 3.5 } }} />
 
           {/* Action Buttons */}
-          <Box sx={{ display: "flex", justifyContent: "flex-end", gap: 2 }}>
+          <Box
+            sx={{
+              display: "flex",
+              justifyContent: { xs: "stretch", sm: "flex-end" },
+              gap: { xs: 1.5, sm: 2 },
+            }}
+          >
             <Button
+              variant="outlined"
               component={NextLink}
               href="/admin/products"
-              sx={{ color: "#64748b", textTransform: "none", fontWeight: 600 }}
+              sx={{
+                flex: { xs: 1, sm: "initial" },
+                height: { xs: 40, sm: 44 },
+                px: { xs: 2, sm: 3 },
+                borderRadius: "10px",
+                borderColor: "#CBD5E1",
+                color: "#64748b",
+                fontFamily: FONTS.OUTFIT,
+                fontSize: { xs: "13.5px", sm: "14px" },
+                textTransform: "none",
+                fontWeight: 600,
+                "&:hover": { borderColor: "#94A3B8", bgcolor: "#F8FAFC" },
+              }}
             >
               Cancel
             </Button>
@@ -293,22 +277,26 @@ export default function ProductForm({
               disabled={isSubmitting}
               startIcon={
                 isSubmitting ? (
-                  <CircularProgress size={20} color="inherit" />
+                  <CircularProgress size={18} color="inherit" />
                 ) : isEdit ? (
-                  <SaveIcon />
+                  <SaveIcon sx={{ fontSize: 18 }} />
                 ) : (
-                  <AddIcon />
+                  <AddIcon sx={{ fontSize: 18 }} />
                 )
               }
               sx={{
+                flex: { xs: 1.4, sm: "initial" },
+                height: { xs: 40, sm: 44 },
                 bgcolor: COLORS.PRIMARY,
                 color: "white",
+                fontFamily: FONTS.OUTFIT,
+                fontSize: { xs: "13.5px", sm: "14px" },
                 textTransform: "none",
-                borderRadius: "12px",
+                borderRadius: "10px",
                 fontWeight: 700,
-                px: 4,
-                py: 1.2,
-                "&:hover": { bgcolor: COLORS.PRIMARY_DARK },
+                px: { xs: 2.5, sm: 3.5 },
+                boxShadow: "none",
+                "&:hover": { bgcolor: COLORS.PRIMARY_DARK, boxShadow: "none" },
               }}
             >
               {isSubmitting

@@ -14,59 +14,48 @@ export default function TempleSeoSection({ formik }: TempleSeoSectionProps) {
     <Paper
       elevation={0}
       sx={{
-        p: { xs: 2.5, sm: 3.5 },
-        borderRadius: "18px",
+        p: { xs: 2, sm: 3, md: 3.5 },
+        borderRadius: { xs: "14px", sm: "18px" },
         border: "1px solid #E2E8F0",
         bgcolor: "#FFFFFF",
         boxShadow: "0 1px 3px rgba(0,0,0,0.03)",
         display: "flex",
         flexDirection: "column",
-        gap: 2.5,
+        gap: { xs: 2, sm: 2.5 },
       }}
     >
       {/* Section Header */}
-      <Box sx={{ display: "flex", alignItems: "flex-start", gap: 1.5 }}>
+      <Box sx={{ display: "flex", alignItems: "center", gap: { xs: 1.25, sm: 1.5 } }}>
         <Box
           sx={{
-            p: 1,
+            p: { xs: 0.85, sm: 1 },
             borderRadius: "10px",
             bgcolor: "#F1F5F9",
             color: "#475569",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            mt: 0.3,
+            flexShrink: 0,
           }}
         >
-          <LanguageIcon sx={{ fontSize: 24 }} />
+          <LanguageIcon sx={{ fontSize: { xs: 20, sm: 24 } }} />
         </Box>
-        <Box>
-          <Typography
-            sx={{
-              fontFamily: FONTS.OUTFIT,
-              fontWeight: 700,
-              fontSize: "1.15rem",
-              color: "#1E293B",
-            }}
-          >
-            5. SEO / Search Engine Optimization
-          </Typography>
-          <Typography
-            sx={{
-              fontFamily: FONTS.OUTFIT,
-              color: "#64748B",
-              fontSize: "0.85rem",
-              mt: 0.25,
-            }}
-          >
-            Add meta title and description to optimize this temple page for search engines and social sharing.
-          </Typography>
-        </Box>
+        <Typography
+          sx={{
+            fontFamily: FONTS.OUTFIT,
+            fontWeight: 700,
+            fontSize: { xs: "1rem", sm: "1.15rem" },
+            color: "#1E293B",
+            lineHeight: 1.3,
+          }}
+        >
+          5. SEO / Search Engine Optimization
+        </Typography>
       </Box>
 
-      <Divider sx={{ my: 0.5 }} />
+      <Divider sx={{ my: { xs: 0, sm: 0.5 } }} />
 
-      <Grid container spacing={2.5}>
+      <Grid container spacing={{ xs: 2, sm: 2.5 }}>
         <Grid size={{ xs: 12 }}>
           <Typography sx={labelSx}>META TITLE (SEO)</Typography>
           <TextField

@@ -126,7 +126,10 @@ export default function WelcomeLocationModal() {
       localStorage.setItem("user_selected_city", selectedCity);
     }
 
-    showSnackbar(`Location set to ${selectedCity}, ${selectedState}`, "success");
+    showSnackbar(
+      `Location set to ${selectedCity}, ${selectedState}`,
+      "success",
+    );
   };
 
   if (!open || profile) return null;
@@ -242,7 +245,10 @@ export default function WelcomeLocationModal() {
                   mb: 0.6,
                 }}
               >
-                SELECT STATE <Box component="span" sx={{ color: "#FF6200" }}>*</Box>
+                SELECT STATE{" "}
+                <Box component="span" sx={{ color: "#FF6200" }}>
+                  *
+                </Box>
               </Typography>
               <FormControl fullWidth size="small">
                 <Autocomplete
@@ -339,7 +345,10 @@ export default function WelcomeLocationModal() {
                   mb: 0.6,
                 }}
               >
-                SELECT CITY <Box component="span" sx={{ color: "#FF6200" }}>*</Box>
+                SELECT CITY{" "}
+                <Box component="span" sx={{ color: "#FF6200" }}>
+                  *
+                </Box>
               </Typography>
               <FormControl fullWidth size="small">
                 <Autocomplete

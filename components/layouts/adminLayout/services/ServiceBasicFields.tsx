@@ -25,18 +25,36 @@ import React, { useEffect, useState } from "react";
 import { ServiceBasicFieldsProps } from "@/utils/types";
 
 export const adminFieldSx = {
-  "& .MuiOutlinedInput-root": {
+  "& .MuiOutlinedInput-root, & .MuiPickersOutlinedInput-root": {
     borderRadius: "12px",
     fontFamily: FONTS.OUTFIT,
     fontSize: { xs: "13px", sm: "13.5px" },
     bgcolor: "#FFFFFF",
-    "& fieldset": { borderColor: "#EFE6D5" },
-    "&:hover fieldset": { borderColor: "#FFD4BC" },
-    "&.Mui-focused fieldset": { borderColor: COLORS.PRIMARY },
-    "&.Mui-error fieldset": { borderColor: "#EF4444" },
+    "& fieldset, & .MuiPickersOutlinedInput-notchedOutline": {
+      borderColor: "#EFE6D5",
+    },
+    "&:hover fieldset, &:hover .MuiPickersOutlinedInput-notchedOutline": {
+      borderColor: "#FFD4BC",
+    },
+    "&.Mui-focused fieldset, &.Mui-focused .MuiPickersOutlinedInput-notchedOutline": {
+      borderColor: COLORS.PRIMARY,
+    },
+    "&.Mui-error fieldset, &.Mui-error .MuiPickersOutlinedInput-notchedOutline": {
+      borderColor: "#EF4444",
+    },
     "&.MuiInputBase-sizeSmall:not(.MuiInputBase-multiline)": {
       minHeight: { xs: "40px", sm: "42px" },
     },
+  },
+  "& .MuiPickersOutlinedInput-root": {
+    minHeight: { xs: "40px", sm: "42px" },
+    height: { xs: "40px", sm: "42px" },
+  },
+  "& .MuiPickersSectionList-root": {
+    fontFamily: `${FONTS.OUTFIT} !important`,
+    fontSize: { xs: "13px", sm: "13.5px" },
+    color: "#1E293B",
+    py: "8px !important",
   },
   "& .MuiInputBase-input:not(textarea), & .MuiOutlinedInput-input:not(textarea)": {
     fontFamily: `${FONTS.OUTFIT} !important`,

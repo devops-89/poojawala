@@ -146,7 +146,7 @@ export default function AdminOrderDetailsContent() {
           { value: ORDER_STATUS.CANCELLED, label: "Cancelled" },
         ];
       default:
-        return [{ value: current, label: current.replace("_", " ") }];
+        return [{ value: current, label: current.replace(/_/g, " ") }];
     }
   };
 
@@ -202,67 +202,67 @@ export default function AdminOrderDetailsContent() {
   return (
     <Box
       sx={{
+        width: "100%",
+        minWidth: 0,
         display: "flex",
         flexDirection: "column",
-        gap: 3.5,
-        pb: 6,
-        maxWidth: "1280px",
-        mx: "auto",
+        gap: { xs: 2, sm: 2.5, md: 3 },
+        pb: { xs: 4, sm: 6 },
       }}
     >
       {/* Top Header */}
       <AdminDetailsHeader
-        title={`Order ID: ORD-${order.id}`}
+        title={`Order ORD-${order.id}`}
         breadcrumbs={[
           { label: "Product Orders", href: "/admin/orders" },
-          { label: "Order Details" },
+          { label: `ORD-${order.id}` },
         ]}
-        actionButton={
-          <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
-            <Typography
-              sx={{
-                fontWeight: 600,
-                color: "#475569",
-                fontSize: "0.9rem",
-                fontFamily: FONTS.OUTFIT,
-              }}
-            >
-              Order Status:
-            </Typography>
-            <AdminStatusSelect
-              value={
-                currentOrderStatus === "PENDING"
-                  ? ORDER_STATUS.PENDING_PAYMENT
-                  : currentOrderStatus
-              }
-              options={availableOptions}
-              onChange={(newStatus) =>
-                setConfirmStatusChange({
-                  id: order.id || order.orderId || id,
-                  status: newStatus,
-                })
-              }
-            />
-          </Box>
-        }
+        backHref="/admin/orders"
+        backLabel="Back to Orders"
       >
-        <AdminStatusSelect
-          value={order.paymentStatus || payment.status || "PENDING"}
-          readOnly
-        />
+        <Box
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            gap: 1,
+            flexWrap: "wrap",
+            width: { xs: "100%", md: "auto" },
+          }}
+        >
+          <AdminStatusSelect
+            size="small"
+            value={
+              currentOrderStatus === "PENDING"
+                ? ORDER_STATUS.PENDING_PAYMENT
+                : currentOrderStatus
+            }
+            options={availableOptions}
+            onChange={(newStatus) =>
+              setConfirmStatusChange({
+                id: order.id || order.orderId || id,
+                status: newStatus,
+              })
+            }
+          />
+          <AdminStatusSelect
+            size="small"
+            value={order.paymentStatus || payment.status || "PENDING"}
+            readOnly
+          />
+        </Box>
         <Typography
           sx={{
             color: "#64748b",
-            fontSize: "0.875rem",
+            fontSize: { xs: "12.5px", sm: "0.875rem" },
             width: "100%",
-            mt: 0.5,
+            mt: { xs: 0, sm: 0.25 },
             display: "flex",
             alignItems: "center",
             gap: 0.75,
             fontFamily: FONTS.OUTFIT,
           }}
         >
-          <CalendarTodayIcon sx={{ fontSize: 16 }} />
+          <CalendarTodayIcon sx={{ fontSize: 15 }} />
           Placed on{" "}
           {order.createdAt
             ? new Date(order.createdAt).toLocaleString("en-IN", {
@@ -278,7 +278,7 @@ export default function AdminOrderDetailsContent() {
       </AdminDetailsHeader>
 
       {/* Main Grid Layout */}
-      <Grid container spacing={3}>
+      <Grid container spacing={{ xs: 2, sm: 2.5, md: 3 }}>
         <Grid size={{ xs: 12, md: 6 }}>
           <OrderCustomerCard
             customer={customer}
@@ -320,7 +320,7 @@ export default function AdminOrderDetailsContent() {
         }
         newStatus={
           confirmStatusChange
-            ? confirmStatusChange.status.replace("_", " ")
+            ? confirmStatusChange.status.replace(/_/g, " ")
             : undefined
         }
         onClose={() => setConfirmStatusChange(null)}

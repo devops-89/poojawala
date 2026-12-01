@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Box,
   Button,
   CircularProgress,
   Dialog,
@@ -8,7 +9,10 @@ import {
   DialogContent,
   DialogContentText,
   DialogTitle,
+  IconButton,
 } from "@mui/material";
+import CloseIcon from "@mui/icons-material/Close";
+import SwapHorizIcon from "@mui/icons-material/SwapHoriz";
 import React from "react";
 import { FONTS } from "@/utils/fonts";
 import { COLORS } from "@/utils/enums";
@@ -64,31 +68,106 @@ export default function ConfirmStatusDialog({
   return (
     <Dialog
       open={open}
-      onClose={onClose}
+      onClose={loading ? undefined : onClose}
       maxWidth="xs"
       fullWidth
+      disableScrollLock
       sx={{
         "& .MuiDialog-paper": {
           borderRadius: "16px",
-          width: { xs: "calc(100% - 32px)", sm: "100%" },
-          m: { xs: 2, sm: "auto" },
+          border: "1px solid #EFEAE3",
+          overflow: "hidden",
+          boxShadow: "0 20px 50px rgba(44, 24, 16, 0.16)",
+          width: { xs: "calc(100% - 24px)", sm: "100%" },
+          m: { xs: 1.5, sm: "auto" },
+          outline: "none !important",
+          "&:focus, &:focus-visible": {
+            outline: "none !important",
+          },
         },
       }}
     >
       <DialogTitle
         sx={{
-          fontFamily: FONTS.OUTFIT_ONLY,
-          fontWeight: 700,
-          color: COLORS.SLATE_DARK,
+          bgcolor: "#FAF4EE",
+          borderBottom: "1px solid #F0ECE4",
+          py: { xs: 1.5, sm: 1.75 },
+          px: { xs: 2, sm: 2.5 },
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 1.5,
         }}
       >
-        {activeTitle}
+        <Box
+          sx={{ display: "flex", alignItems: "center", gap: 1.25, minWidth: 0 }}
+        >
+          <Box
+            sx={{
+              width: { xs: 32, sm: 34 },
+              height: { xs: 32, sm: 34 },
+              borderRadius: "10px",
+              bgcolor: "#ffedd5",
+              color: COLORS.BRAND_ORANGE,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              flexShrink: 0,
+            }}
+          >
+            <SwapHorizIcon sx={{ fontSize: { xs: 18, sm: 20 } }} />
+          </Box>
+          <Box
+            component="span"
+            sx={{
+              fontFamily: FONTS.OUTFIT_ONLY,
+              fontWeight: 700,
+              fontSize: { xs: "16px", sm: "18px" },
+              lineHeight: 1.25,
+              color: COLORS.SLATE_DARK,
+              wordBreak: "break-word",
+            }}
+          >
+            {activeTitle}
+          </Box>
+        </Box>
+
+        <IconButton
+          onClick={onClose}
+          disabled={loading}
+          size="small"
+          aria-label="Close dialog"
+          sx={{
+            width: 30,
+            height: 30,
+            borderRadius: "8px",
+            bgcolor: "#ffffff",
+            border: "1px solid #E2E8F0",
+            color: COLORS.SLATE_MUTED,
+            flexShrink: 0,
+            "&:hover": {
+              bgcolor: "#f8fafc",
+              color: COLORS.SLATE_DARK,
+            },
+          }}
+        >
+          <CloseIcon sx={{ fontSize: 16 }} />
+        </IconButton>
       </DialogTitle>
-      <DialogContent>
+
+      <DialogContent
+        sx={{
+          p: { xs: 2, sm: 2.5 },
+          pt: { xs: "18px !important", sm: "22px !important" },
+          bgcolor: "#ffffff",
+        }}
+      >
         <DialogContentText
           component="div"
           sx={{
             fontFamily: FONTS.OUTFIT_ONLY,
+            fontSize: { xs: "13.5px", sm: "14.5px" },
+            lineHeight: 1.6,
             color: "#475569",
           }}
         >
@@ -98,13 +177,17 @@ export default function ConfirmStatusDialog({
             <>
               Are you sure you want to change status of{" "}
               {activeItemName ? (
-                <strong>&quot;{activeItemName}&quot;</strong>
+                <strong style={{ color: COLORS.SLATE_DARK }}>
+                  &quot;{activeItemName}&quot;
+                </strong>
               ) : (
                 "this item"
               )}{" "}
               to{" "}
               {formattedStatus ? (
-                <strong>{formattedStatus}</strong>
+                <strong style={{ color: COLORS.SLATE_DARK }}>
+                  {formattedStatus}
+                </strong>
               ) : (
                 "the selected status"
               )}
@@ -113,15 +196,35 @@ export default function ConfirmStatusDialog({
           )}
         </DialogContentText>
       </DialogContent>
-      <DialogActions sx={{ px: 3, pb: 2.5 }}>
+
+      <DialogActions
+        sx={{
+          bgcolor: "#FAF4EE",
+          borderTop: "1px solid #F0ECE4",
+          px: { xs: 2, sm: 2.5 },
+          py: { xs: 1.4, sm: 1.6 },
+          gap: 1,
+        }}
+      >
         <Button
           onClick={onClose}
           disabled={loading}
+          variant="outlined"
           sx={{
+            height: { xs: 34, sm: 36 },
+            px: { xs: 2, sm: 2.25 },
             color: COLORS.SLATE_MUTED,
+            borderColor: "#cbd5e1",
+            bgcolor: "#ffffff",
+            fontFamily: FONTS.OUTFIT_ONLY,
+            fontSize: { xs: "13px", sm: "13.5px" },
             textTransform: "none",
             fontWeight: 600,
             borderRadius: "8px",
+            "&:hover": {
+              borderColor: "#94a3b8",
+              bgcolor: "#f8fafc",
+            },
           }}
         >
           Cancel
@@ -131,15 +234,23 @@ export default function ConfirmStatusDialog({
           disabled={loading}
           variant="contained"
           startIcon={
-            loading ? <CircularProgress size={16} color="inherit" /> : null
+            loading ? <CircularProgress size={15} color="inherit" /> : null
           }
           sx={{
+            height: { xs: 34, sm: 36 },
+            px: { xs: 2.25, sm: 2.5 },
             bgcolor: COLORS.BRAND_ORANGE,
             color: COLORS.WHITE,
+            fontFamily: FONTS.OUTFIT_ONLY,
+            fontSize: { xs: "13px", sm: "13.5px" },
             textTransform: "none",
             borderRadius: "8px",
             fontWeight: 600,
-            "&:hover": { bgcolor: COLORS.PRIMARY_DARK },
+            boxShadow: "none",
+            "&:hover": {
+              bgcolor: COLORS.PRIMARY_DARK,
+              boxShadow: "none",
+            },
           }}
         >
           {loading ? "Updating..." : "Confirm"}

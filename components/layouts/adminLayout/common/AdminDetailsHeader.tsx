@@ -41,6 +41,7 @@ export default function AdminDetailsHeader({
           alignItems: children ? "flex-start" : "center",
           justifyContent: "space-between",
           gap: { xs: 1.5, sm: 2 },
+          flexWrap: "wrap",
           width: "100%",
         }}
       >
@@ -61,7 +62,7 @@ export default function AdminDetailsHeader({
               color: "#0f172a",
               fontFamily: FONTS.OUTFIT,
               letterSpacing: "-0.02em",
-              fontSize: { xs: "1.2rem", sm: "1.5rem", md: "1.75rem" },
+              fontSize: { xs: "1.15rem", sm: "1.5rem", md: "1.75rem" },
               lineHeight: 1.25,
             }}
           >
