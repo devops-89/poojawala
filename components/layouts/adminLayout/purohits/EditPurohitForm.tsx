@@ -694,7 +694,7 @@ export default function EditPurohitForm({ id }: EditPurohitFormProps) {
             justifyContent: "flex-end",
             alignItems: "center",
             gap: 1.5,
-            pt: 2.5,
+            pt: 2,
             borderTop: "1px solid #EFEAE3",
             width: "100%",
           }}
@@ -708,12 +708,11 @@ export default function EditPurohitForm({ id }: EditPurohitFormProps) {
               textTransform: "none",
               fontWeight: 600,
               fontFamily: FONTS.OUTFIT,
-              borderRadius: "10px",
-              width: { xs: "38%", sm: "auto" },
-              height: { xs: "44px", sm: "42px" },
-              px: 2.5,
+              borderRadius: "8px",
+              height: { xs: "34px", sm: "36px" },
+              px: { xs: 2, sm: 2.5 },
               borderColor: "#E2E8F0",
-              fontSize: { xs: "13px", sm: "13.5px" },
+              fontSize: { xs: "12px", sm: "13px" },
               "&:hover": { borderColor: "#94a3b8", bgcolor: "#f8fafc" },
             }}
           >
@@ -732,27 +731,26 @@ export default function EditPurohitForm({ id }: EditPurohitFormProps) {
             }}
             startIcon={
               isSubmitting ? (
-                <CircularProgress size={18} color="inherit" />
+                <CircularProgress size={15} color="inherit" />
               ) : (
-                <SaveIcon sx={{ fontSize: { xs: 18, sm: 20 } }} />
+                <SaveIcon sx={{ fontSize: { xs: 16, sm: 18 } }} />
               )
             }
             sx={{
               bgcolor: COLORS.PRIMARY,
               "&:hover": { bgcolor: COLORS.PRIMARY_DARK },
               color: "white",
-              borderRadius: "10px",
-              flex: { xs: 1, sm: "none" },
-              height: { xs: "44px", sm: "42px" },
-              px: { xs: 2.5, sm: 4 },
+              borderRadius: "8px",
+              height: { xs: "34px", sm: "36px" },
+              px: { xs: 2.5, sm: 3 },
               textTransform: "none",
-              fontWeight: 700,
+              fontWeight: 600,
               fontFamily: FONTS.OUTFIT,
-              fontSize: { xs: "13px", sm: "14px" },
+              fontSize: { xs: "12px", sm: "13px" },
               boxShadow: "none",
             }}
           >
-            {isSubmitting ? "Saving Changes..." : "Save Changes"}
+            {isSubmitting ? "Saving..." : "Save Changes"}
           </Button>
         </Box>
       </Paper>

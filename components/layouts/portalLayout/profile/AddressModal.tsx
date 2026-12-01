@@ -271,7 +271,7 @@ export const AddressModal: React.FC<AddressModalProps> = ({
         </IconButton>
       </DialogTitle>
 
-      <DialogContent dividers sx={{ p: { xs: 2, sm: 2.5 } }}>
+      <DialogContent dividers sx={{ p: { xs: 2, sm: 2.5 }, pt: { xs: 2.5, sm: 3 } }}>
         <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
           <Grid container spacing={{ xs: 1.5, sm: 2 }}>
             {/* ROW 1: PINCODE & ADDRESS LABEL */}

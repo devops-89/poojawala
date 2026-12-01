@@ -622,7 +622,7 @@ export default function AddServiceForm() {
         <Breadcrumbs
           separator={<NavigateNextIcon fontSize="small" />}
           aria-label="breadcrumb"
-          sx={{ mb: 3 }}
+          sx={{ mb: { xs: 1.5, sm: 2.5 } }}
         >
           <NextLink
             href={
@@ -635,21 +635,30 @@ export default function AddServiceForm() {
                 ? "/admin/services?type=online_pooja"
                 : "/admin/services?type=offline_pooja"
             }
-            style={{ textDecoration: "none", color: "#64748b" }}
+            style={{ textDecoration: "none", color: "#64748b", fontFamily: FONTS.OUTFIT, fontWeight: 600, fontSize: "13.5px" }}
           >
             Services
           </NextLink>
-          <Typography color="text.primary">Add New Service</Typography>
+          <Typography
+            sx={{
+              color: COLORS.PRIMARY,
+              fontFamily: FONTS.OUTFIT,
+              fontWeight: 700,
+              fontSize: "13.5px",
+            }}
+          >
+            Add New Service
+          </Typography>
         </Breadcrumbs>
 
         <Box
           sx={{
             display: "flex",
             flexDirection: { xs: "column", sm: "row" },
-            alignItems: { sm: "center" },
+            alignItems: { xs: "flex-start", sm: "center" },
             justifyContent: "space-between",
-            gap: 2,
-            mb: 4,
+            gap: { xs: 1.5, sm: 2 },
+            mb: { xs: 2.5, sm: 3.5 },
           }}
         >
           <Box>
@@ -659,6 +668,8 @@ export default function AddServiceForm() {
                 fontFamily: FONTS.OUTFIT,
                 fontWeight: 800,
                 color: "#1e293b",
+                fontSize: { xs: "22px", sm: "26px", md: "30px" },
+                lineHeight: 1.2,
               }}
             >
               Create New Service
@@ -668,6 +679,7 @@ export default function AddServiceForm() {
                 fontFamily: FONTS.OUTFIT,
                 color: "#64748b",
                 mt: 0.5,
+                fontSize: { xs: "0.85rem", sm: "0.95rem" },
               }}
             >
               Configure a new ritual or service to offer on 1Pooja.
@@ -680,12 +692,15 @@ export default function AddServiceForm() {
             sx={{
               color: "#64748b",
               borderColor: "#cbd5e1",
-              borderRadius: "30px",
-              px: 3.5,
-              py: 1,
+              borderRadius: "10px",
+              px: { xs: 2.5, sm: 3 },
+              height: { xs: "36px", sm: "38px" },
+              fontSize: { xs: "13px", sm: "13.5px" },
               textTransform: "none",
               fontWeight: 600,
               fontFamily: FONTS.OUTFIT,
+              whiteSpace: "nowrap",
+              alignSelf: { xs: "flex-start", sm: "center" },
               "&:hover": { borderColor: "#94a3b8", bgcolor: "#f1f5f9" },
             }}
           >
@@ -696,38 +711,37 @@ export default function AddServiceForm() {
         <Paper
           elevation={0}
           sx={{
-            p: 4,
-            borderRadius: "16px",
-            border: "1px solid #e2e8f0",
+            p: { xs: 2, sm: 3, md: 4 },
+            borderRadius: { xs: "14px", sm: "16px" },
+            border: "1px solid #EFEAE3",
             bgcolor: "white",
+            boxShadow: "0 2px 10px rgba(44, 24, 16, 0.03)",
           }}
         >
           <Stepper
             activeStep={activeStep}
             sx={{
-              mb: 5,
+              mb: { xs: 3, sm: 4, md: 5 },
+              "& .MuiStepIcon-root": { fontSize: { xs: "22px", sm: "24px" } },
               "& .MuiStepIcon-root.Mui-active": { color: COLORS.PRIMARY },
               "& .MuiStepIcon-root.Mui-completed": { color: "#10b981" },
+              "& .MuiStepLabel-label": {
+                fontFamily: FONTS.OUTFIT,
+                fontSize: { xs: "12.5px", sm: "14px" },
+                fontWeight: 600,
+              },
             }}
           >
             {steps.map((label) => (
               <Step key={label}>
-                <StepLabel
-                  sx={{
-                    "& .MuiStepLabel-label": {
-                      fontFamily: FONTS.OUTFIT,
-                    },
-                  }}
-                >
-                  {label}
-                </StepLabel>
+                <StepLabel>{label}</StepLabel>
               </Step>
             ))}
           </Stepper>
 
           <Box sx={{ minHeight: 300 }}>
             {activeStep === 0 && (
-              <Grid container spacing={3}>
+              <Grid container spacing={{ xs: 2, sm: 2.5, md: 3 }}>
                 <ServiceAvailabilityFields
                   values={values}
                   errors={errors}
@@ -784,7 +798,7 @@ export default function AddServiceForm() {
             )}
 
             {activeStep === 1 && (
-              <Grid container spacing={3}>
+              <Grid container spacing={{ xs: 2, sm: 2.5, md: 3 }}>
                 <ServicePricingFields
                   values={values}
                   errors={errors}
@@ -804,11 +818,13 @@ export default function AddServiceForm() {
             )}
           </Box>
 
-          <Divider sx={{ my: 4 }} />
+          <Divider sx={{ my: { xs: 2.5, sm: 3.5 } }} />
           <Box
             sx={{
               display: "flex",
               justifyContent: activeStep === 0 ? "flex-end" : "space-between",
+              alignItems: "center",
+              gap: 2,
             }}
           >
             {activeStep > 0 && (
@@ -818,6 +834,11 @@ export default function AddServiceForm() {
                   color: "#64748b",
                   textTransform: "none",
                   fontWeight: 600,
+                  fontFamily: FONTS.OUTFIT,
+                  fontSize: { xs: "13px", sm: "14px" },
+                  borderRadius: "10px",
+                  px: { xs: 2.5, sm: 3 },
+                  height: { xs: "38px", sm: "40px" },
                 }}
               >
                 Back
@@ -832,11 +853,13 @@ export default function AddServiceForm() {
                 sx={{
                   background: COLORS.PRIMARY,
                   color: "white",
-                  px: 4,
-                  py: 1,
-                  borderRadius: "30px",
+                  px: { xs: 3, sm: 4 },
+                  height: { xs: "38px", sm: "40px" },
+                  borderRadius: "10px",
                   textTransform: "none",
                   fontWeight: 600,
+                  fontFamily: FONTS.OUTFIT,
+                  fontSize: { xs: "13px", sm: "14px" },
                   boxShadow: "none",
                   "&:hover": { background: COLORS.PRIMARY_DARK, boxShadow: "none" },
                 }}
@@ -856,11 +879,13 @@ export default function AddServiceForm() {
                 sx={{
                   background: COLORS.PRIMARY,
                   color: "white",
-                  px: 4,
-                  py: 1,
-                  borderRadius: "30px",
+                  px: { xs: 3, sm: 4 },
+                  height: { xs: "38px", sm: "40px" },
+                  borderRadius: "10px",
                   textTransform: "none",
                   fontWeight: 600,
+                  fontFamily: FONTS.OUTFIT,
+                  fontSize: { xs: "13px", sm: "14px" },
                   boxShadow: "none",
                   "&:hover": { background: COLORS.PRIMARY_DARK, boxShadow: "none" },
                 }}

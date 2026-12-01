@@ -216,7 +216,33 @@ export default function BlogDetailsContent({ blogId }: BlogDetailsContentProps) 
           </Typography>
         </Breadcrumbs>
 
-        <Box sx={{ display: "flex", gap: 1.5 }}>
+        <Box sx={{ display: "flex", alignItems: "center", gap: 1.2, flexWrap: "wrap" }}>
+          <Button
+            component={NextLink}
+            href="/admin/blogs"
+            variant="outlined"
+            startIcon={<ArrowBackIcon sx={{ fontSize: 16 }} />}
+            sx={{
+              color: "#64748B",
+              borderColor: "#E2E8F0",
+              bgcolor: "#FFFFFF",
+              borderRadius: "10px",
+              fontSize: { xs: "12.5px", sm: "13px" },
+              fontFamily: FONTS.OUTFIT,
+              textTransform: "none",
+              fontWeight: 600,
+              px: { xs: 1.5, sm: 2 },
+              height: { xs: "34px", sm: "36px" },
+              transition: "all 0.2s ease",
+              "&:hover": {
+                borderColor: "#CBD5E1",
+                bgcolor: "#F8FAFC",
+                color: "#1E293B",
+              },
+            }}
+          >
+            Back to Blogs
+          </Button>
 
           <Button
             component={NextLink}
@@ -226,12 +252,13 @@ export default function BlogDetailsContent({ blogId }: BlogDetailsContentProps) 
             sx={{
               bgcolor: COLORS.PRIMARY,
               color: "white",
-              borderRadius: "12px",
+              borderRadius: "10px",
               textTransform: "none",
               fontWeight: 700,
               fontFamily: FONTS.OUTFIT,
-              px: 3,
-              boxShadow: "0 4px 14px rgba(255, 98, 0, 0.25)",
+              px: { xs: 2, sm: 2.5 },
+              height: { xs: "34px", sm: "36px" },
+              boxShadow: "0 2px 8px rgba(255, 98, 0, 0.25)",
               "&:hover": { bgcolor: COLORS.PRIMARY_DARK },
             }}
           >

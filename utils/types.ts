@@ -98,7 +98,9 @@ export interface AdminDetailsHeaderProps {
   title: string;
   breadcrumbs?: BreadcrumbItem[];
   backHref?: string;
+  backLabel?: string;
   onBack?: () => void;
+  showBackButton?: boolean;
   actionButton?: React.ReactNode;
   children?: React.ReactNode;
 }

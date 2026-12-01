@@ -37,44 +37,44 @@ export const PlatformCommissionCard: React.FC<PlatformCommissionCardProps> = ({
   return (
     <Box
       sx={{
-        p: { xs: 2.5, sm: 3 },
-        borderRadius: "16px",
+        p: { xs: 2, sm: 2.5 },
+        borderRadius: { xs: "12px", sm: "14px" },
         bgcolor: "#fffbeb",
-        border: "1.5px solid #fde68a",
+        border: "1px solid #fde68a",
         display: "flex",
         flexDirection: { xs: "column", md: "row" },
         alignItems: { xs: "stretch", md: "center" },
         justifyContent: "space-between",
-        gap: 2.5,
+        gap: { xs: 2, sm: 2.5 },
       }}
     >
-      <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
+      <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, minWidth: 0, flex: 1 }}>
         <Box
           sx={{
-            width: 48,
-            height: 48,
-            borderRadius: "12px",
+            width: { xs: 40, sm: 46 },
+            height: { xs: 40, sm: 46 },
+            borderRadius: "10px",
             bgcolor: "#fef3c7",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
             color: "#d97706",
             flexShrink: 0,
-            boxShadow: "0 2px 8px rgba(217, 119, 6, 0.12)",
+            boxShadow: "0 2px 6px rgba(217, 119, 6, 0.1)",
           }}
         >
           {isPercent ? (
-            <PercentIcon sx={{ fontSize: 26 }} />
+            <PercentIcon sx={{ fontSize: { xs: 20, sm: 24 } }} />
           ) : (
-            <CurrencyRupeeIcon sx={{ fontSize: 28 }} />
+            <CurrencyRupeeIcon sx={{ fontSize: { xs: 22, sm: 26 } }} />
           )}
         </Box>
-        <Box>
+        <Box sx={{ minWidth: 0 }}>
           <Typography
             sx={{
               fontFamily: FONTS.OUTFIT,
               fontWeight: 700,
-              fontSize: "16px",
+              fontSize: { xs: "14px", sm: "15px" },
               color: "#92400e",
             }}
           >
@@ -83,7 +83,7 @@ export const PlatformCommissionCard: React.FC<PlatformCommissionCardProps> = ({
           <Typography
             sx={{
               fontFamily: FONTS.OUTFIT,
-              fontSize: "13px",
+              fontSize: { xs: "12px", sm: "12.5px" },
               color: "#b45309",
               mt: 0.25,
             }}
@@ -93,8 +93,9 @@ export const PlatformCommissionCard: React.FC<PlatformCommissionCardProps> = ({
         </Box>
       </Box>
 
-      <Box sx={{ width: { xs: "100%", md: "280px" }, minWidth: "220px" }}>
+      <Box sx={{ width: { xs: "100%", md: "280px" }, minWidth: { md: "220px" }, flexShrink: 0 }}>
         <TextField
+          size="small"
           fullWidth
           name={name}
           label={label}
@@ -131,7 +132,7 @@ export const PlatformCommissionCard: React.FC<PlatformCommissionCardProps> = ({
                       color: "#d97706",
                       fontWeight: 800,
                       fontFamily: FONTS.OUTFIT,
-                      fontSize: "16px",
+                      fontSize: "15px",
                     }}
                   >
                     %
@@ -140,7 +141,7 @@ export const PlatformCommissionCard: React.FC<PlatformCommissionCardProps> = ({
               ) : (
                 <InputAdornment position="start">
                   <CurrencyRupeeIcon
-                    sx={{ color: "#d97706", mr: 0.5, fontSize: 20 }}
+                    sx={{ color: "#d97706", mr: 0.5, fontSize: 18 }}
                   />
                 </InputAdornment>
               ),
@@ -150,9 +151,11 @@ export const PlatformCommissionCard: React.FC<PlatformCommissionCardProps> = ({
           helperText={touched && error ? error : undefined}
           sx={{
             bgcolor: "#ffffff",
-            borderRadius: "12px",
+            borderRadius: "10px",
             "& .MuiOutlinedInput-root": {
-              borderRadius: "12px",
+              borderRadius: "10px",
+              fontFamily: FONTS.OUTFIT,
+              fontSize: "13px",
               fontWeight: 600,
               "& fieldset": {
                 borderColor: "#fde68a",
@@ -163,6 +166,14 @@ export const PlatformCommissionCard: React.FC<PlatformCommissionCardProps> = ({
               "&.Mui-focused fieldset": {
                 borderColor: "#d97706",
               },
+            },
+            "& .MuiInputBase-input": {
+              fontFamily: `${FONTS.OUTFIT} !important`,
+              fontSize: "13px",
+            },
+            "& .MuiInputLabel-root": {
+              fontFamily: `${FONTS.OUTFIT} !important`,
+              fontSize: "13px",
             },
           }}
         />

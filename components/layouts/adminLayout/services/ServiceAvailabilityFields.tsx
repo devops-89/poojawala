@@ -63,8 +63,8 @@ export default function ServiceAvailabilityFields({
       <Box
         sx={{
           border: "1px solid #e2e8f0",
-          borderRadius: "16px",
-          p: 3,
+          borderRadius: { xs: "12px", sm: "16px" },
+          p: { xs: 2, sm: 3 },
           bgcolor: "#f8fafc",
         }}
       >
@@ -74,13 +74,13 @@ export default function ServiceAvailabilityFields({
               fontFamily: FONTS.OUTFIT,
               fontWeight: 700,
               color: "#1e293b",
-              fontSize: "1.05rem",
+              fontSize: { xs: "0.98rem", sm: "1.05rem" },
               mb: 0.5,
             }}
           >
             Service Mode & Availability
           </Typography>
-          <Typography sx={{ fontSize: "0.85rem", color: "#64748b" }}>
+          <Typography sx={{ fontSize: { xs: "0.8rem", sm: "0.85rem" }, color: "#64748b" }}>
             Select whether this ritual is conducted Online (virtual) or Offline (in-person).
           </Typography>
         </Box>
@@ -91,8 +91,8 @@ export default function ServiceAvailabilityFields({
             display: "flex",
             alignItems: "center",
             gap: 1.5,
-            p: 1.5,
-            px: 2,
+            p: { xs: 1.2, sm: 1.5 },
+            px: { xs: 1.5, sm: 2 },
             mb: 2.5,
             bgcolor: "#fff7ed",
             border: "1px solid #ffedd5",
@@ -103,7 +103,7 @@ export default function ServiceAvailabilityFields({
           <Typography
             sx={{
               fontFamily: FONTS.OUTFIT,
-              fontSize: "0.86rem",
+              fontSize: { xs: "0.8rem", sm: "0.86rem" },
               fontWeight: 600,
               color: "#9a3412",
             }}
@@ -113,7 +113,7 @@ export default function ServiceAvailabilityFields({
         </Box>
 
         {/* Mode & Availability Switches */}
-        <Box sx={{ display: "flex", flexWrap: "wrap", gap: 3, alignItems: "center" }}>
+        <Box sx={{ display: "flex", flexWrap: "wrap", gap: { xs: 1.5, sm: 3 }, alignItems: "center" }}>
           <FormControlLabel
             control={
               <Switch

@@ -197,8 +197,8 @@ export const BankModal: React.FC<BankModalProps> = ({
           <CloseIcon sx={{ fontSize: 17 }} />
         </IconButton>
       </DialogTitle>
-      <DialogContent sx={{ p: { xs: 2, sm: 2.5 } }}>
-        <Box sx={{ mb: 2.5 }}>
+      <DialogContent sx={{ p: { xs: 2, sm: 2.5 }, pt: { xs: 2.5, sm: 3 } }}>
+        <Box sx={{ mt: { xs: 0.5, sm: 1 }, mb: 2.5 }}>
           <Typography
             sx={{
               fontFamily: FONTS.OUTFIT,
