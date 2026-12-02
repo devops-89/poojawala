@@ -31,8 +31,6 @@ interface Step0Props {
   formik: FormikProps<any>;
   showPassword: boolean;
   setShowPassword: React.Dispatch<React.SetStateAction<boolean>>;
-  showConfirmPassword: boolean;
-  setShowConfirmPassword: React.Dispatch<React.SetStateAction<boolean>>;
   maxDobDate: string;
 }
 
@@ -40,8 +38,6 @@ export default function Step0BasicDetails({
   formik,
   showPassword,
   setShowPassword,
-  showConfirmPassword,
-  setShowConfirmPassword,
   maxDobDate,
 }: Step0Props) {
   const inputFieldSx = {
@@ -356,42 +352,6 @@ export default function Step0BasicDetails({
                       edge="end"
                     >
                       {showPassword ? <VisibilityOff /> : <Visibility />}
-                    </IconButton>
-                  </InputAdornment>
-                ),
-              },
-            }}
-          />
-        </Grid>
-        <Grid size={{ xs: 12, sm: 6 }}>
-          <TextField
-            fullWidth
-            name="confirmPassword"
-            label="Confirm Password (पासवर्ड की पुष्टि करें) *"
-            type={showConfirmPassword ? "text" : "password"}
-            variant="outlined"
-            value={formik.values.confirmPassword}
-            onChange={formik.handleChange}
-            error={
-              formik.touched.confirmPassword &&
-              Boolean(formik.errors.confirmPassword)
-            }
-            helperText={
-              formik.touched.confirmPassword &&
-              (formik.errors.confirmPassword as string)
-            }
-            sx={inputFieldSx}
-            slotProps={{
-              input: {
-                endAdornment: (
-                  <InputAdornment position="end">
-                    <IconButton
-                      onClick={() =>
-                        setShowConfirmPassword(!showConfirmPassword)
-                      }
-                      edge="end"
-                    >
-                      {showConfirmPassword ? <VisibilityOff /> : <Visibility />}
                     </IconButton>
                   </InputAdornment>
                 ),

@@ -175,7 +175,20 @@ export default function Step2PurohitProfile({
   const [isBioManuallyEdited, setIsBioManuallyEdited] = useState(false);
   const lastGeneratedBioRef = React.useRef<string>('');
 
+  const hasQualification = Boolean((formik.values.qualification || '').trim());
+  const hasExperience =
+    formik.values.experienceYears !== '' &&
+    formik.values.experienceYears !== null &&
+    formik.values.experienceYears !== undefined &&
+    String(formik.values.experienceYears).trim() !== '';
+  const hasLanguages = (formik.values.languages || []).filter(Boolean).length > 0;
+  const hasSpecializations = (formik.values.specializations || []).filter(Boolean).length > 0;
+  const hasProfessionalDetails =
+    hasQualification || hasExperience || hasLanguages || hasSpecializations;
+
   const buildAutoBio = () => {
+    if (!hasProfessionalDetails) return '';
+
     const isAstrologer = formik.values.role === USER_ROLE.ASTROLOGER;
     const rawName = (
       [formik.values.firstName, formik.values.lastName].filter(Boolean).join(' ') ||
@@ -242,6 +255,15 @@ export default function Step2PurohitProfile({
 
   useEffect(() => {
     const currentBio = formik.values.bio || '';
+
+    if (!hasProfessionalDetails) {
+      if (currentBio && currentBio === lastGeneratedBioRef.current && !isBioManuallyEdited) {
+        lastGeneratedBioRef.current = '';
+        formik.setFieldValue('bio', '');
+      }
+      return;
+    }
+
     const isAutoOrEmpty = !currentBio || currentBio === lastGeneratedBioRef.current || !isBioManuallyEdited;
 
     if (isAutoOrEmpty) {
@@ -252,6 +274,7 @@ export default function Step2PurohitProfile({
       }
     }
   }, [
+    hasProfessionalDetails,
     formik.values.role,
     formik.values.firstName,
     formik.values.lastName,
@@ -265,7 +288,9 @@ export default function Step2PurohitProfile({
   ]);
 
   const handleRegenerateBio = () => {
+    if (!hasProfessionalDetails) return;
     const newBio = buildAutoBio();
+    if (!newBio) return;
     lastGeneratedBioRef.current = newBio;
     setIsBioManuallyEdited(false);
     formik.setFieldValue('bio', newBio);
@@ -805,8 +830,9 @@ export default function Step2PurohitProfile({
               type="button"
               size="small"
               variant="text"
+              disabled={!hasProfessionalDetails}
               onClick={handleRegenerateBio}
-              startIcon={<AutoAwesomeIcon sx={{ fontSize: 16, color: COLORS.PRIMARY }} />}
+              startIcon={<AutoAwesomeIcon sx={{ fontSize: 16, color: hasProfessionalDetails ? COLORS.PRIMARY : 'inherit' }} />}
               sx={{
                 textTransform: 'none',
                 fontFamily: FONTS.PRIMARY,
@@ -816,6 +842,9 @@ export default function Step2PurohitProfile({
                 p: '2px 8px',
                 borderRadius: '6px',
                 '&:hover': { bgcolor: 'rgba(255, 98, 0, 0.08)' },
+                '&.Mui-disabled': {
+                  color: 'rgba(255, 98, 0, 0.35)',
+                },
               }}
             >
               Auto-generate Bio

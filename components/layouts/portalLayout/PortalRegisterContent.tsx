@@ -142,7 +142,6 @@ export default function PortalRegisterContent() {
   const [isSubmittingForm, setIsSubmittingForm] = useState(false);
 
   const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const [resendTimer, setResendTimer] = useState(30);
 
@@ -158,7 +157,6 @@ export default function PortalRegisterContent() {
       mobileNumber: "",
       email: "",
       password: "",
-      confirmPassword: "",
       dob: "",
       otp: ["", "", "", "", "", ""],
       bio: "",
@@ -580,7 +578,6 @@ export default function PortalRegisterContent() {
           mobileNumber: formik.values.mobileNumber,
           email: formik.values.email,
           password: formik.values.password,
-          confirmPassword: formik.values.confirmPassword,
           dob: formik.values.dob,
           otp: formik.values.otp,
           bio: formik.values.bio,
@@ -910,8 +907,6 @@ export default function PortalRegisterContent() {
                 formik={formik}
                 showPassword={showPassword}
                 setShowPassword={setShowPassword}
-                showConfirmPassword={showConfirmPassword}
-                setShowConfirmPassword={setShowConfirmPassword}
                 maxDobDate={maxDobDate}
               />
             )}
