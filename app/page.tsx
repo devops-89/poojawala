@@ -1,4 +1,5 @@
 import { Metadata } from 'next';
+import HomeContent from "@/components/layouts/home-layout/HomeContent";
 import HeroSection from "@/components/layouts/home-layout/HeroSection";
 import Features from "@/components/layouts/home-layout/Features";
 import PopularPackages from "@/components/layouts/home-layout/PopularPackages";
@@ -14,15 +15,17 @@ import HomeScrollRestoration from "@/components/widgets/HomeScrollRestoration";
 export default function Home() {
   return (
     <div className="overflow-x-hidden w-full relative">
-      <HeroSection />
-      <Features />
-      <PopularPackages />
-      <PoojaProcessSection />
-      <ServiceCategoriesSection />
-      <TemplesSection />
-      <UpcomingFestivals />
-      <Testimonials />
-      <WhyPoojawala />
+      <HomeContent>
+        <HeroSection />
+        <Features />
+        <PopularPackages />
+        <PoojaProcessSection />
+        <ServiceCategoriesSection />
+        <TemplesSection />
+        <UpcomingFestivals />
+        <Testimonials />
+        <WhyPoojawala />
+      </HomeContent>
       <WelcomeLocationModalTrigger />
       <HomeScrollRestoration />
     </div>

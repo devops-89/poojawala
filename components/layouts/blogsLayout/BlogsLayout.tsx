@@ -1,50 +1,67 @@
 "use client";
 
 import ListingBackButton from "@/components/widgets/ListingBackButton";
-import { Box, Button, Container, Typography } from "@mui/material";
-import React, { useEffect, useState } from "react";
+import { Box, Container, Typography, useMediaQuery } from "@mui/material";
+import React, { useEffect, useMemo, useState } from "react";
 import { getAllBlogsAPI } from "@/api/blogControllers";
 import { mergeWithStaticBlogs } from "@/utils/staticBlogs";
 import BlogCardGrid from "./BlogCardGrid";
+import { extractBlogsList } from "./blogUtils";
 import FeaturedBlogSection from "./FeaturedBlogSection";
+import MobileBlogsLayout from "./mobile/MobileBlogsLayout";
 import { FONTS } from "@/utils/fonts";
 import { COLORS } from "@/utils/enums";
 
 export default function BlogsLayout() {
+  const isMobile = useMediaQuery("(max-width:600px)");
   const [blogs, setBlogs] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    let isMounted = true;
+
     const fetchBlogs = async () => {
       try {
         setLoading(true);
         const res = await getAllBlogsAPI(1, 50, "", "PUBLISHED");
-        let rawList: any[] = [];
-        if (Array.isArray(res)) rawList = res;
-        else if (Array.isArray(res?.data)) rawList = res.data;
-        else if (Array.isArray(res?.data?.data)) rawList = res.data.data;
-        else if (Array.isArray(res?.blogs)) rawList = res.blogs;
-
+        if (!isMounted) return;
+        const rawList = extractBlogsList(res);
         const activeBlogs = rawList.filter((b: any) => b.isActive !== false);
         setBlogs(mergeWithStaticBlogs(activeBlogs));
       } catch (err) {
         console.error("Failed to fetch public blogs", err);
-        setBlogs(mergeWithStaticBlogs([]));
+        if (isMounted) setBlogs(mergeWithStaticBlogs([]));
       } finally {
-        setLoading(false);
+        if (isMounted) setLoading(false);
       }
     };
 
     fetchBlogs();
+
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
-  // Find featured blog (where isFeatured === true)
-  const featuredBlog = blogs.find((b) => b.isFeatured === true);
-  
-  // Remaining blogs for grid display
-  const otherBlogs = featuredBlog
-    ? blogs.filter((b) => b.id !== featuredBlog.id)
-    : blogs;
+  const featuredBlog = useMemo(
+    () => blogs.find((b) => b.isFeatured === true) || null,
+    [blogs],
+  );
+
+  const otherBlogs = useMemo(
+    () => (featuredBlog ? blogs.filter((b) => b.id !== featuredBlog.id) : blogs),
+    [blogs, featuredBlog],
+  );
+
+  if (isMobile) {
+    return (
+      <MobileBlogsLayout
+        featuredBlog={featuredBlog}
+        otherBlogs={otherBlogs}
+        loading={loading}
+      />
+    );
+  }
 
   return (
     <Box
