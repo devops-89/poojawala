@@ -456,14 +456,28 @@ export default function CustomerServicesBookingModal({
                     fullWidth: true,
                     size: "small",
                     sx: {
-                      "& .MuiOutlinedInput-root": {
+                      "& .MuiOutlinedInput-root, & .MuiPickersOutlinedInput-root": {
                         fontFamily: FONTS.OUTFIT,
                         borderRadius: "12px",
                         bgcolor: "#FFFFFF",
                         fontSize: "13px",
-                        "& fieldset": { borderColor: "#EFE6D5" },
-                        "&:hover fieldset": { borderColor: "#FFD4BC" },
-                        "&.Mui-focused fieldset": { borderColor: `${COLORS.PRIMARY} !important` },
+                        minHeight: "40px",
+                      },
+                      "& .MuiOutlinedInput-notchedOutline, & .MuiPickersOutlinedInput-notchedOutline": {
+                        borderColor: "#EFE6D5",
+                      },
+                      "& .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline, & .MuiPickersOutlinedInput-root:hover .MuiPickersOutlinedInput-notchedOutline": {
+                        borderColor: "#FFD4BC",
+                      },
+                      "& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline, & .MuiPickersOutlinedInput-root.Mui-focused .MuiPickersOutlinedInput-notchedOutline": {
+                        borderColor: `${COLORS.PRIMARY} !important`,
+                        borderWidth: "1.5px",
+                      },
+                      "& .MuiPickersSectionList-root": {
+                        py: "8.5px !important",
+                        fontFamily: FONTS.OUTFIT,
+                        fontSize: "13px",
+                        color: "#2C1810",
                       },
                       "& .MuiInputLabel-root": {
                         fontFamily: FONTS.OUTFIT,
@@ -594,13 +608,13 @@ export default function CustomerServicesBookingModal({
           </Grid>
 
           {/* Time Slot Helper Note */}
-          <Grid size={{ xs: 12 }} sx={{ mt: -0.5 }}>
+          <Grid size={{ xs: 12 }} sx={{ mt: -0.25, mb: 0.75 }}>
             <Typography
               sx={{
                 fontFamily: FONTS.OUTFIT,
                 fontSize: "11px",
                 color: "#8A7A70",
-                lineHeight: 1.3,
+                lineHeight: 1.4,
               }}
             >
               Note: Same-day pooja bookings require at least 2 hours advance notice.
@@ -683,6 +697,7 @@ export default function CustomerServicesBookingModal({
                 <Box
                   onClick={() => setBookingForm({ ...bookingForm, paymentOption: "TOKEN" })}
                   sx={{
+                    height: "100%",
                     p: 1.2,
                     borderRadius: "12px",
                     border: "1.5px solid",
@@ -738,6 +753,7 @@ export default function CustomerServicesBookingModal({
                 <Box
                   onClick={() => setBookingForm({ ...bookingForm, paymentOption: "FULL" })}
                   sx={{
+                    height: "100%",
                     p: 1.2,
                     borderRadius: "12px",
                     border: "1.5px solid",
@@ -851,65 +867,69 @@ export default function CustomerServicesBookingModal({
         {/* Action Buttons */}
         <Box
           sx={{
-            mt: 2.25,
+            mt: 2,
             display: "flex",
-            flexDirection: { xs: "column-reverse", sm: "row" },
+            flexDirection: "row",
+            justifyContent: "flex-end",
             gap: 1.25,
           }}
         >
-          <Button
-            type="button"
-            variant="outlined"
-            fullWidth
-            onClick={onClose}
-            disabled={submitting}
-            sx={{
-              color: "#64534A",
-              borderColor: "#E2D5C8",
+          {(() => {
+            const actionBtnBaseSx = {
               textTransform: "none",
-              borderRadius: "20px",
+              borderRadius: "10px",
               fontFamily: FONTS.OUTFIT,
               fontWeight: 700,
-              fontSize: "13.5px",
-              minHeight: "42px",
-              py: 1,
-              "&:hover": {
-                borderColor: "#C8B8A8",
-                bgcolor: "#FAF7F4",
-                color: "#2C1810",
-              },
-            }}
-          >
-            Cancel
-          </Button>
-          <Button
-            variant="contained"
-            fullWidth
-            onClick={onSubmit}
-            disabled={submitting}
-            sx={{
-              background: COLORS.PRIMARY,
-              color: "white",
-              textTransform: "none",
-              borderRadius: "20px",
-              fontFamily: FONTS.OUTFIT,
-              fontWeight: 700,
-              fontSize: "13.5px",
-              minHeight: "42px",
-              py: 1,
-              boxShadow: "0 4px 14px rgba(255, 98, 0, 0.25)",
-              "&:hover": {
-                background: COLORS.PRIMARY_DARK,
-                boxShadow: "0 6px 18px rgba(255, 98, 0, 0.35)",
-              },
-            }}
-          >
-            {submitting ? (
-              <CircularProgress size={20} color="inherit" />
-            ) : (
-              "Confirm Booking"
-            )}
-          </Button>
+              fontSize: "13px",
+              whiteSpace: "nowrap",
+              height: "38px",
+              px: { xs: 2, sm: 2.5 },
+              flex: { xs: 1, sm: "0 0 auto" },
+            } as const;
+            return (
+              <>
+                <Button
+                  type="button"
+                  variant="outlined"
+                  onClick={onClose}
+                  disabled={submitting}
+                  sx={{
+                    ...actionBtnBaseSx,
+                    color: "#64534A",
+                    borderColor: "#E2D5C8",
+                    "&:hover": {
+                      borderColor: "#C8B8A8",
+                      bgcolor: "#FAF7F4",
+                      color: "#2C1810",
+                    },
+                  }}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  variant="contained"
+                  onClick={onSubmit}
+                  disabled={submitting}
+                  sx={{
+                    ...actionBtnBaseSx,
+                    background: COLORS.PRIMARY,
+                    color: "white",
+                    boxShadow: "0 4px 12px rgba(255, 98, 0, 0.22)",
+                    "&:hover": {
+                      background: COLORS.PRIMARY_DARK,
+                      boxShadow: "0 6px 16px rgba(255, 98, 0, 0.3)",
+                    },
+                  }}
+                >
+                  {submitting ? (
+                    <CircularProgress size={18} color="inherit" />
+                  ) : (
+                    "Confirm Booking"
+                  )}
+                </Button>
+              </>
+            );
+          })()}
         </Box>
       </Box>
     </Modal>

@@ -184,7 +184,7 @@ export default function CustomerHeader() {
         }}
       >
         {/* Left: Mobile Hamburger & Logo */}
-        <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+        <Box sx={{ display: "flex", alignItems: "center", gap: 1, flexShrink: 0 }}>
           <IconButton
             color="inherit"
             aria-label="open drawer"
@@ -222,13 +222,15 @@ export default function CustomerHeader() {
           </Tooltip>
         </Box>
 
-        {/* Center: Desktop Navigation Links (Hidden on Mobile) */}
+        {/* Center: Desktop Navigation Links (Hidden on Mobile/Tablet) */}
         <Box
           suppressHydrationWarning
           sx={{
             display: { xs: "none", md: "flex" },
             alignItems: "center",
-            gap: { sm: 2, md: 3 },
+            gap: { md: 0.75, lg: 1.75 },
+            mx: { md: 1, lg: 2 },
+            minWidth: 0,
           }}
         >
           {mainNavItems.map((item) => {
@@ -246,11 +248,12 @@ export default function CustomerHeader() {
                 sx={{
                   fontFamily: FONTS.OUTFIT,
                   fontWeight: isActive ? 700 : 500,
-                  fontSize: { xs: "0.85rem", sm: "0.95rem" },
+                  fontSize: { md: "0.84rem", lg: "0.93rem" },
+                  whiteSpace: "nowrap",
                   color: isActive ? COLORS.PRIMARY : COLORS.SLATE_MUTED,
                   textDecoration: "none",
-                  px: { xs: 1.2, sm: 2 },
-                  py: 0.8,
+                  px: { md: 1.25, lg: 1.75 },
+                  py: 0.75,
                   borderRadius: "20px",
                   backgroundColor: isActive ? "#FFF0E6" : "transparent",
                   transition: "all 0.2s ease",
@@ -271,8 +274,9 @@ export default function CustomerHeader() {
           sx={{
             display: "flex",
             alignItems: "center",
-            gap: { xs: 0.5, sm: 1.5 },
+            gap: { xs: 0.5, sm: 1.25 },
             position: "relative",
+            flexShrink: 0,
           }}
         >
           {/* Cart Icon Button */}

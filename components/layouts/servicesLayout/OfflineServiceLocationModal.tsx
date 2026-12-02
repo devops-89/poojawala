@@ -54,7 +54,10 @@ import {
 } from "@/api/userControllers";
 import { loginAPI, getMeAPI } from "@/api/authControllers";
 import { extractRoleCsrfToken, saveRoleCsrfToken } from "@/api/config";
-import { checkServiceAvailabilityAPI, resolveServiceId } from "@/api/serviceControllers";
+import {
+  checkServiceAvailabilityAPI,
+  resolveServiceId,
+} from "@/api/serviceControllers";
 import { customerCreateBookingAPI } from "@/api/bookingControllers";
 import { getPaymentLinkAPI } from "@/api/paymentControllers";
 import { useSnackbarStore } from "@/stores/snackbarStore";
@@ -96,7 +99,7 @@ const regStep1ValidationSchema = Yup.object().shape({
   phone: Yup.string()
     .matches(
       /^[6-9][0-9]{9}$/,
-      "Please enter a valid 10-digit Indian mobile number starting with 6, 7, 8, or 9"
+      "Please enter a valid 10-digit Indian mobile number starting with 6, 7, 8, or 9",
     )
     .required("Phone number is required"),
   password: Yup.string()
@@ -181,11 +184,18 @@ function OfflineServiceStep1Personal({ onNext }: { onNext: () => void }) {
   };
 
   return (
-    <Grid container spacing={{ xs: 1.25, sm: 1.5, md: 1.75 }} onKeyDown={handleKeyDown}>
+    <Grid
+      container
+      spacing={{ xs: 1.25, sm: 1.5, md: 1.75 }}
+      onKeyDown={handleKeyDown}
+    >
       {/* First Name */}
       <Grid size={{ xs: 12, sm: 6 }}>
         <Typography sx={offlineLabelStyles}>
-          First Name <Box component="span" sx={{ color: "#FF6200" }}>*</Box>
+          First Name{" "}
+          <Box component="span" sx={{ color: "#FF6200" }}>
+            *
+          </Box>
         </Typography>
         <Field name="firstName">
           {({ field, form, meta }: any) => (
@@ -197,7 +207,10 @@ function OfflineServiceStep1Personal({ onNext }: { onNext: () => void }) {
               variant="outlined"
               onKeyDown={allowOnlyLettersOnKeyDown}
               onChange={(e) => {
-                form.setFieldValue("firstName", sanitizeLettersOnly(e.target.value));
+                form.setFieldValue(
+                  "firstName",
+                  sanitizeLettersOnly(e.target.value),
+                );
               }}
               error={meta.touched && !!meta.error}
               helperText={meta.touched && meta.error}
@@ -210,7 +223,10 @@ function OfflineServiceStep1Personal({ onNext }: { onNext: () => void }) {
       {/* Last Name */}
       <Grid size={{ xs: 12, sm: 6 }}>
         <Typography sx={offlineLabelStyles}>
-          Last Name <Box component="span" sx={{ color: "#FF6200" }}>*</Box>
+          Last Name{" "}
+          <Box component="span" sx={{ color: "#FF6200" }}>
+            *
+          </Box>
         </Typography>
         <Field name="lastName">
           {({ field, form, meta }: any) => (
@@ -222,7 +238,10 @@ function OfflineServiceStep1Personal({ onNext }: { onNext: () => void }) {
               variant="outlined"
               onKeyDown={allowOnlyLettersOnKeyDown}
               onChange={(e) => {
-                form.setFieldValue("lastName", sanitizeLettersOnly(e.target.value));
+                form.setFieldValue(
+                  "lastName",
+                  sanitizeLettersOnly(e.target.value),
+                );
               }}
               error={meta.touched && !!meta.error}
               helperText={meta.touched && meta.error}
@@ -235,7 +254,10 @@ function OfflineServiceStep1Personal({ onNext }: { onNext: () => void }) {
       {/* Email Address */}
       <Grid size={{ xs: 12, sm: 6 }}>
         <Typography sx={offlineLabelStyles}>
-          Email Address <Box component="span" sx={{ color: "#FF6200" }}>*</Box>
+          Email Address{" "}
+          <Box component="span" sx={{ color: "#FF6200" }}>
+            *
+          </Box>
         </Typography>
         <Field name="email">
           {({ field, form, meta }: any) => (
@@ -261,7 +283,10 @@ function OfflineServiceStep1Personal({ onNext }: { onNext: () => void }) {
       {/* Phone Number */}
       <Grid size={{ xs: 12, sm: 6 }}>
         <Typography sx={offlineLabelStyles}>
-          Phone Number <Box component="span" sx={{ color: "#FF6200" }}>*</Box>
+          Phone Number{" "}
+          <Box component="span" sx={{ color: "#FF6200" }}>
+            *
+          </Box>
         </Typography>
         <Field name="phone">
           {({ field, form, meta }: any) => (
@@ -304,8 +329,8 @@ function OfflineServiceStep1Personal({ onNext }: { onNext: () => void }) {
               }
               helperText={
                 field.value &&
-                  field.value.length > 0 &&
-                  !/^[6-9]/.test(field.value)
+                field.value.length > 0 &&
+                !/^[6-9]/.test(field.value)
                   ? "Please enter a valid 10-digit Indian mobile number starting with 6, 7, 8, or 9"
                   : meta.touched
                     ? meta.error
@@ -332,7 +357,10 @@ function OfflineServiceStep1Personal({ onNext }: { onNext: () => void }) {
       {/* Password */}
       <Grid size={{ xs: 12, sm: 6 }}>
         <Typography sx={offlineLabelStyles}>
-          Password <Box component="span" sx={{ color: "#FF6200" }}>*</Box>
+          Password{" "}
+          <Box component="span" sx={{ color: "#FF6200" }}>
+            *
+          </Box>
         </Typography>
         <Field name="password">
           {({ field, meta }: any) => (
@@ -353,9 +381,15 @@ function OfflineServiceStep1Personal({ onNext }: { onNext: () => void }) {
                         edge="end"
                       >
                         {showPassword ? (
-                          <VisibilityOff fontSize="small" sx={{ color: "#9CA3AF" }} />
+                          <VisibilityOff
+                            fontSize="small"
+                            sx={{ color: "#9CA3AF" }}
+                          />
                         ) : (
-                          <Visibility fontSize="small" sx={{ color: "#9CA3AF" }} />
+                          <Visibility
+                            fontSize="small"
+                            sx={{ color: "#9CA3AF" }}
+                          />
                         )}
                       </IconButton>
                     </InputAdornment>
@@ -373,7 +407,10 @@ function OfflineServiceStep1Personal({ onNext }: { onNext: () => void }) {
       {/* Confirm Password */}
       <Grid size={{ xs: 12, sm: 6 }}>
         <Typography sx={offlineLabelStyles}>
-          Confirm Password <Box component="span" sx={{ color: "#FF6200" }}>*</Box>
+          Confirm Password{" "}
+          <Box component="span" sx={{ color: "#FF6200" }}>
+            *
+          </Box>
         </Typography>
         <Field name="confirmPassword">
           {({ field, meta }: any) => (
@@ -390,13 +427,21 @@ function OfflineServiceStep1Personal({ onNext }: { onNext: () => void }) {
                     <InputAdornment position="end">
                       <IconButton
                         size="small"
-                        onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                        onClick={() =>
+                          setShowConfirmPassword(!showConfirmPassword)
+                        }
                         edge="end"
                       >
                         {showConfirmPassword ? (
-                          <VisibilityOff fontSize="small" sx={{ color: "#9CA3AF" }} />
+                          <VisibilityOff
+                            fontSize="small"
+                            sx={{ color: "#9CA3AF" }}
+                          />
                         ) : (
-                          <Visibility fontSize="small" sx={{ color: "#9CA3AF" }} />
+                          <Visibility
+                            fontSize="small"
+                            sx={{ color: "#9CA3AF" }}
+                          />
                         )}
                       </IconButton>
                     </InputAdornment>
@@ -467,7 +512,7 @@ const regFullValidationSchema = regStep1ValidationSchema.concat(
       .trim()
       .matches(PINCODE_REGEX, PINCODE_MESSAGE)
       .required("Pincode is required"),
-  })
+  }),
 );
 
 const unavailableEnquirySchema = Yup.object().shape({
@@ -743,7 +788,9 @@ export default function OfflineServiceLocationModal({
   const [serviceSearch, setServiceSearch] = useState<string>("");
   const [selectedCategory, setSelectedCategory] = useState<string>("ALL");
   const [selectedService, setSelectedService] = useState<any>(null);
-  const [selectedPlan, setSelectedPlan] = useState<"basic" | "standard">("standard");
+  const [selectedPlan, setSelectedPlan] = useState<"basic" | "standard">(
+    "standard",
+  );
 
   // User Registration State (for guest users booking available service - matches Image 1)
   const [regData, setRegData] = useState({
@@ -762,7 +809,8 @@ export default function OfflineServiceLocationModal({
   });
   const [regErrors, setRegErrors] = useState<{ [key: string]: string }>({});
   const [showPassword, setShowPassword] = useState<boolean>(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState<boolean>(false);
+  const [showConfirmPassword, setShowConfirmPassword] =
+    useState<boolean>(false);
 
   // OTP State
   const [savedSignupValues, setSavedSignupValues] = useState<any>(null);
@@ -790,11 +838,17 @@ export default function OfflineServiceLocationModal({
 
   // Submission state
   const [submitting, setSubmitting] = useState<boolean>(false);
-  const [checkingAvailability, setCheckingAvailability] = useState<boolean>(false);
+  const [checkingAvailability, setCheckingAvailability] =
+    useState<boolean>(false);
   const [bookingRefId, setBookingRefId] = useState<string>("");
-  const [isSuccessForUnavailable, setIsSuccessForUnavailable] = useState<boolean>(false);
-  const [confirmedServiceId, setConfirmedServiceId] = useState<number | string | null>(null);
-  const [registeredAddressId, setRegisteredAddressId] = useState<number | null>(null);
+  const [isSuccessForUnavailable, setIsSuccessForUnavailable] =
+    useState<boolean>(false);
+  const [confirmedServiceId, setConfirmedServiceId] = useState<
+    number | string | null
+  >(null);
+  const [registeredAddressId, setRegisteredAddressId] = useState<number | null>(
+    null,
+  );
 
   const fifteenYearsAgo = useMemo(() => {
     const d = new Date();
@@ -859,13 +913,19 @@ export default function OfflineServiceLocationModal({
       setIsSendingOtp(true);
       const res = await sendOtpAPI({ phone, email, role: "CUSTOMER" });
       if (res.success || res.statusCode === 200) {
-        showSnackbar(res?.message || "OTP resent successfully to your email!", "success");
+        showSnackbar(
+          res?.message || "OTP resent successfully to your email!",
+          "success",
+        );
         setResendTimer(60);
       } else {
         showSnackbar(res.message || "Failed to resend OTP", "error");
       }
     } catch (err: any) {
-      showSnackbar(extractBackendErrorMessage(err, "Failed to resend OTP"), "error");
+      showSnackbar(
+        extractBackendErrorMessage(err, "Failed to resend OTP"),
+        "error",
+      );
     } finally {
       setIsSendingOtp(false);
     }
@@ -879,7 +939,10 @@ export default function OfflineServiceLocationModal({
     }
     const signupPayload = savedSignupValues || regData;
     if (!signupPayload || !signupPayload.phone) {
-      showSnackbar("Registration data missing. Please fill the details again.", "error");
+      showSnackbar(
+        "Registration data missing. Please fill the details again.",
+        "error",
+      );
       setStep("REGISTER_PERSONAL");
       return;
     }
@@ -894,7 +957,10 @@ export default function OfflineServiceLocationModal({
       });
 
       if (verifyRes.success || verifyRes.statusCode === 200) {
-        showSnackbar("OTP verified successfully! Creating account...", "success");
+        showSnackbar(
+          "OTP verified successfully! Creating account...",
+          "success",
+        );
 
         // Construct FormData strictly matching Postman contract for POST /users/register
         const formData = new FormData();
@@ -920,7 +986,10 @@ export default function OfflineServiceLocationModal({
           formData.append("dob", "2000-01-01");
         }
         if (!formData.has("birthPlace") || !formData.get("birthPlace")) {
-          formData.append("birthPlace", signupPayload.city || effectiveCity || "Delhi");
+          formData.append(
+            "birthPlace",
+            signupPayload.city || effectiveCity || "Delhi",
+          );
         }
         if (!formData.has("rashi") || !formData.get("rashi")) {
           formData.append("rashi", "Mesh");
@@ -966,7 +1035,11 @@ export default function OfflineServiceLocationModal({
             }
           }
 
-          const role = userObj?.role || registerRes.user?.role || registerRes.role || "CUSTOMER";
+          const role =
+            userObj?.role ||
+            registerRes.user?.role ||
+            registerRes.role ||
+            "CUSTOMER";
           const csrf =
             registerRes.poojawalaCustomerCsrfToken ||
             registerRes.data?.poojawalaCustomerCsrfToken ||
@@ -982,10 +1055,12 @@ export default function OfflineServiceLocationModal({
               registerRes.tokens?.refresh?.token ||
               registerRes.refreshToken ||
               registerRes.data?.refreshToken;
-            if (refreshToken) sessionStorage.setItem("refreshToken", refreshToken);
+            if (refreshToken)
+              sessionStorage.setItem("refreshToken", refreshToken);
             sessionStorage.setItem("role", role);
             sessionStorage.setItem("activeRole", role);
-            if (userObj) sessionStorage.setItem("user", JSON.stringify(userObj));
+            if (userObj)
+              sessionStorage.setItem("user", JSON.stringify(userObj));
           }
 
           if (userObj) {
@@ -1029,17 +1104,23 @@ export default function OfflineServiceLocationModal({
           }
 
           // Prefill checkout details for fallback
-          const fullName = [signupPayload.firstName, signupPayload.lastName].filter(Boolean).join(" ");
+          const fullName = [signupPayload.firstName, signupPayload.lastName]
+            .filter(Boolean)
+            .join(" ");
           setCustomerName(fullName);
           setCustomerPhone(signupPayload.phone);
           setCustomerEmail(signupPayload.email);
-          setAddressDetails(signupPayload.fullAddress || `${effectiveCity}, ${selectedState}`);
+          setAddressDetails(
+            signupPayload.fullAddress || `${effectiveCity}, ${selectedState}`,
+          );
 
           // Directly invoke Customer Create Booking API (POST /bookings/add) as requested
           try {
             const numServiceId =
               Number(confirmedServiceId) ||
-              Number(resolveServiceId(selectedService?.id || service?.id || service)) ||
+              Number(
+                resolveServiceId(selectedService?.id || service?.id || service),
+              ) ||
               Number(selectedService?.id) ||
               Number(service?.id) ||
               4;
@@ -1054,8 +1135,13 @@ export default function OfflineServiceLocationModal({
             const bookingPayload: any = {
               serviceId: numServiceId,
               scheduledAt: bookingSchedule,
-              customerAddressId: newAddressId ? Number(newAddressId) : (registeredAddressId ? Number(registeredAddressId) : undefined),
-              specialInstructions: specialInstructions || "Bring all puja materials",
+              customerAddressId: newAddressId
+                ? Number(newAddressId)
+                : registeredAddressId
+                  ? Number(registeredAddressId)
+                  : undefined,
+              specialInstructions:
+                specialInstructions || "Bring all puja materials",
               plan: (selectedPlan || "BASIC").toUpperCase(),
               paymentOption: paymentOption || "TOKEN",
               bookingMode: "OFFLINE",
@@ -1064,9 +1150,18 @@ export default function OfflineServiceLocationModal({
               },
             };
 
-            const bookingRes = await customerCreateBookingAPI(bookingPayload, csrf, authToken);
-            if (bookingRes.success || bookingRes.statusCode === 201 || bookingRes.statusCode === 200) {
-              const resData = bookingRes.data?.data || bookingRes.data || bookingRes;
+            const bookingRes = await customerCreateBookingAPI(
+              bookingPayload,
+              csrf,
+              authToken,
+            );
+            if (
+              bookingRes.success ||
+              bookingRes.statusCode === 201 ||
+              bookingRes.statusCode === 200
+            ) {
+              const resData =
+                bookingRes.data?.data || bookingRes.data || bookingRes;
               let paymentUrl =
                 resData?.payment?.paymentUrl ||
                 resData?.payment?.short_url ||
@@ -1094,7 +1189,10 @@ export default function OfflineServiceLocationModal({
                     typeof window !== "undefined"
                       ? `${window.location.origin}/customer/bookings/${bookingIdToUse}`
                       : "https://1pooja.com/customer/bookings";
-                  const payRes = await getPaymentLinkAPI(bookingIdToUse, callbackUrl);
+                  const payRes = await getPaymentLinkAPI(
+                    bookingIdToUse,
+                    callbackUrl,
+                  );
                   const payData = payRes?.data?.data || payRes?.data || payRes;
                   paymentUrl =
                     payData?.paymentUrl ||
@@ -1108,19 +1206,27 @@ export default function OfflineServiceLocationModal({
                 }
               }
 
-              const refNum = resData?.bookingNumber || resData?.bookingId || `BK-${Date.now().toString().slice(-6)}`;
+              const refNum =
+                resData?.bookingNumber ||
+                resData?.bookingId ||
+                `BK-${Date.now().toString().slice(-6)}`;
               setBookingRefId(refNum);
               setIsSuccessForUnavailable(false);
 
               if (
                 paymentUrl &&
                 typeof paymentUrl === "string" &&
-                (paymentUrl.startsWith("http://") || paymentUrl.startsWith("https://") || paymentUrl.startsWith("/"))
+                (paymentUrl.startsWith("http://") ||
+                  paymentUrl.startsWith("https://") ||
+                  paymentUrl.startsWith("/"))
               ) {
                 if (typeof window !== "undefined") {
                   sessionStorage.setItem("booking_payment_pending", "true");
                 }
-                showSnackbar("Booking created successfully! Redirecting to payment...", "success");
+                showSnackbar(
+                  "Booking created successfully! Redirecting to payment...",
+                  "success",
+                );
                 window.location.href = paymentUrl;
                 return;
               }
@@ -1130,20 +1236,35 @@ export default function OfflineServiceLocationModal({
               return;
             }
           } catch (bookingErr: any) {
-            console.error("Auto booking creation error after register:", bookingErr);
+            console.error(
+              "Auto booking creation error after register:",
+              bookingErr,
+            );
             // If booking API encounters error, smooth fallback to AVAILABLE_CHECKOUT so user can confirm
             setStep("AVAILABLE_CHECKOUT");
-            showSnackbar("Account registered! Please review your details and confirm booking.", "info");
+            showSnackbar(
+              "Account registered! Please review your details and confirm booking.",
+              "info",
+            );
             return;
           }
         } else {
-          showSnackbar(registerRes.message || "Failed to create account", "error");
+          showSnackbar(
+            registerRes.message || "Failed to create account",
+            "error",
+          );
         }
       } else {
         showSnackbar(verifyRes.message || "Invalid OTP entered", "error");
       }
     } catch (err: any) {
-      showSnackbar(extractBackendErrorMessage(err, "OTP verification or registration failed"), "error");
+      showSnackbar(
+        extractBackendErrorMessage(
+          err,
+          "OTP verification or registration failed",
+        ),
+        "error",
+      );
     } finally {
       setIsVerifyingOtp(false);
     }
@@ -1175,7 +1296,11 @@ export default function OfflineServiceLocationModal({
 
       const res = await loginAPI(payload);
       if (res.success || res.statusCode === 200) {
-        const token = res.tokens?.access?.token || res.accessToken || res.token || res.data?.accessToken;
+        const token =
+          res.tokens?.access?.token ||
+          res.accessToken ||
+          res.token ||
+          res.data?.accessToken;
         let userObj = res.user || res.data?.user || res.data?.data || res.data;
 
         if (token) {
@@ -1183,17 +1308,23 @@ export default function OfflineServiceLocationModal({
             const meRes = await getMeAPI(token);
             const fresh = meRes?.user || meRes?.data?.user || meRes?.data;
             if (fresh) userObj = fresh;
-          } catch (e) { }
+          } catch (e) {}
         }
 
         const role = userObj?.role || "CUSTOMER";
-        const csrf = extractRoleCsrfToken(res, role) || extractRoleCsrfToken(res.data, role);
+        const csrf =
+          extractRoleCsrfToken(res, role) ||
+          extractRoleCsrfToken(res.data, role);
         if (csrf) saveRoleCsrfToken(csrf, role);
 
         if (typeof window !== "undefined") {
           if (token) sessionStorage.setItem("accessToken", token);
-          const refreshToken = res.tokens?.refresh?.token || res.refreshToken || res.data?.refreshToken;
-          if (refreshToken) sessionStorage.setItem("refreshToken", refreshToken);
+          const refreshToken =
+            res.tokens?.refresh?.token ||
+            res.refreshToken ||
+            res.data?.refreshToken;
+          if (refreshToken)
+            sessionStorage.setItem("refreshToken", refreshToken);
           sessionStorage.setItem("role", role);
           sessionStorage.setItem("activeRole", role);
           if (userObj) sessionStorage.setItem("user", JSON.stringify(userObj));
@@ -1201,9 +1332,13 @@ export default function OfflineServiceLocationModal({
 
         if (userObj) {
           useUserStore.getState().setProfile(userObj);
-          const name = [userObj.firstName, userObj.lastName].filter(Boolean).join(" ") || userObj.name || "";
+          const name =
+            [userObj.firstName, userObj.lastName].filter(Boolean).join(" ") ||
+            userObj.name ||
+            "";
           if (name) setCustomerName(name);
-          if (userObj.phone || userObj.phoneNumber) setCustomerPhone(userObj.phone || userObj.phoneNumber);
+          if (userObj.phone || userObj.phoneNumber)
+            setCustomerPhone(userObj.phone || userObj.phoneNumber);
           if (userObj.email) setCustomerEmail(userObj.email);
           if (userObj.fullAddress || userObj.address) {
             setAddressDetails(userObj.fullAddress || userObj.address);
@@ -1218,7 +1353,10 @@ export default function OfflineServiceLocationModal({
         showSnackbar(res.message || "Failed to sign in", "error");
       }
     } catch (err: any) {
-      showSnackbar(extractBackendErrorMessage(err, "Failed to sign in"), "error");
+      showSnackbar(
+        extractBackendErrorMessage(err, "Failed to sign in"),
+        "error",
+      );
     } finally {
       setIsSigningIn(false);
     }
@@ -1294,8 +1432,12 @@ export default function OfflineServiceLocationModal({
           service.bannerUrl ||
           service.iconDownloadurl ||
           service.iconUrl ||
-          (String(service?.slug || service?.name || "").toLowerCase().includes("engagement") ||
-            String(service?.slug || service?.name || "").toLowerCase().includes("sagai")
+          (String(service?.slug || service?.name || "")
+            .toLowerCase()
+            .includes("engagement") ||
+          String(service?.slug || service?.name || "")
+            .toLowerCase()
+            .includes("sagai")
             ? "/images/home/poojaPackages/engagement-sagai.jpg"
             : "/images/home/poojaPackages/bhoomi.webp"),
         duration: "2 - 3 Hours",
@@ -1323,7 +1465,10 @@ export default function OfflineServiceLocationModal({
   }, [serviceSearch, selectedCategory, service]);
 
   // Continue from Step 1 (Location): Check service availability via API or proceed
-  const handleProceedToServices = async (overrideCity?: string, overrideState?: string) => {
+  const handleProceedToServices = async (
+    overrideCity?: string,
+    overrideState?: string,
+  ) => {
     const stateVal = (overrideState || selectedState || "").trim();
     const cityVal = (overrideCity || effectiveCity || "").trim();
 
@@ -1348,7 +1493,9 @@ export default function OfflineServiceLocationModal({
       service?.id ||
       service?._id ||
       selectedService?.id ||
-      resolveServiceId(service?.slug || service?.id || selectedService?.slug || "");
+      resolveServiceId(
+        service?.slug || service?.id || selectedService?.slug || "",
+      );
 
     // If a specific service is provided, check availability with backend API
     if (targetServiceId) {
@@ -1369,17 +1516,35 @@ export default function OfflineServiceLocationModal({
             res?.serviceId ||
             res?.data?.id ||
             res?.id ||
-            (Number(targetServiceId) || resolveServiceId(targetServiceId));
+            Number(targetServiceId) ||
+            resolveServiceId(targetServiceId);
           if (resServiceId) {
             setConfirmedServiceId(resServiceId);
           }
-          showSnackbar(res?.message || `Service is available in ${cityVal}!`, "success");
+          showSnackbar(
+            res?.message || `Service is available in ${cityVal}!`,
+            "success",
+          );
           setSelectedService((prev: any) => ({
             ...(prev || service || {}),
-            name: prev?.name || service?.name || service?.title || "Selected Pooja Service",
+            name:
+              prev?.name ||
+              service?.name ||
+              service?.title ||
+              "Selected Pooja Service",
             hindiName: prev?.hindiName || service?.hindiName || "वैदिक पूजा",
-            basicPrice: Number(prev?.basicPrice || service?.plans?.basic?.price || service?.minPrice || 3500),
-            standardPrice: Number(prev?.standardPrice || service?.plans?.standard?.price || service?.maxPrice || 6500),
+            basicPrice: Number(
+              prev?.basicPrice ||
+                service?.plans?.basic?.price ||
+                service?.minPrice ||
+                3500,
+            ),
+            standardPrice: Number(
+              prev?.standardPrice ||
+                service?.plans?.standard?.price ||
+                service?.maxPrice ||
+                6500,
+            ),
             isAvailable: true,
             city: cityVal,
             state: stateVal,
@@ -1401,12 +1566,17 @@ export default function OfflineServiceLocationModal({
           }
         } else {
           showSnackbar(
-            res?.message || `Service is currently unavailable in ${cityVal}. Please leave your details to request it.`,
-            "info"
+            res?.message ||
+              `Service is currently unavailable in ${cityVal}. Please leave your details to request it.`,
+            "info",
           );
           setSelectedService((prev: any) => ({
             ...(prev || service || {}),
-            name: prev?.name || service?.name || service?.title || "Selected Pooja Service",
+            name:
+              prev?.name ||
+              service?.name ||
+              service?.title ||
+              "Selected Pooja Service",
             hindiName: prev?.hindiName || service?.hindiName || "वैदिक पूजा",
             isAvailable: false,
             city: cityVal,
@@ -1424,12 +1594,17 @@ export default function OfflineServiceLocationModal({
             errData.success === false)
         ) {
           showSnackbar(
-            errData.message || `Service is not available in ${cityVal}. Please leave your details to request it.`,
-            "info"
+            errData.message ||
+              `Service is not available in ${cityVal}. Please leave your details to request it.`,
+            "info",
           );
           setSelectedService((prev: any) => ({
             ...(prev || service || {}),
-            name: prev?.name || service?.name || service?.title || "Selected Pooja Service",
+            name:
+              prev?.name ||
+              service?.name ||
+              service?.title ||
+              "Selected Pooja Service",
             hindiName: prev?.hindiName || service?.hindiName || "वैदिक पूजा",
             isAvailable: false,
             city: cityVal,
@@ -1440,15 +1615,29 @@ export default function OfflineServiceLocationModal({
           console.error("Availability check error:", error);
           showSnackbar(
             error?.response?.data?.message ||
-            "Could not verify online availability. Please proceed with your booking details.",
-            "warning"
+              "Could not verify online availability. Please proceed with your booking details.",
+            "warning",
           );
           setSelectedService((prev: any) => ({
             ...(prev || service || {}),
-            name: prev?.name || service?.name || service?.title || "Selected Pooja Service",
+            name:
+              prev?.name ||
+              service?.name ||
+              service?.title ||
+              "Selected Pooja Service",
             hindiName: prev?.hindiName || service?.hindiName || "वैदिक पूजा",
-            basicPrice: Number(prev?.basicPrice || service?.plans?.basic?.price || service?.minPrice || 3500),
-            standardPrice: Number(prev?.standardPrice || service?.plans?.standard?.price || service?.maxPrice || 6500),
+            basicPrice: Number(
+              prev?.basicPrice ||
+                service?.plans?.basic?.price ||
+                service?.minPrice ||
+                3500,
+            ),
+            standardPrice: Number(
+              prev?.standardPrice ||
+                service?.plans?.standard?.price ||
+                service?.maxPrice ||
+                6500,
+            ),
             isAvailable: true,
             city: cityVal,
             state: stateVal,
@@ -1536,8 +1725,12 @@ export default function OfflineServiceLocationModal({
               service.bannerUrl ||
               service.iconDownloadurl ||
               service.iconUrl ||
-              (String(service?.slug || service?.name || "").toLowerCase().includes("engagement") ||
-                String(service?.slug || service?.name || "").toLowerCase().includes("sagai")
+              (String(service?.slug || service?.name || "")
+                .toLowerCase()
+                .includes("engagement") ||
+              String(service?.slug || service?.name || "")
+                .toLowerCase()
+                .includes("sagai")
                 ? "/images/home/poojaPackages/engagement-sagai.jpg"
                 : "/images/home/poojaPackages/bhoomi.webp"),
             duration: service.durationMinutes
@@ -1606,7 +1799,9 @@ export default function OfflineServiceLocationModal({
         `Mobile: ${customerPhone}`,
         `Email: ${customerEmail}`,
         poojaDate ? `Preferred Date: ${poojaDate}` : "",
-        specialInstructions ? `Special Instructions / Gotra: ${specialInstructions}` : "",
+        specialInstructions
+          ? `Special Instructions / Gotra: ${specialInstructions}`
+          : "",
         `Reference ID: ${ref}`,
       ]
         .filter(Boolean)
@@ -1622,7 +1817,9 @@ export default function OfflineServiceLocationModal({
       // Save to local storage for persistence
       if (typeof window !== "undefined") {
         try {
-          const prev = JSON.parse(localStorage.getItem("offline_pooja_enquiries") || "[]");
+          const prev = JSON.parse(
+            localStorage.getItem("offline_pooja_enquiries") || "[]",
+          );
           prev.push({
             ref,
             service: selectedService?.name,
@@ -1631,18 +1828,24 @@ export default function OfflineServiceLocationModal({
             date: new Date().toISOString(),
           });
           localStorage.setItem("offline_pooja_enquiries", JSON.stringify(prev));
-        } catch (e) { }
+        } catch (e) {}
       }
 
       setIsSuccessForUnavailable(true);
       setStep("SUCCESS");
-      showSnackbar("Request submitted successfully! Our team will contact you shortly.", "success");
+      showSnackbar(
+        "Request submitted successfully! Our team will contact you shortly.",
+        "success",
+      );
     } catch (err: any) {
       console.error("Failed submitting service inquiry:", err);
       // Graceful fallback
       setIsSuccessForUnavailable(true);
       setStep("SUCCESS");
-      showSnackbar("Your request has been recorded! Our Acharya will call you shortly.", "success");
+      showSnackbar(
+        "Your request has been recorded! Our Acharya will call you shortly.",
+        "success",
+      );
     } finally {
       setSubmitting(false);
     }
@@ -1674,16 +1877,19 @@ export default function OfflineServiceLocationModal({
       if (!targetAddressId) {
         try {
           const addrRes = await getCustomerAddressesAPI();
-          const addrList = addrRes?.data?.data || addrRes?.data || addrRes || [];
+          const addrList =
+            addrRes?.data?.data || addrRes?.data || addrRes || [];
           if (Array.isArray(addrList) && addrList.length > 0) {
             targetAddressId = addrList[0]?.id;
           }
-        } catch (e) { }
+        } catch (e) {}
       }
 
       const numServiceId =
         Number(confirmedServiceId) ||
-        Number(resolveServiceId(selectedService?.id || service?.id || service)) ||
+        Number(
+          resolveServiceId(selectedService?.id || service?.id || service),
+        ) ||
         Number(selectedService?.id) ||
         Number(service?.id) ||
         4;
@@ -1698,7 +1904,9 @@ export default function OfflineServiceLocationModal({
       const bookingPayload: any = {
         serviceId: numServiceId,
         scheduledAt: bookingSchedule,
-        customerAddressId: targetAddressId ? Number(targetAddressId) : undefined,
+        customerAddressId: targetAddressId
+          ? Number(targetAddressId)
+          : undefined,
         specialInstructions: specialInstructions || "Bring all puja materials",
         plan: (selectedPlan || "BASIC").toUpperCase(),
         paymentOption: paymentOption || "TOKEN",
@@ -1709,7 +1917,11 @@ export default function OfflineServiceLocationModal({
       };
 
       const bookingRes = await customerCreateBookingAPI(bookingPayload);
-      if (bookingRes.success || bookingRes.statusCode === 201 || bookingRes.statusCode === 200) {
+      if (
+        bookingRes.success ||
+        bookingRes.statusCode === 201 ||
+        bookingRes.statusCode === 200
+      ) {
         const resData = bookingRes.data?.data || bookingRes.data || bookingRes;
         let paymentUrl =
           resData?.payment?.paymentUrl ||
@@ -1752,19 +1964,27 @@ export default function OfflineServiceLocationModal({
           }
         }
 
-        const refNum = resData?.bookingNumber || resData?.bookingId || `BK-${Date.now().toString().slice(-6)}`;
+        const refNum =
+          resData?.bookingNumber ||
+          resData?.bookingId ||
+          `BK-${Date.now().toString().slice(-6)}`;
         setBookingRefId(refNum);
         setIsSuccessForUnavailable(false);
 
         if (
           paymentUrl &&
           typeof paymentUrl === "string" &&
-          (paymentUrl.startsWith("http://") || paymentUrl.startsWith("https://") || paymentUrl.startsWith("/"))
+          (paymentUrl.startsWith("http://") ||
+            paymentUrl.startsWith("https://") ||
+            paymentUrl.startsWith("/"))
         ) {
           if (typeof window !== "undefined") {
             sessionStorage.setItem("booking_payment_pending", "true");
           }
-          showSnackbar("Booking created successfully! Redirecting to payment...", "success");
+          showSnackbar(
+            "Booking created successfully! Redirecting to payment...",
+            "success",
+          );
           window.location.href = paymentUrl;
           return;
         }
@@ -1776,10 +1996,25 @@ export default function OfflineServiceLocationModal({
         showSnackbar(bookingRes.message || "Failed to create booking", "error");
       }
     } catch (err: any) {
-      showSnackbar(extractBackendErrorMessage(err, "Failed to create booking"), "error");
+      showSnackbar(
+        extractBackendErrorMessage(err, "Failed to create booking"),
+        "error",
+      );
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const compactFieldSx = {
+    "& .MuiOutlinedInput-root": {
+      borderRadius: "10px",
+      fontFamily: FONTS.PRIMARY,
+      fontSize: "13.5px",
+    },
+    "& .MuiInputLabel-root": {
+      fontFamily: FONTS.PRIMARY,
+      fontSize: "13.5px",
+    },
   };
 
   return (
@@ -1839,6 +2074,7 @@ export default function OfflineServiceLocationModal({
 
       {/* Header */}
       <DialogTitle
+        component="div"
         sx={{
           bgcolor: "#FFFFFF",
           borderBottom: "1px solid #F1E5D8",
@@ -1859,35 +2095,40 @@ export default function OfflineServiceLocationModal({
             pr: 1,
           }}
         >
-          {!checkingAvailability && step !== "LOCATION" && step !== "SUCCESS" && (
-            <IconButton
-              size="small"
-              onClick={() => {
-                if (step === "SERVICES") {
-                  onClose();
-                } else if (step === "REGISTER_PERSONAL") {
-                  onClose();
-                } else if (step === "REGISTER_ADDRESS") {
-                  setStep("REGISTER_PERSONAL");
-                } else if (step === "REGISTER_OTP") {
-                  setStep("REGISTER_ADDRESS");
-                } else if (step === "SIGN_IN") {
-                  setStep("REGISTER_PERSONAL");
-                } else if (step === "AVAILABLE_CHECKOUT" || step === "UNAVAILABLE_FORM") {
-                  onClose();
-                }
-              }}
-              sx={{
-                color: COLORS.PRIMARY,
-                bgcolor: "#FFF4EB",
-                mr: 0.5,
-                flexShrink: 0,
-                "&:hover": { bgcolor: "#FFE7D6" },
-              }}
-            >
-              <ArrowBackIcon fontSize="small" />
-            </IconButton>
-          )}
+          {!checkingAvailability &&
+            step !== "LOCATION" &&
+            step !== "SUCCESS" && (
+              <IconButton
+                size="small"
+                onClick={() => {
+                  if (step === "SERVICES") {
+                    onClose();
+                  } else if (step === "REGISTER_PERSONAL") {
+                    onClose();
+                  } else if (step === "REGISTER_ADDRESS") {
+                    setStep("REGISTER_PERSONAL");
+                  } else if (step === "REGISTER_OTP") {
+                    setStep("REGISTER_ADDRESS");
+                  } else if (step === "SIGN_IN") {
+                    setStep("REGISTER_PERSONAL");
+                  } else if (
+                    step === "AVAILABLE_CHECKOUT" ||
+                    step === "UNAVAILABLE_FORM"
+                  ) {
+                    onClose();
+                  }
+                }}
+                sx={{
+                  color: COLORS.PRIMARY,
+                  bgcolor: "#FFF4EB",
+                  mr: 0.5,
+                  flexShrink: 0,
+                  "&:hover": { bgcolor: "#FFE7D6" },
+                }}
+              >
+                <ArrowBackIcon fontSize="small" />
+              </IconButton>
+            )}
 
           <Box
             sx={{
@@ -1922,6 +2163,7 @@ export default function OfflineServiceLocationModal({
             }}
           >
             <Typography
+              component="h2"
               sx={{
                 fontFamily: FONTS.OUTFIT,
                 fontWeight: 700,
@@ -1931,15 +2173,33 @@ export default function OfflineServiceLocationModal({
               }}
             >
               {checkingAvailability && "Checking Pandit Availability"}
-              {!checkingAvailability && step === "LOCATION" && "Select Pooja Location"}
-              {!checkingAvailability && step === "SERVICES" && `Available Poojas in ${effectiveCity}`}
-              {!checkingAvailability && step === "REGISTER_PERSONAL" && "Create an Account"}
-              {!checkingAvailability && step === "REGISTER_ADDRESS" && "Delivery Address Details"}
+              {!checkingAvailability &&
+                step === "LOCATION" &&
+                "Select Pooja Location"}
+              {!checkingAvailability &&
+                step === "SERVICES" &&
+                `Available Poojas in ${effectiveCity}`}
+              {!checkingAvailability &&
+                step === "REGISTER_PERSONAL" &&
+                "Create an Account"}
+              {!checkingAvailability &&
+                step === "REGISTER_ADDRESS" &&
+                "Delivery Address Details"}
               {!checkingAvailability && step === "REGISTER_OTP" && "Verify OTP"}
-              {!checkingAvailability && step === "SIGN_IN" && "Sign In to 1Pooja"}
-              {!checkingAvailability && step === "AVAILABLE_CHECKOUT" && "Pooja Booking Checkout"}
-              {!checkingAvailability && step === "UNAVAILABLE_FORM" && "Send a Message"}
-              {!checkingAvailability && step === "SUCCESS" && (isSuccessForUnavailable ? "Message Sent!" : "Booking Received")}
+              {!checkingAvailability &&
+                step === "SIGN_IN" &&
+                "Sign In to 1Pooja"}
+              {!checkingAvailability &&
+                step === "AVAILABLE_CHECKOUT" &&
+                "Pooja Booking Checkout"}
+              {!checkingAvailability &&
+                step === "UNAVAILABLE_FORM" &&
+                "Send a Message"}
+              {!checkingAvailability &&
+                step === "SUCCESS" &&
+                (isSuccessForUnavailable
+                  ? "Message Sent!"
+                  : "Booking Received")}
             </Typography>
             <Typography
               sx={{
@@ -1950,16 +2210,37 @@ export default function OfflineServiceLocationModal({
                 fontWeight: 500,
               }}
             >
-              {checkingAvailability && `Verifying Pandit availability in ${effectiveCity || selectedCity || "your location"}, ${selectedState}`}
-              {!checkingAvailability && step === "LOCATION" && "Certified Vedic Pandits & complete samagri at your venue"}
-              {!checkingAvailability && step === "SERVICES" && "Browse authentic pooja packages and check pandit availability"}
-              {!checkingAvailability && step === "REGISTER_PERSONAL" && "Step 1 of 2: Personal & Account Details"}
-              {!checkingAvailability && step === "REGISTER_ADDRESS" && "Step 2 of 2: Enter Delivery & Venue Details"}
-              {!checkingAvailability && step === "REGISTER_OTP" && "Enter the 6-digit verification code sent to your email to complete registration"}
-              {!checkingAvailability && step === "SIGN_IN" && "Sign in with your registered mobile or email to book"}
-              {!checkingAvailability && step === "AVAILABLE_CHECKOUT" && "Fill in your address and preferred muhurat date"}
-              {!checkingAvailability && step === "UNAVAILABLE_FORM" && "Fill out the form below and we will get back to you as soon as possible."}
-              {!checkingAvailability && step === "SUCCESS" && (isSuccessForUnavailable ? "Thank you for reaching out. Our team will get back to you shortly." : "We have received your puja request")}
+              {checkingAvailability &&
+                `Verifying Pandit availability in ${effectiveCity || selectedCity || "your location"}, ${selectedState}`}
+              {!checkingAvailability &&
+                step === "LOCATION" &&
+                "Certified Vedic Pandits & complete samagri at your venue"}
+              {!checkingAvailability &&
+                step === "SERVICES" &&
+                "Browse authentic pooja packages and check pandit availability"}
+              {!checkingAvailability &&
+                step === "REGISTER_PERSONAL" &&
+                "Step 1 of 2: Personal & Account Details"}
+              {!checkingAvailability &&
+                step === "REGISTER_ADDRESS" &&
+                "Step 2 of 2: Enter Delivery & Venue Details"}
+              {!checkingAvailability &&
+                step === "REGISTER_OTP" &&
+                "Enter the 6-digit verification code sent to your email to complete registration"}
+              {!checkingAvailability &&
+                step === "SIGN_IN" &&
+                "Sign in with your registered mobile or email to book"}
+              {!checkingAvailability &&
+                step === "AVAILABLE_CHECKOUT" &&
+                "Fill in your address and preferred muhurat date"}
+              {!checkingAvailability &&
+                step === "UNAVAILABLE_FORM" &&
+                "Fill out the form below and we will get back to you as soon as possible."}
+              {!checkingAvailability &&
+                step === "SUCCESS" &&
+                (isSuccessForUnavailable
+                  ? "Thank you for reaching out. Our team will get back to you shortly."
+                  : "We have received your puja request")}
             </Typography>
           </Box>
         </Box>
@@ -1984,7 +2265,12 @@ export default function OfflineServiceLocationModal({
 
       {/* Main Body Content */}
       <DialogContent
-        sx={{ p: { xs: 2, sm: 3.5 }, bgcolor: "#FFFFFF", overflowY: "auto" }}
+        sx={{
+          p: { xs: 2, sm: 3.5 },
+          pt: { xs: "18px !important", sm: "24px !important" },
+          bgcolor: "#FFFFFF",
+          overflowY: "auto",
+        }}
       >
         {checkingAvailability && (
           <Box
@@ -2017,7 +2303,8 @@ export default function OfflineServiceLocationModal({
                 color: "#64748B",
               }}
             >
-              Verifying verified Purohits in {effectiveCity || selectedCity}, {selectedState}
+              Verifying verified Purohits in {effectiveCity || selectedCity},{" "}
+              {selectedState}
             </Typography>
           </Box>
         )}
@@ -2070,12 +2357,10 @@ export default function OfflineServiceLocationModal({
                             borderColor: COLORS.PRIMARY,
                             borderWidth: "2px",
                           },
-
                         },
                       }}
                     />
                   )}
-
                 />
               </Grid>
 
@@ -2157,7 +2442,11 @@ export default function OfflineServiceLocationModal({
               <Button
                 variant="contained"
                 onClick={() => handleProceedToServices()}
-                disabled={!effectiveCity.trim() || !selectedState.trim() || checkingAvailability}
+                disabled={
+                  !effectiveCity.trim() ||
+                  !selectedState.trim() ||
+                  checkingAvailability
+                }
                 sx={{
                   background:
                     !effectiveCity.trim() || !selectedState.trim()
@@ -2201,7 +2490,9 @@ export default function OfflineServiceLocationModal({
                     <span>Checking Availability...</span>
                   </Box>
                 ) : (
-                  <span>Check Available Services in {effectiveCity || "City"} →</span>
+                  <span>
+                    Check Available Services in {effectiveCity || "City"} →
+                  </span>
                 )}
               </Button>
             </Box>
@@ -2217,22 +2508,24 @@ export default function OfflineServiceLocationModal({
             <Box
               sx={{
                 display: "flex",
+                flexWrap: "wrap",
                 alignItems: "center",
                 justifyContent: "space-between",
+                gap: 1.25,
                 bgcolor: "#FAF4EE",
                 border: "1px solid #EADCCF",
                 borderRadius: "14px",
-                p: 2,
-                mb: 2.5,
+                p: { xs: 1.5, sm: 2 },
+                mb: 2,
               }}
             >
-              <Box sx={{ display: "flex", alignItems: "center", gap: 1.2 }}>
-                <LocationOnIcon sx={{ color: COLORS.PRIMARY, fontSize: 22 }} />
+              <Box sx={{ display: "flex", alignItems: "center", gap: 1, minWidth: 0, flex: "1 1 180px" }}>
+                <LocationOnIcon sx={{ color: COLORS.PRIMARY, fontSize: 20, flexShrink: 0 }} />
                 <Typography
                   sx={{
                     fontFamily: FONTS.PRIMARY,
                     fontWeight: 700,
-                    fontSize: "14px",
+                    fontSize: { xs: "13px", sm: "14px" },
                     color: "#2C1810",
                   }}
                 >
@@ -2248,19 +2541,26 @@ export default function OfflineServiceLocationModal({
                 onClick={() => setStep("LOCATION")}
                 sx={{
                   color: COLORS.PRIMARY,
+                  bgcolor: "#FFFFFF",
+                  border: "1px solid #FFE2CC",
+                  borderRadius: "8px",
+                  px: 1.5,
+                  py: 0.45,
                   fontFamily: FONTS.PRIMARY,
                   fontWeight: 700,
-                  fontSize: "12.5px",
+                  fontSize: "12px",
                   textTransform: "none",
-                  "&:hover": { textDecoration: "underline" },
+                  whiteSpace: "nowrap",
+                  flexShrink: 0,
+                  "&:hover": { bgcolor: "#FFF4EB", borderColor: COLORS.PRIMARY },
                 }}
               >
-                Change Location (स्थान बदलें)
+                Change Location
               </Button>
             </Box>
 
             {/* Search and Category Filter */}
-            <Box sx={{ mb: 2.5 }}>
+            <Box sx={{ mb: 2 }}>
               <TextField
                 fullWidth
                 size="small"
@@ -2271,16 +2571,17 @@ export default function OfflineServiceLocationModal({
                   input: {
                     startAdornment: (
                       <InputAdornment position="start">
-                        <SearchIcon sx={{ color: "#8C7A6B", fontSize: 20 }} />
+                        <SearchIcon sx={{ color: "#8C7A6B", fontSize: 19 }} />
                       </InputAdornment>
                     ),
                   },
                 }}
                 sx={{
                   "& .MuiOutlinedInput-root": {
-                    borderRadius: "12px",
+                    borderRadius: "10px",
                     bgcolor: "#FAF8F5",
                     fontFamily: FONTS.PRIMARY,
+                    fontSize: "13.5px",
                   },
                 }}
               />
@@ -2289,12 +2590,12 @@ export default function OfflineServiceLocationModal({
             {/* Services List / Cards */}
             <Box
               sx={{
-                maxHeight: "440px",
+                maxHeight: { xs: "52vh", sm: "440px" },
                 overflowY: "auto",
                 pr: 0.5,
                 display: "flex",
                 flexDirection: "column",
-                gap: 1.8,
+                gap: 1.5,
               }}
             >
               {filteredServices.map((srv) => {
@@ -2304,7 +2605,7 @@ export default function OfflineServiceLocationModal({
                     key={srv.id}
                     onClick={() => handleSelectServiceCard(srv)}
                     sx={{
-                      p: 2.2,
+                      p: { xs: 1.75, sm: 2.2 },
                       borderRadius: "16px",
                       border: isSelected
                         ? `2px solid ${COLORS.PRIMARY}`
@@ -2325,17 +2626,19 @@ export default function OfflineServiceLocationModal({
                     <Box
                       sx={{
                         display: "flex",
-                        alignItems: "flex-start",
+                        flexDirection: { xs: "column", sm: "row" },
+                        alignItems: { xs: "stretch", sm: "flex-start" },
                         justifyContent: "space-between",
-                        gap: 2,
+                        gap: { xs: 1.5, sm: 2 },
                       }}
                     >
-                      <Box sx={{ flex: 1 }}>
+                      <Box sx={{ flex: 1, minWidth: 0 }}>
                         <Box
                           sx={{
                             display: "flex",
-                            alignItems: "center",
-                            gap: 1,
+                            flexWrap: "wrap",
+                            alignItems: "baseline",
+                            gap: 0.75,
                             mb: 0.5,
                           }}
                         >
@@ -2343,7 +2646,7 @@ export default function OfflineServiceLocationModal({
                             sx={{
                               fontFamily: FONTS.PRIMARY,
                               fontWeight: 800,
-                              fontSize: "16px",
+                              fontSize: { xs: "15.5px", sm: "16px" },
                               color: "#1A0B05",
                             }}
                           >
@@ -2354,7 +2657,7 @@ export default function OfflineServiceLocationModal({
                               sx={{
                                 fontFamily: FONTS.PRIMARY,
                                 fontWeight: 600,
-                                fontSize: "14px",
+                                fontSize: { xs: "13px", sm: "14px" },
                                 color: COLORS.PRIMARY,
                               }}
                             >
@@ -2368,8 +2671,8 @@ export default function OfflineServiceLocationModal({
                             fontFamily: FONTS.PRIMARY,
                             fontSize: "13px",
                             color: "#5C4A40",
-                            lineHeight: 1.4,
-                            mb: 1.5,
+                            lineHeight: 1.45,
+                            mb: 1.25,
                           }}
                         >
                           {srv.description}
@@ -2381,7 +2684,7 @@ export default function OfflineServiceLocationModal({
                             display: "flex",
                             flexWrap: "wrap",
                             alignItems: "center",
-                            gap: 1,
+                            gap: 0.75,
                           }}
                         >
                           <Chip
@@ -2407,7 +2710,7 @@ export default function OfflineServiceLocationModal({
                                   }}
                                 />
                               }
-                              label={`✓ Available in ${effectiveCity}`}
+                              label={`Available in ${effectiveCity}`}
                               sx={{
                                 fontFamily: FONTS.PRIMARY,
                                 fontSize: "11.5px",
@@ -2428,7 +2731,7 @@ export default function OfflineServiceLocationModal({
                                   }}
                                 />
                               }
-                              label={`⚡ On Request in ${effectiveCity}`}
+                              label={`On Request in ${effectiveCity}`}
                               sx={{
                                 fontFamily: FONTS.PRIMARY,
                                 fontSize: "11.5px",
@@ -2445,7 +2748,7 @@ export default function OfflineServiceLocationModal({
                               fontFamily: FONTS.PRIMARY,
                               fontSize: "11.5px",
                               color: "#8C7A6B",
-                              ml: 0.5,
+                              ml: 0.25,
                             }}
                           >
                             ⏱ {srv.duration}
@@ -2453,30 +2756,43 @@ export default function OfflineServiceLocationModal({
                         </Box>
                       </Box>
 
-                      {/* Right Side Pricing & Action */}
-                      <Box sx={{ textAlign: "right", flexShrink: 0 }}>
-                        <Typography
-                          sx={{
-                            fontFamily: FONTS.PRIMARY,
-                            fontSize: "11px",
-                            color: "#8C7A6B",
-                            fontWeight: 600,
-                            textTransform: "uppercase",
-                          }}
-                        >
-                          Packages From
-                        </Typography>
-                        <Typography
-                          sx={{
-                            fontFamily: FONTS.PRIMARY,
-                            fontWeight: 800,
-                            fontSize: "17px",
-                            color: COLORS.PRIMARY,
-                            mb: 1,
-                          }}
-                        >
-                          ₹{srv.basicPrice.toLocaleString("en-IN")}
-                        </Typography>
+                      {/* Right / Mobile Bottom Pricing & Action */}
+                      <Box
+                        sx={{
+                          display: "flex",
+                          flexDirection: { xs: "row", sm: "column" },
+                          justifyContent: { xs: "space-between", sm: "flex-start" },
+                          alignItems: { xs: "center", sm: "flex-end" },
+                          textAlign: { xs: "left", sm: "right" },
+                          flexShrink: 0,
+                          pt: { xs: 1.25, sm: 0 },
+                          borderTop: { xs: "1px dashed #EFE6D5", sm: "none" },
+                        }}
+                      >
+                        <Box>
+                          <Typography
+                            sx={{
+                              fontFamily: FONTS.PRIMARY,
+                              fontSize: "10.5px",
+                              color: "#8C7A6B",
+                              fontWeight: 600,
+                              textTransform: "uppercase",
+                            }}
+                          >
+                            Packages From
+                          </Typography>
+                          <Typography
+                            sx={{
+                              fontFamily: FONTS.PRIMARY,
+                              fontWeight: 800,
+                              fontSize: { xs: "16px", sm: "17px" },
+                              color: COLORS.PRIMARY,
+                              mb: { xs: 0, sm: 1 },
+                            }}
+                          >
+                            ₹{srv.basicPrice.toLocaleString("en-IN")}
+                          </Typography>
+                        </Box>
 
                         <Button
                           size="small"
@@ -2484,11 +2800,12 @@ export default function OfflineServiceLocationModal({
                           sx={{
                             fontFamily: FONTS.PRIMARY,
                             fontWeight: 700,
-                            fontSize: "12px",
+                            fontSize: "12.5px",
                             textTransform: "none",
                             borderRadius: "8px",
                             px: 1.8,
-                            py: 0.6,
+                            py: 0.65,
+                            whiteSpace: "nowrap",
                             bgcolor: srv.isAvailable
                               ? COLORS.PRIMARY
                               : "transparent",
@@ -2606,12 +2923,25 @@ export default function OfflineServiceLocationModal({
             }}
           >
             {/* Left Side Branding Side */}
-            <Box sx={{ display: { xs: "none", md: "flex" }, width: "40%", flexShrink: 0 }}>
+            <Box
+              sx={{
+                display: { xs: "none", md: "flex" },
+                width: "40%",
+                flexShrink: 0,
+              }}
+            >
               <SignUpBrandingSide />
             </Box>
 
             {/* Right Side Formik */}
-            <Box sx={{ flex: 1, p: { xs: 2.5, sm: 3 }, overflowY: "auto", maxHeight: "75vh" }}>
+            <Box
+              sx={{
+                flex: 1,
+                p: { xs: 2.5, sm: 3 },
+                overflowY: "auto",
+                maxHeight: "75vh",
+              }}
+            >
               <Formik
                 initialValues={{
                   firstName: regData.firstName || "",
@@ -2645,15 +2975,24 @@ export default function OfflineServiceLocationModal({
                       role: "CUSTOMER",
                     });
                     if (res.success || res.statusCode === 200) {
-                      showSnackbar(res?.message || "OTP sent successfully to your email!", "success");
+                      showSnackbar(
+                        res?.message || "OTP sent successfully to your email!",
+                        "success",
+                      );
                       setStep("REGISTER_OTP");
                       setResendTimer(60);
                       setOtp(["", "", "", "", "", ""]);
                     } else {
-                      showSnackbar(res?.message || "Failed to send OTP", "error");
+                      showSnackbar(
+                        res?.message || "Failed to send OTP",
+                        "error",
+                      );
                     }
                   } catch (err: any) {
-                    showSnackbar(extractBackendErrorMessage(err, "Failed to send OTP"), "error");
+                    showSnackbar(
+                      extractBackendErrorMessage(err, "Failed to send OTP"),
+                      "error",
+                    );
                   } finally {
                     setIsSendingOtp(false);
                     setSubmitting(false);
@@ -2663,7 +3002,9 @@ export default function OfflineServiceLocationModal({
                 {({ isSubmitting, values, setTouched }) => {
                   const handleStep1Next = async () => {
                     try {
-                      await regStep1ValidationSchema.validate(values, { abortEarly: false });
+                      await regStep1ValidationSchema.validate(values, {
+                        abortEarly: false,
+                      });
                       setRegData(values);
                       setStep("REGISTER_ADDRESS");
                     } catch (err: any) {
@@ -2689,9 +3030,17 @@ export default function OfflineServiceLocationModal({
 
                       {step === "REGISTER_PERSONAL" && (
                         <>
-                          <OfflineServiceStep1Personal onNext={handleStep1Next} />
+                          <OfflineServiceStep1Personal
+                            onNext={handleStep1Next}
+                          />
                           <Box sx={{ mt: 2, textAlign: "center" }}>
-                            <Typography sx={{ fontFamily: FONTS.PRIMARY, fontSize: "12.5px", color: "#6B7280" }}>
+                            <Typography
+                              sx={{
+                                fontFamily: FONTS.PRIMARY,
+                                fontSize: "12.5px",
+                                color: "#6B7280",
+                              }}
+                            >
                               Already have an account?{" "}
                               <Typography
                                 component="span"
@@ -2741,7 +3090,13 @@ export default function OfflineServiceLocationModal({
             }}
           >
             {/* Left Side Branding */}
-            <Box sx={{ display: { xs: "none", md: "flex" }, width: "40%", flexShrink: 0 }}>
+            <Box
+              sx={{
+                display: { xs: "none", md: "flex" },
+                width: "40%",
+                flexShrink: 0,
+              }}
+            >
               <SignUpBrandingSide />
             </Box>
 
@@ -2836,9 +3191,15 @@ export default function OfflineServiceLocationModal({
                       "& .MuiOutlinedInput-root": {
                         borderRadius: "12px",
                         bgcolor: "#FAF8F5",
-                        "& fieldset": { borderColor: "#E2E8F0", borderWidth: "1.5px" },
+                        "& fieldset": {
+                          borderColor: "#E2E8F0",
+                          borderWidth: "1.5px",
+                        },
                         "&:hover fieldset": { borderColor: COLORS.PRIMARY },
-                        "&.Mui-focused fieldset": { borderColor: COLORS.PRIMARY, borderWidth: "2px" },
+                        "&.Mui-focused fieldset": {
+                          borderColor: COLORS.PRIMARY,
+                          borderWidth: "2px",
+                        },
                       },
                     }}
                   />
@@ -2848,8 +3209,17 @@ export default function OfflineServiceLocationModal({
               {/* Resend Countdown */}
               <Box sx={{ mb: 3 }}>
                 {resendTimer > 0 ? (
-                  <Typography sx={{ fontFamily: FONTS.PRIMARY, fontSize: "13px", color: "#6B7280" }}>
-                    Resend OTP in <strong style={{ color: COLORS.PRIMARY }}>{resendTimer}s</strong>
+                  <Typography
+                    sx={{
+                      fontFamily: FONTS.PRIMARY,
+                      fontSize: "13px",
+                      color: "#6B7280",
+                    }}
+                  >
+                    Resend OTP in{" "}
+                    <strong style={{ color: COLORS.PRIMARY }}>
+                      {resendTimer}s
+                    </strong>
                   </Typography>
                 ) : (
                   <Button
@@ -2862,7 +3232,10 @@ export default function OfflineServiceLocationModal({
                       fontWeight: 700,
                       fontSize: "13px",
                       textTransform: "none",
-                      "&:hover": { textDecoration: "underline", bgcolor: "transparent" },
+                      "&:hover": {
+                        textDecoration: "underline",
+                        bgcolor: "transparent",
+                      },
                     }}
                   >
                     Resend OTP (ओटीपी पुनः भेजें)
@@ -2871,14 +3244,23 @@ export default function OfflineServiceLocationModal({
               </Box>
 
               {/* Action Buttons */}
-              <Box sx={{ width: "100%", maxWidth: 360, display: "flex", flexDirection: "column", gap: 1.5 }}>
+              <Box
+                sx={{
+                  width: "100%",
+                  maxWidth: 360,
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: 1.5,
+                }}
+              >
                 <Button
                   fullWidth
                   variant="contained"
                   disabled={isVerifyingOtp || otp.join("").length < 6}
                   onClick={handleVerifyOtpAndRegister}
                   sx={{
-                    background: "linear-gradient(135deg, #FF6200 0%, #E64A00 100%)",
+                    background:
+                      "linear-gradient(135deg, #FF6200 0%, #E64A00 100%)",
                     color: "#FFFFFF",
                     py: 1.2,
                     borderRadius: "12px",
@@ -2887,7 +3269,10 @@ export default function OfflineServiceLocationModal({
                     fontSize: "14.5px",
                     textTransform: "none",
                     boxShadow: "0 6px 20px rgba(255, 98, 0, 0.3)",
-                    "&:hover": { background: "linear-gradient(135deg, #E65500 0%, #CC3E00 100%)" },
+                    "&:hover": {
+                      background:
+                        "linear-gradient(135deg, #E65500 0%, #CC3E00 100%)",
+                    },
                   }}
                 >
                   {isVerifyingOtp ? (
@@ -2936,7 +3321,13 @@ export default function OfflineServiceLocationModal({
             }}
           >
             {/* Left Side Branding */}
-            <Box sx={{ display: { xs: "none", md: "flex" }, width: "40%", flexShrink: 0 }}>
+            <Box
+              sx={{
+                display: { xs: "none", md: "flex" },
+                width: "40%",
+                flexShrink: 0,
+              }}
+            >
               <SignUpBrandingSide />
             </Box>
 
@@ -2986,7 +3377,9 @@ export default function OfflineServiceLocationModal({
                     input: {
                       startAdornment: (
                         <InputAdornment position="start">
-                          <PersonIcon sx={{ color: COLORS.PRIMARY, fontSize: 20 }} />
+                          <PersonIcon
+                            sx={{ color: COLORS.PRIMARY, fontSize: 20 }}
+                          />
                         </InputAdornment>
                       ),
                     },
@@ -3013,17 +3406,25 @@ export default function OfflineServiceLocationModal({
                     input: {
                       startAdornment: (
                         <InputAdornment position="start">
-                          <LockOutlinedIcon sx={{ color: COLORS.PRIMARY, fontSize: 20 }} />
+                          <LockOutlinedIcon
+                            sx={{ color: COLORS.PRIMARY, fontSize: 20 }}
+                          />
                         </InputAdornment>
                       ),
                       endAdornment: (
                         <InputAdornment position="end">
                           <IconButton
                             size="small"
-                            onClick={() => setShowSignInPassword(!showSignInPassword)}
+                            onClick={() =>
+                              setShowSignInPassword(!showSignInPassword)
+                            }
                             edge="end"
                           >
-                            {showSignInPassword ? <VisibilityOff fontSize="small" /> : <Visibility fontSize="small" />}
+                            {showSignInPassword ? (
+                              <VisibilityOff fontSize="small" />
+                            ) : (
+                              <Visibility fontSize="small" />
+                            )}
                           </IconButton>
                         </InputAdornment>
                       ),
@@ -3048,7 +3449,8 @@ export default function OfflineServiceLocationModal({
                   sx={{
                     //dfdgfjdhcdhfe
                     mt: 1,
-                    background: "linear-gradient(135deg, #FF6200 0%, #E64A00 100%)",
+                    background:
+                      "linear-gradient(135deg, #FF6200 0%, #E64A00 100%)",
                     color: "#FFFFFF",
                     py: 1.2,
                     borderRadius: "12px",
@@ -3057,7 +3459,10 @@ export default function OfflineServiceLocationModal({
                     fontSize: "14.5px",
                     textTransform: "none",
                     boxShadow: "0 6px 20px rgba(255, 98, 0, 0.3)",
-                    "&:hover": { background: "linear-gradient(135deg, #E65500 0%, #CC3E00 100%)" },
+                    "&:hover": {
+                      background:
+                        "linear-gradient(135deg, #E65500 0%, #CC3E00 100%)",
+                    },
                   }}
                 >
                   {isSigningIn ? (
@@ -3068,7 +3473,13 @@ export default function OfflineServiceLocationModal({
                 </Button>
 
                 <Box sx={{ mt: 1, textAlign: "center" }}>
-                  <Typography sx={{ fontFamily: FONTS.PRIMARY, fontSize: "12.5px", color: "#6B7280" }}>
+                  <Typography
+                    sx={{
+                      fontFamily: FONTS.PRIMARY,
+                      fontSize: "12.5px",
+                      color: "#6B7280",
+                    }}
+                  >
                     Don't have an account?{" "}
                     <Typography
                       component="span"
@@ -3093,7 +3504,11 @@ export default function OfflineServiceLocationModal({
         {/* STEP 3A: AVAILABLE SERVICE CHECKOUT FORM                     */}
         {/* ============================================================ */}
         {step === "AVAILABLE_CHECKOUT" && selectedService && (
-          <Box component="form" noValidate onSubmit={handleConfirmAvailableCheckout}>
+          <Box
+            component="form"
+            noValidate
+            onSubmit={handleConfirmAvailableCheckout}
+          >
             {/* Selected Service Card */}
             <Box
               sx={{
@@ -3137,7 +3552,10 @@ export default function OfflineServiceLocationModal({
                       gap: 0.4,
                     }}
                   >
-                    <LocationOnIcon sx={{ fontSize: 14, color: COLORS.PRIMARY }} /> Location: {effectiveCity}, {selectedState}
+                    <LocationOnIcon
+                      sx={{ fontSize: 14, color: COLORS.PRIMARY }}
+                    />{" "}
+                    Location: {effectiveCity}, {selectedState}
                   </Typography>
                 </Box>
 
@@ -3296,12 +3714,13 @@ export default function OfflineServiceLocationModal({
               Enter Customer & Venue Details (विवरण भरें)
             </Typography>
 
-            <Grid container spacing={2}>
+            <Grid container spacing={2.25}>
               <Grid size={{ xs: 12, sm: 6 }}>
                 <TextField
                   fullWidth
+                  size="small"
                   required
-                  label="Full Name / पूरा नाम *"
+                  label="Full Name / पूरा नाम"
                   value={customerName}
                   onChange={(e) => setCustomerName(e.target.value)}
                   slotProps={{
@@ -3309,21 +3728,22 @@ export default function OfflineServiceLocationModal({
                       startAdornment: (
                         <InputAdornment position="start">
                           <PersonIcon
-                            sx={{ color: COLORS.PRIMARY, fontSize: 20 }}
+                            sx={{ color: COLORS.PRIMARY, fontSize: 18 }}
                           />
                         </InputAdornment>
                       ),
                     },
                   }}
-                  sx={{ "& .MuiOutlinedInput-root": { borderRadius: "12px" } }}
+                  sx={compactFieldSx}
                 />
               </Grid>
 
               <Grid size={{ xs: 12, sm: 6 }}>
                 <TextField
                   fullWidth
+                  size="small"
                   required
-                  label="Mobile Number / मोबाइल नंबर *"
+                  label="Mobile Number / मोबाइल नंबर"
                   placeholder="10-digit number"
                   value={customerPhone}
                   onChange={(e) =>
@@ -3339,7 +3759,7 @@ export default function OfflineServiceLocationModal({
                             sx={{
                               fontFamily: FONTS.PRIMARY,
                               fontWeight: 700,
-                              fontSize: "14px",
+                              fontSize: "13.5px",
                               mr: 0.5,
                             }}
                           >
@@ -3349,16 +3769,17 @@ export default function OfflineServiceLocationModal({
                       ),
                     },
                   }}
-                  sx={{ "& .MuiOutlinedInput-root": { borderRadius: "12px" } }}
+                  sx={compactFieldSx}
                 />
               </Grid>
 
               <Grid size={{ xs: 12, sm: 6 }}>
                 <TextField
                   fullWidth
+                  size="small"
                   required
                   type="email"
-                  label="Email Address / ईमेल *"
+                  label="Email Address / ईमेल"
                   value={customerEmail}
                   onChange={(e) => setCustomerEmail(e.target.value)}
                   slotProps={{
@@ -3366,19 +3787,20 @@ export default function OfflineServiceLocationModal({
                       startAdornment: (
                         <InputAdornment position="start">
                           <EmailIcon
-                            sx={{ color: COLORS.PRIMARY, fontSize: 20 }}
+                            sx={{ color: COLORS.PRIMARY, fontSize: 18 }}
                           />
                         </InputAdornment>
                       ),
                     },
                   }}
-                  sx={{ "& .MuiOutlinedInput-root": { borderRadius: "12px" } }}
+                  sx={compactFieldSx}
                 />
               </Grid>
 
               <Grid size={{ xs: 12, sm: 6 }}>
                 <TextField
                   fullWidth
+                  size="small"
                   type="date"
                   label="Preferred Pooja Date / तारीख"
                   value={poojaDate}
@@ -3387,15 +3809,16 @@ export default function OfflineServiceLocationModal({
                     inputLabel: { shrink: true },
                     htmlInput: { min: new Date().toISOString().split("T")[0] },
                   }}
-                  sx={{ "& .MuiOutlinedInput-root": { borderRadius: "12px" } }}
+                  sx={compactFieldSx}
                 />
               </Grid>
 
               <Grid size={{ xs: 12 }}>
                 <TextField
                   fullWidth
+                  size="small"
                   required
-                  label={`Complete Address in ${effectiveCity} / घर का पता *`}
+                  label={`Complete Address in ${effectiveCity} / घर का पता`}
                   placeholder="House/Flat No., Building, Street, Landmark"
                   value={addressDetails}
                   onChange={(e) => setAddressDetails(e.target.value)}
@@ -3404,13 +3827,13 @@ export default function OfflineServiceLocationModal({
                       startAdornment: (
                         <InputAdornment position="start">
                           <HomeIcon
-                            sx={{ color: COLORS.PRIMARY, fontSize: 20 }}
+                            sx={{ color: COLORS.PRIMARY, fontSize: 18 }}
                           />
                         </InputAdornment>
                       ),
                     },
                   }}
-                  sx={{ "& .MuiOutlinedInput-root": { borderRadius: "12px" } }}
+                  sx={compactFieldSx}
                 />
               </Grid>
 
@@ -3531,7 +3954,9 @@ export default function OfflineServiceLocationModal({
               <Button
                 variant="outlined"
                 onClick={() => setStep("SERVICES")}
-                startIcon={<ArrowBackIcon sx={{ fontSize: "18px !important" }} />}
+                startIcon={
+                  <ArrowBackIcon sx={{ fontSize: "18px !important" }} />
+                }
                 sx={{
                   borderColor: "#D8C7B8",
                   color: "#5C4A40",
@@ -3591,9 +4016,9 @@ export default function OfflineServiceLocationModal({
                 color: "#7F1D1D",
                 border: "1px solid #FECACA",
                 borderRadius: "14px",
-                mt: { xs: 1.75, sm: 2.5 },
-                mb: 3,
-                fontSize: "13.5px",
+                mt: 0.5,
+                mb: { xs: 2, sm: 2.5 },
+                fontSize: { xs: "13px", sm: "13.5px" },
               }}
             >
               <strong>Special Location Request:</strong>{" "}
@@ -3647,12 +4072,13 @@ export default function OfflineServiceLocationModal({
               </Typography>
             </Box>
 
-            <Grid container spacing={2}>
+            <Grid container spacing={2.25}>
               <Grid size={{ xs: 12 }}>
                 <TextField
                   fullWidth
+                  size="small"
                   required
-                  label="Full Name / आपका पूरा नाम *"
+                  label="Full Name / आपका पूरा नाम"
                   placeholder="e.g. Ramesh Sharma"
                   value={customerName}
                   onChange={(e) => setCustomerName(e.target.value)}
@@ -3661,21 +4087,22 @@ export default function OfflineServiceLocationModal({
                       startAdornment: (
                         <InputAdornment position="start">
                           <PersonIcon
-                            sx={{ color: COLORS.PRIMARY, fontSize: 20 }}
+                            sx={{ color: COLORS.PRIMARY, fontSize: 18 }}
                           />
                         </InputAdornment>
                       ),
                     },
                   }}
-                  sx={{ "& .MuiOutlinedInput-root": { borderRadius: "12px" } }}
+                  sx={compactFieldSx}
                 />
               </Grid>
 
               <Grid size={{ xs: 12, sm: 6 }}>
                 <TextField
                   fullWidth
+                  size="small"
                   required
-                  label="Mobile Number / मोबाइल नंबर *"
+                  label="Mobile Number / मोबाइल नंबर"
                   placeholder="10-digit number"
                   value={customerPhone}
                   onChange={(e) =>
@@ -3691,7 +4118,7 @@ export default function OfflineServiceLocationModal({
                             sx={{
                               fontFamily: FONTS.PRIMARY,
                               fontWeight: 700,
-                              fontSize: "14px",
+                              fontSize: "13.5px",
                               mr: 0.5,
                             }}
                           >
@@ -3701,16 +4128,17 @@ export default function OfflineServiceLocationModal({
                       ),
                     },
                   }}
-                  sx={{ "& .MuiOutlinedInput-root": { borderRadius: "12px" } }}
+                  sx={compactFieldSx}
                 />
               </Grid>
 
               <Grid size={{ xs: 12, sm: 6 }}>
                 <TextField
                   fullWidth
+                  size="small"
                   required
                   type="email"
-                  label="Email Address / ईमेल *"
+                  label="Email Address / ईमेल"
                   placeholder="you@example.com"
                   value={customerEmail}
                   onChange={(e) => setCustomerEmail(e.target.value)}
@@ -3719,19 +4147,20 @@ export default function OfflineServiceLocationModal({
                       startAdornment: (
                         <InputAdornment position="start">
                           <EmailIcon
-                            sx={{ color: COLORS.PRIMARY, fontSize: 20 }}
+                            sx={{ color: COLORS.PRIMARY, fontSize: 18 }}
                           />
                         </InputAdornment>
                       ),
                     },
                   }}
-                  sx={{ "& .MuiOutlinedInput-root": { borderRadius: "12px" } }}
+                  sx={compactFieldSx}
                 />
               </Grid>
 
               <Grid size={{ xs: 12, sm: 6 }}>
                 <TextField
                   fullWidth
+                  size="small"
                   type="date"
                   label="Preferred Date / इच्छित तिथि (Optional)"
                   value={poojaDate}
@@ -3740,31 +4169,33 @@ export default function OfflineServiceLocationModal({
                     inputLabel: { shrink: true },
                     htmlInput: { min: new Date().toISOString().split("T")[0] },
                   }}
-                  sx={{ "& .MuiOutlinedInput-root": { borderRadius: "12px" } }}
+                  sx={compactFieldSx}
                 />
               </Grid>
 
               <Grid size={{ xs: 12, sm: 6 }}>
                 <TextField
                   fullWidth
+                  size="small"
                   label="Area / Landmark in City (वैकल्पिक)"
                   placeholder="e.g. Sector 62, Indiranagar"
                   value={addressDetails}
                   onChange={(e) => setAddressDetails(e.target.value)}
-                  sx={{ "& .MuiOutlinedInput-root": { borderRadius: "12px" } }}
+                  sx={compactFieldSx}
                 />
               </Grid>
 
               <Grid size={{ xs: 12 }}>
                 <TextField
                   fullWidth
+                  size="small"
                   multiline
-                  rows={2.5}
-                  label="Special Requirements / Gotra / Note (वैकल्पिक)"
-                  placeholder="Mention any specific tradition, language preference, or rituals needed..."
+                  rows={2}
+                  label="Gotra / Special Note (वैकल्पिक)"
+                  placeholder="Mention gotra, tradition, language preference, or rituals needed..."
                   value={specialInstructions}
                   onChange={(e) => setSpecialInstructions(e.target.value)}
-                  sx={{ "& .MuiOutlinedInput-root": { borderRadius: "12px" } }}
+                  sx={compactFieldSx}
                 />
               </Grid>
             </Grid>
@@ -3772,20 +4203,22 @@ export default function OfflineServiceLocationModal({
             {/* Submit Action */}
             <Box
               sx={{
-                mt: 3.5,
-                pt: 2.5,
+                mt: 2.5,
+                pt: 2,
                 borderTop: "1px solid #F1E5D8",
                 display: "flex",
                 flexDirection: { xs: "column-reverse", sm: "row" },
                 justifyContent: "space-between",
                 alignItems: { xs: "stretch", sm: "center" },
-                gap: 2,
+                gap: 1.25,
               }}
             >
               <Button
                 variant="outlined"
                 onClick={() => setStep("SERVICES")}
-                startIcon={<ArrowBackIcon sx={{ fontSize: "18px !important" }} />}
+                startIcon={
+                  <ArrowBackIcon sx={{ fontSize: "16px !important" }} />
+                }
                 sx={{
                   borderColor: "#D8C7B8",
                   color: "#5C4A40",
@@ -3793,6 +4226,9 @@ export default function OfflineServiceLocationModal({
                   textTransform: "none",
                   fontFamily: FONTS.OUTFIT,
                   fontWeight: 600,
+                  fontSize: "13.5px",
+                  height: "38px",
+                  px: 2.5,
                   width: { xs: "100%", sm: "auto" },
                   "&:hover": {
                     borderColor: COLORS.PRIMARY,
@@ -3810,20 +4246,20 @@ export default function OfflineServiceLocationModal({
                 disabled={submitting}
                 endIcon={
                   !submitting ? (
-                    <ArrowForwardIcon sx={{ fontSize: "18px !important" }} />
+                    <ArrowForwardIcon sx={{ fontSize: "16px !important" }} />
                   ) : undefined
                 }
                 sx={{
                   bgcolor: COLORS.PRIMARY,
                   color: "#FFFFFF",
-                  px: 4,
-                  py: 1.3,
-                  borderRadius: "12px",
+                  px: 3,
+                  height: "38px",
+                  borderRadius: "10px",
                   fontFamily: FONTS.OUTFIT,
                   fontWeight: 700,
-                  fontSize: "15px",
+                  fontSize: "13.5px",
                   textTransform: "none",
-                  boxShadow: "0 6px 20px rgba(255, 98, 0, 0.3)",
+                  boxShadow: "0 4px 14px rgba(255, 98, 0, 0.25)",
                   width: { xs: "100%", sm: "auto" },
                   "&:hover": { bgcolor: COLORS.PRIMARY_DARK },
                 }}

@@ -53,19 +53,19 @@ export default function CustomerTempleCard({ temple }: CustomerTempleCardProps) 
   const cleanDescription = stripHtml(temple?.description);
 
   return (
-    <Grid size={{ xs: 12, lg: 6 }} sx={{ display: "flex" }}>
+    <Grid size={{ xs: 12, md: 6 }} sx={{ display: "flex" }}>
       <Paper
         elevation={0}
         onClick={handleCardClick}
         sx={{
           width: "100%",
-          p: { xs: 2, sm: 2.25 },
+          p: { xs: 1.75, sm: 2.25, md: 2, lg: 2.25 },
           borderRadius: "20px",
           border: "1.5px solid #EFE6D5",
           bgcolor: "#FFFFFF",
           display: "flex",
           flexDirection: { xs: "column", sm: "row" },
-          gap: { xs: 2, sm: 2.25 },
+          gap: { xs: 1.5, sm: 2 },
           alignItems: "stretch",
           cursor: "pointer",
           transition: "all 0.25s ease-in-out",
@@ -83,8 +83,8 @@ export default function CustomerTempleCard({ temple }: CustomerTempleCardProps) 
         {/* Left: Image Container */}
         <Box
           sx={{
-            width: { xs: "100%", sm: 175, md: 190 },
-            height: { xs: 180, sm: 170 },
+            width: { xs: "100%", sm: 170, md: 145, lg: 180 },
+            height: { xs: 225, sm: 185, md: 175, lg: 190 },
             borderRadius: "14px",
             overflow: "hidden",
             flexShrink: 0,
@@ -103,6 +103,7 @@ export default function CustomerTempleCard({ temple }: CustomerTempleCardProps) 
               width: "100%",
               height: "100%",
               objectFit: "cover",
+              objectPosition: "center 20%",
               transition: "transform 0.4s ease",
             }}
           />
@@ -219,8 +220,9 @@ export default function CustomerTempleCard({ temple }: CustomerTempleCardProps) 
           <Box
             sx={{
               display: "flex",
+              flexWrap: "wrap",
               alignItems: "center",
-              gap: 1.25,
+              gap: 1,
               width: "100%",
               mt: "auto",
               pt: 1.25,
@@ -232,16 +234,17 @@ export default function CustomerTempleCard({ temple }: CustomerTempleCardProps) 
               onClick={handleCardClick}
               endIcon={<ArrowForwardIcon sx={{ fontSize: "15px !important" }} />}
               sx={{
-                flex: { xs: 1, sm: "initial" },
+                flex: { xs: 1, sm: "0 0 auto", md: 1, lg: "0 0 auto" },
                 bgcolor: COLORS.PRIMARY,
                 color: "#ffffff",
                 fontFamily: FONTS.OUTFIT,
                 fontWeight: 700,
-                fontSize: { xs: "12.5px", sm: "13px" },
+                fontSize: "12.5px",
                 textTransform: "none",
-                borderRadius: "30px",
-                px: { xs: 1.5, sm: 2.5 },
-                py: 0.75,
+                borderRadius: "10px",
+                px: { xs: 1.5, sm: 2.25, md: 1.5, lg: 2.25 },
+                py: 0.7,
+                whiteSpace: "nowrap",
                 boxShadow: "0 4px 12px rgba(255, 98, 0, 0.25)",
                 "&:hover": {
                   bgcolor: COLORS.PRIMARY_DARK,
@@ -257,16 +260,17 @@ export default function CustomerTempleCard({ temple }: CustomerTempleCardProps) 
               onClick={handleBookPoojaClick}
               startIcon={<AutoAwesomeIcon sx={{ fontSize: "14px !important" }} />}
               sx={{
-                flex: { xs: 1, sm: "initial" },
+                flex: { xs: 1, sm: "0 0 auto", md: 1, lg: "0 0 auto" },
                 color: COLORS.PRIMARY,
                 borderColor: COLORS.PRIMARY,
                 fontFamily: FONTS.OUTFIT,
                 fontWeight: 700,
-                fontSize: { xs: "12.5px", sm: "13px" },
+                fontSize: "12.5px",
                 textTransform: "none",
-                borderRadius: "30px",
-                px: { xs: 1.5, sm: 2.25 },
-                py: 0.7,
+                borderRadius: "10px",
+                px: { xs: 1.5, sm: 2, md: 1.5, lg: 2 },
+                py: 0.65,
+                whiteSpace: "nowrap",
                 "&:hover": {
                   borderColor: COLORS.PRIMARY_DARK,
                   bgcolor: "#FFF0E6",

@@ -536,6 +536,11 @@ export const ServicesPage = () => {
             shape="rounded"
             size="medium"
             sx={{
+              "& .MuiPagination-ul": {
+                flexWrap: "wrap",
+                justifyContent: "center",
+                rowGap: 0.75,
+              },
               "& .MuiPaginationItem-root": {
                 fontFamily: FONTS.OUTFIT,
                 fontWeight: 600,

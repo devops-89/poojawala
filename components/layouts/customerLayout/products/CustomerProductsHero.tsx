@@ -22,8 +22,8 @@ export default function CustomerProductsHero() {
         color: "white",
         borderRadius: { xs: "20px", sm: "24px" },
         border: "1px solid rgba(255, 255, 255, 0.08)",
-        p: { xs: 2.5, sm: 4, md: 5 },
-        mb: { xs: 3, md: 5 },
+        p: { xs: 2.25, sm: 3.5, md: 4.5 },
+        mb: { xs: 3, md: 4.5 },
         overflow: "hidden",
         position: "relative",
       }}
@@ -61,7 +61,7 @@ export default function CustomerProductsHero() {
             sx={{
               fontFamily: FONTS.OUTFIT,
               fontWeight: 800,
-              fontSize: { xs: "26px", sm: "36px", md: "46px" },
+              fontSize: { xs: "24px", sm: "34px", md: "42px" },
               lineHeight: 1.18,
               color: "#FFFFFF",
               mb: 1.5,

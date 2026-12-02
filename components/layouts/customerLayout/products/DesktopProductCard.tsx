@@ -124,6 +124,7 @@ const DesktopProductCard = ({
           display: 'flex',
           flexDirection: 'column',
           flexGrow: 1,
+          minWidth: 0,
           justifyContent: 'space-between',
         }}
       >
@@ -162,14 +163,15 @@ const DesktopProductCard = ({
         <Box
           sx={{
             display: 'flex',
+            flexWrap: 'wrap',
             alignItems: 'center',
             justifyContent: 'space-between',
             pt: 1.5,
             borderTop: '1px dashed #EFE6D5',
-            gap: 1.5,
+            gap: 1,
           }}
         >
-          <Box>
+          <Box sx={{ minWidth: 0 }}>
             <Typography
               sx={{
                 fontSize: '10px',
@@ -226,8 +228,10 @@ const DesktopProductCard = ({
               bgcolor: isAdded ? '#16A34A' : COLORS.PRIMARY,
               color: 'white',
               borderRadius: '20px',
-              px: { xs: 2.25, sm: 2.75 },
+              px: { xs: 1.75, sm: 2, lg: 2.5 },
               py: 0.75,
+              whiteSpace: 'nowrap',
+              flexShrink: 0,
               fontWeight: 700,
               fontSize: '13px',
               fontFamily: FONTS.OUTFIT,

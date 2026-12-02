@@ -220,11 +220,13 @@ export default function CustomerServicesFilters({
     (showTemple ? 1 : 0) +
     (showCity ? 1 : 0);
 
+  const isFourCellTabletGrid = filterCount === 3 && !hideLocationFilters;
+
   const filterGridSize =
     filterCount === 4
       ? { xs: 12, sm: 6, md: 3 }
       : filterCount === 3
-      ? { xs: 12, sm: 4 }
+      ? { xs: 12, sm: 6, md: 4 }
       : filterCount === 2
       ? { xs: 12, sm: 6 }
       : { xs: 12, sm: 6, md: 4 };
@@ -289,8 +291,16 @@ export default function CustomerServicesFilters({
 
   return (
     <Grid container spacing={{ xs: 1.5, sm: 2 }} sx={{ mb: { xs: 2.5, md: 3.5 } }}>
-      {/* Search Input - Grid of 2 when hideLocationFilters is true, else Full Width */}
-      <Grid size={hideLocationFilters ? { xs: 12, sm: 6 } : { xs: 12 }}>
+      {/* Search Input */}
+      <Grid
+        size={
+          hideLocationFilters
+            ? { xs: 12, sm: 6 }
+            : isFourCellTabletGrid
+            ? { xs: 12, sm: 6, md: 12 }
+            : { xs: 12 }
+        }
+      >
         <TextField
           fullWidth
           size="small"

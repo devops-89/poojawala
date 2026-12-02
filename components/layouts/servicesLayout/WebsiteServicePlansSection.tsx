@@ -135,46 +135,29 @@ export default function WebsiteServicePlansSection({
   if (!basicPlan && !standardPlan) return null;
 
   return (
-    <Box id="puja-plans-section" sx={{ py: { xs: 5, md: 7 }, borderTop: "1px solid #F3E8DB" }}>
+    <Box id="puja-plans-section" sx={{ py: { xs: 3.5, sm: 5, md: 6 }, borderTop: "1px solid #F3E8DB" }}>
       {isSinglePlan ? (
         /* Single Plan Horizontal Card (Matching Customer Layout for Online / Single-Plan Services) */
         <Box sx={{ maxWidth: "900px", mx: "auto" }}>
-          <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 1.5, mb: 2.5 }}>
-            <Box
-              sx={{
-                width: 26,
-                height: 26,
-                borderRadius: "50%",
-                bgcolor: COLORS.PRIMARY,
-                color: "white",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                fontSize: "12px",
-                fontWeight: 800,
-                fontFamily: FONTS.OUTFIT,
-              }}
-            >
-              1
-            </Box>
-            <Typography
-              sx={{
-                fontFamily: FONTS.OUTFIT,
-                fontSize: "12px",
-                fontWeight: 700,
-                letterSpacing: "1.2px",
-                color: COLORS.PRIMARY,
-                textTransform: "uppercase",
-              }}
-            >
-              CHOOSE YOUR PLAN
-            </Typography>
-          </Box>
+          <Typography
+            sx={{
+              fontFamily: FONTS.OUTFIT,
+              fontSize: "12px",
+              fontWeight: 700,
+              letterSpacing: "1.2px",
+              color: COLORS.PRIMARY,
+              textTransform: "uppercase",
+              textAlign: { xs: "left", md: "center" },
+              mb: 2,
+            }}
+          >
+            CHOOSE YOUR PLAN
+          </Typography>
           <Paper
             elevation={0}
             sx={{
-              p: { xs: 3, sm: 4 },
-              borderRadius: "16px",
+              p: { xs: 2.25, sm: 3.5, md: 4 },
+              borderRadius: { xs: "16px", sm: "18px" },
               border: "1px solid #EADCCF",
               bgcolor: "#FFFFFF",
               boxShadow: "0 2px 14px rgba(44, 24, 16, 0.05)",
@@ -331,47 +314,37 @@ export default function WebsiteServicePlansSection({
       ) : (
         /* Two Plans Comparison (For Offline Services with Multiple Plans) */
         <>
-          <Box sx={{ textAlign: "center", maxWidth: "640px", mx: "auto", mb: { xs: 3.5, sm: 5 } }}>
-            <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 1.5, mb: 1 }}>
-              <Box
-                sx={{
-                  width: 26,
-                  height: 26,
-                  borderRadius: "50%",
-                  bgcolor: COLORS.PRIMARY,
-                  color: "white",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  fontSize: "12px",
-                  fontWeight: 800,
-                  fontFamily: FONTS.OUTFIT,
-                }}
-              >
-                1
-              </Box>
-              <Typography
-                sx={{
-                  fontFamily: FONTS.OUTFIT,
-                  fontSize: "12px",
-                  fontWeight: 700,
-                  letterSpacing: "1.2px",
-                  color: COLORS.PRIMARY,
-                  textTransform: "uppercase",
-                }}
-              >
-                CHOOSE YOUR PLAN
-              </Typography>
-            </Box>
+          <Box
+            sx={{
+              textAlign: { xs: "left", md: "center" },
+              maxWidth: "620px",
+              mx: { md: "auto" },
+              mb: { xs: 3, sm: 4.5 },
+            }}
+          >
+            <Typography
+              sx={{
+                fontFamily: FONTS.OUTFIT,
+                fontSize: "12px",
+                fontWeight: 700,
+                letterSpacing: "1.2px",
+                color: COLORS.PRIMARY,
+                textTransform: "uppercase",
+                mb: 1,
+              }}
+            >
+              CHOOSE YOUR PLAN
+            </Typography>
 
             <Typography
               variant="h3"
               sx={{
                 fontFamily: FONTS.OUTFIT,
-                fontWeight: 700,
-                fontSize: { xs: "24px", sm: "36px", md: "44px" },
-                color: "#1A1A1A",
-                mb: 1.5,
+                fontWeight: 800,
+                fontSize: { xs: "24px", sm: "32px", md: "38px" },
+                color: "#2C1810",
+                lineHeight: 1.2,
+                mb: 1.25,
               }}
             >
               Pooja Packages
@@ -380,8 +353,8 @@ export default function WebsiteServicePlansSection({
             <Typography
               sx={{
                 fontFamily: FONTS.OUTFIT,
-                fontSize: { xs: "13.5px", md: "16px" },
-                color: "#666",
+                fontSize: { xs: "14px", md: "15.5px" },
+                color: "#5C4A40",
                 lineHeight: 1.6,
               }}
             >
@@ -401,8 +374,8 @@ export default function WebsiteServicePlansSection({
                   elevation={0}
                   onClick={() => setSelectedPlan("basic")}
                   sx={{
-                    p: { xs: 2.5, sm: 3.5, md: 4.5 },
-                    borderRadius: "24px",
+                    p: { xs: 2.25, sm: 3, md: 3.5, lg: 4.5 },
+                    borderRadius: { xs: "18px", sm: "24px" },
                     border:
                       selectedPlan === "basic"
                         ? "2px solid #FF6200"
@@ -480,7 +453,7 @@ export default function WebsiteServicePlansSection({
                         sx={{
                           fontFamily: FONTS.OUTFIT,
                           fontWeight: 800,
-                          fontSize: { xs: "24px", sm: "30px", md: "36px" },
+                          fontSize: { xs: "22px", sm: "28px", md: "30px", lg: "36px" },
                           color: selectedPlan === "basic" ? COLORS.PRIMARY : "#1A0B05",
                           lineHeight: 1.1,
                         }}
@@ -489,8 +462,8 @@ export default function WebsiteServicePlansSection({
                       </Typography>
                     </Box>
 
-                    <Box sx={{ borderTop: "1px solid #F3E8DB", pt: 3, mb: 4 }}>
-                      <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
+                    <Box sx={{ borderTop: "1px solid #F3E8DB", pt: { xs: 2, sm: 2.5 }, mb: { xs: 2.5, sm: 3.5 } }}>
+                      <Box sx={{ display: "flex", flexDirection: "column", gap: { xs: 1.35, sm: 1.75 } }}>
                         {basicFeatures.map((feat, idx) => (
                           <Box
                             key={idx}
@@ -534,11 +507,11 @@ export default function WebsiteServicePlansSection({
                       borderWidth: "1.5px",
                       color: selectedPlan === "basic" ? "#FFFFFF" : COLORS.PRIMARY,
                       width: "100%",
-                      py: 1.4,
+                      py: { xs: 1.15, sm: 1.3 },
                       borderRadius: "12px",
                       fontFamily: FONTS.OUTFIT,
                       fontWeight: 700,
-                      fontSize: "15px",
+                      fontSize: { xs: "14px", sm: "15px" },
                       textTransform: "none",
                       boxShadow:
                         selectedPlan === "basic"
@@ -566,8 +539,8 @@ export default function WebsiteServicePlansSection({
                   elevation={0}
                   onClick={() => setSelectedPlan("standard")}
                   sx={{
-                    p: { xs: 2.5, sm: 3.5, md: 4.5 },
-                    borderRadius: "24px",
+                    p: { xs: 2.25, sm: 3, md: 3.5, lg: 4.5 },
+                    borderRadius: { xs: "18px", sm: "24px" },
                     border:
                       selectedPlan === "standard"
                         ? "2px solid #FF6200"
@@ -658,7 +631,7 @@ export default function WebsiteServicePlansSection({
                         sx={{
                           fontFamily: FONTS.OUTFIT,
                           fontWeight: 800,
-                          fontSize: { xs: "24px", sm: "30px", md: "36px" },
+                          fontSize: { xs: "22px", sm: "28px", md: "30px", lg: "36px" },
                           color: selectedPlan === "standard" ? COLORS.PRIMARY : "#1A0B05",
                           lineHeight: 1.1,
                         }}
@@ -667,8 +640,8 @@ export default function WebsiteServicePlansSection({
                       </Typography>
                     </Box>
 
-                    <Box sx={{ borderTop: "1px solid #F3E8DB", pt: 3, mb: 4 }}>
-                      <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
+                    <Box sx={{ borderTop: "1px solid #F3E8DB", pt: { xs: 2, sm: 2.5 }, mb: { xs: 2.5, sm: 3.5 } }}>
+                      <Box sx={{ display: "flex", flexDirection: "column", gap: { xs: 1.35, sm: 1.75 } }}>
                         {standardFeatures.map((feat, idx) => (
                           <Box
                             key={idx}
@@ -713,11 +686,11 @@ export default function WebsiteServicePlansSection({
                       borderWidth: "1.5px",
                       color: selectedPlan === "standard" ? "#FFFFFF" : COLORS.PRIMARY,
                       width: "100%",
-                      py: 1.4,
+                      py: { xs: 1.15, sm: 1.3 },
                       borderRadius: "12px",
                       fontFamily: FONTS.OUTFIT,
                       fontWeight: 700,
-                      fontSize: "15px",
+                      fontSize: { xs: "14px", sm: "15px" },
                       textTransform: "none",
                       boxShadow:
                         selectedPlan === "standard"
@@ -761,8 +734,8 @@ export default function WebsiteServicePlansSection({
           bgcolor: "#FFFFFF",
           borderTop: "1px solid #EFE6D5",
           boxShadow: "0 -4px 20px rgba(44, 24, 16, 0.08)",
-          px: 2,
-          py: 1.5,
+          px: { xs: 1.5, sm: 2.5 },
+          py: { xs: 1.1, sm: 1.35 },
         }}
       >
         <Box
@@ -772,17 +745,17 @@ export default function WebsiteServicePlansSection({
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
-            gap: 2,
+            gap: { xs: 1, sm: 2 },
           }}
         >
           {/* Price display */}
-          <Box>
-            <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+          <Box sx={{ minWidth: 0 }}>
+            <Box sx={{ display: "flex", alignItems: "center", gap: 0.75, flexWrap: "wrap" }}>
               <Typography
                 sx={{
                   fontFamily: FONTS.OUTFIT,
                   fontWeight: 800,
-                  fontSize: "18px",
+                  fontSize: { xs: "16px", sm: "18px" },
                   color: "#1A0B05",
                   lineHeight: 1.2,
                 }}
@@ -816,9 +789,10 @@ export default function WebsiteServicePlansSection({
               </Box>
             </Box>
             <Typography
+              noWrap
               sx={{
                 fontFamily: FONTS.OUTFIT,
-                fontSize: "11px",
+                fontSize: { xs: "10.5px", sm: "11px" },
                 color: "#8C7A6B",
                 fontWeight: 500,
                 mt: 0.2,
@@ -832,18 +806,17 @@ export default function WebsiteServicePlansSection({
           <Button
             type="button"
             onClick={(e) => handleBookPlan(selectedPlan, e)}
-            startIcon={<CalendarMonthIcon sx={{ fontSize: "18px" }} />}
+            startIcon={<CalendarMonthIcon sx={{ fontSize: "16px !important" }} />}
             sx={{
-              flex: 1,
-              maxWidth: 220,
+              flexShrink: 0,
               background: "linear-gradient(135deg, #FF6200 0%, #E64A00 100%)",
               color: "white",
-              py: 1.4,
-              px: 2.5,
-              borderRadius: "12px",
+              py: { xs: 1, sm: 1.25 },
+              px: { xs: 1.75, sm: 2.5 },
+              borderRadius: "10px",
               fontWeight: 700,
               fontFamily: FONTS.OUTFIT,
-              fontSize: "14px",
+              fontSize: { xs: "13px", sm: "14px" },
               textTransform: "none",
               boxShadow: "0 4px 14px rgba(255, 98, 0, 0.3)",
               whiteSpace: "nowrap",

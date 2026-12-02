@@ -55,7 +55,6 @@ const MobileDashboardSamagri = ({
   const cartItems = useCartStore((s) => s.items);
   const addItem = useCartStore((s) => s.addItem);
   const removeItem = useCartStore((s) => s.removeItem);
-  const openCart = useCartStore((s) => s.openCart);
   const setCartFromApi = useCartStore((s) => s.setCartFromApi);
   const fetchCartFromApi = useCartStore((s) => s.fetchCartFromApi);
   const showSnackbar = useSnackbarStore((s) => s.showSnackbar);
@@ -140,7 +139,6 @@ const MobileDashboardSamagri = ({
           `Added ${item.title} (₹${item.price}) to your cart`,
           'success',
         );
-        openCart();
       }
     } finally {
       setPendingId(null);

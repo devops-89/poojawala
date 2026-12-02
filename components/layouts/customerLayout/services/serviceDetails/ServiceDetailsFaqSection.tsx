@@ -78,9 +78,9 @@ export default function ServiceDetailsFaqSection({ serviceName, faqItems: custom
               fontFamily: FONTS.OUTFIT,
               fontWeight: 800,
               color: "#2C1810",
-              fontSize: { xs: "24px", sm: "32px", md: "40px" },
+              fontSize: { xs: "24px", sm: "30px", md: "36px" },
               lineHeight: 1.2,
-              mb: 2.5,
+              mb: { xs: 1.5, sm: 2.25 },
             }}
           >
             Before you book
@@ -90,8 +90,8 @@ export default function ServiceDetailsFaqSection({ serviceName, faqItems: custom
             sx={{
               fontFamily: FONTS.OUTFIT,
               color: "#5C4A40",
-              fontSize: "15px",
-              lineHeight: 1.7,
+              fontSize: { xs: "14px", sm: "15px" },
+              lineHeight: 1.65,
               maxWidth: 420,
             }}
           >
@@ -122,10 +122,10 @@ export default function ServiceDetailsFaqSection({ serviceName, faqItems: custom
                 <AccordionSummary
                   expandIcon={<ExpandMoreIcon sx={{ color: COLORS.PRIMARY, fontSize: 22 }} />}
                   sx={{
-                    px: 3,
-                    py: 1,
+                    px: { xs: 2, sm: 3 },
+                    py: { xs: 0.5, sm: 1 },
                     "& .MuiAccordionSummary-content": {
-                      my: 1.5,
+                      my: { xs: 1.1, sm: 1.5 },
                     },
                   }}
                 >
@@ -134,14 +134,14 @@ export default function ServiceDetailsFaqSection({ serviceName, faqItems: custom
                       fontFamily: FONTS.OUTFIT,
                       fontWeight: 700,
                       color: "#2C1810",
-                      fontSize: { xs: "15px", sm: "16px" },
+                      fontSize: { xs: "14.5px", sm: "16px" },
                     }}
                   >
                     {item.question}
                   </Typography>
                 </AccordionSummary>
 
-                <AccordionDetails sx={{ px: 3, pb: 3, pt: 0 }}>
+                <AccordionDetails sx={{ px: { xs: 2, sm: 3 }, pb: { xs: 2.25, sm: 3 }, pt: 0 }}>
                   <Typography
                     sx={{
                       fontFamily: FONTS.OUTFIT,

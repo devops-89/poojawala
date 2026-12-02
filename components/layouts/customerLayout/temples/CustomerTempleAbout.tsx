@@ -74,7 +74,7 @@ export default function CustomerTempleAbout({ temple }: CustomerTempleAboutProps
       <Paper
         elevation={0}
         sx={{
-          p: { xs: 2.2, sm: 3 },
+          p: { xs: 2, sm: 3 },
           borderRadius: "20px",
           border: "1.5px solid #EFE6D5",
           bgcolor: "#FFFFFF",
@@ -88,13 +88,13 @@ export default function CustomerTempleAbout({ temple }: CustomerTempleAboutProps
             alignItems: "center",
             justifyContent: "space-between",
             flexWrap: "wrap",
-            gap: 1.5,
+            gap: 1.25,
             mb: 1.5,
             pb: 1.5,
             borderBottom: "1px solid #F5ECE0",
           }}
         >
-          <Box>
+          <Box sx={{ minWidth: 0 }}>
             <Typography
               variant="h2"
               sx={{
@@ -124,7 +124,7 @@ export default function CustomerTempleAbout({ temple }: CustomerTempleAboutProps
 
           {deityName && (
             <Chip
-              icon={<TempleHinduIcon sx={{ fontSize: 14, color: "#C2410C !important" }} />}
+              icon={<TempleHinduIcon sx={{ fontSize: "14px !important", color: "#C2410C !important" }} />}
               label={`Presiding Deity: ${deityName}`}
               size="small"
               sx={{
@@ -135,8 +135,8 @@ export default function CustomerTempleAbout({ temple }: CustomerTempleAboutProps
                 fontSize: "11.5px",
                 border: "1px solid #FFEDD5",
                 borderRadius: "20px",
-                px: 0.6,
-                py: 1.5,
+                height: 26,
+                px: 0.5,
               }}
             />
           )}
@@ -204,8 +204,8 @@ export default function CustomerTempleAbout({ temple }: CustomerTempleAboutProps
           <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
             <Box
               sx={{
-                width: 48,
-                height: 48,
+                width: { xs: 40, sm: 48 },
+                height: { xs: 40, sm: 48 },
                 borderRadius: "14px",
                 bgcolor: "#FFF7ED",
                 border: "1px solid #FFEDD5",
@@ -213,11 +213,12 @@ export default function CustomerTempleAbout({ temple }: CustomerTempleAboutProps
                 alignItems: "center",
                 justifyContent: "center",
                 color: COLORS.PRIMARY,
+                flexShrink: 0,
               }}
             >
-              <AccessTimeIcon sx={{ fontSize: 26 }} />
+              <AccessTimeIcon sx={{ fontSize: { xs: 22, sm: 26 } }} />
             </Box>
-            <Box>
+            <Box sx={{ minWidth: 0 }}>
               <Typography
                 sx={{
                   fontFamily: FONTS.OUTFIT,
@@ -242,22 +243,22 @@ export default function CustomerTempleAbout({ temple }: CustomerTempleAboutProps
 
           {/* Temple Opening / Closing Times */}
           {hasVisitingHours && (
-            <Grid container spacing={2}>
+            <Grid container spacing={{ xs: 1.5, sm: 2 }}>
               {temple?.openingTime && (
                 <Grid size={{ xs: 12, sm: 6 }}>
                   <Box
                     sx={{
-                      p: 2.2,
+                      p: { xs: 1.75, sm: 2.2 },
                       borderRadius: "16px",
                       bgcolor: "#FAF7F4",
                       border: "1.5px solid #EFE6D5",
                       display: "flex",
                       alignItems: "center",
-                      gap: 2,
+                      gap: 1.75,
                     }}
                   >
-                    <WbSunnyIcon sx={{ color: "#EA580C", fontSize: 30 }} />
-                    <Box>
+                    <WbSunnyIcon sx={{ color: "#EA580C", fontSize: { xs: 26, sm: 30 }, flexShrink: 0 }} />
+                    <Box sx={{ minWidth: 0 }}>
                       <Typography
                         sx={{
                           fontFamily: FONTS.OUTFIT,
@@ -273,7 +274,7 @@ export default function CustomerTempleAbout({ temple }: CustomerTempleAboutProps
                       <Typography
                         sx={{
                           fontFamily: FONTS.OUTFIT,
-                          fontSize: "18px",
+                          fontSize: { xs: "16px", sm: "18px" },
                           fontWeight: 700,
                           color: "#1E293B",
                         }}
@@ -289,17 +290,17 @@ export default function CustomerTempleAbout({ temple }: CustomerTempleAboutProps
                 <Grid size={{ xs: 12, sm: 6 }}>
                   <Box
                     sx={{
-                      p: 2.2,
+                      p: { xs: 1.75, sm: 2.2 },
                       borderRadius: "16px",
                       bgcolor: "#FAF7F4",
                       border: "1.5px solid #EFE6D5",
                       display: "flex",
                       alignItems: "center",
-                      gap: 2,
+                      gap: 1.75,
                     }}
                   >
-                    <BedtimeIcon sx={{ color: "#7C3AED", fontSize: 30 }} />
-                    <Box>
+                    <BedtimeIcon sx={{ color: "#7C3AED", fontSize: { xs: 26, sm: 30 }, flexShrink: 0 }} />
+                    <Box sx={{ minWidth: 0 }}>
                       <Typography
                         sx={{
                           fontFamily: FONTS.OUTFIT,
@@ -315,7 +316,7 @@ export default function CustomerTempleAbout({ temple }: CustomerTempleAboutProps
                       <Typography
                         sx={{
                           fontFamily: FONTS.OUTFIT,
-                          fontSize: "18px",
+                          fontSize: { xs: "16px", sm: "18px" },
                           fontWeight: 700,
                           color: "#1E293B",
                         }}
@@ -354,7 +355,8 @@ export default function CustomerTempleAbout({ temple }: CustomerTempleAboutProps
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "space-between",
-                        p: 2,
+                        gap: 1.25,
+                        p: { xs: 1.5, sm: 2 },
                         borderRadius: "14px",
                         bgcolor: "#FAF7F4",
                         border: "1.5px solid #EFE6D5",
@@ -365,14 +367,14 @@ export default function CustomerTempleAbout({ temple }: CustomerTempleAboutProps
                         },
                       }}
                     >
-                      <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
+                      <Box sx={{ display: "flex", alignItems: "center", gap: 1.25, minWidth: 0 }}>
                         <NotificationsActiveIcon
-                          sx={{ fontSize: 20, color: COLORS.PRIMARY }}
+                          sx={{ fontSize: 20, color: COLORS.PRIMARY, flexShrink: 0 }}
                         />
                         <Typography
                           sx={{
                             fontFamily: FONTS.OUTFIT,
-                            fontSize: "14.5px",
+                            fontSize: { xs: "14px", sm: "14.5px" },
                             fontWeight: 600,
                             color: "#2C1810",
                           }}
@@ -383,16 +385,18 @@ export default function CustomerTempleAbout({ temple }: CustomerTempleAboutProps
 
                       <Chip
                         label={formatTime(aarti.time)}
-                        size="medium"
+                        size="small"
                         sx={{
                           fontFamily: FONTS.OUTFIT,
                           fontWeight: 700,
-                          fontSize: "13px",
+                          fontSize: { xs: "12px", sm: "13px" },
                           bgcolor: "#FFFFFF",
                           color: "#EA580C",
                           border: "1px solid #FFD4BC",
                           borderRadius: "10px",
-                          px: 1,
+                          px: 0.75,
+                          height: 28,
+                          flexShrink: 0,
                         }}
                       />
                     </Box>

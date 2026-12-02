@@ -250,10 +250,10 @@ export default function CustomerTempleDetailsContent({
           sx={{
             background: COLORS.PRIMARY,
             color: "white",
-            borderRadius: "30px",
+            borderRadius: "10px",
             textTransform: "none",
-            px: 3.5,
-            py: 1,
+            px: 3,
+            py: 0.9,
             fontWeight: 700,
             fontFamily: FONTS.OUTFIT,
             boxShadow: "0 4px 14px rgba(255, 98, 0, 0.25)",

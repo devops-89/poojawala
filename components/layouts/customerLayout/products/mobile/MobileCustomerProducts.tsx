@@ -6,7 +6,7 @@ import React from 'react';
 import { COLORS } from '@/utils/enums';
 import CustomerProductsFeatures from '../CustomerProductsFeatures';
 import ProductsEmptyState from '../ProductsEmptyState';
-import { ProductItem } from '../types';
+import { ProductCategory, ProductItem } from '../types';
 import MobileProductCard from './MobileProductCard';
 import MobileProductsFilterBar from './MobileProductsFilterBar';
 
@@ -15,7 +15,9 @@ interface MobileCustomerProductsProps {
   loading: boolean;
   searchTerm: string;
   onSearchChange: (value: string) => void;
+  categoriesList: ProductCategory[];
   selectedCategory: string;
+  onCategoryChange: (value: string) => void;
   selectedItemIdSet: Set<string>;
   pendingProductId: string | null;
   onToggleCart: (item: ProductItem) => void;
@@ -29,7 +31,9 @@ const MobileCustomerProducts = ({
   loading,
   searchTerm,
   onSearchChange,
+  categoriesList,
   selectedCategory,
+  onCategoryChange,
   selectedItemIdSet,
   pendingProductId,
   onToggleCart,
@@ -40,6 +44,9 @@ const MobileCustomerProducts = ({
       <MobileProductsFilterBar
         searchTerm={searchTerm}
         onSearchChange={onSearchChange}
+        categoriesList={categoriesList}
+        selectedCategory={selectedCategory}
+        onCategoryChange={onCategoryChange}
         productCount={products.length}
         loading={loading}
       />

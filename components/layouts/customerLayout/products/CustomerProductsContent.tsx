@@ -10,7 +10,7 @@ import ProductFilterHeader from './ProductFilterHeader';
 import { useCustomerProducts } from './useCustomerProducts';
 
 export default function CustomerProductsContent() {
-  const isMobile = useMediaQuery('(max-width:600px)');
+  const isMobile = useMediaQuery('(max-width:599.95px)');
   const {
     products,
     loading,
@@ -32,7 +32,9 @@ export default function CustomerProductsContent() {
         loading={loading}
         searchTerm={searchTerm}
         onSearchChange={setSearchTerm}
+        categoriesList={categoriesList}
         selectedCategory={selectedCategory}
+        onCategoryChange={setSelectedCategory}
         selectedItemIdSet={selectedItemIdSet}
         pendingProductId={pendingProductId}
         onToggleCart={toggleItem}

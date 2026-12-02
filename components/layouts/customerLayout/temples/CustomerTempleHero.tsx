@@ -91,17 +91,19 @@ export default function CustomerTempleHero({
             fontSize: "13.5px",
             fontFamily: FONTS.OUTFIT,
             color: "#94a3b8",
+            minWidth: 0,
+            "& .MuiBreadcrumbs-ol": { flexWrap: "wrap", rowGap: 0.25 },
           }}
         >
           <NextLink
             href="/customer/dashboard"
-            style={{ textDecoration: "none", color: "#64748b", fontWeight: 500 }}
+            style={{ textDecoration: "none", color: "#64748b", fontWeight: 500, whiteSpace: "nowrap" }}
           >
             Dashboard
           </NextLink>
           <NextLink
             href="/customer/temples"
-            style={{ textDecoration: "none", color: "#64748b", fontWeight: 500 }}
+            style={{ textDecoration: "none", color: "#64748b", fontWeight: 500, whiteSpace: "nowrap" }}
           >
             Temples
           </NextLink>
@@ -111,6 +113,7 @@ export default function CustomerTempleHero({
               fontWeight: 600,
               fontSize: "13.5px",
               fontFamily: FONTS.OUTFIT,
+              wordBreak: "break-word",
             }}
           >
             {temple?.name || "Temple Details"}
@@ -126,9 +129,10 @@ export default function CustomerTempleHero({
             textTransform: "none",
             fontSize: "13px",
             fontWeight: 600,
-            borderRadius: "20px",
-            px: 1.8,
+            borderRadius: "10px",
+            px: 1.75,
             py: 0.5,
+            whiteSpace: "nowrap",
             border: "1px solid #EFE6D5",
             bgcolor: "#FFFFFF",
             "&:hover": { color: COLORS.PRIMARY, bgcolor: "rgba(255, 98, 0, 0.05)", borderColor: "#FFD4BC" },
@@ -144,6 +148,7 @@ export default function CustomerTempleHero({
           py: { xs: 0.5, md: 1 },
           mb: { xs: 2.5, md: 3 },
           position: "relative",
+          overflow: "hidden",
         }}
       >
         {/* Background Ambient Glows */}
@@ -170,72 +175,6 @@ export default function CustomerTempleHero({
         >
           {/* Left Side Content */}
           <Grid size={{ xs: 12, md: 6.5, lg: 7 }} sx={{ order: { xs: 2, md: 1 } }}>
-            {/* Top Sacred Badges */}
-            <Box
-              sx={{
-                display: "flex",
-                flexWrap: "wrap",
-                alignItems: "center",
-                gap: 1.2,
-                mb: 1.5,
-              }}
-            >
-              <Box
-                sx={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: 0.8,
-                  px: 1.8,
-                  py: 0.5,
-                  borderRadius: "30px",
-                  background: "linear-gradient(135deg, #FFF0E6 0%, #FFE4D6 100%)",
-                  border: "1px solid #FFD0B8",
-                  boxShadow: "0 2px 6px rgba(255, 98, 0, 0.06)",
-                }}
-              >
-                <TempleHinduIcon sx={{ fontSize: 15, color: COLORS.PRIMARY }} />
-                <Typography
-                  sx={{
-                    fontFamily: FONTS.OUTFIT,
-                    fontSize: "11.5px",
-                    fontWeight: 700,
-                    letterSpacing: "0.6px",
-                    color: "#D94E00",
-                    textTransform: "uppercase",
-                  }}
-                >
-                  Sacred Temple & Dham
-                </Typography>
-              </Box>
-
-              {deityName && (
-                <Box
-                  sx={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: 0.6,
-                    px: 1.8,
-                    py: 0.5,
-                    borderRadius: "30px",
-                    bgcolor: "#FEF3C7",
-                    border: "1px solid #FDE68A",
-                  }}
-                >
-                  <TempleHinduIcon sx={{ fontSize: 13, color: "#92400E" }} />
-                  <Typography
-                    sx={{
-                      fontFamily: FONTS.OUTFIT,
-                      fontSize: "11.5px",
-                      fontWeight: 700,
-                      color: "#92400E",
-                    }}
-                  >
-                    Deity: {deityName}
-                  </Typography>
-                </Box>
-              )}
-            </Box>
-
             {/* Title with Two-Tone Typography */}
             <Typography
               variant="h1"
@@ -287,52 +226,25 @@ export default function CustomerTempleHero({
             )}
 
             {/* Trust Highlights Row (Clean text without icons) */}
-            <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1, mb: 2.2 }}>
-              <Box
-                sx={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  px: 1.5,
-                  py: 0.45,
-                  borderRadius: "20px",
-                  bgcolor: "#FFF8F2",
-                  border: "1px solid #FFE2D1",
-                }}
-              >
-                <Typography sx={{ fontFamily: FONTS.OUTFIT, fontSize: "12px", fontWeight: 600, color: "#9A3412" }}>
-                  Consecrated Rituals
-                </Typography>
-              </Box>
-              <Box
-                sx={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  px: 1.5,
-                  py: 0.45,
-                  borderRadius: "20px",
-                  bgcolor: "#FFF8F2",
-                  border: "1px solid #FFE2D1",
-                }}
-              >
-                <Typography sx={{ fontFamily: FONTS.OUTFIT, fontSize: "12px", fontWeight: 600, color: "#9A3412" }}>
-                  Verified Pandits
-                </Typography>
-              </Box>
-              <Box
-                sx={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  px: 1.5,
-                  py: 0.45,
-                  borderRadius: "20px",
-                  bgcolor: "#FFF8F2",
-                  border: "1px solid #FFE2D1",
-                }}
-              >
-                <Typography sx={{ fontFamily: FONTS.OUTFIT, fontSize: "12px", fontWeight: 600, color: "#9A3412" }}>
-                  Authentic Samagri
-                </Typography>
-              </Box>
+            <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.85, mb: 2.2 }}>
+              {["Consecrated Rituals", "Verified Pandits", "Authentic Samagri"].map((item) => (
+                <Box
+                  key={item}
+                  sx={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    px: 1.35,
+                    py: 0.4,
+                    borderRadius: "20px",
+                    bgcolor: "#FFF8F2",
+                    border: "1px solid #FFE2D1",
+                  }}
+                >
+                  <Typography sx={{ fontFamily: FONTS.OUTFIT, fontSize: "11.5px", fontWeight: 600, color: "#9A3412" }}>
+                    {item}
+                  </Typography>
+                </Box>
+              ))}
             </Box>
 
             {/* Action CTAs */}
@@ -344,11 +256,11 @@ export default function CustomerTempleHero({
                 sx={{
                   background: COLORS.PRIMARY,
                   color: "#FFFFFF",
-                  borderRadius: "30px",
-                  px: 3.8,
-                  py: 1.15,
+                  borderRadius: "10px",
+                  px: 3,
+                  py: 1,
                   width: { xs: "100%", sm: "auto" },
-                  fontSize: "14.5px",
+                  fontSize: "14px",
                   fontWeight: 700,
                   fontFamily: FONTS.OUTFIT,
                   textTransform: "none",
@@ -372,7 +284,7 @@ export default function CustomerTempleHero({
               sx={{
                 position: "relative",
                 width: "100%",
-                height: { xs: "220px", sm: "260px", md: "280px" },
+                height: { xs: "225px", sm: "260px", md: "285px" },
                 borderRadius: "18px",
                 overflow: "hidden",
                 border: "1.5px solid #EFE6D5",
@@ -389,6 +301,7 @@ export default function CustomerTempleHero({
                   width: "100%",
                   height: "100%",
                   objectFit: "cover",
+                  objectPosition: "center 20%",
                 }}
               />
 

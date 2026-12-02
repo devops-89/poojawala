@@ -128,7 +128,7 @@ export default function CustomerTempleServices({
             sx={{
               background: COLORS.PRIMARY,
               color: "#FFFFFF",
-              borderRadius: "30px",
+              borderRadius: "10px",
               px: 3,
               py: 0.9,
               fontWeight: 700,

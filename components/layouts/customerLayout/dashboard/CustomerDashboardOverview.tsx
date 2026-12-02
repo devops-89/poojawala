@@ -13,7 +13,7 @@ const SAMAGRI_SUBTITLE =
   "Explore essential pooja items, kits, and sacred offerings for your rituals. Add what you need — we'll arrange delivery right to your doorstep.";
 
 export default function CustomerDashboardOverview() {
-  const isMobile = useMediaQuery('(max-width:600px)');
+  const isMobile = useMediaQuery('(max-width:599.95px)');
   const {
     services,
     mobileServiceCards,

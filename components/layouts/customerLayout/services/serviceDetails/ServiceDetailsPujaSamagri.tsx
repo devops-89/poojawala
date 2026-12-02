@@ -329,7 +329,7 @@ export default function ServiceDetailsPujaSamagri({
                 fontFamily: FONTS.OUTFIT,
                 fontWeight: 800,
                 color: "#2C1810",
-                fontSize: { xs: "28px", sm: "34px", md: "38px" },
+                fontSize: { xs: "24px", sm: "30px", md: "36px" },
                 lineHeight: 1.25,
                 mb: 1.5,
               }}

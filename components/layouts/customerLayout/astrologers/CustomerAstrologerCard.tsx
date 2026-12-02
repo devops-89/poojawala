@@ -137,19 +137,19 @@ export default function CustomerAstrologerCard({
       .join("") || "A";
 
   return (
-    <Grid size={{ xs: 12, lg: 6 }} sx={{ display: "flex" }}>
+    <Grid size={{ xs: 12, md: 6 }} sx={{ display: "flex" }}>
       <Paper
         elevation={0}
         onClick={handleCardClick}
         sx={{
           width: "100%",
-          p: { xs: 2, sm: 2.5 },
+          p: { xs: 1.75, sm: 2.25, md: 2, lg: 2.5 },
           borderRadius: "20px",
           border: "1.5px solid #EFE6D5",
           bgcolor: "#FFFFFF",
           display: "flex",
           flexDirection: { xs: "column", sm: "row" },
-          gap: { xs: 1.75, sm: 2.25 },
+          gap: { xs: 1.5, sm: 2 },
           alignItems: "stretch",
           cursor: "pointer",
           transition: "all 0.25s ease-in-out",
@@ -173,8 +173,8 @@ export default function CustomerAstrologerCard({
           {/* Avatar Box */}
           <Box
             sx={{
-              width: { xs: 84, sm: 140 },
-              height: { xs: 84, sm: 140 },
+              width: { xs: 80, sm: 130, md: 112, lg: 136 },
+              height: { xs: 80, sm: 130, md: 112, lg: 136 },
               borderRadius: { xs: "14px", sm: "16px" },
               overflow: "hidden",
               flexShrink: 0,
@@ -325,6 +325,7 @@ export default function CustomerAstrologerCard({
         <Box
           sx={{
             flex: 1,
+            minWidth: 0,
             display: "flex",
             flexDirection: "column",
             justifyContent: "space-between",
@@ -462,12 +463,13 @@ export default function CustomerAstrologerCard({
               pt: 1.25,
               borderTop: "1px dashed #EFE6D5",
               display: "flex",
+              flexWrap: "wrap",
               justifyContent: "space-between",
               alignItems: "center",
-              gap: 1.5,
+              gap: 1.25,
             }}
           >
-            <Box>
+            <Box sx={{ minWidth: 0 }}>
               <Typography
                 sx={{
                   fontSize: "10px",
@@ -487,7 +489,7 @@ export default function CustomerAstrologerCard({
                   fontFamily: FONTS.OUTFIT,
                   fontWeight: 800,
                   color: COLORS.PRIMARY,
-                  fontSize: { xs: "16px", sm: "18px" },
+                  fontSize: { xs: "15.5px", md: "16px", lg: "18px" },
                   lineHeight: 1.2,
                 }}
               >
@@ -497,7 +499,7 @@ export default function CustomerAstrologerCard({
 
             <Button
               variant="contained"
-              startIcon={<CallIcon sx={{ fontSize: "16px !important" }} />}
+              startIcon={<CallIcon sx={{ fontSize: "15px !important" }} />}
               onClick={(e) => {
                 e.stopPropagation();
                 handleCardClick();
@@ -506,11 +508,13 @@ export default function CustomerAstrologerCard({
                 background: COLORS.PRIMARY,
                 color: "white",
                 textTransform: "none",
-                borderRadius: "30px",
+                borderRadius: "10px",
                 fontWeight: 700,
-                fontSize: { xs: "13px", sm: "14px" },
-                px: { xs: 2.25, sm: 3 },
-                py: { xs: 0.7, sm: 0.85 },
+                fontSize: "13px",
+                px: { xs: 2, sm: 2.25, lg: 2.75 },
+                py: 0.7,
+                whiteSpace: "nowrap",
+                flexShrink: 0,
                 boxShadow: "0 4px 14px rgba(255, 98, 0, 0.25)",
                 fontFamily: FONTS.OUTFIT,
                 "&:hover": {

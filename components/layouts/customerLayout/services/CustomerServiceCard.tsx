@@ -68,14 +68,14 @@ export default function CustomerServiceCard({
         onClick={handleCardClick}
         sx={{
           width: "100%",
-          p: { xs: 2, sm: 2.25 },
+          p: { xs: 2, md: 2, lg: 2.25 },
           borderRadius: "20px",
           border: "1.5px solid #EFE6D5",
           bgcolor: "#FFFFFF",
           display: "flex",
           flexDirection: { xs: "column", sm: "row" },
-          gap: { xs: 2, sm: 2.25 },
-          alignItems: { xs: "center", sm: "flex-start" },
+          gap: { xs: 1.75, sm: 2 },
+          alignItems: { xs: "stretch", sm: "flex-start" },
           cursor: "pointer",
           transition: "all 0.25s ease-in-out",
           boxShadow: "0 2px 10px rgba(44, 24, 16, 0.04)",
@@ -89,8 +89,8 @@ export default function CustomerServiceCard({
         {/* Left: Image Container */}
         <Box
           sx={{
-            width: { xs: "100%", sm: 150, md: 165 },
-            height: { xs: 180, sm: 165 },
+            width: { xs: "100%", sm: 145, md: 138, lg: 160 },
+            height: { xs: 175, sm: 158, md: 155, lg: 165 },
             borderRadius: "16px",
             overflow: "hidden",
             flexShrink: 0,
@@ -122,11 +122,12 @@ export default function CustomerServiceCard({
         <Box
           sx={{
             flex: 1,
+            minWidth: 0,
             display: "flex",
             flexDirection: "column",
             justifyContent: "space-between",
             width: "100%",
-            minHeight: { sm: 165 },
+            minHeight: { sm: 158, md: 155, lg: 165 },
           }}
         >
           {/* Header Info */}
@@ -261,12 +262,13 @@ export default function CustomerServiceCard({
               pt: 1.5,
               borderTop: "1px dashed #EFE6D5",
               display: "flex",
+              flexWrap: "wrap",
               alignItems: "center",
               justifyContent: "space-between",
-              gap: 1.5,
+              gap: 1.25,
             }}
           >
-            <Box>
+            <Box sx={{ minWidth: 0 }}>
               <Typography
                 sx={{
                   fontSize: "10px",
@@ -284,7 +286,7 @@ export default function CustomerServiceCard({
                   fontFamily: FONTS.OUTFIT,
                   fontWeight: 800,
                   color: COLORS.PRIMARY,
-                  fontSize: { xs: "15px", sm: "17px" },
+                  fontSize: { xs: "15px", md: "15.5px", lg: "17px" },
                   lineHeight: 1.2,
                 }}
               >
@@ -302,7 +304,7 @@ export default function CustomerServiceCard({
                   handleCardClick();
                 }
               }}
-              endIcon={<ArrowForwardIcon sx={{ fontSize: "16px !important" }} />}
+              endIcon={<ArrowForwardIcon sx={{ fontSize: "15px !important" }} />}
               sx={{
                 background: COLORS.PRIMARY,
                 color: "white",
@@ -310,9 +312,9 @@ export default function CustomerServiceCard({
                 borderRadius: "20px",
                 fontFamily: FONTS.OUTFIT,
                 fontWeight: 700,
-                fontSize: "13px",
-                px: { xs: 2.5, sm: 3 },
-                py: 0.8,
+                fontSize: { xs: "12.5px", lg: "13px" },
+                px: { xs: 2, sm: 2.25, lg: 2.75 },
+                py: 0.75,
                 flexShrink: 0,
                 boxShadow: "0 4px 14px rgba(255, 98, 0, 0.25)",
                 "&:hover": {

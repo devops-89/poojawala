@@ -1,15 +1,17 @@
 'use client';
 
+import CategoryOutlinedIcon from '@mui/icons-material/CategoryOutlined';
+import EventNoteOutlinedIcon from '@mui/icons-material/EventNoteOutlined';
 import LocationOnOutlinedIcon from '@mui/icons-material/LocationOnOutlined';
 import SearchIcon from '@mui/icons-material/Search';
-import TempleHinduOutlinedIcon from '@mui/icons-material/TempleHinduOutlined';
 import SelfImprovementOutlinedIcon from '@mui/icons-material/SelfImprovementOutlined';
 import ShoppingBagOutlinedIcon from '@mui/icons-material/ShoppingBagOutlined';
-import EventNoteOutlinedIcon from '@mui/icons-material/EventNoteOutlined';
+import TempleHinduOutlinedIcon from '@mui/icons-material/TempleHinduOutlined';
 import {
   Autocomplete,
   Box,
   Button,
+  InputAdornment,
   Paper,
   Stack,
   TextField,
@@ -18,10 +20,13 @@ import {
 import { useRouter } from 'next/navigation';
 import React, { useEffect, useMemo, useState } from 'react';
 
+import { getServiceCategoriesAPI } from '@/api/serviceControllers';
 import { useUserStore } from '@/stores/userStore';
 import { COLORS } from '@/utils/enums';
 import { FONTS } from '@/utils/fonts';
+import { normalizePoojaText } from '@/utils/helpers';
 import { City, State } from '@/utils/indianLocations';
+import { CategoryOption } from '@/utils/types';
 
 const QUICK_ACTIONS = [
   {
@@ -46,82 +51,153 @@ const QUICK_ACTIONS = [
   },
 ] as const;
 
-const STATE_KEY = 'user_selected_state';
-const CITY_KEY = 'user_selected_city';
+const mobileInputSx = {
+  '& .MuiOutlinedInput-root': {
+    borderRadius: '12px',
+    fontFamily: FONTS.OUTFIT,
+    fontSize: '13px',
+    minHeight: '42px',
+    py: '4px !important',
+    bgcolor: '#FFFDF9',
+    '& fieldset': { borderColor: '#E2E8F0' },
+    '&:hover fieldset': { borderColor: COLORS.PRIMARY },
+    '&.Mui-focused': {
+      bgcolor: COLORS.WHITE,
+      '& fieldset': {
+        borderColor: COLORS.PRIMARY,
+        borderWidth: '1.5px',
+      },
+    },
+  },
+  '& .MuiOutlinedInput-input': {
+    py: '4px !important',
+    fontSize: '13px',
+  },
+};
 
 const MobileDashboardHero = () => {
   const router = useRouter();
   const profile = useUserStore((state) => state.profile);
   const fetchProfile = useUserStore((state) => state.fetchProfile);
 
+  const [serviceMode, setServiceMode] = useState<'offline' | 'online'>('offline');
   const [selectedState, setSelectedState] = useState<string>('');
   const [selectedCity, setSelectedCity] = useState<string>('');
+  const [onlineSearch, setOnlineSearch] = useState<string>('');
+  const [selectedCategory, setSelectedCategory] = useState<CategoryOption | null>(null);
+  const [categoryOptions, setCategoryOptions] = useState<CategoryOption[]>([]);
+  const [searchError, setSearchError] = useState<string>('');
 
   useEffect(() => {
     if (!profile) {
       fetchProfile();
     }
-    if (typeof window !== 'undefined') {
-      const savedState =
-        sessionStorage.getItem(STATE_KEY) || localStorage.getItem(STATE_KEY);
-      const savedCity =
-        sessionStorage.getItem(CITY_KEY) || localStorage.getItem(CITY_KEY);
-      if (savedState) setSelectedState(savedState);
-      if (savedCity) setSelectedCity(savedCity);
-    }
   }, [profile, fetchProfile]);
 
-  const allStates = useMemo(() => State.getStatesOfCountry('IN'), []);
+  useEffect(() => {
+    if (serviceMode !== 'online' || categoryOptions.length > 0) return;
+    let isActive = true;
+    const fetchCategories = async () => {
+      try {
+        const res = await getServiceCategoriesAPI(1, 100, '', true, 'SERVICE');
+        const list =
+          Array.isArray(res)
+            ? res
+            : Array.isArray(res?.data?.data)
+              ? res.data.data
+              : Array.isArray(res?.data)
+                ? res.data
+                : Array.isArray(res?.data?.categories)
+                  ? res.data.categories
+                  : Array.isArray(res?.categories)
+                    ? res.categories
+                    : [];
+        if (!isActive) return;
+        const formatted: CategoryOption[] = list
+          .filter((c: any) => c.isActive !== false)
+          .map((c: any) => ({
+            id: String(c.id || c._id),
+            name: normalizePoojaText(c.name || c.title || 'Category'),
+          }));
+        setCategoryOptions([
+          { id: 'All', name: 'All Categories' },
+          ...formatted,
+        ]);
+      } catch (err) {
+        console.error('Failed to fetch service categories:', err);
+      }
+    };
+    fetchCategories();
+    return () => {
+      isActive = false;
+    };
+  }, [serviceMode, categoryOptions.length]);
+
+  const allStates = useMemo(() => State.getStatesOfCountry('IN') || [], []);
   const stateOptions = useMemo(
-    () => allStates.map((s) => s.name),
+    () => allStates.map((s) => s.name).sort((a, b) => a.localeCompare(b)),
     [allStates],
   );
 
   const cityOptions = useMemo(() => {
     if (!selectedState) return [];
     const matched = allStates.find(
-      (s) => s.name.toLowerCase() === selectedState.toLowerCase(),
+      (s) => s.name.toLowerCase().trim() === selectedState.toLowerCase().trim(),
     );
     if (!matched) return [];
-    return City.getCitiesOfState('IN', matched.isoCode).map((c) => c.name);
+    const names = (City.getCitiesOfState('IN', matched.isoCode) || []).map((c) => c.name);
+    return Array.from(new Set(names)).sort((a, b) => a.localeCompare(b));
   }, [allStates, selectedState]);
 
-  const handleStateChange = (_: any, newValue: string | null) => {
-    const val = newValue || '';
-    setSelectedState(val);
+  const handleStateChange = (_: unknown, newValue: string | null) => {
+    setSelectedState(newValue || '');
     setSelectedCity('');
-    if (typeof window !== 'undefined') {
-      if (val) {
-        sessionStorage.setItem(STATE_KEY, val);
-        localStorage.setItem(STATE_KEY, val);
-      } else {
-        sessionStorage.removeItem(STATE_KEY);
-        localStorage.removeItem(STATE_KEY);
-      }
-      sessionStorage.removeItem(CITY_KEY);
-      localStorage.removeItem(CITY_KEY);
-    }
+    if (searchError) setSearchError('');
   };
 
-  const handleCityChange = (_: any, newValue: string | null) => {
-    const val = newValue || '';
-    setSelectedCity(val);
-    if (typeof window !== 'undefined') {
-      if (val) {
-        sessionStorage.setItem(CITY_KEY, val);
-        localStorage.setItem(CITY_KEY, val);
-      } else {
-        sessionStorage.removeItem(CITY_KEY);
-        localStorage.removeItem(CITY_KEY);
-      }
-    }
+  const handleCityChange = (_: unknown, newValue: string | null) => {
+    setSelectedCity(newValue || '');
+    if (searchError) setSearchError('');
   };
 
   const handleSearchServices = () => {
     const params = new URLSearchParams();
+
+    if (serviceMode === 'online') {
+      const trimmedSearch = onlineSearch.trim();
+      const hasCategory = Boolean(selectedCategory);
+
+      if (!trimmedSearch && !hasCategory) {
+        setSearchError('Please enter a pooja name or select a Category.');
+        return;
+      }
+
+      setSearchError('');
+      params.set('isOnline', 'true');
+      if (trimmedSearch) {
+        params.set('search', trimmedSearch);
+      }
+      if (
+        selectedCategory &&
+        selectedCategory.id !== 'All' &&
+        selectedCategory.name !== 'All Categories'
+      ) {
+        params.set('categoryId', String(selectedCategory.id));
+        params.set('category', selectedCategory.name);
+      }
+      router.push(`/customer/services?${params.toString()}`);
+      return;
+    }
+
+    if (!selectedState.trim() && !selectedCity.trim()) {
+      setSearchError('Please select a State or City.');
+      return;
+    }
+
+    setSearchError('');
     params.set('isOffline', 'true');
-    if (selectedState) params.set('state', selectedState);
-    if (selectedCity) params.set('city', selectedCity);
+    if (selectedState.trim()) params.set('state', selectedState.trim());
+    if (selectedCity.trim()) params.set('city', selectedCity.trim());
     router.push(`/customer/services?${params.toString()}`);
   };
 
@@ -136,12 +212,12 @@ const MobileDashboardHero = () => {
       <Paper
         elevation={0}
         sx={{
-          p: 2.25,
+          p: 2,
           borderRadius: '20px',
           background:
             'linear-gradient(145deg, #FFF7ED 0%, #FFFDF9 55%, #FDE8D2 100%)',
           border: `1px solid ${COLORS.BORDER_LIGHT}`,
-          mb: 2,
+          mb: 1.75,
         }}
       >
         <Typography
@@ -178,14 +254,19 @@ const MobileDashboardHero = () => {
             fontSize: '13px',
             lineHeight: 1.5,
             color: COLORS.TEXT_SECONDARY,
-            mb: 2,
+            mb: 1.75,
           }}
         >
-          Select your city to discover verified Purohits, temple darshans, and authentic samagri.
+          Find experienced Purohits, online poojas, temple darshans, and authentic samagri.
         </Typography>
 
-        {/* Location Filter Box */}
+        {/* Search & Filter Box */}
         <Box
+          component="form"
+          onSubmit={(e) => {
+            e.preventDefault();
+            handleSearchServices();
+          }}
           sx={{
             bgcolor: COLORS.WHITE,
             borderRadius: '16px',
@@ -193,73 +274,230 @@ const MobileDashboardHero = () => {
             border: `1px solid ${COLORS.BORDER_LIGHT}`,
           }}
         >
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              flexWrap: 'wrap',
+              gap: 1,
+              mb: 1.25,
+            }}
+          >
+            <Typography
+              sx={{
+                fontFamily: FONTS.OUTFIT,
+                fontWeight: 700,
+                fontSize: '14px',
+                color: COLORS.TEXT_DARK,
+              }}
+            >
+              Find Pooja Services
+            </Typography>
+
+            <Box
+              sx={{
+                display: 'inline-flex',
+                p: '3px',
+                borderRadius: '10px',
+                bgcolor: '#FFF4EB',
+                border: '1px solid #FFE2CC',
+              }}
+            >
+              {(['offline', 'online'] as const).map((mode) => {
+                const active = serviceMode === mode;
+                return (
+                  <Button
+                    key={mode}
+                    type="button"
+                    size="small"
+                    onClick={() => {
+                      setServiceMode(mode);
+                      if (searchError) setSearchError('');
+                    }}
+                    sx={{
+                      fontFamily: FONTS.OUTFIT,
+                      fontSize: '11.5px',
+                      fontWeight: active ? 700 : 600,
+                      textTransform: 'none',
+                      borderRadius: '8px',
+                      px: 1.35,
+                      py: 0.35,
+                      minWidth: 0,
+                      bgcolor: active ? COLORS.PRIMARY : 'transparent',
+                      color: active ? COLORS.WHITE : '#64748B',
+                      boxShadow: active
+                        ? '0 2px 6px rgba(255, 98, 0, 0.25)'
+                        : 'none',
+                      '&:hover': {
+                        bgcolor: active
+                          ? COLORS.PRIMARY_HOVER
+                          : 'rgba(255, 98, 0, 0.08)',
+                      },
+                    }}
+                  >
+                    {mode === 'offline' ? 'Offline' : 'Online'}
+                  </Button>
+                );
+              })}
+            </Box>
+          </Box>
+
           <Stack spacing={1.25}>
-            <Autocomplete
-              size="small"
-              options={stateOptions}
-              value={selectedState || null}
-              onChange={handleStateChange}
-              renderInput={(params) => (
+            {serviceMode === 'offline' ? (
+              <>
+                <Autocomplete
+                  size="small"
+                  options={stateOptions}
+                  value={selectedState || null}
+                  onChange={handleStateChange}
+                  renderInput={(params) => (
+                    <TextField
+                      {...params}
+                      placeholder="Select State"
+                      slotProps={{
+                        ...params.slotProps,
+                        input: {
+                          ...params.slotProps?.input,
+                          startAdornment: (
+                            <>
+                              <InputAdornment position="start">
+                                <LocationOnOutlinedIcon
+                                  sx={{ color: COLORS.PRIMARY, fontSize: 18 }}
+                                />
+                              </InputAdornment>
+                              {params.slotProps?.input?.startAdornment}
+                            </>
+                          ),
+                        },
+                      }}
+                      sx={mobileInputSx}
+                    />
+                  )}
+                />
+
+                <Autocomplete
+                  size="small"
+                  options={cityOptions}
+                  value={selectedCity || null}
+                  onChange={handleCityChange}
+                  disabled={!selectedState}
+                  renderInput={(params) => (
+                    <TextField
+                      {...params}
+                      placeholder={
+                        selectedState ? 'Select City' : 'Choose state first'
+                      }
+                      slotProps={{
+                        ...params.slotProps,
+                        input: {
+                          ...params.slotProps?.input,
+                          startAdornment: (
+                            <>
+                              <InputAdornment position="start">
+                                <LocationOnOutlinedIcon
+                                  sx={{
+                                    color: selectedState ? COLORS.PRIMARY : '#94A3B8',
+                                    fontSize: 18,
+                                  }}
+                                />
+                              </InputAdornment>
+                              {params.slotProps?.input?.startAdornment}
+                            </>
+                          ),
+                        },
+                      }}
+                      sx={mobileInputSx}
+                    />
+                  )}
+                />
+              </>
+            ) : (
+              <>
                 <TextField
-                  {...params}
-                  placeholder="Select State"
+                  size="small"
+                  fullWidth
+                  placeholder="Search pooja (e.g. Rudrabhishek, Vastu...)"
+                  value={onlineSearch}
+                  onChange={(e) => {
+                    setOnlineSearch(e.target.value);
+                    if (searchError) setSearchError('');
+                  }}
                   slotProps={{
-                    ...params.slotProps,
                     input: {
-                      ...params.slotProps?.input,
                       startAdornment: (
-                        <LocationOnOutlinedIcon
-                          sx={{ color: COLORS.PRIMARY, fontSize: 18, mr: 0.5 }}
-                        />
+                        <InputAdornment position="start">
+                          <SearchIcon sx={{ color: COLORS.PRIMARY, fontSize: 18 }} />
+                        </InputAdornment>
                       ),
                     },
                   }}
-                  sx={{
-                    '& .MuiOutlinedInput-root': {
-                      borderRadius: '10px',
-                      fontFamily: FONTS.OUTFIT,
-                      fontSize: '13px',
-                      bgcolor: '#FFFDF9',
-                    },
-                  }}
+                  sx={mobileInputSx}
                 />
-              )}
-            />
 
-            <Autocomplete
-              size="small"
-              options={cityOptions}
-              value={selectedCity || null}
-              onChange={handleCityChange}
-              disabled={!selectedState}
-              renderInput={(params) => (
-                <TextField
-                  {...params}
-                  placeholder={
-                    selectedState ? 'Select City' : 'Choose state first'
-                  }
-                  sx={{
-                    '& .MuiOutlinedInput-root': {
-                      borderRadius: '10px',
-                      fontFamily: FONTS.OUTFIT,
-                      fontSize: '13px',
-                      bgcolor: '#FFFDF9',
-                    },
+                <Autocomplete
+                  size="small"
+                  options={categoryOptions}
+                  getOptionLabel={(option) => option.name}
+                  value={selectedCategory}
+                  onChange={(_, newValue) => {
+                    setSelectedCategory(newValue);
+                    if (searchError) setSearchError('');
                   }}
+                  isOptionEqualToValue={(option, value) =>
+                    String(option.id) === String(value.id)
+                  }
+                  renderInput={(params) => (
+                    <TextField
+                      {...params}
+                      placeholder="Select Category"
+                      slotProps={{
+                        ...params.slotProps,
+                        input: {
+                          ...params.slotProps?.input,
+                          startAdornment: (
+                            <>
+                              <InputAdornment position="start">
+                                <CategoryOutlinedIcon
+                                  sx={{ color: COLORS.PRIMARY, fontSize: 18 }}
+                                />
+                              </InputAdornment>
+                              {params.slotProps?.input?.startAdornment}
+                            </>
+                          ),
+                        },
+                      }}
+                      sx={mobileInputSx}
+                    />
+                  )}
                 />
-              )}
-            />
+              </>
+            )}
+
+            {searchError && (
+              <Typography
+                sx={{
+                  color: '#d32f2f',
+                  fontSize: '12px',
+                  fontFamily: FONTS.OUTFIT,
+                  fontWeight: 600,
+                }}
+              >
+                {searchError}
+              </Typography>
+            )}
 
             <Button
               fullWidth
+              type="submit"
               variant="contained"
               startIcon={<SearchIcon sx={{ fontSize: 18 }} />}
-              onClick={handleSearchServices}
               sx={{
                 bgcolor: COLORS.PRIMARY,
                 color: COLORS.WHITE,
-                borderRadius: '10px',
-                py: 1,
+                borderRadius: '12px',
+                minHeight: '42px',
+                py: 0.9,
                 fontFamily: FONTS.OUTFIT,
                 fontWeight: 700,
                 fontSize: '13.5px',
@@ -268,7 +506,7 @@ const MobileDashboardHero = () => {
                 '&:hover': { bgcolor: COLORS.PRIMARY_HOVER },
               }}
             >
-              Find Sacred Poojas
+              {serviceMode === 'online' ? 'Search Online Services' : 'Find Sacred Poojas'}
             </Button>
           </Stack>
         </Box>
@@ -279,7 +517,7 @@ const MobileDashboardHero = () => {
         sx={{
           display: 'grid',
           gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
-          gap: 1,
+          gap: 0.85,
         }}
       >
         {QUICK_ACTIONS.map((action) => {
@@ -290,7 +528,8 @@ const MobileDashboardHero = () => {
               elevation={0}
               onClick={() => router.push(action.href)}
               sx={{
-                p: 1.25,
+                px: 0.75,
+                py: 1.2,
                 borderRadius: '14px',
                 bgcolor: COLORS.WHITE,
                 border: `1px solid ${COLORS.BORDER_LIGHT}`,
@@ -298,7 +537,7 @@ const MobileDashboardHero = () => {
                 flexDirection: 'column',
                 alignItems: 'center',
                 justifyContent: 'center',
-                gap: 0.75,
+                gap: 0.65,
                 cursor: 'pointer',
                 transition: 'transform 0.15s ease',
                 '&:active': { transform: 'scale(0.97)' },
@@ -322,10 +561,11 @@ const MobileDashboardHero = () => {
                 sx={{
                   fontFamily: FONTS.OUTFIT,
                   fontWeight: 600,
-                  fontSize: '11.5px',
+                  fontSize: '11px',
                   color: COLORS.TEXT_DARK,
                   textAlign: 'center',
                   lineHeight: 1.2,
+                  whiteSpace: 'nowrap',
                 }}
               >
                 {action.label}

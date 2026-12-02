@@ -60,7 +60,7 @@ export default function BookingSummaryCard({ booking, statusLabel }: Props) {
     <Paper
       elevation={0}
       sx={{
-        p: { xs: 2.5, sm: 3.5, md: 4 },
+        p: { xs: 2, sm: 3, md: 3.5 },
         borderRadius: { xs: '18px', md: '24px' },
         border: '1.5px solid #EFE6D5',
         boxShadow: '0 4px 16px rgba(44, 24, 16, 0.04)',
@@ -68,11 +68,25 @@ export default function BookingSummaryCard({ booking, statusLabel }: Props) {
         height: '100%',
       }}
     >
-      <Typography variant="h6" sx={{ fontFamily: FONTS.OUTFIT, fontWeight: 700, color: '#2C1810', fontSize: '18px', mb: 3 }}>
+      <Typography variant="h6" sx={{ fontFamily: FONTS.OUTFIT, fontWeight: 700, color: '#2C1810', fontSize: { xs: '17px', sm: '18px' }, mb: { xs: 2, sm: 2.5 } }}>
         Booking Summary
       </Typography>
 
-      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 1.75,
+          '& > div': {
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'flex-start',
+            gap: 1.5,
+          },
+          '& > div > *:first-of-type': { flexShrink: 0 },
+          '& > div > *:last-of-type': { textAlign: 'right', minWidth: 0, wordBreak: 'break-word' },
+        }}
+      >
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #F5ECE3', pb: 2 }}>
           <Typography sx={{ fontFamily: FONTS.OUTFIT, color: '#7C6A60', fontSize: '14px' }}>
             {isAstrology ? 'Service Type' : 'Service'}

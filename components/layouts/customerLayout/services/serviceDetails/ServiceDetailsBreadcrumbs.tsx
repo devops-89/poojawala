@@ -55,10 +55,20 @@ export default function ServiceDetailsBreadcrumbs({
     >
       <Breadcrumbs
         separator={<ChevronRightIcon fontSize="small" sx={{ color: "#A39288" }} />}
+        sx={{
+          minWidth: 0,
+          "& .MuiBreadcrumbs-ol": { flexWrap: "wrap", rowGap: 0.25 },
+        }}
       >
         <NextLink
           href={resolvedHref}
-          style={{ textDecoration: "none", color: "#64534A", fontWeight: 600, fontSize: "14px" }}
+          style={{
+            textDecoration: "none",
+            color: "#64534A",
+            fontWeight: 600,
+            fontSize: "13.5px",
+            whiteSpace: "nowrap",
+          }}
         >
           {resolvedLabel}
         </NextLink>
@@ -66,7 +76,7 @@ export default function ServiceDetailsBreadcrumbs({
           sx={{
             color: "#2C1810",
             fontWeight: 700,
-            fontSize: "14px",
+            fontSize: { xs: "13.5px", sm: "14px" },
             wordBreak: "break-word",
           }}
         >

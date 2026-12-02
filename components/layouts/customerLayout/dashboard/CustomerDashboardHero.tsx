@@ -211,9 +211,9 @@ export default function CustomerDashboardHero() {
     <Box
       sx={{
         width: "100%",
-        py: { xs: 2.5, md: 4.5 },
-        px: { xs: 2, sm: 3.5, md: 5 },
-        mb: { xs: 3.5, md: 5 },
+        py: { xs: 2.5, sm: 3.5, md: 4.5 },
+        px: { xs: 2, sm: 3, md: 4.5 },
+        mb: { xs: 3, sm: 4, md: 5 },
         borderRadius: { xs: "22px", sm: "28px" },
         background:
           "linear-gradient(135deg, #FFF9F2 0%, #FFF3E6 50%, #FFEDE0 100%)",
@@ -253,12 +253,12 @@ export default function CustomerDashboardHero() {
 
       <Grid
         container
-        spacing={{ xs: 3, md: 4 }}
+        spacing={{ xs: 2.5, sm: 3, md: 4 }}
         sx={{ alignItems: "center", position: "relative", zIndex: 1 }}
       >
         {/* Left Column: Greeting, Main Heading, Subtitle & Trust Badges */}
-        <Grid size={{ xs: 12, md: 6 }}>
-          <Box sx={{ pr: { md: 2 } }}>
+        <Grid size={{ xs: 12, md: 5 }}>
+          <Box sx={{ pr: { md: 1.5 } }}>
             {/* Namaste Badge */}
             <Box
               sx={{
@@ -333,11 +333,11 @@ export default function CustomerDashboardHero() {
         </Grid>
 
         {/* Right Column: Search Card */}
-        <Grid size={{ xs: 12, md: 6 }}>
+        <Grid size={{ xs: 12, md: 7 }}>
           <Paper
             elevation={0}
             sx={{
-              p: { xs: 2, sm: 3.5, md: 4 },
+              p: { xs: 2, sm: 3, md: 3.5 },
               borderRadius: { xs: "18px", sm: "24px" },
               bgcolor: "#FFFFFF",
               border: "1.5px solid #FFDFC7",

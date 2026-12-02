@@ -631,7 +631,7 @@ export default function CustomerCartDrawer() {
       {items.length > 0 && (
         <Box
           sx={{
-            p: { xs: 2.25, sm: 2.75 },
+            p: { xs: 1.75, sm: 2.5 },
             borderTop: "1px solid #EFE6D5",
             bgcolor: "#FFFFFF",
           }}
@@ -641,7 +641,7 @@ export default function CustomerCartDrawer() {
               display: "flex",
               justifyContent: "space-between",
               alignItems: "baseline",
-              mb: 1.75,
+              mb: 1.5,
             }}
           >
             <Box>
@@ -674,7 +674,7 @@ export default function CustomerCartDrawer() {
                 fontFamily: FONTS.OUTFIT,
                 fontWeight: 800,
                 color: COLORS.PRIMARY,
-                fontSize: { xs: "22px", sm: "24px" },
+                fontSize: { xs: "20px", sm: "22px" },
               }}
             >
               ₹{totalPrice.toLocaleString("en-IN")}
@@ -685,20 +685,20 @@ export default function CustomerCartDrawer() {
             fullWidth
             onClick={handleProceedToBooking}
             variant="contained"
-            endIcon={<ArrowForwardIcon sx={{ fontSize: "18px !important" }} />}
+            endIcon={<ArrowForwardIcon sx={{ fontSize: "17px !important" }} />}
             sx={{
               bgcolor: COLORS.PRIMARY,
               color: "white",
-              py: 1.3,
-              borderRadius: "30px",
+              height: "42px",
+              borderRadius: "12px",
               fontWeight: 700,
-              fontSize: "15px",
+              fontSize: "14px",
               fontFamily: FONTS.OUTFIT,
               textTransform: "none",
-              boxShadow: "0 6px 20px rgba(255, 98, 0, 0.28)",
+              boxShadow: "0 4px 14px rgba(255, 98, 0, 0.25)",
               "&:hover": {
                 bgcolor: COLORS.PRIMARY_DARK,
-                boxShadow: "0 8px 24px rgba(255, 98, 0, 0.35)",
+                boxShadow: "0 6px 18px rgba(255, 98, 0, 0.35)",
               },
             }}
           >
@@ -714,11 +714,13 @@ export default function CustomerCartDrawer() {
         slotProps={{
           paper: {
             sx: {
-              borderRadius: "20px",
-              p: 1.5,
-              maxWidth: 400,
-              width: "92%",
+              borderRadius: "18px",
+              p: { xs: 0.75, sm: 1.25 },
+              maxWidth: 380,
+              width: "90%",
               border: "1.5px solid #EFE6D5",
+              boxShadow: "0 16px 40px rgba(44, 24, 16, 0.16)",
+              outline: "none",
             },
           },
         }}
@@ -728,8 +730,10 @@ export default function CustomerCartDrawer() {
             fontFamily: FONTS.OUTFIT,
             fontWeight: 800,
             color: "#2C1810",
-            fontSize: "19px",
-            pb: 1,
+            fontSize: { xs: "17px", sm: "18px" },
+            px: 2.25,
+            pt: 2,
+            pb: 0.75,
           }}
         >
           {confirmModal.type === "clear"
@@ -737,13 +741,13 @@ export default function CustomerCartDrawer() {
             : "Remove Product?"}
         </DialogTitle>
 
-        <DialogContent>
+        <DialogContent sx={{ px: 2.25, py: 0.5 }}>
           <DialogContentText
             component="div"
             sx={{
               fontFamily: FONTS.OUTFIT,
               color: "#64534A",
-              fontSize: "14px",
+              fontSize: "13.5px",
               lineHeight: 1.5,
             }}
           >
@@ -753,18 +757,22 @@ export default function CustomerCartDrawer() {
           </DialogContentText>
         </DialogContent>
 
-        <DialogActions sx={{ p: 2, pt: 1, gap: 1 }}>
+        <DialogActions sx={{ px: 2.25, pt: 1.5, pb: 2, gap: 1 }}>
           <Button
+            variant="outlined"
             onClick={() => setConfirmModal({ ...confirmModal, open: false })}
             sx={{
               color: "#64534A",
+              borderColor: "#E2D5C8",
               fontFamily: FONTS.OUTFIT,
-              fontWeight: 700,
-              fontSize: "13.5px",
+              fontWeight: 600,
+              fontSize: "13px",
               textTransform: "none",
-              borderRadius: "20px",
-              px: 2.5,
-              "&:hover": { bgcolor: "#FAF7F4" },
+              borderRadius: "10px",
+              height: "36px",
+              px: 2,
+              flex: { xs: 1, sm: "0 0 auto" },
+              "&:hover": { bgcolor: "#FAF7F4", borderColor: "#C8B8A8" },
             }}
           >
             Cancel
@@ -777,11 +785,13 @@ export default function CustomerCartDrawer() {
               color: "white",
               fontFamily: FONTS.OUTFIT,
               fontWeight: 700,
-              fontSize: "13.5px",
+              fontSize: "13px",
               textTransform: "none",
-              borderRadius: "20px",
-              px: 2.75,
-              boxShadow: "0 4px 14px rgba(225, 29, 72, 0.25)",
+              borderRadius: "10px",
+              height: "36px",
+              px: 2.25,
+              flex: { xs: 1, sm: "0 0 auto" },
+              boxShadow: "0 4px 12px rgba(225, 29, 72, 0.22)",
               "&:hover": { bgcolor: "#BE123C" },
             }}
           >

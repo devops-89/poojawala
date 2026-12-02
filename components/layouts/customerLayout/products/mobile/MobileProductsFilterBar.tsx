@@ -4,6 +4,7 @@ import CloseIcon from '@mui/icons-material/Close';
 import SearchIcon from '@mui/icons-material/Search';
 import {
   Box,
+  Chip,
   IconButton,
   InputAdornment,
   TextField,
@@ -13,10 +14,14 @@ import React from 'react';
 
 import { COLORS } from '@/utils/enums';
 import { FONTS } from '@/utils/fonts';
+import { ProductCategory } from '../types';
 
 interface MobileProductsFilterBarProps {
   searchTerm: string;
   onSearchChange: (value: string) => void;
+  categoriesList: ProductCategory[];
+  selectedCategory: string;
+  onCategoryChange: (value: string) => void;
   productCount: number;
   loading: boolean;
 }
@@ -24,6 +29,9 @@ interface MobileProductsFilterBarProps {
 const MobileProductsFilterBar = ({
   searchTerm,
   onSearchChange,
+  categoriesList,
+  selectedCategory,
+  onCategoryChange,
   productCount,
   loading,
 }: MobileProductsFilterBarProps) => {
@@ -100,8 +108,56 @@ const MobileProductsFilterBar = ({
             },
           },
         }}
-        sx={{ mb: 0 }}
+        sx={{ mb: categoriesList.length > 0 ? 1.25 : 0 }}
       />
+
+      {/* Horizontal Category Filter Strip */}
+      {categoriesList.length > 0 && (
+        <Box
+          sx={{
+            display: 'flex',
+            gap: 0.75,
+            overflowX: 'auto',
+            pb: 0.5,
+            scrollbarWidth: 'none',
+            '&::-webkit-scrollbar': { display: 'none' },
+          }}
+        >
+          {[
+            { id: 'ALL', name: 'All Categories' },
+            ...categoriesList.map((cat) => ({
+              id: String(cat.id),
+              name: cat.name,
+            })),
+          ].map((cat) => {
+            const active = selectedCategory === cat.id;
+            return (
+              <Chip
+                key={cat.id}
+                label={cat.name}
+                clickable
+                size="small"
+                onClick={() => onCategoryChange(cat.id)}
+                sx={{
+                  fontFamily: FONTS.OUTFIT,
+                  fontSize: '12px',
+                  fontWeight: active ? 700 : 600,
+                  borderRadius: '20px',
+                  px: 0.5,
+                  height: 30,
+                  flexShrink: 0,
+                  bgcolor: active ? COLORS.PRIMARY : COLORS.WHITE,
+                  color: active ? COLORS.WHITE : COLORS.TEXT_DARK,
+                  border: `1px solid ${active ? COLORS.PRIMARY : COLORS.BORDER_LIGHT}`,
+                  '&:hover': {
+                    bgcolor: active ? COLORS.PRIMARY_HOVER : '#FFF5EC',
+                  },
+                }}
+              />
+            );
+          })}
+        </Box>
+      )}
     </Box>
   );
 };

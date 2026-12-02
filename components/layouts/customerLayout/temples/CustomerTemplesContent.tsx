@@ -126,52 +126,24 @@ export default function CustomerTemplesContent() {
             alignItems: "center",
             flexWrap: "wrap",
             gap: 1.25,
-            mb: 1.25,
-          }}
-        >
-          <Box
-            sx={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 0.75,
-              bgcolor: "#FFF0E6",
-              border: "1px solid #FFD4BC",
-              borderRadius: "20px",
-              px: 1.5,
-              py: 0.4,
-            }}
-          >
-            <TempleHinduIcon sx={{ fontSize: 13, color: COLORS.PRIMARY }} />
-            <Typography
-              sx={{
-                fontFamily: FONTS.OUTFIT,
-                fontSize: "11px",
-                fontWeight: 800,
-                color: COLORS.PRIMARY,
-                textTransform: "uppercase",
-                letterSpacing: "0.8px",
-              }}
-            >
-              SACRED PILGRIMAGE DESTINATIONS
-            </Typography>
-          </Box>
-
-          <CustomerBackButton />
-        </Box>
-
-        <Typography
-          variant="h4"
-          sx={{
-            fontFamily: FONTS.OUTFIT,
-            fontWeight: 800,
-            color: "#2C1810",
-            fontSize: { xs: "1.65rem", sm: "2.1rem", md: "2.4rem" },
-            lineHeight: 1.2,
             mb: 0.75,
           }}
         >
-          Explore Sacred Temples
-        </Typography>
+          <Typography
+            variant="h4"
+            sx={{
+              fontFamily: FONTS.OUTFIT,
+              fontWeight: 800,
+              color: "#2C1810",
+              fontSize: { xs: "1.65rem", sm: "2.1rem", md: "2.4rem" },
+              lineHeight: 1.2,
+            }}
+          >
+            Explore Sacred Temples
+          </Typography>
+
+          <CustomerBackButton />
+        </Box>
         <Typography
           sx={{
             fontFamily: FONTS.OUTFIT,
@@ -190,10 +162,12 @@ export default function CustomerTemplesContent() {
         <Paper
           elevation={0}
           sx={{
-            p: { xs: "4px 10px", sm: "6px 14px" },
+            px: { xs: 1, sm: 1.5 },
+            py: "2px",
+            minHeight: "42px",
             display: "flex",
             alignItems: "center",
-            borderRadius: "14px",
+            borderRadius: "12px",
             border: "1.5px solid #EFE6D5",
             bgcolor: "#FFFFFF",
             boxShadow: "0 2px 6px rgba(44, 24, 16, 0.02)",
@@ -207,8 +181,8 @@ export default function CustomerTemplesContent() {
             },
           }}
         >
-          <IconButton sx={{ p: "8px", color: COLORS.PRIMARY }} aria-label="search">
-            <SearchIcon sx={{ fontSize: { xs: 20, sm: 22 } }} />
+          <IconButton sx={{ p: "6px", color: COLORS.PRIMARY }} aria-label="search">
+            <SearchIcon sx={{ fontSize: 19 }} />
           </IconButton>
           <InputBase
             sx={{
@@ -238,8 +212,10 @@ export default function CustomerTemplesContent() {
           <Box
             sx={{
               display: "flex",
+              flexWrap: "wrap",
               justifyContent: "space-between",
               alignItems: "center",
+              gap: 1,
               mt: 1.25,
               px: 0.5,
             }}
@@ -279,25 +255,26 @@ export default function CustomerTemplesContent() {
       {loading ? (
         <Grid container spacing={{ xs: 2, sm: 2.5, md: 3 }}>
           {[1, 2, 3, 4].map((n) => (
-            <Grid size={{ xs: 12, lg: 6 }} key={n}>
+            <Grid size={{ xs: 12, md: 6 }} key={n}>
               <Paper
                 elevation={0}
                 sx={{
-                  p: { xs: 2, sm: 2.25 },
+                  p: { xs: 1.75, sm: 2.25, md: 2, lg: 2.25 },
                   borderRadius: "20px",
                   border: "1.5px solid #EFE6D5",
                   bgcolor: "#FFFFFF",
                   display: "flex",
                   flexDirection: { xs: "column", sm: "row" },
-                  gap: { xs: 2, sm: 2.25 },
+                  gap: { xs: 1.5, sm: 2 },
                 }}
               >
                 <Skeleton
                   variant="rectangular"
                   sx={{
-                    width: { xs: "100%", sm: 170, md: 190 },
-                    height: { xs: 180, sm: 165 },
+                    width: { xs: "100%", sm: 170, md: 145, lg: 180 },
+                    height: { xs: 225, sm: 185, md: 175, lg: 190 },
                     borderRadius: "14px",
+                    flexShrink: 0,
                   }}
                   animation="wave"
                 />
@@ -407,19 +384,45 @@ export default function CustomerTemplesContent() {
       )}
 
       {!loading && temples.length > 0 && totalPages > 1 && (
-        <Box sx={{ display: "flex", justifyContent: "center", mt: { xs: 4, sm: 6 } }}>
+        <Box sx={{ width: "100%", display: "flex", justifyContent: "center", mt: { xs: 3.5, sm: 5 }, mb: { xs: 2, md: 4 } }}>
           <Pagination
             count={totalPages || 1}
             page={page}
+            shape="rounded"
+            size="medium"
             onChange={(_, value) => {
               setPage(value);
               window.scrollTo({ top: 0, behavior: "smooth" });
             }}
             sx={{
-              "& .MuiPaginationItem-root.Mui-selected": {
-                bgcolor: COLORS.PRIMARY,
-                color: "white",
-                "&:hover": { bgcolor: COLORS.PRIMARY_DARK },
+              "& .MuiPagination-ul": {
+                flexWrap: "wrap",
+                justifyContent: "center",
+                rowGap: 0.75,
+              },
+              "& .MuiPaginationItem-root": {
+                fontFamily: FONTS.OUTFIT,
+                fontWeight: 600,
+                fontSize: { xs: "13px", sm: "14px" },
+                color: "#2C1810",
+                borderRadius: "10px",
+                border: "1px solid #EFE6D5",
+                bgcolor: "#FFFFFF",
+                mx: { xs: 0.25, sm: 0.4 },
+                transition: "all 0.2s ease",
+                "&:hover": {
+                  bgcolor: "#FAF4EE",
+                  borderColor: "#FFD4BC",
+                  color: COLORS.PRIMARY,
+                },
+                "&.Mui-selected": {
+                  bgcolor: COLORS.PRIMARY,
+                  color: "#FFFFFF",
+                  borderColor: COLORS.PRIMARY,
+                  fontWeight: 800,
+                  boxShadow: "0 4px 12px rgba(255, 98, 0, 0.28)",
+                  "&:hover": { bgcolor: COLORS.PRIMARY_DARK },
+                },
               },
             }}
           />

@@ -346,20 +346,21 @@ export default function CustomerBookingDetailsContent({
 
           <Button
             variant="outlined"
-            startIcon={<ArrowBackIcon sx={{ fontSize: 17 }} />}
+            startIcon={<ArrowBackIcon sx={{ fontSize: 16 }} />}
             onClick={handleBackToBookings}
             size="small"
             sx={{
               color: COLORS.PRIMARY,
               borderColor: "#FFD4BC",
               bgcolor: "#FFF0E6",
-              borderRadius: "20px",
+              borderRadius: "10px",
               fontFamily: FONTS.OUTFIT,
               fontWeight: 700,
               fontSize: "12.5px",
               textTransform: "none",
-              px: 2,
-              py: 0.6,
+              px: 1.75,
+              py: 0.55,
+              whiteSpace: "nowrap",
               boxShadow: "none",
               transition: "all 0.2s ease",
               "&:hover": {
@@ -389,21 +390,21 @@ export default function CustomerBookingDetailsContent({
           isRedirectingPayment={isRedirectingPayment}
         />
 
-        <Grid container spacing={{ xs: 2.5, sm: 3, md: 4 }}>
-          <Grid size={{ xs: 12, lg: 6 }}>
+        <Grid container spacing={{ xs: 2.5, sm: 3, md: 3.5 }}>
+          <Grid size={{ xs: 12, md: 6 }}>
             <BookingSummaryCard booking={booking} statusLabel={statusLabel} />
           </Grid>
 
-          <Grid size={{ xs: 12, lg: 6 }}>
+          <Grid size={{ xs: 12, md: 6 }}>
             <ServiceDetailsCard booking={booking} />
           </Grid>
 
-          <Grid size={{ xs: 12, lg: 6 }}>
+          <Grid size={{ xs: 12, md: 6 }}>
             <BookingReviewCard booking={booking} onReviewAdded={fetchDetails} />
           </Grid>
           {(booking.purohitReview ||
             (booking.purohitRating && booking.purohitRating !== "0.0")) && (
-            <Grid size={{ xs: 12, lg: 6 }}>
+            <Grid size={{ xs: 12, md: 6 }}>
               <PurohitReviewCard booking={booking} />
             </Grid>
           )}
@@ -414,11 +415,17 @@ export default function CustomerBookingDetailsContent({
       <Dialog
         open={cancelModalOpen}
         onClose={() => setCancelModalOpen(false)}
-        sx={{
-          "& .MuiDialog-paper": {
-            borderRadius: "18px",
-            p: 1.5,
-            minWidth: { xs: "300px", sm: "420px" },
+        slotProps={{
+          paper: {
+            sx: {
+              borderRadius: "18px",
+              p: { xs: 0.75, sm: 1.25 },
+              width: "92%",
+              maxWidth: 400,
+              border: "1.5px solid #EFE6D5",
+              boxShadow: "0 16px 40px rgba(44, 24, 16, 0.16)",
+              outline: "none",
+            },
           },
         }}
       >
@@ -427,30 +434,39 @@ export default function CustomerBookingDetailsContent({
             fontFamily: FONTS.OUTFIT,
             fontWeight: 800,
             color: "#2C1810",
+            fontSize: { xs: "17px", sm: "18px" },
+            px: 2.25,
+            pt: 2,
+            pb: 0.75,
           }}
         >
           Cancel Booking
         </DialogTitle>
-        <DialogContent sx={{ mt: 1 }}>
+        <DialogContent sx={{ px: 2.25, py: 0.5 }}>
           <Typography
-            sx={{ fontFamily: FONTS.OUTFIT, color: "#5C4A40", fontSize: "14px" }}
+            sx={{ fontFamily: FONTS.OUTFIT, color: "#5C4A40", fontSize: "13.5px", lineHeight: 1.5 }}
           >
             Are you sure you want to cancel this booking? This action cannot be
             undone.
           </Typography>
         </DialogContent>
-        <DialogActions sx={{ p: 2, pt: 1, gap: 1 }}>
+        <DialogActions sx={{ px: 2.25, pt: 1.5, pb: 2, gap: 1 }}>
           <Button
+            variant="outlined"
             onClick={() => setCancelModalOpen(false)}
             disabled={isCancelling}
             sx={{
-              color: "#64748b",
+              color: "#64534A",
+              borderColor: "#E2D5C8",
               textTransform: "none",
-              fontWeight: 700,
+              fontWeight: 600,
+              fontSize: "13px",
               fontFamily: FONTS.OUTFIT,
-              borderRadius: "12px",
-              px: 3,
-              py: 0.9,
+              borderRadius: "10px",
+              height: "36px",
+              px: 2,
+              flex: { xs: 1, sm: "0 0 auto" },
+              "&:hover": { bgcolor: "#FAF7F4", borderColor: "#C8B8A8" },
             }}
           >
             No, keep it
@@ -461,11 +477,13 @@ export default function CustomerBookingDetailsContent({
             variant="contained"
             sx={{
               textTransform: "none",
-              borderRadius: "12px",
-              px: 3.5,
-              py: 0.9,
+              borderRadius: "10px",
+              height: "36px",
+              px: 2.25,
               fontWeight: 700,
+              fontSize: "13px",
               fontFamily: FONTS.OUTFIT,
+              flex: { xs: 1, sm: "0 0 auto" },
               boxShadow: "none",
               background: "#ef4444",
               color: "white",
@@ -481,11 +499,17 @@ export default function CustomerBookingDetailsContent({
       <Dialog
         open={rescheduleModalOpen}
         onClose={() => setRescheduleModalOpen(false)}
-        sx={{
-          "& .MuiDialog-paper": {
-            borderRadius: "18px",
-            p: 1.5,
-            minWidth: { xs: "300px", sm: "500px" },
+        slotProps={{
+          paper: {
+            sx: {
+              borderRadius: "18px",
+              p: { xs: 0.75, sm: 1.25 },
+              width: "92%",
+              maxWidth: 460,
+              border: "1.5px solid #EFE6D5",
+              boxShadow: "0 16px 40px rgba(44, 24, 16, 0.16)",
+              outline: "none",
+            },
           },
         }}
       >
@@ -494,17 +518,22 @@ export default function CustomerBookingDetailsContent({
             fontFamily: FONTS.OUTFIT,
             fontWeight: 800,
             color: "#2C1810",
+            fontSize: { xs: "17px", sm: "18px" },
+            px: 2.25,
+            pt: 2,
+            pb: 0.75,
           }}
         >
           Reschedule Booking
         </DialogTitle>
-        <DialogContent sx={{ mt: 1 }}>
-          <Box sx={{ display: "flex", flexDirection: "column", gap: 2.5, py: 1 }}>
+        <DialogContent sx={{ px: 2.25, pt: "8px !important", pb: 1 }}>
+          <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
             <Typography
               sx={{
                 fontFamily: FONTS.OUTFIT,
                 color: "#7C6A60",
-                fontSize: "14px",
+                fontSize: "13.5px",
+                lineHeight: 1.45,
               }}
             >
               Please select a new date and time and provide a reason for the
@@ -528,6 +557,7 @@ export default function CustomerBookingDetailsContent({
               return (
                 <TextField
                   fullWidth
+                  size="small"
                   type="datetime-local"
                   label="New Schedule Date & Time"
                   variant="outlined"
@@ -540,11 +570,13 @@ export default function CustomerBookingDetailsContent({
                   sx={{
                     "& .MuiOutlinedInput-root": {
                       fontFamily: FONTS.OUTFIT,
-                      borderRadius: "12px",
+                      fontSize: "13.5px",
+                      borderRadius: "10px",
                       bgcolor: "#FFFBF7",
                     },
                     "& .MuiInputLabel-root": {
                       fontFamily: FONTS.OUTFIT,
+                      fontSize: "13.5px",
                     },
                     "& .Mui-focused fieldset": {
                       borderColor: `${COLORS.PRIMARY} !important`,
@@ -557,8 +589,9 @@ export default function CustomerBookingDetailsContent({
 
             <TextField
               fullWidth
+              size="small"
               multiline
-              rows={3}
+              rows={2.5}
               label="Reason for rescheduling"
               variant="outlined"
               value={rescheduleReason}
@@ -566,11 +599,13 @@ export default function CustomerBookingDetailsContent({
               sx={{
                 "& .MuiOutlinedInput-root": {
                   fontFamily: FONTS.OUTFIT,
-                  borderRadius: "12px",
+                  fontSize: "13.5px",
+                  borderRadius: "10px",
                   bgcolor: "#FFFBF7",
                 },
                 "& .MuiInputLabel-root": {
                   fontFamily: FONTS.OUTFIT,
+                  fontSize: "13.5px",
                 },
                 "& .Mui-focused fieldset": {
                   borderColor: `${COLORS.PRIMARY} !important`,
@@ -580,15 +615,22 @@ export default function CustomerBookingDetailsContent({
             />
           </Box>
         </DialogContent>
-        <DialogActions sx={{ p: 2, pt: 1, gap: 1 }}>
+        <DialogActions sx={{ px: 2.25, pt: 1.5, pb: 2, gap: 1 }}>
           <Button
+            variant="outlined"
             onClick={() => setRescheduleModalOpen(false)}
             sx={{
-              color: "#64748b",
+              color: "#64534A",
+              borderColor: "#E2D5C8",
               textTransform: "none",
-              fontWeight: 700,
+              fontWeight: 600,
+              fontSize: "13px",
               fontFamily: FONTS.OUTFIT,
-              borderRadius: "12px",
+              borderRadius: "10px",
+              height: "36px",
+              px: 2,
+              flex: { xs: 1, sm: "0 0 auto" },
+              "&:hover": { bgcolor: "#FAF7F4", borderColor: "#C8B8A8" },
             }}
           >
             Cancel
@@ -602,11 +644,13 @@ export default function CustomerBookingDetailsContent({
               color: "white !important",
               fontFamily: FONTS.OUTFIT,
               fontWeight: 700,
+              fontSize: "13px",
               textTransform: "none",
-              borderRadius: "12px",
+              borderRadius: "10px",
+              height: "36px",
               boxShadow: "none",
-              px: 3,
-              py: 0.9,
+              px: 2.25,
+              flex: { xs: 1, sm: "0 0 auto" },
               transition: "all 0.2s",
               opacity:
                 isRescheduling || !newScheduleTime || !rescheduleReason

@@ -328,22 +328,26 @@ export default function CustomerDashboardContent() {
       </Box>
 
       {/* Booking Type Navigation Tabs */}
-      <Box sx={{ borderBottom: '1px solid #EFE6D5', mb: { xs: 2.5, md: 3 } }}>
+      <Box sx={{ borderBottom: '1px solid #EFE6D5', mb: { xs: 2, md: 3 } }}>
         <Tabs 
           value={bookingType} 
           onChange={handleBookingTypeChange}
+          variant="scrollable"
+          scrollButtons="auto"
+          allowScrollButtonsMobile
           sx={{ 
-            minHeight: '48px',
+            minHeight: { xs: '42px', sm: '48px' },
             '& .MuiTab-root': { 
               fontFamily: FONTS.OUTFIT, 
               fontWeight: 700, 
               textTransform: 'none', 
-              fontSize: { xs: '14px', sm: '15px' }, 
+              fontSize: { xs: '13.5px', sm: '15px' }, 
               color: '#7C6A60',
               minWidth: 'auto',
-              px: { xs: 2, sm: 3 },
-              py: 1.5,
-              mr: { xs: 1, sm: 2 },
+              minHeight: { xs: '42px', sm: '48px' },
+              px: { xs: 1.5, sm: 3 },
+              py: { xs: 1, sm: 1.5 },
+              mr: { xs: 0.5, sm: 2 },
               borderRadius: '10px 10px 0 0',
               transition: 'all 0.2s ease',
               '&:hover': { 
@@ -387,14 +391,16 @@ export default function CustomerDashboardContent() {
         }}
       >
         {/* Status Tabs Section */}
-        <Box sx={{ borderBottom: '1px solid #EFE6D5', bgcolor: '#FFFBF7' }}>
+        <Box sx={{ borderBottom: { xs: 'none', md: '1px solid #EFE6D5' }, bgcolor: '#FFFBF7' }}>
           <Tabs 
             value={tabValue} 
             onChange={handleTabChange}
             variant="scrollable"
             scrollButtons="auto"
+            allowScrollButtonsMobile
             sx={{ 
-              px: { xs: 1, sm: 2 }, 
+              minHeight: { xs: '42px', sm: '46px' },
+              px: { xs: 0.75, sm: 1.5 }, 
               '& .MuiTab-root': { 
                 fontFamily: FONTS.OUTFIT, 
                 fontWeight: 600, 
@@ -402,8 +408,9 @@ export default function CustomerDashboardContent() {
                 fontSize: { xs: '13px', sm: '14px' }, 
                 color: '#7C6A60',
                 minWidth: 'auto',
-                px: { xs: 2, sm: 2.5 },
-                py: { xs: 1.8, sm: 2.2 }
+                minHeight: { xs: '42px', sm: '46px' },
+                px: { xs: 1.5, sm: 2.25 },
+                py: { xs: 1, sm: 1.35 }
               }, 
               '& .Mui-selected': { 
                 color: '#FF6200 !important',
@@ -641,142 +648,64 @@ export default function CustomerDashboardContent() {
         </Box>
       </Paper>
 
-      {/* Mobile View (Cards) */}
-      <Box sx={{ display: { xs: 'flex', md: 'none' }, flexDirection: 'column', gap: 2, mt: 3 }}>
+      {/* Mobile & Tablet View (Cards) */}
+      <Box
+        sx={{
+          display: { xs: 'grid', md: 'none' },
+          gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))' },
+          gap: { xs: 1.75, sm: 2 },
+          mt: { xs: 2, sm: 2.5 },
+        }}
+      >
         {loading ? (
-          <Paper sx={{ p: 4, borderRadius: '20px', textAlign: 'center', bgcolor: '#FFFBF7', border: '1.5px solid #EFE6D5' }}>
+          <Paper sx={{ gridColumn: '1 / -1', p: 4, borderRadius: '20px', textAlign: 'center', bgcolor: '#FFFBF7', border: '1.5px solid #EFE6D5' }}>
             <CircularProgress size={32} sx={{ color: COLORS.PRIMARY }} />
             <Typography sx={{ mt: 1.5, fontFamily: FONTS.OUTFIT, color: '#7C6A60', fontSize: '14px' }}>
               Loading bookings...
             </Typography>
           </Paper>
         ) : bookings.length === 0 ? (
-          <Paper sx={{ p: 4, borderRadius: '20px', textAlign: 'center', bgcolor: '#FFFBF7', border: '1.5px dashed #FFD4BC' }}>
+          <Paper sx={{ gridColumn: '1 / -1', p: 4, borderRadius: '20px', textAlign: 'center', bgcolor: '#FFFBF7', border: '1.5px dashed #FFD4BC' }}>
             <Typography sx={{ fontFamily: FONTS.OUTFIT, color: '#7C6A60', fontSize: '15px', fontWeight: 600 }}>
               No {bookingType === 'ASTROLOGY' ? 'astrology' : 'pooja'} bookings found.
             </Typography>
           </Paper>
-        ) : bookingType === 'ASTROLOGY' ? (
-          /* ASTROLOGY MOBILE CARDS */
-          bookings.map((row) => {
-            const statusLabel = row.status ? row.status.charAt(0).toUpperCase() + row.status.slice(1).toLowerCase() : 'Pending';
-            const amt = row.finalAmount ?? row.servicePrice ?? row.finalamount;
-            const displayAmt = (amt && Number(amt) > 0) ? `₹${amt}` : '-';
-            const astro = row.astrologer;
-            const astroName = astro ? `${astro.firstName || ''} ${astro.lastName || ''}`.trim() : 'Astrologer';
-            const statusStyle = getStatusColor(row.status);
-
-            return (
-              <Card
-                key={row.id}
-                variant="outlined"
-                sx={{
-                  borderRadius: '20px',
-                  p: { xs: 2, sm: 2.5 },
-                  bgcolor: '#FFFFFF',
-                  borderColor: '#EFE6D5',
-                  borderWidth: '1.5px',
-                  boxShadow: '0 4px 14px rgba(44, 24, 16, 0.04)',
-                  transition: 'all 0.2s ease',
-                  '&:hover': {
-                    borderColor: '#FFD4BC',
-                    boxShadow: '0 6px 20px rgba(44, 24, 16, 0.08)',
-                  },
-                }}
-              >
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1.5, gap: 1 }}>
-                  <Box>
-                    <Typography sx={{ fontFamily: FONTS.OUTFIT, fontWeight: 700, color: '#2C1810', fontSize: '1.05rem', lineHeight: 1.3 }}>
-                      {astroName}
-                    </Typography>
-                    <Typography sx={{ fontFamily: FONTS.OUTFIT, color: '#7C6A60', fontSize: '13px', mt: 0.3 }}>
-                      Booking ID: <span style={{ fontWeight: 700, color: '#2C1810' }}>B-{row.id}</span>
-                    </Typography>
-                  </Box>
-                  <Chip 
-                    label={statusLabel} 
-                    size="small" 
-                    sx={{ 
-                      fontWeight: 700, 
-                      fontFamily: FONTS.OUTFIT,
-                      fontSize: '11px',
-                      height: '24px',
-                      bgcolor: statusStyle.bg,
-                      color: statusStyle.text,
-                      border: `1px solid ${statusStyle.border || statusStyle.text}25`,
-                      borderRadius: '20px',
-                      flexShrink: 0,
-                    }} 
-                  />
-                </Box>
-
-                <Divider sx={{ my: 1.5, borderColor: '#F5ECE3' }} />
-
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8 }}>
-                    <EventIcon sx={{ color: '#FF6200', fontSize: 16 }} />
-                    <Typography sx={{ fontFamily: FONTS.OUTFIT, fontSize: '13px', color: '#7C6A60', fontWeight: 600 }}>Booking Date:</Typography>
-                  </Box>
-                  <Typography sx={{ fontFamily: FONTS.OUTFIT, fontSize: '13px', fontWeight: 600, color: '#2C1810' }}>
-                    {row.scheduledAt ? formatScheduledDateTime(row.scheduledAt) : 'N/A'}
-                  </Typography>
-                </Box>
-                
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8 }}>
-                    <AccountBalanceWalletIcon sx={{ color: '#FF6200', fontSize: 16 }} />
-                    <Typography sx={{ fontFamily: FONTS.OUTFIT, fontSize: '13px', color: '#7C6A60', fontWeight: 600 }}>Amount:</Typography>
-                  </Box>
-                  <Typography sx={{ fontFamily: FONTS.OUTFIT, fontSize: '14px', fontWeight: 800, color: '#2C1810' }}>
-                    {displayAmt}
-                  </Typography>
-                </Box>
-
-                <Button
-                  fullWidth
-                  onClick={() => handleViewDetails(row.id)}
-                  endIcon={<ArrowForwardIcon sx={{ fontSize: '16px' }} />}
-                  sx={{
-                    color: COLORS.PRIMARY,
-                    bgcolor: '#FFF0E6',
-                    border: '1px solid #FFD4BC',
-                    fontFamily: FONTS.OUTFIT,
-                    fontWeight: 700,
-                    fontSize: '13px',
-                    textTransform: 'none',
-                    py: 0.85,
-                    borderRadius: '12px',
-                    mt: 1.5,
-                    transition: 'all 0.2s ease',
-                    '&:hover': {
-                      bgcolor: '#FFE4D4',
-                      borderColor: COLORS.PRIMARY,
-                    },
-                  }}
-                >
-                  View Booking Details
-                </Button>
-              </Card>
-            );
-          })
         ) : (
-          /* POOJA MOBILE CARDS */
           bookings.map((row) => {
-            const statusLabel = row.status ? row.status.charAt(0).toUpperCase() + row.status.slice(1).toLowerCase() : 'Pending';
-            const amt = row.finalAmount ?? row.finalamount;
-            const displayAmt = (amt && Number(amt) > 0) ? `₹${amt}` : '-';
+            const isAstrology = bookingType === 'ASTROLOGY';
+            const statusLabel = row.status
+              ? row.status.charAt(0).toUpperCase() + row.status.slice(1).toLowerCase()
+              : 'Pending';
+            const amt = isAstrology
+              ? (row.finalAmount ?? row.servicePrice ?? row.finalamount)
+              : (row.finalAmount ?? row.finalamount);
+            const displayAmt = amt && Number(amt) > 0 ? `₹${amt}` : '-';
+            const astro = row.astrologer;
+            const cardTitle = isAstrology
+              ? (astro ? `${astro.firstName || ''} ${astro.lastName || ''}`.trim() : 'Astrologer')
+              : (row.service?.name ||
+                 row.serviceName ||
+                 row.service?.title ||
+                 row.serviceTitle ||
+                 row.poojaName ||
+                 row.pooja?.name ||
+                 row.title ||
+                 'Pooja Service');
             const statusStyle = getStatusColor(row.status);
-            
+
             return (
               <Card
                 key={row.id}
                 variant="outlined"
                 sx={{
-                  borderRadius: '20px',
-                  p: { xs: 2, sm: 2.5 },
+                  borderRadius: '18px',
+                  p: { xs: 2, sm: 2.25 },
                   bgcolor: '#FFFFFF',
                   borderColor: '#EFE6D5',
                   borderWidth: '1.5px',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  height: '100%',
                   boxShadow: '0 4px 14px rgba(44, 24, 16, 0.04)',
                   transition: 'all 0.2s ease',
                   '&:hover': {
@@ -785,27 +714,20 @@ export default function CustomerDashboardContent() {
                   },
                 }}
               >
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1.5, gap: 1 }}>
-                  <Box>
-                    <Typography sx={{ fontFamily: FONTS.OUTFIT, fontWeight: 700, color: '#2C1810', fontSize: '1.05rem', lineHeight: 1.3 }}>
-                      {row.service?.name ||
-                       row.serviceName ||
-                       row.service?.title ||
-                       row.serviceTitle ||
-                       row.poojaName ||
-                       row.pooja?.name ||
-                       row.title ||
-                       'Pooja Service'}
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1.25, gap: 1 }}>
+                  <Box sx={{ minWidth: 0 }}>
+                    <Typography sx={{ fontFamily: FONTS.OUTFIT, fontWeight: 700, color: '#2C1810', fontSize: '1.02rem', lineHeight: 1.3 }}>
+                      {cardTitle}
                     </Typography>
-                    <Typography sx={{ fontFamily: FONTS.OUTFIT, color: '#7C6A60', fontSize: '13px', mt: 0.3 }}>
+                    <Typography sx={{ fontFamily: FONTS.OUTFIT, color: '#7C6A60', fontSize: '12.5px', mt: 0.3 }}>
                       Booking ID: <span style={{ fontWeight: 700, color: '#2C1810' }}>B-{row.id}</span>
                     </Typography>
                   </Box>
-                  <Chip 
-                    label={statusLabel} 
-                    size="small" 
-                    sx={{ 
-                      fontWeight: 700, 
+                  <Chip
+                    label={statusLabel}
+                    size="small"
+                    sx={{
+                      fontWeight: 700,
                       fontFamily: FONTS.OUTFIT,
                       fontSize: '11px',
                       height: '24px',
@@ -814,37 +736,38 @@ export default function CustomerDashboardContent() {
                       border: `1px solid ${statusStyle.border || statusStyle.text}25`,
                       borderRadius: '20px',
                       flexShrink: 0,
-                    }} 
+                    }}
                   />
                 </Box>
 
-                <Divider sx={{ my: 1.5, borderColor: '#F5ECE3' }} />
-                
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8 }}>
+                <Divider sx={{ my: 1.25, borderColor: '#F5ECE3' }} />
+
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 0.75, mb: 1 }}>
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
                     <EventIcon sx={{ color: '#FF6200', fontSize: 16 }} />
-                    <Typography sx={{ fontFamily: FONTS.OUTFIT, fontSize: '13px', color: '#7C6A60', fontWeight: 600 }}>Booking Date:</Typography>
+                    <Typography sx={{ fontFamily: FONTS.OUTFIT, fontSize: '12.5px', color: '#7C6A60', fontWeight: 600 }}>Booking Date:</Typography>
                   </Box>
-                  <Typography sx={{ fontFamily: FONTS.OUTFIT, fontSize: '13px', fontWeight: 600, color: '#2C1810' }}>
+                  <Typography sx={{ fontFamily: FONTS.OUTFIT, fontSize: '12.5px', fontWeight: 600, color: '#2C1810', textAlign: 'right' }}>
                     {row.scheduledAt ? formatScheduledDateTime(row.scheduledAt) : 'N/A'}
                   </Typography>
                 </Box>
-                
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8 }}>
+
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1, mb: 1.5 }}>
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
                     <AccountBalanceWalletIcon sx={{ color: '#FF6200', fontSize: 16 }} />
-                    <Typography sx={{ fontFamily: FONTS.OUTFIT, fontSize: '13px', color: '#7C6A60', fontWeight: 600 }}>Amount:</Typography>
+                    <Typography sx={{ fontFamily: FONTS.OUTFIT, fontSize: '12.5px', color: '#7C6A60', fontWeight: 600 }}>Amount:</Typography>
                   </Box>
                   <Typography sx={{ fontFamily: FONTS.OUTFIT, fontSize: '14px', fontWeight: 800, color: '#2C1810' }}>
                     {displayAmt}
                   </Typography>
                 </Box>
-                
+
                 <Button
                   fullWidth
                   onClick={() => handleViewDetails(row.id)}
-                  endIcon={<ArrowForwardIcon sx={{ fontSize: '16px' }} />}
+                  endIcon={<ArrowForwardIcon sx={{ fontSize: '16px !important' }} />}
                   sx={{
+                    mt: 'auto',
                     color: COLORS.PRIMARY,
                     bgcolor: '#FFF0E6',
                     border: '1px solid #FFD4BC',
@@ -852,9 +775,8 @@ export default function CustomerDashboardContent() {
                     fontWeight: 700,
                     fontSize: '13px',
                     textTransform: 'none',
-                    py: 0.85,
-                    borderRadius: '12px',
-                    mt: 1.5,
+                    py: 0.75,
+                    borderRadius: '10px',
                     transition: 'all 0.2s ease',
                     '&:hover': {
                       bgcolor: '#FFE4D4',
@@ -868,19 +790,25 @@ export default function CustomerDashboardContent() {
             );
           })
         )}
-        
-        {/* Mobile Pagination */}
-        {totalBookings > 0 && (
-          <Box sx={{ display: 'flex', justifyContent: 'center', mt: 2, mb: 1 }}>
-            <Pagination 
-              count={Math.ceil(totalBookings / rowsPerPage)} 
-              page={page + 1} 
-              onChange={(e, p) => setPage(p - 1)} 
+
+        {/* Mobile & Tablet Pagination */}
+        {Math.ceil(totalBookings / rowsPerPage) > 1 && (
+          <Box sx={{ gridColumn: '1 / -1', display: 'flex', justifyContent: 'center', mt: 1.5, mb: 1 }}>
+            <Pagination
+              count={Math.ceil(totalBookings / rowsPerPage)}
+              page={page + 1}
+              onChange={(e, p) => setPage(p - 1)}
               color="primary"
-              size="medium"
-              sx={{ 
+              shape="rounded"
+              size="small"
+              sx={{
+                '& .MuiPagination-ul': {
+                  flexWrap: 'wrap',
+                  justifyContent: 'center',
+                  rowGap: 0.75,
+                },
                 '& .MuiPaginationItem-root': { fontFamily: FONTS.OUTFIT, fontWeight: 600 },
-                '& .Mui-selected': { bgcolor: '#FF6200 !important', color: 'white', '&:hover': { bgcolor: '#E65800 !important' } }
+                '& .Mui-selected': { bgcolor: '#FF6200 !important', color: 'white', '&:hover': { bgcolor: '#E65800 !important' } },
               }}
             />
           </Box>

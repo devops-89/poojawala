@@ -506,10 +506,13 @@ export default function CustomerCartContent() {
         slotProps={{
           paper: {
             sx: {
-              borderRadius: "20px",
-              p: 1,
-              maxWidth: 400,
+              borderRadius: "18px",
+              p: { xs: 0.75, sm: 1.25 },
+              maxWidth: 380,
               width: "90%",
+              border: "1.5px solid #EFE6D5",
+              boxShadow: "0 16px 40px rgba(44, 24, 16, 0.16)",
+              outline: "none",
             },
           },
         }}
@@ -519,7 +522,10 @@ export default function CustomerCartContent() {
             fontFamily: FONTS.OUTFIT,
             fontWeight: 800,
             color: "#2C1810",
-            fontSize: "20px",
+            fontSize: { xs: "17px", sm: "18px" },
+            px: 2.25,
+            pt: 2,
+            pb: 0.75,
           }}
         >
           {confirmModal.type === "clear"
@@ -527,13 +533,14 @@ export default function CustomerCartContent() {
             : "Remove Product?"}
         </DialogTitle>
 
-        <DialogContent>
+        <DialogContent sx={{ px: 2.25, py: 0.5 }}>
           <DialogContentText
             component="div"
             sx={{
               fontFamily: FONTS.PRIMARY,
               color: "#64534A",
-              fontSize: "14px",
+              fontSize: "13.5px",
+              lineHeight: 1.5,
             }}
           >
             {confirmModal.type === "clear"
@@ -542,14 +549,22 @@ export default function CustomerCartContent() {
           </DialogContentText>
         </DialogContent>
 
-        <DialogActions sx={{ p: 2, pt: 1, gap: 1 }}>
+        <DialogActions sx={{ px: 2.25, pt: 1.5, pb: 2, gap: 1 }}>
           <Button
+            variant="outlined"
             onClick={() => setConfirmModal({ ...confirmModal, open: false })}
             sx={{
               color: "#64534A",
-              fontWeight: 700,
+              borderColor: "#E2D5C8",
+              fontFamily: FONTS.OUTFIT,
+              fontWeight: 600,
+              fontSize: "13px",
               textTransform: "none",
-              borderRadius: "8px",
+              borderRadius: "10px",
+              height: "36px",
+              px: 2,
+              flex: { xs: 1, sm: "0 0 auto" },
+              "&:hover": { bgcolor: "#FAF7F4", borderColor: "#C8B8A8" },
             }}
           >
             Cancel
@@ -558,13 +573,18 @@ export default function CustomerCartContent() {
             onClick={handleConfirmAction}
             variant="contained"
             sx={{
-              bgcolor: "#d32f2f",
+              bgcolor: "#E11D48",
               color: "white",
+              fontFamily: FONTS.OUTFIT,
               fontWeight: 700,
+              fontSize: "13px",
               textTransform: "none",
-              borderRadius: "8px",
-              px: 2.5,
-              "&:hover": { bgcolor: "#b71c1c" },
+              borderRadius: "10px",
+              height: "36px",
+              px: 2.25,
+              flex: { xs: 1, sm: "0 0 auto" },
+              boxShadow: "0 4px 12px rgba(225, 29, 72, 0.22)",
+              "&:hover": { bgcolor: "#BE123C" },
             }}
           >
             {confirmModal.type === "clear" ? "Clear Cart" : "Remove"}
@@ -586,6 +606,7 @@ export default function CustomerCartContent() {
               p: 3,
               maxWidth: 460,
               textAlign: "center",
+              outline: "none",
             },
           },
         }}

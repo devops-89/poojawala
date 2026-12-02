@@ -255,7 +255,8 @@ const ProductFilterHeader = ({
             },
           }}
           sx={{
-            width: { xs: '100%', sm: 260 },
+            width: { xs: '100%', sm: 'auto', md: 240, lg: 260 },
+            flex: { sm: 1, md: '0 0 auto' },
           }}
         />
       </Box>

@@ -239,6 +239,7 @@ export default function RaiseTicketModal() {
           m: { xs: 1.5, sm: 3 },
           maxHeight: 'calc(100% - 32px)',
           bgcolor: '#FFFFFF',
+          outline: 'none',
         },
       }}
     >
@@ -271,7 +272,7 @@ export default function RaiseTicketModal() {
         </IconButton>
       </DialogTitle>
       
-      <DialogContent sx={{ px: { xs: 1.8, sm: 2.5 }, py: { xs: 1, sm: 1.5 } }}>
+      <DialogContent sx={{ px: { xs: 1.8, sm: 2.5 }, pt: { xs: '14px !important', sm: '16px !important' }, pb: { xs: 1, sm: 1.5 } }}>
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: { xs: 1.5, sm: 1.8 }, pt: 0.5 }}>
           <Typography sx={{ fontFamily: FONTS.OUTFIT, color: '#7C6A60', fontSize: { xs: '12px', sm: '13px' }, lineHeight: 1.4 }}>
             Tell us what went wrong and our team will resolve it promptly.
@@ -378,7 +379,7 @@ export default function RaiseTicketModal() {
             fullWidth
             size="small"
             multiline
-            rows={2.5}
+            rows={2}
             label="Description *"
             placeholder="Describe the issue clearly (minimum 15 characters)..."
             variant="outlined"
@@ -538,10 +539,10 @@ export default function RaiseTicketModal() {
             textTransform: 'none',
             fontWeight: 700,
             fontFamily: FONTS.OUTFIT,
-            fontSize: '12.5px',
-            borderRadius: '20px',
-            px: 2.5,
-            py: 0.75,
+            fontSize: '13px',
+            borderRadius: '10px',
+            height: '36px',
+            px: 2.25,
             transition: 'all 0.2s ease',
             '&:hover': {
               bgcolor: '#FFE4D4',
@@ -556,13 +557,13 @@ export default function RaiseTicketModal() {
           disabled={isSubmitting}
           variant="contained"
           sx={{
-            borderRadius: '20px',
+            borderRadius: '10px',
+            height: '36px',
             fontFamily: FONTS.OUTFIT,
             textTransform: 'none',
             fontWeight: 700,
-            fontSize: '12.5px',
-            px: 3,
-            py: 0.75,
+            fontSize: '13px',
+            px: 2.5,
             boxShadow: 'none',
             bgcolor: isSubmitting ? '#e2e8f0 !important' : `${COLORS.PRIMARY} !important`,
             color: isSubmitting ? '#94a3b8 !important' : '#ffffff !important',
