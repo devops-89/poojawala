@@ -6,13 +6,20 @@ import { extractServiceLanguages } from "@/utils/serviceDetailsUtils";
 import { getServiceByIdAPI } from "@/api/serviceControllers";
 import WebsiteServiceAboutSection from "./WebsiteServiceAboutSection";
 import WebsiteServiceDetailsHero from "./WebsiteServiceDetailsHero";
-import WebsiteServicePlansSection from "./WebsiteServicePlansSection";
+import ServicePlansModal from "./ServicePlansModal";
+import ServiceBookingDateModal, {
+  PoojaBookingDateDetails,
+} from "./ServiceBookingDateModal";
+import {
+  extractServicePlanOptions,
+  ServicePlanOption,
+} from "./servicePlanHelpers";
 import WebsiteWhyPoojawalaSection from "./WebsiteWhyPoojawalaSection";
 import { useSnackbarStore } from "@/stores/snackbarStore";
 import { useLoaderStore } from "@/stores/loaderStore";
 import { Box, Button, Container, Paper, Typography } from "@mui/material";
 import { useParams, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 const DEFAULT_BANNER = "/images/home/poojaPackages/satyanarayan.webp";
 
 export default function WebsiteServiceDetailsContent() {
@@ -21,6 +28,16 @@ export default function WebsiteServiceDetailsContent() {
   const [service, setService] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [plansModalOpen, setPlansModalOpen] = useState(false);
+  const [dateModalOpen, setDateModalOpen] = useState(false);
+  const [selectedPlan, setSelectedPlan] = useState<ServicePlanOption | null>(
+    null,
+  );
+
+  const planOptions = useMemo(
+    () => extractServicePlanOptions(service),
+    [service],
+  );
 
   const showSnackbar = useSnackbarStore((state) => state.showSnackbar);
   const { showLoader, hideLoader } = useLoaderStore();
@@ -123,16 +140,54 @@ export default function WebsiteServiceDetailsContent() {
   }, [loading, service]);
 
   const handleBookClick = () => {
-    const el = document.getElementById("puja-plans-section");
-    const hasPlans =
-      service?.plans &&
-      ((Array.isArray(service.plans) && service.plans.length > 0) ||
-        service.plans.basic ||
-        service.plans.standard);
-    if (el && hasPlans) {
-      el.scrollIntoView({ behavior: "smooth" });
-    } else if (service?.id) {
-      const targetUrl = `/customer/services/${service.id}`;
+    setPlansModalOpen(true);
+  };
+
+  const handleSelectPlan = (plan: ServicePlanOption) => {
+    setSelectedPlan(plan);
+    setPlansModalOpen(false);
+    setDateModalOpen(true);
+  };
+
+  const handleBackToPlans = () => {
+    setDateModalOpen(false);
+    setPlansModalOpen(true);
+  };
+
+  const handleBookingDateSubmit = (details: PoojaBookingDateDetails) => {
+    setDateModalOpen(false);
+
+    if (typeof window !== "undefined") {
+      try {
+        sessionStorage.setItem(
+          "pending_pooja_booking",
+          JSON.stringify({
+            serviceId: service?.id,
+            serviceName: service?.name || service?.title,
+            plan: selectedPlan?.key || "basic",
+            planLabel: selectedPlan?.label,
+            price: selectedPlan?.price,
+            preferredDate: details.preferredDate,
+            areaLandmark: details.areaLandmark,
+            specialRequirements: details.specialRequirements,
+          }),
+        );
+      } catch {}
+    }
+
+    if (service?.id) {
+      const params = new URLSearchParams();
+      if (selectedPlan?.key) params.set("plan", selectedPlan.key);
+      if (details.preferredDate) params.set("date", details.preferredDate);
+      if (details.areaLandmark) params.set("area", details.areaLandmark);
+      if (details.specialRequirements) {
+        params.set("note", details.specialRequirements);
+      }
+      const queryStr = params.toString();
+      const targetUrl = `/customer/services/${service.id}${
+        queryStr ? `?${queryStr}` : ""
+      }`;
+
       if (typeof window !== "undefined") {
         sessionStorage.setItem("post_login_redirect", targetUrl);
         const token =
@@ -140,15 +195,18 @@ export default function WebsiteServiceDetailsContent() {
           localStorage.getItem("token") ||
           sessionStorage.getItem("customercsrftoken");
         const user = sessionStorage.getItem("user");
-        if (token || user) {
+        if (token || user || isCustomerLoggedIn()) {
           router.push(targetUrl);
           return;
         }
       }
-      router.push(`/sign-up?redirect=${encodeURIComponent(targetUrl)}&from=booking`);
-    } else {
-      router.push("/sign-up?from=booking");
+      router.push(
+        `/sign-up?redirect=${encodeURIComponent(targetUrl)}&from=booking`,
+      );
+      return;
     }
+
+    router.push("/sign-up?from=booking");
   };
 
   // While loading, GlobalLoader handles the overlay
@@ -284,13 +342,33 @@ export default function WebsiteServiceDetailsContent() {
         <WebsiteServiceAboutSection service={service} />
 
         {/* Dynamic Pooja Packages Plans Section */}
-        <Box id="puja-plans-section">
+        {/* <Box id="puja-plans-section">
           <WebsiteServicePlansSection service={service} />
-        </Box>
+        </Box> */}
 
         {/* Why Poojawala Trust Section */}
         <WebsiteWhyPoojawalaSection />
       </Container>
+
+      {/* Step 1: Service Plans Selection Modal */}
+      <ServicePlansModal
+        open={plansModalOpen}
+        onClose={() => setPlansModalOpen(false)}
+        serviceName={service?.name || service?.title || "Pooja"}
+        plans={planOptions}
+        selectedPlanKey={selectedPlan?.key}
+        onSelectPlan={handleSelectPlan}
+      />
+
+      {/* Step 2: Pooja Date & Venue Requirements Modal */}
+      <ServiceBookingDateModal
+        open={dateModalOpen}
+        onClose={() => setDateModalOpen(false)}
+        onBackToPlans={handleBackToPlans}
+        serviceName={service?.name || service?.title || "Pooja"}
+        selectedPlan={selectedPlan}
+        onSubmit={handleBookingDateSubmit}
+      />
     </Box>
   );
 }
