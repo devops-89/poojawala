@@ -100,12 +100,18 @@ export default function AdminTableActionMenu({
           paper: {
             elevation: 0,
             sx: {
-              minWidth: 150,
-              borderRadius: '12px',
-              border: '1px solid #e2e8f0',
+              mt: 0.5,
+              minWidth: { xs: 122, sm: 144 },
+              borderRadius: '10px',
+              border: '1px solid #EFEAE3',
               boxShadow:
-                '0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -2px rgba(0, 0, 0, 0.04)',
-              p: 0.5,
+                '0 10px 24px -4px rgba(44, 24, 16, 0.12), 0 4px 8px -2px rgba(44, 24, 16, 0.05)',
+              p: 0.35,
+            },
+          },
+          list: {
+            sx: {
+              py: 0,
             },
           },
         }}
@@ -130,10 +136,11 @@ export default function AdminTableActionMenu({
                 }
               }}
               sx={{
-                py: 1,
-                px: 1.5,
-                borderRadius: '8px',
-                my: 0.2,
+                minHeight: { xs: '34px !important', sm: '36px !important' },
+                py: { xs: 0.55, sm: 0.7 },
+                px: { xs: 1.15, sm: 1.35 },
+                borderRadius: '7px',
+                my: 0.15,
                 color: itemColor,
                 '&:hover': {
                   bgcolor: isDanger ? '#fef2f2' : '#f8fafc',
@@ -147,21 +154,23 @@ export default function AdminTableActionMenu({
             >
               <ListItemIcon
                 sx={{
-                  minWidth: 28,
+                  minWidth: { xs: 24, sm: 26 },
                   color: itemColor,
-                  '& svg': { fontSize: 18 },
+                  '& svg': { fontSize: { xs: 16, sm: 17 } },
                 }}
               >
                 {item.icon}
               </ListItemIcon>
               <ListItemText
+                sx={{ my: 0 }}
                 primary={
                   <Typography
                     sx={{
                       fontFamily: FONTS.OUTFIT,
-                      fontSize: '0.825rem',
+                      fontSize: { xs: '12.5px', sm: '13px' },
                       fontWeight: 600,
                       color: 'inherit',
+                      lineHeight: 1.2,
                     }}
                   >
                     {item.label}

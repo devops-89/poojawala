@@ -17,9 +17,10 @@ import { useSnackbarStore } from "@/stores/snackbarStore";
 import AddIcon from "@mui/icons-material/Add";
 import EditIcon from "@mui/icons-material/Edit";
 import VisibilityIcon from "@mui/icons-material/Visibility";
-import { Box, IconButton, TextField, Typography } from "@mui/material";
+import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
+import { Avatar, Box, Button, Chip, IconButton, Paper, TextField, Typography } from "@mui/material";
 import NextLink from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import React, { useCallback, useEffect, useState } from "react";
 import AdminTableActionMenu from "../common/AdminTableActionMenu";
 
@@ -36,6 +37,7 @@ import {
 } from "@/utils/paginationHelper";
 
 export default function AdminPurohitsContent() {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const initialPagination = getTablePaginationState("admin_purohits_state", {
     defaultStatus: "All",
@@ -208,28 +210,52 @@ export default function AdminPurohitsContent() {
     {
       id: "name",
       label: "PUROHIT NAME",
-      width: "22%",
-      minWidth: 180,
+      width: "24%",
+      minWidth: 190,
       render: (purohit) => (
-        <Box>
-          <Typography
+        <Box sx={{ display: "flex", alignItems: "center", gap: 1.2 }}>
+          <Avatar
             sx={{
+              width: 34,
+              height: 34,
+              bgcolor: "#FFF0E6",
+              color: COLORS.PRIMARY,
+              fontFamily: FONTS.OUTFIT,
               fontWeight: 700,
-              color: "#1e293b",
-              fontFamily: FONTS.OUTFIT,
+              fontSize: "13.5px",
+              border: "1px solid #FFD4BC",
+              flexShrink: 0,
             }}
           >
-            {purohit.name}
-          </Typography>
-          <Typography
-            sx={{
-              color: "#64748b",
-              fontSize: "0.85rem",
-              fontFamily: FONTS.OUTFIT,
-            }}
-          >
-            {purohit.email}
-          </Typography>
+            {purohit.name ? purohit.name.charAt(0).toUpperCase() : "P"}
+          </Avatar>
+          <Box sx={{ minWidth: 0 }}>
+            <Typography
+              sx={{
+                fontWeight: 700,
+                color: "#1e293b",
+                fontFamily: FONTS.OUTFIT,
+                fontSize: "13.5px",
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+                whiteSpace: "nowrap",
+              }}
+            >
+              {purohit.name}
+            </Typography>
+            <Typography
+              sx={{
+                color: "#64748b",
+                fontSize: "0.82rem",
+                fontFamily: FONTS.OUTFIT,
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+                whiteSpace: "nowrap",
+              }}
+            >
+              {purohit.email}
+            </Typography>
+          </Box>
         </Box>
       ),
     },
@@ -276,6 +302,7 @@ export default function AdminPurohitsContent() {
 
         return (
           <AdminStatusSelect
+            size="small"
             value={purohit.status}
             options={options}
             onChange={(newStatus) => {
@@ -354,8 +381,249 @@ export default function AdminPurohitsContent() {
     },
   ];
 
+  const renderMobilePurohitCard = (purohit: any) => {
+    const statusOptions =
+      purohit.status === "Approved"
+        ? [
+            { value: "Approved", label: "Approved" },
+            { value: "Rejected", label: "Rejected" },
+          ]
+        : purohit.status === "Rejected"
+          ? [
+              { value: "Rejected", label: "Rejected" },
+              { value: "Approved", label: "Approved" },
+            ]
+          : [
+              { value: "Pending", label: "Pending" },
+              { value: "Approved", label: "Approved" },
+              { value: "Rejected", label: "Rejected" },
+            ];
+
+    return (
+      <Paper
+        key={purohit.id}
+        elevation={0}
+        onClick={() => router.push(`/admin/purohits/${purohit.id}`)}
+        sx={{
+          p: { xs: 1.8, sm: 2 },
+          borderRadius: "14px",
+          bgcolor: "#FFFFFF",
+          border: "1px solid #EFEAE3",
+          boxShadow: "0 2px 8px rgba(44, 24, 16, 0.03)",
+          display: "flex",
+          flexDirection: "column",
+          gap: 1.2,
+          cursor: "pointer",
+          transition: "all 0.2s ease",
+          "&:active": { bgcolor: "#FAF8F5" },
+        }}
+      >
+        {/* Top Header: ID + Status Select */}
+        <Box
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            flexWrap: "wrap",
+            gap: 1,
+          }}
+        >
+          <Typography
+            sx={{
+              fontFamily: FONTS.OUTFIT,
+              fontWeight: 800,
+              fontSize: "14px",
+              color: COLORS.PRIMARY,
+            }}
+          >
+            P-{purohit.id}
+          </Typography>
+
+          <Box onClick={(e) => e.stopPropagation()}>
+            <AdminStatusSelect
+              size="small"
+              value={purohit.status}
+              options={statusOptions}
+              onChange={(newStatus) => {
+                if (newStatus !== purohit.status) {
+                  setStatusChangeTarget({ purohit, newStatus });
+                }
+              }}
+            />
+          </Box>
+        </Box>
+
+        {/* Purohit Name & Email */}
+        <Box sx={{ display: "flex", alignItems: "center", gap: 1.2 }}>
+          <Avatar
+            sx={{
+              width: 38,
+              height: 38,
+              bgcolor: "#FFF0E6",
+              color: COLORS.PRIMARY,
+              fontFamily: FONTS.OUTFIT,
+              fontWeight: 700,
+              fontSize: "15px",
+              border: "1px solid #FFD4BC",
+              flexShrink: 0,
+            }}
+          >
+            {purohit.name ? purohit.name.charAt(0).toUpperCase() : "P"}
+          </Avatar>
+          <Box sx={{ flex: 1, minWidth: 0 }}>
+            <Typography
+              sx={{
+                fontFamily: FONTS.OUTFIT,
+                fontWeight: 700,
+                fontSize: "14.5px",
+                color: "#1e293b",
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+                whiteSpace: "nowrap",
+              }}
+            >
+              {purohit.name}
+            </Typography>
+            <Typography
+              sx={{
+                fontFamily: FONTS.OUTFIT,
+                fontSize: "12.5px",
+                color: "#64748b",
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+                whiteSpace: "nowrap",
+              }}
+            >
+              {purohit.email}
+            </Typography>
+          </Box>
+        </Box>
+
+        {/* Info Grid (City & Phone) */}
+        <Box
+          sx={{
+            display: "grid",
+            gridTemplateColumns: "1fr 1fr",
+            gap: 1,
+            bgcolor: "#FAF8F5",
+            p: 1.2,
+            borderRadius: "10px",
+            border: "1px solid #F0ECE4",
+          }}
+        >
+          <Box>
+            <Typography
+              sx={{
+                fontFamily: FONTS.OUTFIT,
+                fontSize: "11px",
+                color: "#94a3b8",
+                fontWeight: 600,
+                textTransform: "uppercase",
+              }}
+            >
+              City
+            </Typography>
+            <Typography
+              sx={{
+                fontFamily: FONTS.OUTFIT,
+                fontSize: "12.5px",
+                color: "#334155",
+                fontWeight: 600,
+              }}
+            >
+              {purohit.city || "-"}
+            </Typography>
+          </Box>
+          <Box>
+            <Typography
+              sx={{
+                fontFamily: FONTS.OUTFIT,
+                fontSize: "11px",
+                color: "#94a3b8",
+                fontWeight: 600,
+                textTransform: "uppercase",
+              }}
+            >
+              Phone
+            </Typography>
+            <Typography
+              sx={{
+                fontFamily: FONTS.OUTFIT,
+                fontSize: "12.5px",
+                color: "#334155",
+                fontWeight: 600,
+              }}
+            >
+              {purohit.phone || "-"}
+            </Typography>
+          </Box>
+        </Box>
+
+        {/* Footer: Date & Quick Actions */}
+        <Box
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            pt: 0.3,
+          }}
+        >
+          <Typography
+            sx={{
+              fontFamily: FONTS.OUTFIT,
+              fontSize: "12px",
+              color: "#94a3b8",
+            }}
+          >
+            Applied: {purohit.appliedAt}
+          </Typography>
+          <Box
+            sx={{ display: "flex", alignItems: "center", gap: 1 }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <IconButton
+              size="small"
+              component={NextLink}
+              href={`/admin/purohits/edit/${purohit.id}`}
+              sx={{
+                color: "#64748b",
+                p: 0.6,
+                border: "1px solid #E2E8F0",
+                borderRadius: "8px",
+                "&:hover": {
+                  color: COLORS.PRIMARY,
+                  borderColor: COLORS.PRIMARY,
+                  bgcolor: "#FFF7ED",
+                },
+              }}
+            >
+              <EditIcon sx={{ fontSize: 16 }} />
+            </IconButton>
+            <Button
+              size="small"
+              component={NextLink}
+              href={`/admin/purohits/${purohit.id}`}
+              endIcon={<ArrowForwardIcon sx={{ fontSize: 14 }} />}
+              sx={{
+                textTransform: "none",
+                fontFamily: FONTS.OUTFIT,
+                fontSize: "12px",
+                fontWeight: 700,
+                color: COLORS.PRIMARY,
+                p: "3px 8px",
+                "&:hover": { bgcolor: "#FFF7ED" },
+              }}
+            >
+              Details
+            </Button>
+          </Box>
+        </Box>
+      </Paper>
+    );
+  };
+
   return (
-    <Box sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
+    <Box sx={{ display: "flex", flexDirection: "column", gap: { xs: 2, sm: 2.5, md: 3 } }}>
       <AdminPageHeader
         title="Purohits"
         subtitle="Verify profiles, view documents, and manage approval status"
@@ -371,6 +639,8 @@ export default function AdminPurohitsContent() {
       />
 
       <AdminDataTable
+        minWidth={850}
+        renderMobileCard={renderMobilePurohitCard}
         columns={columns}
         data={purohits}
         isLoading={loading}

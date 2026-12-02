@@ -16,7 +16,7 @@ import { useSnackbarStore } from "@/stores/snackbarStore";
 import { useSocketStore } from "@/stores/socketStore";
 import { ORDER_PAYMENT_STATUS, ORDER_STATUS } from "@/utils/enums";
 import VisibilityIcon from "@mui/icons-material/Visibility";
-import { Box, Chip, IconButton, Typography } from "@mui/material";
+import { Box, Chip, Paper, Typography } from "@mui/material";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import AdminTableActionMenu from "../common/AdminTableActionMenu";
@@ -107,27 +107,39 @@ import {
 
 export default function AdminOrdersContent() {
   const router = useRouter();
-  const initialPagination = getTablePaginationState("admin_orders_state", {
-    defaultStatus: "All Orders",
-    defaultLimit: 10,
-  });
 
+  const [isMounted, setIsMounted] = useState(false);
   const [searchValue, setSearchValue] = useState("");
-  const [statusFilter, setStatusFilter] = useState(initialPagination.status);
-  const [page, setPage] = useState(initialPagination.page);
-  const [rowsPerPage, setRowsPerPage] = useState(initialPagination.rowsPerPage);
+  const [statusFilter, setStatusFilter] = useState("All Orders");
+  const [page, setPage] = useState(0);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
 
   useEffect(() => {
+    const savedPagination = getTablePaginationState("admin_orders_state", {
+      defaultStatus: "All Orders",
+      defaultLimit: 10,
+    });
+    setPage(savedPagination.page);
+    setRowsPerPage(savedPagination.rowsPerPage);
+    if (savedPagination.status) {
+      setStatusFilter(savedPagination.status);
+    }
+    setIsMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (!isMounted) return;
     syncTablePagination(
       "admin_orders_state",
       { page, rowsPerPage, status: statusFilter },
       { defaultStatus: "All Orders", defaultLimit: 10 }
     );
-  }, [statusFilter, page, rowsPerPage]);
+  }, [statusFilter, page, rowsPerPage, isMounted]);
 
   const [orders, setOrders] = useState<any[]>([]);
   const [totalOrders, setTotalOrders] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
+  const [updatingStatus, setUpdatingStatus] = useState(false);
   const [confirmStatusChange, setConfirmStatusChange] = useState<{
     id: string | number;
     status: string;
@@ -197,6 +209,7 @@ export default function AdminOrdersContent() {
   }, [page, rowsPerPage, statusFilter, searchValue, showSnackbar]);
 
   useEffect(() => {
+    if (!isMounted) return;
     const timer = setTimeout(() => {
       fetchOrders();
     }, 300);
@@ -204,12 +217,12 @@ export default function AdminOrdersContent() {
     return () => {
       clearTimeout(timer);
     };
-  }, [fetchOrders, refreshTrigger]);
+  }, [fetchOrders, refreshTrigger, isMounted]);
 
   const confirmUpdateStatus = async () => {
     if (!confirmStatusChange) return;
     try {
-      setIsLoading(true);
+      setUpdatingStatus(true);
       await updateOrderStatusAPI(
         confirmStatusChange.id,
         confirmStatusChange.status,
@@ -247,7 +260,7 @@ export default function AdminOrdersContent() {
       showSnackbar(errMsg, "error");
       setConfirmStatusChange(null);
     } finally {
-      setIsLoading(false);
+      setUpdatingStatus(false);
     }
   };
 
@@ -289,15 +302,109 @@ export default function AdminOrdersContent() {
       case "EXPIRED":
         return [{ value: ORDER_STATUS.EXPIRED, label: "Expired" }];
       default:
-        return [{ value: current, label: current.replace("_", " ") }];
+        return [{ value: current, label: current.replace(/_/g, " ") }];
     }
   };
+
+  const getOrderId = (order: any) => order.id || order.orderId;
+
+  const getOrderCustomer = (order: any) => {
+    const user = order.customer || order.user;
+    const name = user
+      ? `${user.firstName || ""} ${user.lastName || ""}`.trim() ||
+        user.username ||
+        "Guest"
+      : "Guest";
+    const phone =
+      user?.phone || order.shippingAddressSnapshot?.phone || order.shippingAddress?.phone || "-";
+    return { name, phone };
+  };
+
+  const getOrderItemsText = (order: any) => {
+    const count = (order.items || []).length || 1;
+    return `${count} ${count === 1 ? "Item" : "Items"}`;
+  };
+
+  const getOrderDate = (order: any) =>
+    order.createdAt
+      ? new Date(order.createdAt).toLocaleString("en-IN", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: true,
+        })
+      : "-";
+
+  const getOrderAmount = (order: any) => {
+    const raw = order.totalAmount ?? order.amount ?? 0;
+    const num = Number(raw);
+    return !isNaN(num) ? `₹${num.toLocaleString("en-IN")}` : `₹${raw}`;
+  };
+
+  const renderPaymentChip = (order: any) => {
+    const pStatus =
+      order.paymentStatus ||
+      order.payment?.status ||
+      ORDER_PAYMENT_STATUS.PENDING;
+    const theme = getStatusTheme(pStatus);
+    return (
+      <Chip
+        label={String(pStatus).replace(/_/g, " ").toUpperCase()}
+        size="small"
+        sx={{
+          bgcolor: theme.bg,
+          color: theme.text,
+          fontWeight: 700,
+          fontSize: "10.5px",
+          height: 22,
+          borderRadius: "6px",
+          fontFamily: FONTS.OUTFIT,
+        }}
+      />
+    );
+  };
+
+  const renderOrderStatusControl = (order: any) => {
+    const currentStatus = (
+      order.orderStatus ||
+      order.status ||
+      ORDER_STATUS.CONFIRMED
+    ).toUpperCase();
+    const availableOptions = getAvailableNextStatuses(currentStatus);
+    return (
+      <AdminStatusSelect
+        size="small"
+        value={
+          currentStatus === "PENDING"
+            ? ORDER_STATUS.PENDING_PAYMENT
+            : currentStatus
+        }
+        options={availableOptions}
+        onChange={(newStatus) =>
+          setConfirmStatusChange({
+            id: getOrderId(order),
+            status: newStatus,
+          })
+        }
+      />
+    );
+  };
+
+  const getOrderActions = (order: any) => [
+    {
+      label: "View Details",
+      icon: <VisibilityIcon fontSize="small" />,
+      href: `/admin/orders/${getOrderId(order)}`,
+    },
+  ];
 
   const columns: Column<any>[] = [
     {
       id: "id",
       label: "ORDER ID",
-      width: "12%",
+      width: "11%",
       minWidth: 100,
       render: (order) => (
         <Typography
@@ -305,43 +412,44 @@ export default function AdminOrdersContent() {
             fontWeight: 700,
             color: COLORS.PRIMARY,
             fontFamily: FONTS.OUTFIT,
+            fontSize: "0.875rem",
+            whiteSpace: "nowrap",
           }}
         >
-          ORD-{order.id || order.orderId}
+          ORD-{getOrderId(order)}
         </Typography>
       ),
     },
     {
       id: "customer",
       label: "CUSTOMER DETAILS",
-      width: "20%",
+      width: "21%",
       minWidth: 170,
       render: (order) => {
-        const user = order.customer || order.user;
-        const name = user
-          ? `${user.firstName || ""} ${user.lastName || ""}`.trim() ||
-            user.username
-          : "Guest";
+        const { name, phone } = getOrderCustomer(order);
         return (
-          <Box>
+          <Box sx={{ minWidth: 0 }}>
             <Typography
+              noWrap
               sx={{
                 fontWeight: 700,
                 color: "#1e293b",
                 fontFamily: FONTS.OUTFIT,
+                fontSize: "0.92rem",
               }}
             >
               {name}
             </Typography>
             <Typography
               variant="body2"
+              noWrap
               sx={{
                 color: "#64748b",
                 fontFamily: FONTS.OUTFIT,
-                fontSize: "0.8rem",
+                fontSize: "0.78rem",
               }}
             >
-              {user?.phone || order.shippingAddressSnapshot?.phone || "-"}
+              {phone}
             </Typography>
           </Box>
         );
@@ -350,48 +458,36 @@ export default function AdminOrdersContent() {
     {
       id: "items",
       label: "ITEMS",
-      width: "11%",
-      minWidth: 90,
-      render: (order) => {
-        const items = order.items || [];
-        const count = items.length || 1;
-        return (
-          <Typography
-            sx={{
-              color: "#1e293b",
-              fontFamily: FONTS.OUTFIT,
-              fontWeight: 600,
-              fontSize: "0.9rem",
-            }}
-          >
-            {`${count} ${count === 1 ? "Item" : "Items"}`}
-          </Typography>
-        );
-      },
+      width: "9%",
+      minWidth: 85,
+      render: (order) => (
+        <Typography
+          sx={{
+            color: "#1e293b",
+            fontFamily: FONTS.OUTFIT,
+            fontWeight: 600,
+            fontSize: "0.88rem",
+            whiteSpace: "nowrap",
+          }}
+        >
+          {getOrderItemsText(order)}
+        </Typography>
+      ),
     },
     {
       id: "createdAt",
       label: "ORDER DATE",
       width: "17%",
-      minWidth: 150,
+      minWidth: 155,
       render: (order) => (
         <Typography
           sx={{
             color: "#64748b",
             fontFamily: FONTS.OUTFIT,
-            fontSize: "0.9rem",
+            fontSize: "0.85rem",
           }}
         >
-          {order.createdAt
-            ? new Date(order.createdAt).toLocaleString("en-US", {
-                day: "2-digit",
-                month: "short",
-                year: "numeric",
-                hour: "2-digit",
-                minute: "2-digit",
-                hour12: true,
-              })
-            : "-"}
+          {getOrderDate(order)}
         </Typography>
       ),
     },
@@ -406,92 +502,222 @@ export default function AdminOrdersContent() {
             fontWeight: 700,
             color: "#1e293b",
             fontFamily: FONTS.OUTFIT,
+            fontSize: "0.92rem",
+            whiteSpace: "nowrap",
           }}
         >
-          ₹{order.totalAmount || order.amount || 0}
+          {getOrderAmount(order)}
         </Typography>
       ),
     },
     {
       id: "paymentStatus",
       label: "PAYMENT STATUS",
-      width: "14%",
-      minWidth: 130,
-      render: (order) => {
-        const pStatus =
-          order.paymentStatus ||
-          order.payment?.status ||
-          ORDER_PAYMENT_STATUS.PENDING;
-        const theme = getStatusTheme(pStatus);
-        return (
-          <Chip
-            label={pStatus.replace("_", " ").toUpperCase()}
-            size="small"
-            sx={{
-              bgcolor: theme.bg,
-              color: theme.text,
-              fontWeight: 700,
-              borderRadius: "6px",
-              fontFamily: FONTS.OUTFIT,
-            }}
-          />
-        );
-      },
+      width: "13%",
+      minWidth: 125,
+      render: (order) => renderPaymentChip(order),
     },
     {
       id: "orderStatus",
       label: "ORDER STATUS",
-      width: "14%",
+      width: "13%",
       minWidth: 130,
-      render: (order) => {
-        const currentStatus = (
-          order.orderStatus ||
-          order.status ||
-          ORDER_STATUS.CONFIRMED
-        ).toUpperCase();
-        const availableOptions = getAvailableNextStatuses(currentStatus);
-        return (
-          <AdminStatusSelect
-            value={
-              currentStatus === "PENDING"
-                ? ORDER_STATUS.PENDING_PAYMENT
-                : currentStatus
-            }
-            options={availableOptions}
-            onChange={(newStatus) =>
-              setConfirmStatusChange({
-                id: order.id || order.orderId,
-                status: newStatus,
-              })
-            }
-          />
-        );
-      },
+      render: (order) => renderOrderStatusControl(order),
     },
     {
       id: "actions",
       label: "ACTIONS",
-      width: "8%",
-      minWidth: 70,
-      align: "center",
+      width: "6%",
+      minWidth: 65,
+      align: "right",
       render: (order) => (
-        <Box sx={{ display: "flex", justifyContent: "center" }}>
-          <AdminTableActionMenu
-            actions={[
-              {
-                label: "View Details",
-                icon: <VisibilityIcon fontSize="small" />,
-                href: `/admin/orders/${order.id || order.orderId}`,
-              },
-            ]}
-          />
+        <Box sx={{ display: "flex", justifyContent: "flex-end" }}>
+          <AdminTableActionMenu actions={getOrderActions(order)} />
         </Box>
       ),
     },
   ];
 
+  const renderMobileOrderCard = (order: any, index: number) => {
+    const orderId = getOrderId(order);
+    const { name, phone } = getOrderCustomer(order);
+
+    return (
+      <Paper
+        key={orderId || index}
+        elevation={0}
+        onClick={() => router.push(`/admin/orders/${orderId}`)}
+        sx={{
+          p: 1.8,
+          borderRadius: "14px",
+          border: "1px solid #EFEAE3",
+          bgcolor: "#FFFFFF",
+          boxShadow: "0 1px 4px rgba(44, 24, 16, 0.04)",
+          cursor: "pointer",
+          display: "flex",
+          flexDirection: "column",
+          gap: 1.3,
+          transition: "all 0.2s ease",
+          "&:hover": {
+            borderColor: "#E2D9CC",
+            boxShadow: "0 4px 12px rgba(44, 24, 16, 0.08)",
+          },
+        }}
+      >
+        {/* Top Row: Order ID + Payment Chip on Left, Order Status + Actions on Right */}
+        <Box
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 1,
+            flexWrap: "wrap",
+          }}
+        >
+          <Box sx={{ display: "flex", alignItems: "center", gap: 0.75, flexWrap: "wrap" }}>
+            <Typography
+              sx={{
+                fontFamily: FONTS.OUTFIT,
+                fontWeight: 700,
+                fontSize: "13px",
+                color: COLORS.PRIMARY,
+              }}
+            >
+              ORD-{orderId}
+            </Typography>
+            {renderPaymentChip(order)}
+          </Box>
+
+          <Box
+            sx={{ display: "flex", alignItems: "center", gap: 0.75 }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            {renderOrderStatusControl(order)}
+            <AdminTableActionMenu actions={getOrderActions(order)} />
+          </Box>
+        </Box>
+
+        {/* Customer Info + Items Badge */}
+        <Box
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 1,
+          }}
+        >
+          <Box sx={{ minWidth: 0, flex: 1 }}>
+            <Typography
+              noWrap
+              sx={{
+                fontFamily: FONTS.OUTFIT,
+                fontWeight: 700,
+                fontSize: "14px",
+                color: "#1e293b",
+                lineHeight: 1.3,
+              }}
+            >
+              {name}
+            </Typography>
+            <Typography
+              noWrap
+              sx={{
+                fontFamily: FONTS.OUTFIT,
+                fontSize: "12px",
+                color: "#64748b",
+                mt: 0.2,
+              }}
+            >
+              {phone}
+            </Typography>
+          </Box>
+
+          <Chip
+            label={getOrderItemsText(order)}
+            size="small"
+            sx={{
+              fontFamily: FONTS.OUTFIT,
+              fontWeight: 600,
+              fontSize: "11px",
+              bgcolor: "#F1F5F9",
+              color: "#334155",
+              borderRadius: "6px",
+              height: 22,
+              flexShrink: 0,
+            }}
+          />
+        </Box>
+
+        {/* Info Grid: Amount & Date */}
+        <Box
+          sx={{
+            display: "grid",
+            gridTemplateColumns: "minmax(0, 0.75fr) minmax(0, 1.25fr)",
+            gap: 1,
+            bgcolor: "#FAF8F5",
+            p: 1.2,
+            borderRadius: "10px",
+            border: "1px solid #F0ECE4",
+          }}
+        >
+          <Box sx={{ minWidth: 0 }}>
+            <Typography
+              sx={{
+                fontFamily: FONTS.OUTFIT,
+                fontSize: "11px",
+                color: "#94a3b8",
+                fontWeight: 600,
+                textTransform: "uppercase",
+                letterSpacing: "0.02em",
+              }}
+            >
+              Amount
+            </Typography>
+            <Typography
+              sx={{
+                fontFamily: FONTS.OUTFIT,
+                fontSize: "13px",
+                color: "#1e293b",
+                fontWeight: 700,
+                lineHeight: 1.35,
+              }}
+            >
+              {getOrderAmount(order)}
+            </Typography>
+          </Box>
+
+          <Box sx={{ minWidth: 0 }}>
+            <Typography
+              sx={{
+                fontFamily: FONTS.OUTFIT,
+                fontSize: "11px",
+                color: "#94a3b8",
+                fontWeight: 600,
+                textTransform: "uppercase",
+                letterSpacing: "0.02em",
+              }}
+            >
+              Order Date
+            </Typography>
+            <Typography
+              sx={{
+                fontFamily: FONTS.OUTFIT,
+                fontSize: "12px",
+                color: "#475569",
+                fontWeight: 600,
+                lineHeight: 1.35,
+              }}
+            >
+              {getOrderDate(order)}
+            </Typography>
+          </Box>
+        </Box>
+      </Paper>
+    );
+  };
+
   return (
-    <Box sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
+    <Box sx={{ display: "flex", flexDirection: "column", gap: { xs: 2, sm: 2.5, md: 3 } }}>
       <AdminPageHeader
         title="Product Orders"
         subtitle="Manage all sacred pooja products and samagri customer orders"
@@ -507,7 +733,7 @@ export default function AdminOrdersContent() {
         columns={columns}
         data={orders}
         isLoading={isLoading}
-        totalCount={totalOrders || orders.length}
+        totalCount={totalOrders}
         page={page}
         rowsPerPage={rowsPerPage}
         onPageChange={setPage}
@@ -521,8 +747,10 @@ export default function AdminOrdersContent() {
           setStatusFilter(tab);
           setPage(0);
         }}
-        keyExtractor={(order) => order.id || order.orderId}
-        getRowHref={(order) => `/admin/orders/${order.id || order.orderId}`}
+        keyExtractor={(order) => getOrderId(order)}
+        getRowHref={(order) => `/admin/orders/${getOrderId(order)}`}
+        renderMobileCard={renderMobileOrderCard}
+        minWidth={950}
         emptyMessage="No product orders found matching your criteria."
       />
 
@@ -532,10 +760,10 @@ export default function AdminOrdersContent() {
         itemName={
           confirmStatusChange ? `ORD-${confirmStatusChange.id}` : undefined
         }
-        newStatus={confirmStatusChange?.status.replace("_", " ")}
+        newStatus={confirmStatusChange?.status.replace(/_/g, " ")}
         onClose={() => setConfirmStatusChange(null)}
         onConfirm={confirmUpdateStatus}
-        loading={isLoading}
+        loading={updatingStatus}
       />
     </Box>
   );

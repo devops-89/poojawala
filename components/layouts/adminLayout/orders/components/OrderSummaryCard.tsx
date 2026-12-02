@@ -19,11 +19,11 @@ export default function OrderSummaryCard({ order }: OrderSummaryCardProps) {
     <Card
       elevation={0}
       sx={{
-        p: 3.5,
-        borderRadius: 4,
+        p: { xs: 2, sm: 2.5, md: 3 },
+        borderRadius: { xs: "14px", sm: "16px" },
         height: "100%",
-        border: "1px solid #f1f5f9",
-        boxShadow: "0 4px 20px rgba(0,0,0,0.03)",
+        border: "1px solid #EFEAE3",
+        boxShadow: "0 2px 10px rgba(44, 24, 16, 0.03)",
         display: "flex",
         flexDirection: "column",
       }}
@@ -32,26 +32,27 @@ export default function OrderSummaryCard({ order }: OrderSummaryCardProps) {
         sx={{
           display: "flex",
           alignItems: "center",
-          gap: 1.5,
-          mb: 3,
-          pb: 2,
+          gap: 1.25,
+          mb: { xs: 2, sm: 2.5 },
+          pb: { xs: 1.5, sm: 2 },
           borderBottom: "1px dashed #e2e8f0",
         }}
       >
         <Box
           sx={{
-            p: 1,
-            borderRadius: 2,
+            p: { xs: 0.85, sm: 1 },
+            borderRadius: "10px",
             backgroundColor: "#fff7ed",
             display: "flex",
           }}
         >
-          <ReceiptLongIcon sx={{ fontSize: 24, color: COLORS.PRIMARY }} />
+          <ReceiptLongIcon sx={{ fontSize: { xs: 20, sm: 22 }, color: COLORS.PRIMARY }} />
         </Box>
         <Typography
           variant="h6"
           sx={{
             fontWeight: 700,
+            fontSize: { xs: "1rem", sm: "1.125rem" },
             color: "#0f172a",
             fontFamily: FONTS.OUTFIT,
           }}
@@ -60,11 +61,12 @@ export default function OrderSummaryCard({ order }: OrderSummaryCardProps) {
         </Typography>
       </Box>
 
-      <Box sx={{ display: "flex", flexDirection: "column", gap: 2, flex: 1 }}>
-        <Box sx={{ display: "flex", justifyContent: "space-between" }}>
+      <Box sx={{ display: "flex", flexDirection: "column", gap: { xs: 1.5, sm: 2 }, flex: 1 }}>
+        <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <Typography
             sx={{
               color: "#64748b",
+              fontSize: { xs: "13.5px", sm: "0.95rem" },
               fontFamily: FONTS.OUTFIT,
             }}
           >
@@ -73,6 +75,7 @@ export default function OrderSummaryCard({ order }: OrderSummaryCardProps) {
           <Typography
             sx={{
               fontWeight: 600,
+              fontSize: { xs: "14px", sm: "1rem" },
               color: "#0f172a",
               fontFamily: FONTS.OUTFIT,
             }}
@@ -81,10 +84,11 @@ export default function OrderSummaryCard({ order }: OrderSummaryCardProps) {
           </Typography>
         </Box>
 
-        <Box sx={{ display: "flex", justifyContent: "space-between" }}>
+        <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <Typography
             sx={{
               color: "#64748b",
+              fontSize: { xs: "13.5px", sm: "0.95rem" },
               fontFamily: FONTS.OUTFIT,
             }}
           >
@@ -93,6 +97,7 @@ export default function OrderSummaryCard({ order }: OrderSummaryCardProps) {
           <Typography
             sx={{
               fontWeight: 600,
+              fontSize: { xs: "14px", sm: "1rem" },
               color: "#10b981",
               fontFamily: FONTS.OUTFIT,
             }}
@@ -101,7 +106,7 @@ export default function OrderSummaryCard({ order }: OrderSummaryCardProps) {
           </Typography>
         </Box>
 
-        <Divider sx={{ my: 1 }} />
+        <Divider sx={{ my: 0.5 }} />
 
         <Box
           sx={{
@@ -114,6 +119,7 @@ export default function OrderSummaryCard({ order }: OrderSummaryCardProps) {
             variant="h6"
             sx={{
               fontWeight: 800,
+              fontSize: { xs: "1rem", sm: "1.125rem" },
               color: "#0f172a",
               fontFamily: FONTS.OUTFIT,
             }}
@@ -124,6 +130,7 @@ export default function OrderSummaryCard({ order }: OrderSummaryCardProps) {
             variant="h5"
             sx={{
               fontWeight: 800,
+              fontSize: { xs: "1.15rem", sm: "1.35rem" },
               color: COLORS.PRIMARY,
               fontFamily: FONTS.OUTFIT,
             }}

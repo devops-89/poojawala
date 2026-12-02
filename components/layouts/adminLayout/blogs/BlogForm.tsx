@@ -3,17 +3,13 @@ import { FONTS } from "@/utils/fonts";
 import { COLORS } from "@/utils/enums";
 
 import AddIcon from "@mui/icons-material/Add";
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import CloseIcon from "@mui/icons-material/Close";
 import CloudUploadIcon from "@mui/icons-material/CloudUpload";
 import DeleteIcon from "@mui/icons-material/Delete";
-import NavigateNextIcon from "@mui/icons-material/NavigateNext";
 import SaveIcon from "@mui/icons-material/Save";
 import StarIcon from "@mui/icons-material/Star";
 import {
-  Avatar,
   Box,
-  Breadcrumbs,
   Button,
   CircularProgress,
   Divider,
@@ -30,6 +26,9 @@ import NextLink from "next/link";
 import React, { useState } from "react";
 import * as Yup from "yup";
 
+import AdminDetailsHeader from "@/components/layouts/adminLayout/common/AdminDetailsHeader";
+import { adminFieldSx } from "@/components/layouts/adminLayout/services/ServiceBasicFields";
+import FormikValidationSnackbar from "@/components/widgets/FormikValidationSnackbar";
 import { TiptapEditor } from "@/components/widgets/TiptapEditor";
 import { convertImageToWebP } from "@/utils/imageHelper";
 
@@ -243,80 +242,46 @@ export default function BlogForm({
       <Box
         component="form"
         onSubmit={formik.handleSubmit}
+        noValidate
         sx={{
-          maxWidth: 980,
-          mx: "auto",
+          width: "100%",
+          minWidth: 0,
           display: "flex",
           flexDirection: "column",
-          gap: 3.5,
-          p: { xs: 2, md: 3.5 },
+          gap: { xs: 2, sm: 2.5, md: 3 },
+          pb: { xs: 3, sm: 4 },
         }}
       >
+        <FormikValidationSnackbar />
 
         {/* Header & Breadcrumbs */}
-        <Box
-          sx={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "flex-start",
-          }}
-        >
-          <Box>
-            <Breadcrumbs
-              separator={<NavigateNextIcon fontSize="small" />}
-              sx={{ mb: 1.5 }}
-            >
-              <NextLink
-                href="/admin/blogs"
-                style={{
-                  textDecoration: "none",
-                  color: "#64748b",
-                  fontFamily: FONTS.OUTFIT,
-                  fontWeight: 600,
-                  fontSize: "14px",
-                }}
-              >
-                Blogs
-              </NextLink>
-              <Typography
-                sx={{
-                  color: COLORS.PRIMARY,
-                  fontFamily: FONTS.OUTFIT,
-                  fontWeight: 700,
-                  fontSize: "14px",
-                }}
-              >
-                {isEdit ? "Edit Blog Post" : "Create Blog Post"}
-              </Typography>
-            </Breadcrumbs>
-            <Typography
-              variant="h4"
-              sx={{
-                fontFamily: FONTS.OUTFIT,
-                fontWeight: 800,
-                color: "#1e293b",
-              }}
-            >
-              {title}
-            </Typography>
-          </Box>
-        </Box>
+        <AdminDetailsHeader
+          title={title}
+          breadcrumbs={[
+            { label: "Blogs", href: "/admin/blogs" },
+            { label: isEdit ? "Edit Blog Post" : "Create Blog Post" },
+          ]}
+          backHref="/admin/blogs"
+          backLabel="Back to Blogs"
+        />
 
         {/* Main Form Paper */}
         <Paper
           elevation={0}
           sx={{
-            p: { xs: 2.5, sm: 4 },
-            borderRadius: "20px",
-            border: "1px solid #e2e8f0",
+            p: { xs: 2, sm: 3, md: 3.5 },
+            borderRadius: { xs: "14px", sm: "18px" },
+            border: "1px solid #EFEAE3",
             bgcolor: "white",
+            boxShadow: "0 2px 10px rgba(44, 24, 16, 0.03)",
           }}
         >
-          <Grid container spacing={3}>
+          <Grid container spacing={{ xs: 1.75, sm: 2.25 }}>
             {/* Title Field */}
             <Grid size={{ xs: 12 }}>
               <TextField
                 fullWidth
+                size="small"
                 label="Blog Title *"
                 name="title"
                 placeholder="e.g., Complete Satyanarayan Pooja Vidhi: Samagri and Procedure"
@@ -335,19 +300,15 @@ export default function BlogForm({
                     ? formik.errors.title
                     : undefined
                 }
-                sx={{
-                  "& .MuiOutlinedInput-root": {
-                    borderRadius: "12px",
-                    fontFamily: FONTS.OUTFIT,
-                  },
-                }}
+                sx={adminFieldSx}
               />
             </Grid>
 
             {/* Author Name, Category & Read Time */}
-            <Grid size={{ xs: 12, sm: 4 }}>
+            <Grid size={{ xs: 12, sm: 6, md: 4 }}>
               <TextField
                 fullWidth
+                size="small"
                 label="Author Name *"
                 name="authorName"
                 placeholder="e.g., Pt. Ramesh Sharma"
@@ -366,19 +327,15 @@ export default function BlogForm({
                     ? formik.errors.authorName
                     : undefined
                 }
-                sx={{
-                  "& .MuiOutlinedInput-root": {
-                    borderRadius: "12px",
-                    fontFamily: FONTS.OUTFIT,
-                  },
-                }}
+                sx={adminFieldSx}
               />
             </Grid>
 
             {/* Category - Normal Text Input */}
-            <Grid size={{ xs: 12, sm: 4 }}>
+            <Grid size={{ xs: 12, sm: 6, md: 4 }}>
               <TextField
                 fullWidth
+                size="small"
                 label="Category *"
                 name="category"
                 placeholder="e.g., Pooja & Rituals / Festivals"
@@ -397,18 +354,14 @@ export default function BlogForm({
                     ? formik.errors.category
                     : undefined
                 }
-                sx={{
-                  "& .MuiOutlinedInput-root": {
-                    borderRadius: "12px",
-                    fontFamily: FONTS.OUTFIT,
-                  },
-                }}
+                sx={adminFieldSx}
               />
             </Grid>
 
-            <Grid size={{ xs: 12, sm: 4 }}>
+            <Grid size={{ xs: 12, sm: 12, md: 4 }}>
               <TextField
                 fullWidth
+                size="small"
                 type="number"
                 label="Read Time (Minutes)"
                 name="readTime"
@@ -437,53 +390,64 @@ export default function BlogForm({
                     ? (formik.errors.readTime as string)
                     : undefined
                 }
-                sx={{
-                  "& .MuiOutlinedInput-root": {
-                    borderRadius: "12px",
-                    fontFamily: FONTS.OUTFIT,
-                  },
-                }}
+                sx={adminFieldSx}
               />
             </Grid>
 
-
             {/* Featured Switch */}
             <Grid size={{ xs: 12 }}>
-              <FormControlLabel
-                control={
-                  <Switch
-                    checked={formik.values.isFeatured}
-                    onChange={(e) =>
-                      formik.setFieldValue("isFeatured", e.target.checked)
-                    }
-                    sx={{
-                      "& .MuiSwitch-switchBase.Mui-checked": {
-                        color: COLORS.PRIMARY,
-                      },
-                      "& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track":
-                      {
-                        backgroundColor: COLORS.PRIMARY,
-                      },
-                    }}
-                  />
-                }
-                label={
-                  <Box
-                    sx={{ display: "flex", alignItems: "center", gap: 0.75 }}
-                  >
-                    <StarIcon sx={{ color: "#FF9100", fontSize: 18 }} />
-                    <Typography
+              <Box
+                sx={{
+                  px: { xs: 1.5, sm: 2 },
+                  py: { xs: 0.45, sm: 0.55 },
+                  borderRadius: "10px",
+                  border: "1px solid #EFEAE3",
+                  bgcolor: "#FAF8F5",
+                  display: "inline-flex",
+                  width: { xs: "100%", sm: "auto" },
+                  minHeight: { xs: 40, sm: 42 },
+                  alignItems: "center",
+                }}
+              >
+                <FormControlLabel
+                  sx={{ m: 0, width: "100%", justifyContent: { xs: "space-between", sm: "flex-start" }, flexDirection: { xs: "row-reverse", sm: "row" }, gap: 1 }}
+                  control={
+                    <Switch
+                      size="small"
+                      checked={formik.values.isFeatured}
+                      onChange={(e) =>
+                        formik.setFieldValue("isFeatured", e.target.checked)
+                      }
                       sx={{
-                        fontFamily: FONTS.OUTFIT,
-                        fontWeight: 600,
-                        color: "#1e293b",
+                        "& .MuiSwitch-switchBase.Mui-checked": {
+                          color: COLORS.PRIMARY,
+                        },
+                        "& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track":
+                        {
+                          backgroundColor: COLORS.PRIMARY,
+                        },
                       }}
+                    />
+                  }
+                  label={
+                    <Box
+                      sx={{ display: "flex", alignItems: "center", gap: 0.75 }}
                     >
-                      Feature this blog
-                    </Typography>
-                  </Box>
-                }
-              />
+                      <StarIcon sx={{ color: "#FF9100", fontSize: 17 }} />
+                      <Typography
+                        sx={{
+                          fontFamily: FONTS.OUTFIT,
+                          fontWeight: 600,
+                          fontSize: { xs: "13px", sm: "13.5px" },
+                          color: "#1e293b",
+                        }}
+                      >
+                        Feature this blog
+                      </Typography>
+                    </Box>
+                  }
+                />
+              </Box>
             </Grid>
 
             {/* Cover Image Upload ONLY (No URL input) */}
@@ -494,7 +458,7 @@ export default function BlogForm({
                   fontWeight: 700,
                   color: "#1e293b",
                   mb: 1,
-                  fontSize: "0.95rem",
+                  fontSize: { xs: "13.5px", sm: "14.5px" },
                 }}
               >
                 Cover Image Upload
@@ -504,25 +468,37 @@ export default function BlogForm({
                 sx={{
                   display: "flex",
                   flexDirection: { xs: "column", sm: "row" },
-                  alignItems: "center",
-                  gap: 3,
-                  p: 2.5,
-                  borderRadius: "16px",
-                  border: "2px dashed #cbd5e1",
+                  alignItems: { xs: "stretch", sm: "center" },
+                  gap: { xs: 2, sm: 3 },
+                  p: { xs: 2, sm: 2.5 },
+                  borderRadius: "14px",
+                  border: "1.5px dashed #cbd5e1",
                   bgcolor: "#f8fafc",
                 }}
               >
                 {imagePreview ? (
-                  <Box sx={{ position: "relative", display: "inline-block" }}>
-                    <Avatar
+                  <Box
+                    sx={{
+                      position: "relative",
+                      width: { xs: "100%", sm: 160 },
+                      height: { xs: 165, sm: 100 },
+                      borderRadius: "12px",
+                      overflow: "visible",
+                      flexShrink: 0,
+                    }}
+                  >
+                    <Box
+                      component="img"
                       src={imagePreview}
-                      variant="rounded"
+                      alt="Cover preview"
                       sx={{
-                        width: 140,
-                        height: 90,
+                        width: "100%",
+                        height: "100%",
                         borderRadius: "12px",
                         objectFit: "cover",
-                        boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
+                        display: "block",
+                        boxShadow: "0 4px 12px rgba(0,0,0,0.08)",
+                        border: "1px solid #E2E8F0",
                       }}
                     />
                     <IconButton
@@ -530,8 +506,8 @@ export default function BlogForm({
                       onClick={handleRemoveImage}
                       sx={{
                         position: "absolute",
-                        top: -6,
-                        right: -6,
+                        top: -8,
+                        right: -8,
                         bgcolor: "#ef4444",
                         color: "white",
                         boxShadow: "0 2px 8px rgba(0,0,0,0.2)",
@@ -549,50 +525,64 @@ export default function BlogForm({
                 ) : (
                   <Box
                     sx={{
-                      width: 140,
-                      height: 90,
+                      width: { xs: "100%", sm: 160 },
+                      height: { xs: 110, sm: 100 },
                       borderRadius: "12px",
                       bgcolor: "#FFF0E6",
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
                       color: COLORS.PRIMARY,
+                      flexShrink: 0,
                     }}
                   >
-                    <CloudUploadIcon sx={{ fontSize: 36 }} />
+                    <CloudUploadIcon sx={{ fontSize: { xs: 32, sm: 36 } }} />
                   </Box>
                 )}
 
-                <Box sx={{ flex: 1 }}>
+                <Box sx={{ flex: 1, textAlign: { xs: "center", sm: "left" } }}>
                   <Typography
                     sx={{
                       fontFamily: FONTS.OUTFIT,
                       fontWeight: 700,
-                      fontSize: "0.95rem",
+                      fontSize: { xs: "13.5px", sm: "14.5px" },
                       color: "#1e293b",
-                      mb: 1,
+                      mb: 0.5,
                     }}
                   >
                     Upload Cover Image File
                   </Typography>
+                  <Typography
+                    sx={{
+                      fontFamily: FONTS.OUTFIT,
+                      fontSize: "12px",
+                      color: "#64748b",
+                      mb: 1.5,
+                    }}
+                  >
+                    Recommended: Landscape image (16:9), auto-converted to WebP
+                  </Typography>
                   <Button
                     variant="outlined"
                     component="label"
-                    startIcon={<CloudUploadIcon />}
+                    startIcon={<CloudUploadIcon sx={{ fontSize: 18 }} />}
                     sx={{
                       borderColor: COLORS.PRIMARY,
                       color: COLORS.PRIMARY,
                       borderRadius: "10px",
                       textTransform: "none",
                       fontWeight: 600,
+                      fontSize: { xs: "13px", sm: "13.5px" },
                       fontFamily: FONTS.OUTFIT,
+                      width: { xs: "100%", sm: "auto" },
+                      height: { xs: 38, sm: 40 },
                       "&:hover": {
                         borderColor: COLORS.PRIMARY_DARK,
                         bgcolor: "#FFF0E6",
                       },
                     }}
                   >
-                    Browse Image
+                    {imagePreview ? "Change Image" : "Browse Image"}
                     <input
                       type="file"
                       hidden
@@ -615,7 +605,7 @@ export default function BlogForm({
                 }}
                 onBlur={() => formik.setFieldTouched("content", true, true)}
                 placeholder="Write detailed blog article content with rich formatting..."
-                minHeight={300}
+                minHeight={280}
                 error={
                   Boolean(formik.errors.content) &&
                   (formik.touched.content || Boolean(formik.values.content))
@@ -629,51 +619,61 @@ export default function BlogForm({
             </Grid>
           </Grid>
 
-          <Divider sx={{ my: 4 }} />
+          <Divider sx={{ my: { xs: 2.5, sm: 3.5 } }} />
 
           {/* DYNAMIC SECTIONS LIST */}
-          <Box sx={{ mb: 4 }}>
+          <Box sx={{ mb: { xs: 2.5, sm: 3.5 } }}>
             <Box
               sx={{
                 display: "flex",
+                flexDirection: { xs: "column", sm: "row" },
                 justifyContent: "space-between",
-                alignItems: "center",
-                mb: 2,
+                alignItems: { xs: "stretch", sm: "center" },
+                gap: { xs: 1.5, sm: 2 },
+                mb: { xs: 2, sm: 2.5 },
               }}
             >
-              <Box>
+              <Box sx={{ minWidth: 0 }}>
                 <Typography
                   variant="h6"
                   sx={{
                     fontFamily: FONTS.OUTFIT,
                     fontWeight: 700,
+                    fontSize: { xs: "1rem", sm: "1.15rem" },
                     color: "#1e293b",
                   }}
                 >
-                  Blog Sections & Vidhi Steps
+                  Blog Sections &amp; Vidhi Steps
                 </Typography>
                 <Typography
                   sx={{
                     fontFamily: FONTS.OUTFIT,
-                    fontSize: "0.85rem",
+                    fontSize: { xs: "12.5px", sm: "13.5px" },
                     color: "#64748b",
+                    mt: 0.25,
                   }}
                 >
                   Add structured sections such as Required Samagri, Pooja
-                  Procedure, Katha, Prasad & Aarti, Guidelines etc.
+                  Procedure, Katha, Prasad &amp; Aarti, Guidelines etc.
                 </Typography>
               </Box>
               <Button
                 variant="outlined"
-                startIcon={<AddIcon />}
+                startIcon={<AddIcon sx={{ fontSize: 18 }} />}
                 onClick={handleAddSection}
                 sx={{
                   borderColor: COLORS.PRIMARY,
                   color: COLORS.PRIMARY,
                   borderRadius: "10px",
                   fontWeight: 700,
+                  fontSize: { xs: "13px", sm: "13.5px" },
+                  height: { xs: 38, sm: 40 },
+                  px: { xs: 2, sm: 2.5 },
                   textTransform: "none",
                   fontFamily: FONTS.OUTFIT,
+                  flexShrink: 0,
+                  alignSelf: { xs: "flex-start", sm: "center" },
+                  whiteSpace: "nowrap",
                   "&:hover": { borderColor: COLORS.PRIMARY_DARK, bgcolor: "#FFF0E6" },
                 }}
               >
@@ -684,7 +684,7 @@ export default function BlogForm({
             {!formik.values.sections || formik.values.sections.length === 0 ? (
               <Box
                 sx={{
-                  p: 3,
+                  p: { xs: 2.5, sm: 3 },
                   borderRadius: "14px",
                   bgcolor: "#f8fafc",
                   border: "1px dashed #cbd5e1",
@@ -695,7 +695,7 @@ export default function BlogForm({
                   sx={{
                     color: "#94a3b8",
                     fontFamily: FONTS.OUTFIT,
-                    fontSize: "0.9rem",
+                    fontSize: { xs: "12.5px", sm: "13.5px" },
                   }}
                 >
                   No custom sections added yet. Click &quot;Add Section&quot; to
@@ -703,14 +703,14 @@ export default function BlogForm({
                 </Typography>
               </Box>
             ) : (
-              <Box sx={{ display: "flex", flexDirection: "column", gap: 2.5 }}>
+              <Box sx={{ display: "flex", flexDirection: "column", gap: { xs: 2, sm: 2.5 } }}>
                 {formik.values.sections.map((sec, idx) => (
                   <Paper
                     key={idx}
                     elevation={0}
                     sx={{
-                      p: 2.5,
-                      borderRadius: "14px",
+                      p: { xs: 1.75, sm: 2.5 },
+                      borderRadius: { xs: "12px", sm: "14px" },
                       bgcolor: "#f8fafc",
                       border: "1px solid #e2e8f0",
                       position: "relative",
@@ -729,7 +729,7 @@ export default function BlogForm({
                           fontWeight: 700,
                           color: COLORS.PRIMARY,
                           fontFamily: FONTS.OUTFIT,
-                          fontSize: "0.9rem",
+                          fontSize: { xs: "13px", sm: "14px" },
                         }}
                       >
                         Section {idx + 1}
@@ -746,7 +746,7 @@ export default function BlogForm({
                       </IconButton>
                     </Box>
 
-                    <Grid container spacing={2}>
+                    <Grid container spacing={{ xs: 1.5, sm: 2 }}>
                       <Grid size={{ xs: 12 }}>
                         <TextField
                           fullWidth
@@ -757,13 +757,7 @@ export default function BlogForm({
                           onChange={(e) =>
                             handleSectionChange(idx, "heading", e.target.value)
                           }
-                          sx={{
-                            "& .MuiOutlinedInput-root": {
-                              borderRadius: "10px",
-                              bgcolor: "white",
-                              fontFamily: FONTS.OUTFIT,
-                            },
-                          }}
+                          sx={adminFieldSx}
                         />
                       </Grid>
                       <Grid size={{ xs: 12 }}>
@@ -784,16 +778,17 @@ export default function BlogForm({
             )}
           </Box>
 
-          <Divider sx={{ my: 4 }} />
+          <Divider sx={{ my: { xs: 2.5, sm: 3.5 } }} />
 
           {/* SEO / Search Engine Optimization */}
-          <Box sx={{ mb: 2 }}>
-            <Box sx={{ mb: 2.5 }}>
+          <Box sx={{ mb: 1 }}>
+            <Box sx={{ mb: { xs: 2, sm: 2.5 } }}>
               <Typography
                 variant="h6"
                 sx={{
                   fontFamily: FONTS.OUTFIT,
                   fontWeight: 700,
+                  fontSize: { xs: "1rem", sm: "1.15rem" },
                   color: "#1e293b",
                 }}
               >
@@ -802,19 +797,20 @@ export default function BlogForm({
               <Typography
                 sx={{
                   fontFamily: FONTS.OUTFIT,
-                  fontSize: "0.85rem",
+                  fontSize: { xs: "12.5px", sm: "13.5px" },
                   color: "#64748b",
-                  mt: 0.5,
+                  mt: 0.25,
                 }}
               >
                 Add meta title and description to optimize this blog post for search engines and social sharing.
               </Typography>
             </Box>
 
-            <Grid container spacing={2.5}>
+            <Grid container spacing={{ xs: 1.75, sm: 2.25 }}>
               <Grid size={{ xs: 12 }}>
                 <TextField
                   fullWidth
+                  size="small"
                   label="Meta Title (SEO)"
                   name="metaTitle"
                   placeholder="e.g., Diwali Lakshmi Pooja Vidhi: Samagri, Procedure and Auspicious Muhurat"
@@ -823,18 +819,14 @@ export default function BlogForm({
                   onBlur={formik.handleBlur}
                   error={Boolean(formik.touched.metaTitle && formik.errors.metaTitle)}
                   helperText={formik.touched.metaTitle ? formik.errors.metaTitle : undefined}
-                  sx={{
-                    "& .MuiOutlinedInput-root": {
-                      borderRadius: "12px",
-                      fontFamily: FONTS.OUTFIT,
-                    },
-                  }}
+                  sx={adminFieldSx}
                 />
               </Grid>
 
               <Grid size={{ xs: 12 }}>
                 <TextField
                   fullWidth
+                  size="small"
                   multiline
                   rows={3}
                   label="Meta Description (SEO)"
@@ -845,61 +837,83 @@ export default function BlogForm({
                   onBlur={formik.handleBlur}
                   error={Boolean(formik.touched.metaDescription && formik.errors.metaDescription)}
                   helperText={formik.touched.metaDescription ? formik.errors.metaDescription : undefined}
-                  sx={{
-                    "& .MuiOutlinedInput-root": {
-                      borderRadius: "12px",
-                      fontFamily: FONTS.OUTFIT,
-                    },
-                  }}
+                  sx={adminFieldSx}
                 />
               </Grid>
             </Grid>
           </Box>
 
-          <Divider sx={{ my: 4 }} />
+          <Divider sx={{ my: { xs: 2.5, sm: 3.5 } }} />
 
           {/* Action Buttons */}
-          <Box sx={{ display: "flex", justifyContent: "flex-end", alignItems: "center", gap: 2 }}>
-            <Button
-              component={NextLink}
-              href="/admin/blogs"
+          <Box
+            sx={{
+              display: "flex",
+              flexDirection: { xs: "column-reverse", sm: "row" },
+              justifyContent: "flex-end",
+              alignItems: { xs: "stretch", sm: "center" },
+              gap: { xs: 1.25, sm: 1.5 },
+            }}
+          >
+            <Box
               sx={{
-                color: "#64748b",
-                textTransform: "none",
-                fontWeight: 600,
-                fontFamily: FONTS.OUTFIT,
+                display: "flex",
+                alignItems: "center",
+                gap: { xs: 1.25, sm: 1.5 },
               }}
             >
-              Cancel
-            </Button>
-
-            {!isEdit && (
               <Button
-                type="button"
+                component={NextLink}
+                href="/admin/blogs"
                 variant="outlined"
-                disabled={isSubmitting}
-                onClick={async () => {
-                  await formik.setFieldValue("status", "DRAFT");
-                  formik.handleSubmit();
-                }}
                 sx={{
-                  borderColor: "#cbd5e1",
-                  color: "#475569",
+                  flex: { xs: 1, sm: "initial" },
+                  height: { xs: 40, sm: 44 },
+                  px: { xs: 2, sm: 3 },
+                  borderRadius: "10px",
+                  borderColor: "#CBD5E1",
+                  color: "#64748b",
                   textTransform: "none",
-                  borderRadius: "12px",
                   fontWeight: 600,
+                  fontSize: { xs: "13.5px", sm: "14px" },
                   fontFamily: FONTS.OUTFIT,
-                  px: 3,
-                  py: 1.2,
-                  "&:hover": {
-                    borderColor: "#94a3b8",
-                    bgcolor: "#f8fafc",
-                  },
+                  "&:hover": { borderColor: "#94A3B8", bgcolor: "#F8FAFC" },
                 }}
               >
-                Save as Draft
+                Cancel
               </Button>
-            )}
+
+              {!isEdit && (
+                <Button
+                  type="button"
+                  variant="outlined"
+                  disabled={isSubmitting}
+                  onClick={async () => {
+                    await formik.setFieldValue("status", "DRAFT");
+                    formik.handleSubmit();
+                  }}
+                  sx={{
+                    flex: { xs: 1.25, sm: "initial" },
+                    height: { xs: 40, sm: 44 },
+                    borderColor: "#cbd5e1",
+                    color: "#475569",
+                    textTransform: "none",
+                    borderRadius: "10px",
+                    fontWeight: 600,
+                    fontSize: { xs: "13.5px", sm: "14px" },
+                    fontFamily: FONTS.OUTFIT,
+                    px: { xs: 2, sm: 3 },
+                    whiteSpace: "nowrap",
+                    "&:hover": {
+                      borderColor: "#94a3b8",
+                      bgcolor: "#f8fafc",
+                    },
+                  }}
+                >
+                  Save as Draft
+                </Button>
+              )}
+            </Box>
 
             <Button
               type="submit"
@@ -912,23 +926,25 @@ export default function BlogForm({
               disabled={isSubmitting || (isEdit && !isFormModified())}
               startIcon={
                 isSubmitting ? (
-                  <CircularProgress size={20} color="inherit" />
+                  <CircularProgress size={18} color="inherit" />
                 ) : isEdit ? (
-                  <SaveIcon />
+                  <SaveIcon sx={{ fontSize: 18 }} />
                 ) : (
-                  <AddIcon />
+                  <AddIcon sx={{ fontSize: 18 }} />
                 )
               }
               sx={{
+                height: { xs: 42, sm: 44 },
                 bgcolor: COLORS.PRIMARY,
                 color: "white",
                 textTransform: "none",
-                borderRadius: "12px",
+                borderRadius: "10px",
                 fontWeight: 700,
+                fontSize: { xs: "13.5px", sm: "14px" },
                 fontFamily: FONTS.OUTFIT,
-                px: 4,
-                py: 1.2,
-                "&:hover": { bgcolor: COLORS.PRIMARY_DARK },
+                px: { xs: 2.5, sm: 3.5 },
+                boxShadow: "none",
+                "&:hover": { bgcolor: COLORS.PRIMARY_DARK, boxShadow: "none" },
                 "&.Mui-disabled": {
                   bgcolor: "#cbd5e1",
                   color: "#94a3b8",

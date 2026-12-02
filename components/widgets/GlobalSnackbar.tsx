@@ -27,13 +27,14 @@ export default function GlobalSnackbar() {
       disableWindowBlurListener
       anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
       sx={{
-        top: { xs: '20px !important', sm: 'auto !important' },
-        bottom: { xs: 'auto !important', sm: '24px !important' },
-        left: { xs: '50% !important', sm: 'auto !important' },
-        right: { xs: 'auto !important', sm: '24px !important' },
-        transform: { xs: 'translateX(-50%) !important', sm: 'none !important' },
-        width: 'auto',
-        maxWidth: { xs: 'calc(100vw - 32px)', sm: '450px' },
+        top: 'auto !important',
+        bottom: { xs: '16px !important', sm: '24px !important' },
+        left: { xs: '16px !important', sm: 'auto !important' },
+        right: { xs: '16px !important', sm: '24px !important' },
+        transform: 'none !important',
+        mx: { xs: 'auto', sm: 0 },
+        width: { xs: 'auto', sm: 'auto' },
+        maxWidth: { xs: '440px', sm: '480px' },
         zIndex: 99999,
       }}
     >
@@ -42,27 +43,33 @@ export default function GlobalSnackbar() {
         severity={severity}
         variant="filled"
         sx={{
-          width: 'auto',
-          maxWidth: '100%',
+          width: '100%',
           color: COLORS.WHITE,
           borderRadius: '12px',
-          boxShadow: '0 10px 30px rgba(0, 0, 0, 0.2)',
-          px: 2.5,
-          py: 1,
+          boxShadow: '0 12px 32px rgba(0, 0, 0, 0.22), 0 4px 12px rgba(0, 0, 0, 0.1)',
+          border: '1px solid rgba(255, 255, 255, 0.2)',
+          px: { xs: 1.75, sm: 2.5 },
+          py: { xs: 1, sm: 1.25 },
           fontWeight: 600,
-          fontFamily: FONTS.DM_SANS,
+          fontFamily: FONTS.OUTFIT,
+          fontSize: { xs: '13px', sm: '14px' },
+          lineHeight: 1.4,
           display: 'flex',
           alignItems: 'center',
           '& .MuiAlert-icon': {
-            fontSize: '20px',
-            mr: 1,
+            fontSize: { xs: '20px', sm: '22px' },
+            mr: { xs: 1, sm: 1.25 },
+            my: 'auto',
           },
           '& .MuiAlert-message': {
             p: 0,
+            flex: 1,
+            wordBreak: 'break-word',
           },
           '& .MuiAlert-action': {
-            ml: 1.5,
+            ml: 1.25,
             p: 0,
+            my: 'auto',
           },
         }}
       >

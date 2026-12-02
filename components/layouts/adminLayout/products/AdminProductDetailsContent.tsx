@@ -6,7 +6,6 @@ import AdminDetailsHeader from "@/components/layouts/adminLayout/common/AdminDet
 import ProductHeaderCard from "@/components/layouts/adminLayout/products/components/ProductHeaderCard";
 import ProductInfoCard from "@/components/layouts/adminLayout/products/components/ProductInfoCard";
 import { useSnackbarStore } from "@/stores/snackbarStore";
-import EditIcon from "@mui/icons-material/Edit";
 import { Box, Button, CircularProgress, Typography } from "@mui/material";
 import NextLink from "next/link";
 import { useParams } from "next/navigation";
@@ -17,24 +16,33 @@ export default function AdminProductDetailsContent() {
   const [product, setProduct] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const { showSnackbar } = useSnackbarStore();
+  const loadedIdentifierRef = React.useRef<{ id?: string; slug?: string } | null>(null);
 
   useEffect(() => {
+    const identifier = params.id as string;
+    if (!identifier) return;
+
+    const loaded = loadedIdentifierRef.current;
+    if (
+      loaded &&
+      (loaded.slug === identifier || String(loaded.id) === String(identifier))
+    ) {
+      return;
+    }
+
+    let cancelled = false;
+
     const fetchDetails = async () => {
-      const identifier = params.id as string;
-      if (!identifier) return;
-
-      if (
-        product &&
-        (product.slug === identifier || String(product.id) === String(identifier))
-      ) {
-        return;
-      }
-
       try {
         setLoading(true);
         const res = await getProductByIdAPI(identifier);
+        if (cancelled) return;
         const data = res?.data?.data || res?.data || res;
-        if (data) {
+        if (data && (data.id || data.name)) {
+          loadedIdentifierRef.current = {
+            id: data.id ? String(data.id) : undefined,
+            slug: data.slug || undefined,
+          };
           setProduct(data);
           if (data.id && typeof window !== "undefined") {
             localStorage.setItem("last_product_id", String(data.id));
@@ -54,15 +62,22 @@ export default function AdminProductDetailsContent() {
           showSnackbar("Failed to load product details", "error");
         }
       } catch (error) {
-        console.error("Error fetching product details:", error);
-        showSnackbar("Error fetching product details", "error");
+        if (!cancelled) {
+          console.error("Error fetching product details:", error);
+          showSnackbar("Error fetching product details", "error");
+        }
       } finally {
-        setLoading(false);
+        if (!cancelled) {
+          setLoading(false);
+        }
       }
     };
 
     fetchDetails();
-  }, [params.id, showSnackbar, product]);
+    return () => {
+      cancelled = true;
+    };
+  }, [params.id, showSnackbar]);
 
   if (loading) {
     return (
@@ -97,33 +112,15 @@ export default function AdminProductDetailsContent() {
   }
 
   return (
-    <Box sx={{ display: "flex", flexDirection: "column", gap: 4 }}>
+    <Box sx={{ display: "flex", flexDirection: "column", gap: { xs: 2, sm: 2.5, md: 3 } }}>
       <AdminDetailsHeader
         title="Product Details"
         breadcrumbs={[
           { label: "Products", href: "/admin/products" },
           { label: product.name || "Product Details" },
         ]}
-        actionButton={
-          <Button
-            component={NextLink}
-            href={`/admin/products/edit/${product.slug || product.id}`}
-            variant="contained"
-            startIcon={<EditIcon />}
-            sx={{
-              bgcolor: COLORS.PRIMARY,
-              color: "white",
-              textTransform: "none",
-              borderRadius: "12px",
-              fontWeight: 600,
-              py: 1.2,
-              px: 3,
-              "&:hover": { bgcolor: COLORS.PRIMARY_DARK },
-            }}
-          >
-            Edit Product
-          </Button>
-        }
+        backHref="/admin/products"
+        backLabel="Back to Products"
       />
 
       <ProductHeaderCard product={product} />

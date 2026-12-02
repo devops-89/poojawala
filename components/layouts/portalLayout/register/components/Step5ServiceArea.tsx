@@ -38,6 +38,12 @@ const fieldSx = {
     fontSize: { xs: "12.5px", sm: "13.5px" },
     py: { xs: "8px", sm: "10px" },
   },
+  "& input:-webkit-autofill, & input:-webkit-autofill:hover, & input:-webkit-autofill:focus, & input:-webkit-autofill:active": {
+    WebkitBoxShadow: "0 0 0 1000px #FFFFFF inset !important",
+    WebkitTextFillColor: "#1e293b !important",
+    caretColor: "#1e293b",
+    transition: "background-color 50000s ease-in-out 0s",
+  },
   "& .MuiInputLabel-root": {
     fontFamily: `${FONTS.OUTFIT} !important`,
     fontSize: { xs: "12.5px", sm: "13.5px" },
@@ -139,10 +145,11 @@ export default function Step5ServiceArea({
       <Box
         sx={{
           display: "flex",
-          justifyContent: "space-between",
+          justifyContent: hideTitle ? "flex-start" : "space-between",
           alignItems: "center",
           flexWrap: "wrap",
           gap: 1.5,
+          mb: { xs: 0.5, sm: 1 },
         }}
       >
         {!hideTitle && (
@@ -171,6 +178,7 @@ export default function Step5ServiceArea({
         <Grid size={{ xs: 12, sm: 6 }}>
           <TextField
             fullWidth
+            size="small"
             label={isAdmin ? "Pincode (पिनकोड)" : "Pincode (पिनकोड) *"}
             value={addressData.pincode}
             onChange={(e) => handlePincodeChange(sanitizePincodeInput(e.target.value))}
@@ -195,6 +203,7 @@ export default function Step5ServiceArea({
         <Grid size={{ xs: 12, sm: 6 }}>
           <TextField
             fullWidth
+            size="small"
             label={isAdmin ? "Address Label (पते का नाम)" : "Address Label (पते का नाम) *"}
             value={addressData.addressLabel}
             onKeyDown={allowOnlyAddressLabelCharsOnKeyDown}
@@ -213,6 +222,7 @@ export default function Step5ServiceArea({
         <Grid size={{ xs: 12 }}>
           <TextField
             fullWidth
+            size="small"
             multiline
             rows={2}
             label={isAdmin ? "Full Service Address (पूरा सेवा पता)" : "Full Service Address (पूरा सेवा पता) *"}
@@ -245,6 +255,7 @@ export default function Step5ServiceArea({
         <Grid size={{ xs: 12 }}>
           <TextField
             fullWidth
+            size="small"
             label="Street Name / Area / Landmark (गली / क्षेत्र / पहचान चिह्न)"
             value={serviceArea.streetName || ""}
             onKeyDown={allowOnlyAddressCharsOnKeyDown}
@@ -263,6 +274,7 @@ export default function Step5ServiceArea({
         <Grid size={{ xs: 12, sm: 6 }}>
           <TextField
             fullWidth
+            size="small"
             label={isAdmin ? "City (शहर)" : "City (शहर) *"}
             value={addressData.city}
             onKeyDown={allowOnlyLettersOnKeyDown}
@@ -287,6 +299,7 @@ export default function Step5ServiceArea({
         <Grid size={{ xs: 12, sm: 6 }}>
           <TextField
             fullWidth
+            size="small"
             label={isAdmin ? "State (राज्य)" : "State (राज्य) *"}
             value={addressData.state}
             onKeyDown={allowOnlyLettersOnKeyDown}

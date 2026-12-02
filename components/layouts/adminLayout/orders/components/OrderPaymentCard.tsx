@@ -21,37 +21,38 @@ export default function OrderPaymentCard({
     <Card
       elevation={0}
       sx={{
-        p: 3.5,
-        borderRadius: 4,
+        p: { xs: 2, sm: 2.5, md: 3 },
+        borderRadius: { xs: "14px", sm: "16px" },
         height: "100%",
-        border: "1px solid #f1f5f9",
-        boxShadow: "0 4px 20px rgba(0,0,0,0.03)",
+        border: "1px solid #EFEAE3",
+        boxShadow: "0 2px 10px rgba(44, 24, 16, 0.03)",
       }}
     >
       <Box
         sx={{
           display: "flex",
           alignItems: "center",
-          gap: 1.5,
-          mb: 3,
-          pb: 2,
+          gap: 1.25,
+          mb: { xs: 2, sm: 2.5 },
+          pb: { xs: 1.5, sm: 2 },
           borderBottom: "1px dashed #e2e8f0",
         }}
       >
         <Box
           sx={{
-            p: 1,
-            borderRadius: 2,
+            p: { xs: 0.85, sm: 1 },
+            borderRadius: "10px",
             backgroundColor: "#f3e8ff",
             display: "flex",
           }}
         >
-          <CreditCardIcon sx={{ fontSize: 24, color: "#9333ea" }} />
+          <CreditCardIcon sx={{ fontSize: { xs: 20, sm: 22 }, color: "#9333ea" }} />
         </Box>
         <Typography
           variant="h6"
           sx={{
             fontWeight: 700,
+            fontSize: { xs: "1rem", sm: "1.125rem" },
             color: "#0f172a",
             fontFamily: FONTS.OUTFIT,
           }}
@@ -60,13 +61,14 @@ export default function OrderPaymentCard({
         </Typography>
       </Box>
 
-      <Grid container spacing={2}>
+      <Grid container spacing={{ xs: 1.5, sm: 2 }}>
         <Grid size={{ xs: 12, sm: 6 }}>
-          <Box sx={{ p: 2, bgcolor: "#f8fafc", borderRadius: 2 }}>
+          <Box sx={{ p: { xs: 1.5, sm: 2 }, bgcolor: "#FAF8F5", border: "1px solid #F0ECE4", borderRadius: "10px" }}>
             <Typography
               variant="body2"
               sx={{
                 color: "#64748b",
+                fontSize: { xs: "12px", sm: "0.85rem" },
                 fontFamily: FONTS.OUTFIT,
               }}
             >
@@ -75,8 +77,10 @@ export default function OrderPaymentCard({
             <Typography
               sx={{
                 fontWeight: 700,
+                fontSize: { xs: "14px", sm: "0.95rem" },
                 color: "#0f172a",
                 fontFamily: FONTS.OUTFIT,
+                mt: 0.25,
               }}
             >
               {payment?.paymentMethod ||
@@ -88,17 +92,20 @@ export default function OrderPaymentCard({
         </Grid>
 
         <Grid size={{ xs: 12, sm: 6 }}>
-          <Box sx={{ p: 2, bgcolor: "#f8fafc", borderRadius: 2 }}>
+          <Box sx={{ p: { xs: 1.5, sm: 2 }, bgcolor: "#FAF8F5", border: "1px solid #F0ECE4", borderRadius: "10px" }}>
             <Typography
               variant="body2"
               sx={{
                 color: "#64748b",
+                fontSize: { xs: "12px", sm: "0.85rem" },
                 fontFamily: FONTS.OUTFIT,
+                mb: 0.5,
               }}
             >
               Payment Status
             </Typography>
             <AdminStatusSelect
+              size="small"
               value={payment?.status || orderPaymentStatus || "PENDING"}
               readOnly
             />
@@ -107,11 +114,12 @@ export default function OrderPaymentCard({
 
         {payment?.razorpayOrderId && (
           <Grid size={{ xs: 12, sm: 6 }}>
-            <Box sx={{ p: 2, bgcolor: "#f8fafc", borderRadius: 2 }}>
+            <Box sx={{ p: { xs: 1.5, sm: 2 }, bgcolor: "#FAF8F5", border: "1px solid #F0ECE4", borderRadius: "10px" }}>
               <Typography
                 variant="body2"
                 sx={{
                   color: "#64748b",
+                  fontSize: { xs: "12px", sm: "0.85rem" },
                   fontFamily: FONTS.OUTFIT,
                 }}
               >
@@ -122,7 +130,9 @@ export default function OrderPaymentCard({
                   fontWeight: 600,
                   color: "#334155",
                   fontFamily: FONTS.OUTFIT,
-                  fontSize: "0.9rem",
+                  fontSize: { xs: "13px", sm: "0.9rem" },
+                  wordBreak: "break-all",
+                  mt: 0.25,
                 }}
               >
                 {payment.razorpayOrderId}
@@ -133,11 +143,12 @@ export default function OrderPaymentCard({
 
         {payment?.razorpayPaymentId && (
           <Grid size={{ xs: 12, sm: 6 }}>
-            <Box sx={{ p: 2, bgcolor: "#f8fafc", borderRadius: 2 }}>
+            <Box sx={{ p: { xs: 1.5, sm: 2 }, bgcolor: "#FAF8F5", border: "1px solid #F0ECE4", borderRadius: "10px" }}>
               <Typography
                 variant="body2"
                 sx={{
                   color: "#64748b",
+                  fontSize: { xs: "12px", sm: "0.85rem" },
                   fontFamily: FONTS.OUTFIT,
                 }}
               >
@@ -148,7 +159,9 @@ export default function OrderPaymentCard({
                   fontWeight: 600,
                   color: "#334155",
                   fontFamily: FONTS.OUTFIT,
-                  fontSize: "0.9rem",
+                  fontSize: { xs: "13px", sm: "0.9rem" },
+                  wordBreak: "break-all",
+                  mt: 0.25,
                 }}
               >
                 {payment.razorpayPaymentId}
@@ -159,11 +172,12 @@ export default function OrderPaymentCard({
 
         {payment?.razorpayFee && (
           <Grid size={{ xs: 12, sm: 6 }}>
-            <Box sx={{ p: 2, bgcolor: "#f8fafc", borderRadius: 2 }}>
+            <Box sx={{ p: { xs: 1.5, sm: 2 }, bgcolor: "#FAF8F5", border: "1px solid #F0ECE4", borderRadius: "10px" }}>
               <Typography
                 variant="body2"
                 sx={{
                   color: "#64748b",
+                  fontSize: { xs: "12px", sm: "0.85rem" },
                   fontFamily: FONTS.OUTFIT,
                 }}
               >
@@ -172,8 +186,10 @@ export default function OrderPaymentCard({
               <Typography
                 sx={{
                   fontWeight: 600,
+                  fontSize: { xs: "13px", sm: "0.9rem" },
                   color: "#334155",
                   fontFamily: FONTS.OUTFIT,
+                  mt: 0.25,
                 }}
               >
                 Fee: ₹{payment.razorpayFee} | Tax: ₹
@@ -185,11 +201,12 @@ export default function OrderPaymentCard({
 
         {payment?.paidAt && (
           <Grid size={{ xs: 12, sm: 6 }}>
-            <Box sx={{ p: 2, bgcolor: "#f8fafc", borderRadius: 2 }}>
+            <Box sx={{ p: { xs: 1.5, sm: 2 }, bgcolor: "#FAF8F5", border: "1px solid #F0ECE4", borderRadius: "10px" }}>
               <Typography
                 variant="body2"
                 sx={{
                   color: "#64748b",
+                  fontSize: { xs: "12px", sm: "0.85rem" },
                   fontFamily: FONTS.OUTFIT,
                 }}
               >
@@ -198,8 +215,10 @@ export default function OrderPaymentCard({
               <Typography
                 sx={{
                   fontWeight: 600,
+                  fontSize: { xs: "13px", sm: "0.9rem" },
                   color: "#0f172a",
                   fontFamily: FONTS.OUTFIT,
+                  mt: 0.25,
                 }}
               >
                 {new Date(payment.paidAt).toLocaleString("en-IN")}

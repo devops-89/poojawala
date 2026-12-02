@@ -36,59 +36,48 @@ export default function TempleProfileSection({
     <Paper
       elevation={0}
       sx={{
-        p: { xs: 2.5, sm: 3.5 },
-        borderRadius: "18px",
+        p: { xs: 2, sm: 3, md: 3.5 },
+        borderRadius: { xs: "14px", sm: "18px" },
         border: "1px solid #E2E8F0",
         bgcolor: "#FFFFFF",
         boxShadow: "0 1px 3px rgba(0,0,0,0.03)",
         display: "flex",
         flexDirection: "column",
-        gap: 2.5,
+        gap: { xs: 2, sm: 2.5 },
       }}
     >
       {/* Section Header */}
-      <Box sx={{ display: "flex", alignItems: "flex-start", gap: 1.5 }}>
+      <Box sx={{ display: "flex", alignItems: "center", gap: { xs: 1.25, sm: 1.5 } }}>
         <Box
           sx={{
-            p: 1,
+            p: { xs: 0.85, sm: 1 },
             borderRadius: "10px",
             bgcolor: "#FFF7ED",
             color: "#EA580C",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            mt: 0.3,
+            flexShrink: 0,
           }}
         >
-          <TempleHinduIcon sx={{ fontSize: 24 }} />
+          <TempleHinduIcon sx={{ fontSize: { xs: 20, sm: 24 } }} />
         </Box>
-        <Box>
-          <Typography
-            sx={{
-              fontFamily: FONTS.OUTFIT,
-              fontWeight: 700,
-              fontSize: "1.15rem",
-              color: "#1E293B",
-            }}
-          >
-            1. Temple Profile & Location Details
-          </Typography>
-          <Typography
-            sx={{
-              fontFamily: FONTS.OUTFIT,
-              color: "#64748B",
-              fontSize: "0.85rem",
-              mt: 0.25,
-            }}
-          >
-            Essential information about the shrine and managing authority.
-          </Typography>
-        </Box>
+        <Typography
+          sx={{
+            fontFamily: FONTS.OUTFIT,
+            fontWeight: 700,
+            fontSize: { xs: "1rem", sm: "1.15rem" },
+            color: "#1E293B",
+            lineHeight: 1.3,
+          }}
+        >
+          1. Temple Profile & Location Details
+        </Typography>
       </Box>
 
-      <Divider sx={{ my: 0.5 }} />
+      <Divider sx={{ my: { xs: 0, sm: 0.5 } }} />
 
-      <Grid container spacing={2.5}>
+      <Grid container spacing={{ xs: 2, sm: 2.5 }}>
         {/* Temple Name */}
         <Grid size={{ xs: 12, sm: 6 }}>
           <Typography sx={labelSx}>

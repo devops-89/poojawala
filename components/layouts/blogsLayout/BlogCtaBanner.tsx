@@ -10,31 +10,32 @@ export default function BlogCtaBanner() {
     <Box
       sx={{
         width: "100%",
-        bgcolor: "#1E1711",
+        background: "linear-gradient(135deg, #1E1711 0%, #2A1F16 100%)",
         color: "white",
-        py: { xs: 6, md: 8 },
-        mt: 8,
+        py: { xs: 3.5, sm: 5, md: 6 },
+        px: { xs: 0.5, sm: 1.5 },
+        mt: { xs: 4, md: 6 },
         mb: 0,
       }}
     >
       <Container maxWidth="lg">
-        <Grid container spacing={4} sx={{ alignItems: "center" }}>
+        <Grid container spacing={{ xs: 2.5, md: 4 }} sx={{ alignItems: "center" }}>
           {/* Left Text Column */}
           <Grid size={{ xs: 12, md: 8 }}>
             <Typography
               variant="h3"
               sx={{
-                fontFamily: FONTS.PRIMARY,
-                fontWeight: 700,
+                fontFamily: FONTS.OUTFIT,
+                fontWeight: 800,
                 color: "white",
-                fontSize: { xs: "1.75rem", sm: "2.35rem", md: "2.75rem" },
-                lineHeight: 1.25,
-                mb: 2,
+                fontSize: { xs: "1.3rem", sm: "1.85rem", md: "2.25rem" },
+                lineHeight: 1.28,
+                mb: { xs: 1, sm: 1.5 },
                 letterSpacing: "-0.015em",
               }}
             >
               Your{" "}
-              <span style={{ fontStyle: "italic", color: COLORS.PRIMARY }}>
+              <span style={{ color: COLORS.PRIMARY }}>
                 home&apos;s blessings
               </span>{" "}
               are one booking away.
@@ -42,11 +43,11 @@ export default function BlogCtaBanner() {
 
             <Typography
               sx={{
-                fontFamily: FONTS.THEME_DEFAULT,
-                fontSize: { xs: "0.95rem", sm: "1.05rem" },
+                fontFamily: FONTS.OUTFIT,
+                fontSize: { xs: "0.85rem", sm: "0.975rem" },
                 color: "#D1C7BD",
-                lineHeight: 1.65,
-                maxWidth: "620px",
+                lineHeight: 1.6,
+                maxWidth: "600px",
               }}
             >
               1Pooja connects you with verified, experienced purohits for
@@ -54,15 +55,14 @@ export default function BlogCtaBanner() {
             </Typography>
           </Grid>
 
-          {/* Right Button & Subtitle Column */}
+          {/* Right Button Column */}
           <Grid size={{ xs: 12, md: 4 }}>
             <Box
               sx={{
                 display: "flex",
                 flexDirection: "column",
-                alignItems: { xs: "flex-start", md: "center" },
+                alignItems: { xs: "stretch", sm: "flex-start", md: "flex-end" },
                 justifyContent: "center",
-                gap: 1.5,
               }}
             >
               <Button
@@ -72,19 +72,20 @@ export default function BlogCtaBanner() {
                 sx={{
                   bgcolor: COLORS.PRIMARY,
                   color: "white",
-                  borderRadius: "30px",
-                  px: { xs: 4, sm: 5 },
-                  py: 1.5,
-                  fontSize: "1.05rem",
+                  borderRadius: "12px",
+                  px: { xs: 3, sm: 4 },
+                  py: { xs: 1.15, sm: 1.35 },
+                  width: { xs: "100%", sm: "auto" },
+                  fontSize: { xs: "0.9rem", sm: "0.975rem" },
                   fontWeight: 700,
-                  fontFamily: FONTS.THEME_DEFAULT,
+                  fontFamily: FONTS.OUTFIT,
                   textTransform: "none",
-                  boxShadow: "0 6px 20px rgba(255, 98, 0, 0.4)",
-                  transition: "all 0.3s ease",
+                  boxShadow: "0 4px 14px rgba(255, 98, 0, 0.35)",
+                  transition: "all 0.25s ease",
                   "&:hover": {
                     bgcolor: COLORS.PRIMARY_HOVER,
-                    boxShadow: "0 8px 26px rgba(255, 98, 0, 0.5)",
-                    transform: "translateY(-2px)",
+                    boxShadow: "0 6px 20px rgba(255, 98, 0, 0.45)",
+                    transform: "translateY(-1px)",
                   },
                 }}
               >

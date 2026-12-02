@@ -29,7 +29,6 @@ interface TempleGridProps {
   CardComponent?: React.ComponentType<{ temple: TempleItem }>;
   hideSearchHeader?: boolean;
 }
-
 export default function TempleGrid({
   searchQuery,
   onSearchChange,
@@ -44,18 +43,12 @@ export default function TempleGrid({
   const [totalPages, setTotalPages] = useState(1);
   const [totalCount, setTotalCount] = useState(0);
   const itemsPerPage = 6;
-
   const [searchInput, setSearchInput] = useState(searchQuery || "");
-
   const gridTopRef = useRef<HTMLDivElement>(null);
   const isInitialMount = useRef(true);
-
-  // Sync internal search input with external searchQuery prop
   useEffect(() => {
     setSearchInput(searchQuery || "");
   }, [searchQuery]);
-
-  // Reset to page 1 whenever search query changes
   useEffect(() => {
     if (isInitialMount.current) {
       isInitialMount.current = false;
@@ -74,7 +67,7 @@ export default function TempleGrid({
           page,
           itemsPerPage,
           searchQuery ? searchQuery.trim() : "",
-          true
+          true,
         );
 
         if (isCancelled) return;
@@ -86,13 +79,16 @@ export default function TempleGrid({
           } else if (res.data) {
             if (Array.isArray(res.data.data)) fetchedList = res.data.data;
             else if (Array.isArray(res.data)) fetchedList = res.data;
-            else if (Array.isArray(res.data.temples)) fetchedList = res.data.temples;
+            else if (Array.isArray(res.data.temples))
+              fetchedList = res.data.temples;
           } else if (res.temples && Array.isArray(res.temples)) {
             fetchedList = res.temples;
           }
         }
 
-        const activeTemples = fetchedList.filter((t: any) => t.isActive !== false);
+        const activeTemples = fetchedList.filter(
+          (t: any) => t.isActive !== false,
+        );
         setTemples(activeTemples);
 
         const pagination =
@@ -128,7 +124,7 @@ export default function TempleGrid({
       () => {
         fetchTemples();
       },
-      searchQuery ? 350 : 0
+      searchQuery ? 350 : 0,
     );
 
     return () => {
@@ -139,7 +135,7 @@ export default function TempleGrid({
 
   const handlePageChange = (
     event: React.ChangeEvent<unknown>,
-    value: number
+    value: number,
   ) => {
     setPage(value);
     if (gridTopRef.current) {
@@ -287,9 +283,24 @@ export default function TempleGrid({
                   height={220}
                   sx={{ borderRadius: "14px", mb: 2 }}
                 />
-                <Skeleton variant="text" width="40%" height={24} sx={{ mb: 1 }} />
-                <Skeleton variant="text" width="80%" height={28} sx={{ mb: 1 }} />
-                <Skeleton variant="text" width="60%" height={20} sx={{ mb: 2 }} />
+                <Skeleton
+                  variant="text"
+                  width="40%"
+                  height={24}
+                  sx={{ mb: 1 }}
+                />
+                <Skeleton
+                  variant="text"
+                  width="80%"
+                  height={28}
+                  sx={{ mb: 1 }}
+                />
+                <Skeleton
+                  variant="text"
+                  width="60%"
+                  height={20}
+                  sx={{ mb: 2 }}
+                />
                 <Skeleton variant="rounded" width="100%" height={40} />
               </Box>
             </Grid>
@@ -297,7 +308,9 @@ export default function TempleGrid({
         </Grid>
       ) : temples.length === 0 ? (
         <EmptyStateCard
-          icon={<TempleHinduIcon sx={{ fontSize: 36, color: COLORS.PRIMARY }} />}
+          icon={
+            <TempleHinduIcon sx={{ fontSize: 36, color: COLORS.PRIMARY }} />
+          }
           title={searchQuery ? "No Temples Found" : "No Temples Available"}
           description={
             searchQuery
@@ -309,7 +322,11 @@ export default function TempleGrid({
           actionHref={searchQuery ? "/temples" : undefined}
         />
       ) : (
-        <Grid container spacing={CardComponent ? 2 : 3} sx={{ alignItems: "stretch" }}>
+        <Grid
+          container
+          spacing={CardComponent ? 2 : 3}
+          sx={{ alignItems: "stretch" }}
+        >
           {temples.map((temple: TempleItem) => (
             <Grid
               size={{ xs: 12, sm: 6, md: 4 }}

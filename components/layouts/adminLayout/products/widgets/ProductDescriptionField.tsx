@@ -1,5 +1,6 @@
 "use client";
 
+import { adminFieldSx } from "@/components/layouts/adminLayout/services/ServiceBasicFields";
 import { Grid, TextField } from "@mui/material";
 import { useFormikContext } from "formik";
 import React from "react";
@@ -16,8 +17,9 @@ export default function ProductDescriptionField() {
     <Grid size={{ xs: 12 }}>
       <TextField
         fullWidth
+        size="small"
         multiline
-        rows={4}
+        rows={3}
         label="Description *"
         name="description"
         placeholder="Enter product features, materials, and description..."
@@ -37,7 +39,7 @@ export default function ProductDescriptionField() {
             ? (errors.description as string)
             : undefined
         }
-        sx={{ "& .MuiOutlinedInput-root": { borderRadius: "12px" } }}
+        sx={adminFieldSx}
       />
     </Grid>
   );

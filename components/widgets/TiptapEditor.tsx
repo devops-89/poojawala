@@ -144,8 +144,8 @@ export const TiptapEditor: React.FC<TiptapEditorProps> = ({
       <Paper
         variant="outlined"
         sx={{
-          borderRadius: "14px",
-          borderColor: error ? "#ef4444" : "#cbd5e1",
+          borderRadius: { xs: "10px", sm: "14px" },
+          borderColor: error ? "#ef4444" : "#E2E8F0",
           overflow: "hidden",
           transition: "border-color 0.2s ease",
           "&:focus-within": {
@@ -162,10 +162,19 @@ export const TiptapEditor: React.FC<TiptapEditorProps> = ({
             display: "flex",
             flexWrap: "wrap",
             alignItems: "center",
-            gap: 0.5,
-            p: 1,
+            gap: { xs: 0.25, sm: 0.5 },
+            p: { xs: 0.7, sm: 1 },
             bgcolor: "#f8fafc",
             borderBottom: "1px solid #e2e8f0",
+            "& .MuiIconButton-root": {
+              p: { xs: "4px", sm: "6px" },
+            },
+            "& .MuiSvgIcon-root": {
+              fontSize: { xs: "17px", sm: "20px" },
+            },
+            "& .MuiDivider-root": {
+              mx: { xs: 0.25, sm: 0.5 },
+            },
           }}
         >
           {/* Bold */}
@@ -446,15 +455,21 @@ export const TiptapEditor: React.FC<TiptapEditorProps> = ({
         {/* Editor Content Area */}
         <Box
           sx={{
-            p: 2,
-            minHeight: typeof minHeight === "number" ? `${minHeight}px` : minHeight,
+            p: { xs: 1.5, sm: 2 },
+            minHeight:
+              typeof minHeight === "number"
+                ? { xs: `${Math.min(minHeight, 150)}px`, sm: `${minHeight}px` }
+                : minHeight,
             cursor: "text",
             "& .tiptap": {
-              minHeight: typeof minHeight === "number" ? `${minHeight - 32}px` : "200px",
+              minHeight:
+                typeof minHeight === "number"
+                  ? { xs: `${Math.max(100, Math.min(minHeight, 150) - 28)}px`, sm: `${minHeight - 32}px` }
+                  : "140px",
               outline: "none",
               fontFamily: FONTS.OUTFIT_ONLY,
-              fontSize: "1rem",
-              lineHeight: 1.7,
+              fontSize: { xs: "13px", sm: "14.5px" },
+              lineHeight: 1.65,
               color: COLORS.SLATE_DARK,
               "& p.is-editor-empty:first-child::before": {
                 color: "#94a3b8",
@@ -484,11 +499,18 @@ export const TiptapEditor: React.FC<TiptapEditorProps> = ({
                 mt: 1.5,
                 mb: 0.75,
               },
-              "& ul, & ol": {
+              "& ul": {
+                listStyleType: "disc",
+                pl: 3,
+                my: 1,
+              },
+              "& ol": {
+                listStyleType: "decimal",
                 pl: 3,
                 my: 1,
               },
               "& li": {
+                display: "list-item",
                 mb: 0.5,
               },
               "& blockquote": {

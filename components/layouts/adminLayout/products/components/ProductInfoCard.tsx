@@ -16,206 +16,123 @@ export interface ProductInfoCardProps {
 }
 
 export default function ProductInfoCard({ product }: ProductInfoCardProps) {
-  const price = product.price ?? product.minPrice ?? 0;
+  const rawPrice = product.price ?? product.minPrice ?? 0;
+  const numPrice = Number(rawPrice);
+  const priceDisplay =
+    !isNaN(numPrice) && rawPrice !== "" && rawPrice !== null
+      ? `₹${numPrice.toLocaleString("en-IN")}`
+      : `₹${rawPrice}`;
   const pricingUnit = product.pricingUnit || "N/A";
   const categoryName = product.category?.name || "N/A";
+
+  const infoItems = [
+    {
+      label: "Category",
+      value: categoryName,
+      icon: <CategoryIcon sx={{ fontSize: { xs: 19, sm: 22 } }} />,
+    },
+    {
+      label: "Price",
+      value: priceDisplay,
+      icon: <CurrencyRupeeIcon sx={{ fontSize: { xs: 19, sm: 22 } }} />,
+    },
+    {
+      label: "Pricing Unit",
+      value: formatPricingUnit(pricingUnit) || pricingUnit,
+      icon: <ShoppingBagIcon sx={{ fontSize: { xs: 19, sm: 22 } }} />,
+    },
+    {
+      label: "Quantity",
+      value: String(product.quantity ?? 0),
+      icon: <InventoryIcon sx={{ fontSize: { xs: 19, sm: 22 } }} />,
+    },
+  ];
 
   return (
     <Paper
       elevation={0}
       sx={{
-        p: 4,
-        borderRadius: "24px",
-        border: "1px solid #e2e8f0",
+        p: { xs: 2, sm: 3, md: 3.5 },
+        borderRadius: { xs: "16px", sm: "20px" },
+        border: "1px solid #EFEAE3",
+        boxShadow: "0 2px 10px rgba(44, 24, 16, 0.03)",
         bgcolor: "white",
       }}
     >
-      {/* Pricing & Inventory Info Rows */}
+      {/* Pricing & Inventory Info Cards */}
       <Box
         sx={{
-          display: "flex",
-          gap: 3,
-          mb: 4,
-          flexWrap: { xs: "wrap", sm: "nowrap" },
+          display: "grid",
+          gridTemplateColumns: {
+            xs: "repeat(2, minmax(0, 1fr))",
+            lg: "repeat(4, minmax(0, 1fr))",
+          },
+          gap: { xs: 1.5, sm: 2, md: 2.5 },
+          mb: { xs: 2.5, sm: 3.5 },
         }}
       >
-        <Box
-          sx={{
-            flex: 1,
-            display: "flex",
-            alignItems: "center",
-            gap: 2,
-            p: 2.5,
-            bgcolor: "#f8fafc",
-            borderRadius: "16px",
-            border: "1px solid #f1f5f9",
-          }}
-        >
+        {infoItems.map((item) => (
           <Box
+            key={item.label}
             sx={{
-              p: 1.5,
-              bgcolor: "#FFF0E6",
-              borderRadius: "12px",
-              color: COLORS.PRIMARY,
               display: "flex",
+              alignItems: "center",
+              gap: { xs: 1.25, sm: 1.75 },
+              p: { xs: 1.5, sm: 2, md: 2.25 },
+              bgcolor: "#FAF8F5",
+              borderRadius: { xs: "12px", sm: "14px" },
+              border: "1px solid #F0ECE4",
+              minWidth: 0,
             }}
           >
-            <CategoryIcon />
-          </Box>
-          <Box>
-            <Typography
-              sx={{ color: "#64748b", fontWeight: 600, fontSize: "0.85rem" }}
-            >
-              Category
-            </Typography>
-            <Typography
+            <Box
               sx={{
-                fontWeight: 800,
-                color: "#1e293b",
-                fontSize: "1.1rem",
-                fontFamily: FONTS.OUTFIT,
+                p: { xs: 1, sm: 1.25 },
+                bgcolor: "#FFF0E6",
+                borderRadius: "10px",
+                color: COLORS.PRIMARY,
+                display: "flex",
+                flexShrink: 0,
               }}
             >
-              {categoryName}
-            </Typography>
+              {item.icon}
+            </Box>
+            <Box sx={{ minWidth: 0 }}>
+              <Typography
+                sx={{
+                  fontFamily: FONTS.OUTFIT,
+                  color: "#64748b",
+                  fontWeight: 600,
+                  fontSize: { xs: "11.5px", sm: "0.82rem" },
+                }}
+              >
+                {item.label}
+              </Typography>
+              <Typography
+                sx={{
+                  fontWeight: 800,
+                  color: "#1e293b",
+                  fontSize: { xs: "14px", sm: "1.05rem" },
+                  fontFamily: FONTS.OUTFIT,
+                  lineHeight: 1.3,
+                  wordBreak: "break-word",
+                }}
+              >
+                {item.value}
+              </Typography>
+            </Box>
           </Box>
-        </Box>
-
-        <Box
-          sx={{
-            flex: 1,
-            display: "flex",
-            alignItems: "center",
-            gap: 2,
-            p: 2.5,
-            bgcolor: "#f8fafc",
-            borderRadius: "16px",
-            border: "1px solid #f1f5f9",
-          }}
-        >
-          <Box
-            sx={{
-              p: 1.5,
-              bgcolor: "#FFF0E6",
-              borderRadius: "12px",
-              color: COLORS.PRIMARY,
-              display: "flex",
-            }}
-          >
-            <CurrencyRupeeIcon />
-          </Box>
-          <Box>
-            <Typography
-              sx={{ color: "#64748b", fontWeight: 600, fontSize: "0.85rem" }}
-            >
-              Price
-            </Typography>
-            <Typography
-              sx={{
-                fontWeight: 800,
-                color: "#1e293b",
-                fontSize: "1.25rem",
-                fontFamily: FONTS.OUTFIT,
-              }}
-            >
-              ₹{price}
-            </Typography>
-          </Box>
-        </Box>
-
-        <Box
-          sx={{
-            flex: 1,
-            display: "flex",
-            alignItems: "center",
-            gap: 2,
-            p: 2.5,
-            bgcolor: "#f8fafc",
-            borderRadius: "16px",
-            border: "1px solid #f1f5f9",
-          }}
-        >
-          <Box
-            sx={{
-              p: 1.5,
-              bgcolor: "#FFF0E6",
-              borderRadius: "12px",
-              color: COLORS.PRIMARY,
-              display: "flex",
-            }}
-          >
-            <ShoppingBagIcon />
-          </Box>
-          <Box>
-            <Typography
-              sx={{ color: "#64748b", fontWeight: 600, fontSize: "0.85rem" }}
-            >
-              Pricing Unit
-            </Typography>
-            <Typography
-              sx={{
-                fontWeight: 800,
-                color: "#1e293b",
-                fontSize: "1.1rem",
-                fontFamily: FONTS.OUTFIT,
-              }}
-            >
-              {formatPricingUnit(pricingUnit) || pricingUnit}
-            </Typography>
-          </Box>
-        </Box>
-
-        <Box
-          sx={{
-            flex: 1,
-            display: "flex",
-            alignItems: "center",
-            gap: 2,
-            p: 2.5,
-            bgcolor: "#f8fafc",
-            borderRadius: "16px",
-            border: "1px solid #f1f5f9",
-          }}
-        >
-          <Box
-            sx={{
-              p: 1.5,
-              bgcolor: "#FFF0E6",
-              borderRadius: "12px",
-              color: COLORS.PRIMARY,
-              display: "flex",
-            }}
-          >
-            <InventoryIcon />
-          </Box>
-          <Box>
-            <Typography
-              sx={{ color: "#64748b", fontWeight: 600, fontSize: "0.85rem" }}
-            >
-              Quantity
-            </Typography>
-            <Typography
-              sx={{
-                fontWeight: 800,
-                color: "#1e293b",
-                fontSize: "1.1rem",
-                fontFamily: FONTS.OUTFIT,
-              }}
-            >
-              {product.quantity ?? 0}
-            </Typography>
-          </Box>
-        </Box>
+        ))}
       </Box>
 
-      <Divider sx={{ mb: 4 }} />
+      <Divider sx={{ mb: { xs: 2.5, sm: 3.5 } }} />
 
       {/* Description Section */}
       <Box>
-        <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, mb: 2 }}>
+        <Box sx={{ display: "flex", alignItems: "center", gap: 1.25, mb: 1.5 }}>
           <Box
             sx={{
-              p: 1,
+              p: 0.9,
               bgcolor: "#fff7ed",
               borderRadius: "8px",
               color: COLORS.PRIMARY,
@@ -229,6 +146,7 @@ export default function ProductInfoCard({ product }: ProductInfoCardProps) {
             sx={{
               fontFamily: FONTS.OUTFIT,
               fontWeight: 800,
+              fontSize: { xs: "1rem", sm: "1.15rem" },
               color: "#1e293b",
             }}
           >
@@ -239,8 +157,9 @@ export default function ProductInfoCard({ product }: ProductInfoCardProps) {
           sx={{
             fontFamily: FONTS.OUTFIT,
             color: "#475569",
-            fontSize: "1.05rem",
-            lineHeight: 1.7,
+            fontSize: { xs: "13.5px", sm: "1rem" },
+            lineHeight: 1.65,
+            wordBreak: "break-word",
           }}
         >
           {product.description ||

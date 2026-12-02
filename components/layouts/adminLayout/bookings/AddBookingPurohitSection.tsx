@@ -1,8 +1,13 @@
 'use client';
 import { FONTS } from "@/utils/fonts";
 
+import { COLORS } from "@/utils/enums";
+
 import {
   Autocomplete,
+  Avatar,
+  Box,
+  Chip,
   TextField,
   Typography,
 } from '@mui/material';
@@ -38,7 +43,8 @@ export default function AddBookingPurohitSection({
           sx={{
             fontFamily: FONTS.OUTFIT,
             fontWeight: 700,
-            mb: 1,
+            fontSize: { xs: '12.5px', sm: '13px' },
+            mb: 0.5,
             color: '#1e293b',
           }}
         >
@@ -62,21 +68,150 @@ export default function AddBookingPurohitSection({
             const name = `${fName} ${lName}`.trim() || `Purohit #${option.id}`;
             return contact ? `${name} (${contact})` : name;
           }}
+          slotProps={{
+            popper: {
+              sx: {
+                zIndex: 1300,
+              },
+              modifiers: [
+                {
+                  name: 'preventOverflow',
+                  options: {
+                    padding: 8,
+                  },
+                },
+              ],
+            },
+            paper: {
+              sx: {
+                borderRadius: '12px',
+                mt: 0.5,
+                boxShadow: '0 8px 24px rgba(44, 24, 16, 0.08)',
+                border: '1px solid #EFEAE3',
+                width: '100%',
+                maxWidth: '100%',
+                boxSizing: 'border-box',
+                overflow: 'hidden',
+                '& .MuiAutocomplete-noOptions': {
+                  fontSize: { xs: '12.5px', sm: '13px' },
+                  fontFamily: FONTS.OUTFIT,
+                  color: '#64748B',
+                  py: 1.5,
+                  px: 2,
+                },
+                '& .MuiAutocomplete-loading': {
+                  fontSize: { xs: '12.5px', sm: '13px' },
+                  fontFamily: FONTS.OUTFIT,
+                  color: '#64748B',
+                  py: 1.5,
+                  px: 2,
+                },
+                '& .MuiAutocomplete-listbox': {
+                  p: 0.8,
+                  '& .MuiAutocomplete-option': {
+                    p: '0 !important',
+                    my: '4px !important',
+                    borderRadius: '8px !important',
+                  },
+                },
+              },
+            },
+          }}
           renderOption={(props, option: any) => {
+            const { key, ...optionProps } = props;
             const fName = option.firstName || option.user?.firstName || '';
             const lName = option.lastName || option.user?.lastName || '';
-            const contact =
-              option.phone ||
-              option.user?.phone ||
-              option.email ||
-              option.user?.email ||
-              '';
+            const phone = option.phone || option.user?.phone || '';
             const name = `${fName} ${lName}`.trim() || `Purohit #${option.id}`;
-            const label = contact ? `${name} (${contact})` : name;
+            const prof = option.profile || option;
+            const cityStr = prof.city || option.city || '';
+
             return (
-              <li {...props} key={option.id}>
-                {label}
-              </li>
+              <Box
+                key={key || option.id}
+                component="li"
+                {...optionProps}
+                sx={{
+                  display: 'flex !important',
+                  alignItems: 'center',
+                  gap: 1.5,
+                  py: '10px !important',
+                  px: '14px !important',
+                  borderRadius: '8px !important',
+                  cursor: 'pointer',
+                  transition: 'background-color 0.15s ease',
+                  '&:hover': { bgcolor: '#FFF7ED !important' },
+                  "&[aria-selected='true']": { bgcolor: '#FFF0E6 !important' },
+                  "&[data-focus='true']": { bgcolor: '#FFF7ED !important' },
+                }}
+              >
+                <Avatar
+                  sx={{
+                    width: 34,
+                    height: 34,
+                    bgcolor: '#FFF0E6',
+                    color: COLORS.PRIMARY,
+                    fontWeight: 700,
+                    fontSize: '0.85rem',
+                    fontFamily: FONTS.OUTFIT,
+                    flexShrink: 0,
+                  }}
+                >
+                  {name.charAt(0).toUpperCase()}
+                </Avatar>
+                <Box sx={{ flex: 1, minWidth: 0 }}>
+                  <Box
+                    sx={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: 1,
+                      mb: 0.3,
+                    }}
+                  >
+                    <Typography
+                      sx={{
+                        fontWeight: 600,
+                        color: '#1e293b',
+                        fontFamily: FONTS.OUTFIT,
+                        fontSize: { xs: '13px', sm: '13.5px' },
+                        whiteSpace: 'nowrap',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                      }}
+                    >
+                      {name}
+                    </Typography>
+                    {cityStr && (
+                      <Chip
+                        label={cityStr}
+                        size="small"
+                        sx={{
+                          height: 18,
+                          fontSize: '10.5px',
+                          fontFamily: FONTS.OUTFIT,
+                          bgcolor: '#F1F5F9',
+                          color: '#475569',
+                          fontWeight: 500,
+                          flexShrink: 0,
+                        }}
+                      />
+                    )}
+                  </Box>
+                  <Typography
+                    sx={{
+                      color: '#64748b',
+                      fontSize: { xs: '11.5px', sm: '12px' },
+                      fontFamily: FONTS.OUTFIT,
+                      whiteSpace: 'nowrap',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                    }}
+                  >
+                    {phone}
+                  </Typography>
+                </Box>
+              </Box>
             );
           }}
           filterOptions={(x) => x}
@@ -91,20 +226,27 @@ export default function AddBookingPurohitSection({
           renderInput={(params) => (
             <TextField
               {...params}
+              size="small"
               variant="outlined"
               placeholder={
                 !values.bookingMode ||
                 !values.customerId ||
                 !values.serviceId
-                  ? 'Select Customer, Mode & Service first'
-                  : 'Search purohit by name, email or phone'
+                  ? 'Select customer & service first'
+                  : 'Search purohit...'
               }
               error={touched.purohitId && Boolean(errors.purohitId)}
               helperText={
                 touched.purohitId ? (errors.purohitId as string) : undefined
               }
               sx={{
-                '& .MuiOutlinedInput-root': { borderRadius: '12px' },
+                '& .MuiOutlinedInput-root': {
+                  borderRadius: '10px',
+                  height: { xs: '40px', sm: '42px' },
+                  fontSize: { xs: '13px', sm: '13.5px' },
+                  fontFamily: FONTS.OUTFIT,
+                  '& input': { py: 0 },
+                },
               }}
             />
           )}
@@ -117,7 +259,8 @@ export default function AddBookingPurohitSection({
           sx={{
             fontFamily: FONTS.OUTFIT,
             fontWeight: 700,
-            mb: 1,
+            fontSize: { xs: '12.5px', sm: '13px' },
+            mb: 0.5,
             color: '#1e293b',
           }}
         >
@@ -125,6 +268,7 @@ export default function AddBookingPurohitSection({
         </Typography>
         <DateTimePicker
           value={values.bookingDate ? moment(values.bookingDate) : null}
+          format="DD/MM/YYYY hh:mm A"
           disablePast
           minDateTime={moment()}
           maxDateTime={moment().add(3, 'months').endOf('day')}
@@ -137,6 +281,7 @@ export default function AddBookingPurohitSection({
           }}
           slotProps={{
             textField: {
+              size: 'small',
               name: 'bookingDate',
               variant: 'outlined',
               error: touched.bookingDate && Boolean(errors.bookingDate),
@@ -145,7 +290,13 @@ export default function AddBookingPurohitSection({
                 : undefined,
               fullWidth: true,
               sx: {
-                '& .MuiOutlinedInput-root': { borderRadius: '12px' },
+                '& .MuiOutlinedInput-root': {
+                  borderRadius: '10px',
+                  height: { xs: '40px', sm: '42px' },
+                  fontSize: { xs: '13px', sm: '13.5px' },
+                  fontFamily: FONTS.OUTFIT,
+                  '& input': { py: 0 },
+                },
               },
             } as any,
           }}

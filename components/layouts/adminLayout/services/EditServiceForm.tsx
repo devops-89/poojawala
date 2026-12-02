@@ -2,10 +2,8 @@
 import { FONTS } from "@/utils/fonts";
 import { COLORS } from "@/utils/enums";
 
-import NavigateNextIcon from "@mui/icons-material/NavigateNext";
 import {
   Box,
-  Breadcrumbs,
   Button,
   CircularProgress,
   Divider,
@@ -17,12 +15,12 @@ import {
   Typography,
 } from "@mui/material";
 import { FormikProvider, useFormik } from "formik";
-import NextLink from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import React, { useEffect, useRef, useState } from "react";
 import * as Yup from "yup";
 
 import { editServiceAPI, getServiceByIdAPI, registerServiceSlugMapping } from "@/api/serviceControllers";
+import AdminDetailsHeader from "@/components/layouts/adminLayout/common/AdminDetailsHeader";
 import FormikValidationSnackbar from "@/components/widgets/FormikValidationSnackbar";
 import { useSnackbarStore } from "@/stores/snackbarStore";
 
@@ -526,7 +524,12 @@ export default function EditServiceForm() {
 
         if (response.success) {
           showSnackbar("Service updated successfully", "success");
-          router.push("/admin/services");
+          const targetHref = values.templeId
+            ? "/admin/services?type=temple"
+            : values.isOffline
+              ? "/admin/services?type=offline_pooja"
+              : "/admin/services";
+          router.push(targetHref);
         } else {
           showSnackbar(response.message || "Failed to update service", "error");
         }
@@ -813,8 +816,6 @@ export default function EditServiceForm() {
   const handleCancel = () => {
     if (values.templeId) {
       router.push("/admin/services?type=temple");
-    } else if (values.isOnline) {
-      router.push("/admin/services?type=online_pooja");
     } else if (values.isOffline) {
       router.push("/admin/services?type=offline_pooja");
     } else {
@@ -841,110 +842,66 @@ export default function EditServiceForm() {
     );
   }
 
+  const backServicesHref = values.templeId
+    ? "/admin/services?type=temple"
+    : values.isOffline
+      ? "/admin/services?type=offline_pooja"
+      : "/admin/services";
+
   return (
     <FormikProvider value={formik}>
       <FormikValidationSnackbar />
-      <Box component="form" onSubmit={handleSubmit} noValidate>
-        <Breadcrumbs
-          separator={<NavigateNextIcon fontSize="small" />}
-          aria-label="breadcrumb"
-          sx={{ mb: 3 }}
-        >
-          <NextLink
-            href="/admin/services"
-            style={{ textDecoration: "none", color: "#64748b" }}
-          >
-            Services
-          </NextLink>
-          <Typography color="text.primary">Edit Service</Typography>
-        </Breadcrumbs>
-
-        <Box
-          sx={{
-            display: "flex",
-            flexDirection: { xs: "column", sm: "row" },
-            alignItems: { sm: "center" },
-            justifyContent: "space-between",
-            gap: 2,
-            mb: 4,
-          }}
-        >
-          <Box>
-            <Typography
-              variant="h4"
-              sx={{
-                fontFamily: FONTS.OUTFIT,
-                fontWeight: 800,
-                color: "#1e293b",
-              }}
-            >
-              Edit Service
-            </Typography>
-            <Typography
-              sx={{
-                fontFamily: FONTS.OUTFIT,
-                color: "#64748b",
-                mt: 0.5,
-              }}
-            >
-              Update ritual configuration, pricing, and details.
-            </Typography>
-          </Box>
-          <Button
-            variant="outlined"
-            onClick={handleCancel}
-            disabled={isSubmitting}
-            sx={{
-              color: "#64748b",
-              borderColor: "#cbd5e1",
-              borderRadius: "30px",
-              px: 3.5,
-              py: 1,
-              textTransform: "none",
-              fontWeight: 600,
-              fontFamily: FONTS.OUTFIT,
-              "&:hover": { borderColor: "#94a3b8", bgcolor: "#f1f5f9" },
-            }}
-          >
-            Cancel
-          </Button>
-        </Box>
+      <Box
+        component="form"
+        onSubmit={handleSubmit}
+        noValidate
+        sx={{ display: "flex", flexDirection: "column", gap: { xs: 2, sm: 3 }, width: "100%", minWidth: 0 }}
+      >
+        <AdminDetailsHeader
+          title="Edit Service"
+          breadcrumbs={[
+            { label: "Services", href: backServicesHref },
+            { label: "Edit Service" },
+          ]}
+          backHref={backServicesHref}
+          backLabel="Back to Services"
+        />
 
         <Paper
           elevation={0}
           sx={{
-            p: 4,
-            borderRadius: "16px",
-            border: "1px solid #e2e8f0",
+            p: { xs: 1.75, sm: 3, md: 4 },
+            borderRadius: { xs: "14px", sm: "16px" },
+            border: "1px solid #EFEAE3",
             bgcolor: "white",
+            boxShadow: "0 2px 10px rgba(44, 24, 16, 0.03)",
           }}
         >
           <Stepper
             activeStep={activeStep}
             sx={{
-              mb: 5,
+              mb: { xs: 2.5, sm: 3.5, md: 4.5 },
+              "& .MuiStep-root": { px: { xs: 0.5, sm: 1 } },
+              "& .MuiStepIcon-root": { fontSize: { xs: "20px", sm: "24px" } },
               "& .MuiStepIcon-root.Mui-active": { color: COLORS.PRIMARY },
               "& .MuiStepIcon-root.Mui-completed": { color: "#10b981" },
+              "& .MuiStepLabel-label": {
+                fontFamily: FONTS.OUTFIT,
+                fontSize: { xs: "12px", sm: "14px" },
+                fontWeight: 600,
+              },
             }}
           >
             {steps.map((label) => (
               <Step key={label}>
-                <StepLabel
-                  sx={{
-                    "& .MuiStepLabel-label": {
-                      fontFamily: FONTS.OUTFIT,
-                    },
-                  }}
-                >
-                  {label}
-                </StepLabel>
+                <StepLabel>{label}</StepLabel>
               </Step>
             ))}
           </Stepper>
 
           <Box sx={{ minHeight: 300 }}>
             {activeStep === 0 && (
-              <Grid container spacing={3}>
+              <Grid container spacing={{ xs: 2, sm: 2.5, md: 3 }}>
                 <ServiceAvailabilityFields
                   values={values}
                   errors={errors}
@@ -1003,7 +960,7 @@ export default function EditServiceForm() {
             )}
 
             {activeStep === 1 && (
-              <Grid container spacing={3}>
+              <Grid container spacing={{ xs: 2, sm: 2.5, md: 3 }}>
                 <ServicePricingFields
                   values={values}
                   errors={errors}
@@ -1023,15 +980,17 @@ export default function EditServiceForm() {
             )}
           </Box>
 
-          <Divider sx={{ my: 4 }} />
+          <Divider sx={{ my: { xs: 2.5, sm: 3.5 } }} />
           <Box
             sx={{
               display: "flex",
               justifyContent: "space-between",
               alignItems: "center",
+              gap: { xs: 1, sm: 2 },
+              flexWrap: "wrap",
             }}
           >
-            <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
+            <Box sx={{ display: "flex", alignItems: "center", gap: { xs: 1, sm: 1.5 } }}>
               <Button
                 variant="outlined"
                 onClick={handleCancel}
@@ -1039,11 +998,14 @@ export default function EditServiceForm() {
                 sx={{
                   color: "#64748b",
                   borderColor: "#cbd5e1",
-                  borderRadius: "30px",
-                  px: 3.5,
-                  py: 1,
+                  borderRadius: "10px",
+                  px: { xs: 2, sm: 3 },
+                  height: { xs: "36px", sm: "40px" },
+                  fontSize: { xs: "13px", sm: "14px" },
                   textTransform: "none",
                   fontWeight: 600,
+                  fontFamily: FONTS.OUTFIT,
+                  whiteSpace: "nowrap",
                   "&:hover": { borderColor: "#94a3b8", bgcolor: "#f1f5f9" },
                 }}
               >
@@ -1051,12 +1013,22 @@ export default function EditServiceForm() {
               </Button>
               {activeStep > 0 && (
                 <Button
+                  variant="outlined"
                   onClick={handleBack}
                   disabled={isSubmitting}
                   sx={{
-                    color: "#64748b",
+                    color: "#475569",
+                    borderColor: "#cbd5e1",
+                    bgcolor: "#f8fafc",
                     textTransform: "none",
                     fontWeight: 600,
+                    fontFamily: FONTS.OUTFIT,
+                    fontSize: { xs: "13px", sm: "14px" },
+                    borderRadius: "10px",
+                    px: { xs: 2, sm: 3 },
+                    height: { xs: "36px", sm: "40px" },
+                    whiteSpace: "nowrap",
+                    "&:hover": { borderColor: "#94a3b8", bgcolor: "#f1f5f9" },
                   }}
                 >
                   Back
@@ -1072,11 +1044,14 @@ export default function EditServiceForm() {
                 sx={{
                   background: COLORS.PRIMARY,
                   color: "white",
-                  px: 4,
-                  py: 1,
-                  borderRadius: "30px",
+                  px: { xs: 2.5, sm: 4 },
+                  height: { xs: "36px", sm: "40px" },
+                  borderRadius: "10px",
                   textTransform: "none",
                   fontWeight: 600,
+                  fontFamily: FONTS.OUTFIT,
+                  fontSize: { xs: "13px", sm: "14px" },
+                  whiteSpace: "nowrap",
                   boxShadow: "none",
                   "&:hover": { background: COLORS.PRIMARY_DARK, boxShadow: "none" },
                 }}
@@ -1096,11 +1071,14 @@ export default function EditServiceForm() {
                 sx={{
                   background: COLORS.PRIMARY,
                   color: "white",
-                  px: 4,
-                  py: 1,
-                  borderRadius: "30px",
+                  px: { xs: 2.5, sm: 4 },
+                  height: { xs: "36px", sm: "40px" },
+                  borderRadius: "10px",
                   textTransform: "none",
                   fontWeight: 600,
+                  fontFamily: FONTS.OUTFIT,
+                  fontSize: { xs: "13px", sm: "14px" },
+                  whiteSpace: "nowrap",
                   boxShadow: "none",
                   "&:hover": { background: COLORS.PRIMARY_DARK, boxShadow: "none" },
                 }}

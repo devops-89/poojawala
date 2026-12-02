@@ -2,6 +2,8 @@
 
 import React, { useState } from "react";
 import { Box } from "@mui/material";
+import AccountBalanceIcon from "@mui/icons-material/AccountBalance";
+import { COLORS } from "@/utils/enums";
 import { BankDetailsTab } from "@/components/layouts/portalLayout/profile/BankDetailsTab";
 import { BankModal } from "@/components/layouts/portalLayout/profile/BankModal";
 import ConfirmDeleteDialog from "@/components/widgets/ConfirmDeleteDialog";
@@ -205,6 +207,9 @@ export const BankAccountsSection: React.FC<BankAccountsSectionProps> = ({
   return (
     <Box>
       <BankDetailsTab
+        title="5. Bank Details & Payout Info"
+        subtitle={null}
+        icon={<AccountBalanceIcon sx={{ color: COLORS.PRIMARY, fontSize: { xs: 22, sm: 26 } }} />}
         bankAccounts={bankAccounts}
         onAddNew={handleAddNewBankClick}
         onEdit={handleEditBankClick}

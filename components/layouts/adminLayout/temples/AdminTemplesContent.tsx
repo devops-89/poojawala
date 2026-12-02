@@ -20,11 +20,16 @@ import AddIcon from "@mui/icons-material/Add";
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
 import VisibilityIcon from "@mui/icons-material/Visibility";
-import { Box, IconButton, TextField, Tooltip, Typography } from "@mui/material";
+import { Box, Chip, Paper, TextField, Tooltip, Typography } from "@mui/material";
+import Image from "next/image";
 import { useCallback, useEffect, useState } from "react";
 import NextLink from "next/link";
+import { useRouter } from "next/navigation";
 import { ITemple } from "@/utils/types";
 import AdminTableActionMenu from "../common/AdminTableActionMenu";
+
+const PLACEHOLDER =
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='8' fill='%23e2e8f0'/%3E%3Cpath d='M16 30 Q24 18 32 30' stroke='%2394a3b8' stroke-width='2' fill='none'/%3E%3Ccircle cx='20' cy='22' r='3' fill='%2394a3b8'/%3E%3C/svg%3E";
 
 const STATUS_TABS = [
   { id: "All Status", label: "All" },
@@ -38,19 +43,17 @@ import {
 } from "@/utils/paginationHelper";
 
 export default function AdminTemplesContent() {
-  const initialPagination = getTablePaginationState("admin_temples_state", {
-    defaultStatus: "All Status",
-    defaultLimit: 10,
-  });
+  const router = useRouter();
 
+  const [isMounted, setIsMounted] = useState(false);
   const [searchValue, setSearchValue] = useState("");
-  const [statusFilter, setStatusFilter] = useState(initialPagination.status);
+  const [statusFilter, setStatusFilter] = useState("All Status");
 
   const [temples, setTemples] = useState<ITemple[]>([]);
   const [loading, setLoading] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<number | string | null>(null);
-  const [page, setPage] = useState(initialPagination.page);
-  const [rowsPerPage, setRowsPerPage] = useState(initialPagination.rowsPerPage);
+  const [page, setPage] = useState(0);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
   const [totalCount, setTotalCount] = useState(0);
   const [statusChangeTarget, setStatusChangeTarget] = useState<any>(null);
   const [verificationTarget, setVerificationTarget] = useState<{
@@ -94,19 +97,34 @@ export default function AdminTemplesContent() {
   }, [page, rowsPerPage, searchValue, statusFilter, showSnackbar]);
 
   useEffect(() => {
+    const savedPagination = getTablePaginationState("admin_temples_state", {
+      defaultStatus: "All Status",
+      defaultLimit: 10,
+    });
+    setPage(savedPagination.page);
+    setRowsPerPage(savedPagination.rowsPerPage);
+    if (savedPagination.status) {
+      setStatusFilter(savedPagination.status);
+    }
+    setIsMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (!isMounted) return;
     const timer = setTimeout(() => {
       fetchTemples();
     }, 400);
     return () => clearTimeout(timer);
-  }, [fetchTemples]);
+  }, [fetchTemples, isMounted]);
 
   useEffect(() => {
+    if (!isMounted) return;
     syncTablePagination(
       "admin_temples_state",
       { page, rowsPerPage, status: statusFilter },
       { defaultStatus: "All Status", defaultLimit: 10 }
     );
-  }, [page, rowsPerPage, statusFilter]);
+  }, [page, rowsPerPage, statusFilter, isMounted]);
 
   const confirmStatusChange = async () => {
     if (!statusChangeTarget) return;
@@ -204,48 +222,176 @@ export default function AdminTemplesContent() {
     setDeleteTarget(null);
   };
 
+  const getTempleLocation = (temple: ITemple) =>
+    [temple.city, temple.state].filter(Boolean).join(", ") || "N/A";
+
+  const getTempleImage = (temple: ITemple) =>
+    temple.downloadUrl || temple.imageUrl || (temple as any).image || PLACEHOLDER;
+
+  const getTempleActions = (temple: ITemple) => {
+    const slugOrId = temple.slug || temple.id;
+    return [
+      {
+        label: "View Details",
+        icon: <VisibilityIcon fontSize="small" />,
+        href: `/admin/temples/${slugOrId}`,
+      },
+      {
+        label: "Edit",
+        icon: <EditIcon fontSize="small" />,
+        href: `/admin/temples/edit/${slugOrId}`,
+      },
+      {
+        label: "Delete",
+        icon: <DeleteIcon fontSize="small" />,
+        onClick: () => setDeleteTarget(temple.id),
+        color: "#ef4444",
+      },
+    ];
+  };
+
+  const renderVerificationControl = (temple: ITemple) => {
+    const rawStatus = temple.verificationStatus || "PENDING";
+    const vStatus = rawStatus.toUpperCase();
+    const isPending = vStatus === "PENDING";
+
+    const badgeOrSelect = (
+      <AdminStatusSelect
+        size="small"
+        value={vStatus}
+        readOnly={!isPending}
+        options={[
+          { value: "PENDING", label: "PENDING" },
+          { value: "APPROVED", label: "APPROVED" },
+          { value: "REJECTED", label: "REJECTED" },
+        ]}
+        onChange={(val) => {
+          if (val === vStatus) return;
+          setVerificationTarget({
+            temple,
+            newStatus: val as "APPROVED" | "REJECTED" | "PENDING",
+          });
+          setVerificationRemarks("");
+          setRemarksError("");
+        }}
+      />
+    );
+
+    if (vStatus === "REJECTED" && temple.verificationRemarks) {
+      return (
+        <Tooltip
+          title={`Remarks: ${temple.verificationRemarks}`}
+          arrow
+          placement="top"
+        >
+          <Box sx={{ display: "inline-block", cursor: "help" }}>
+            {badgeOrSelect}
+          </Box>
+        </Tooltip>
+      );
+    }
+
+    return badgeOrSelect;
+  };
+
+  const renderActiveStatusControl = (temple: ITemple) => {
+    const isAct = temple.isActive ?? true;
+    return (
+      <AdminStatusSelect
+        size="small"
+        value={isAct ? "Active" : "Inactive"}
+        options={[
+          { value: "Active", label: "Active" },
+          { value: "Inactive", label: "Inactive" },
+        ]}
+        onChange={(val) =>
+          setStatusChangeTarget({
+            temple,
+            isActive: val === "Active",
+          })
+        }
+      />
+    );
+  };
+
   const columns: Column<ITemple>[] = [
     {
-      id: "id",
-      label: "ID",
-      render: (temple: ITemple) => (
-        <Typography
-          sx={{
-            fontFamily: FONTS.OUTFIT,
-            fontWeight: 700,
-            fontSize: "0.875rem",
-            color: "#64748b",
-          }}
-        >
-          T-{temple.id}
-        </Typography>
-      ),
-    },
-    {
       id: "name",
-      label: "NAME",
-      render: (temple: ITemple) => (
-        <Typography
-          component={NextLink}
-          href={`/admin/temples/${temple.slug || temple.id}`}
-          sx={{
-            fontFamily: FONTS.OUTFIT,
-            fontWeight: 700,
-            fontSize: "0.95rem",
-            color: "#1e293b",
-            textDecoration: "none",
-            "&:hover": {
-              color: COLORS.PRIMARY,
-            },
-          }}
-        >
-          {temple.name || "Untitled Temple"}
-        </Typography>
-      ),
+      label: "TEMPLE",
+      width: "36%",
+      minWidth: 260,
+      render: (temple: ITemple) => {
+        const slugOrId = temple.slug || temple.id;
+        return (
+          <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, minWidth: 0 }}>
+            <Box
+              sx={{
+                width: 44,
+                height: 44,
+                borderRadius: "10px",
+                overflow: "hidden",
+                bgcolor: "#f1f5f9",
+                flexShrink: 0,
+                position: "relative",
+                border: "1px solid #E2E8F0",
+              }}
+            >
+              <Image
+                src={getTempleImage(temple)}
+                alt={temple.name || "Temple"}
+                fill
+                sizes="44px"
+                style={{ objectFit: "cover" }}
+                unoptimized
+              />
+            </Box>
+            <Box sx={{ minWidth: 0, flex: 1 }}>
+              <Typography
+                component={NextLink}
+                href={`/admin/temples/${slugOrId}`}
+                sx={{
+                  fontFamily: FONTS.OUTFIT,
+                  fontWeight: 700,
+                  fontSize: "0.95rem",
+                  color: "#1e293b",
+                  textDecoration: "none",
+                  lineHeight: 1.3,
+                  display: "-webkit-box",
+                  WebkitLineClamp: 2,
+                  WebkitBoxOrient: "vertical",
+                  overflow: "hidden",
+                  "&:hover": {
+                    color: COLORS.PRIMARY,
+                  },
+                }}
+              >
+                {temple.name || "Untitled Temple"}
+              </Typography>
+              {temple.primaryDeity && (
+                <Typography
+                  sx={{
+                    fontFamily: FONTS.OUTFIT,
+                    fontSize: "0.78rem",
+                    color: "#94a3b8",
+                    mt: 0.2,
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  {temple.primaryDeity}
+                </Typography>
+              )}
+            </Box>
+          </Box>
+        );
+      },
     },
     {
       id: "city",
       label: "LOCATION",
+      width: "22%",
+      minWidth: 160,
       render: (temple: ITemple) => (
         <Typography
           sx={{
@@ -253,113 +399,250 @@ export default function AdminTemplesContent() {
             fontWeight: 600,
             fontSize: "0.9rem",
             color: "#475569",
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+            whiteSpace: "nowrap",
           }}
         >
-          {temple.city || "N/A"}
+          {getTempleLocation(temple)}
         </Typography>
       ),
     },
     {
       id: "verificationStatus" as keyof ITemple,
       label: "VERIFICATION STATUS",
-      render: (temple: ITemple) => {
-        const rawStatus = temple.verificationStatus || "PENDING";
-        const vStatus = rawStatus.toUpperCase();
-        const isPending = vStatus === "PENDING";
-
-        const badgeOrSelect = (
-          <AdminStatusSelect
-            value={vStatus}
-            readOnly={!isPending}
-            options={[
-              { value: "PENDING", label: "PENDING" },
-              { value: "APPROVED", label: "APPROVED" },
-              { value: "REJECTED", label: "REJECTED" },
-            ]}
-            onChange={(val) => {
-              if (val === vStatus) return;
-              setVerificationTarget({
-                temple,
-                newStatus: val as "APPROVED" | "REJECTED" | "PENDING",
-              });
-              setVerificationRemarks("");
-              setRemarksError("");
-            }}
-          />
-        );
-
-        if (vStatus === "REJECTED" && temple.verificationRemarks) {
-          return (
-            <Tooltip
-              title={`Remarks: ${temple.verificationRemarks}`}
-              arrow
-              placement="top"
-            >
-              <Box sx={{ display: "inline-block", cursor: "help" }}>
-                {badgeOrSelect}
-              </Box>
-            </Tooltip>
-          );
-        }
-
-        return badgeOrSelect;
-      },
+      width: "18%",
+      minWidth: 145,
+      render: (temple: ITemple) => renderVerificationControl(temple),
     },
     {
       id: "status",
       label: "STATUS",
-      render: (temple: ITemple) => {
-        const isAct = temple.isActive ?? true;
-        return (
-          <AdminStatusSelect
-            value={isAct ? "Active" : "Inactive"}
-            options={[
-              { value: "Active", label: "Active" },
-              { value: "Inactive", label: "Inactive" },
-            ]}
-            onChange={(val) =>
-              setStatusChangeTarget({
-                temple,
-                isActive: val === "Active",
-              })
-            }
-          />
-        );
-      },
+      width: "14%",
+      minWidth: 120,
+      render: (temple: ITemple) => renderActiveStatusControl(temple),
     },
     {
       id: "actions",
       label: "ACTIONS",
       align: "right",
+      width: "10%",
+      minWidth: 75,
       render: (temple: ITemple) => (
         <Box sx={{ display: "flex", justifyContent: "flex-end" }}>
-          <AdminTableActionMenu
-            actions={[
-              {
-                label: "View Details",
-                icon: <VisibilityIcon fontSize="small" />,
-                href: `/admin/temples/${temple.slug || temple.id}`,
-              },
-              {
-                label: "Edit",
-                icon: <EditIcon fontSize="small" />,
-                href: `/admin/temples/edit/${temple.slug || temple.id}`,
-              },
-              {
-                label: "Delete",
-                icon: <DeleteIcon fontSize="small" />,
-                onClick: () => setDeleteTarget(temple.id),
-                color: "#ef4444",
-              },
-            ]}
-          />
+          <AdminTableActionMenu actions={getTempleActions(temple)} />
         </Box>
       ),
     },
   ];
 
+  const renderMobileTempleCard = (temple: ITemple, index: number) => {
+    const slugOrId = temple.slug || temple.id;
+    const vStatus = (temple.verificationStatus || "PENDING").toUpperCase();
+    const timingsDisplay =
+      temple.openingTime && temple.closingTime
+        ? `${temple.openingTime} - ${temple.closingTime}`
+        : temple.openingTime || temple.closingTime || null;
+
+    return (
+      <Paper
+        key={temple.id || index}
+        elevation={0}
+        onClick={() => router.push(`/admin/temples/${slugOrId}`)}
+        sx={{
+          p: 1.8,
+          borderRadius: "14px",
+          border: "1px solid #EFEAE3",
+          bgcolor: "#FFFFFF",
+          boxShadow: "0 1px 4px rgba(44, 24, 16, 0.04)",
+          cursor: "pointer",
+          display: "flex",
+          flexDirection: "column",
+          gap: 1.4,
+          transition: "all 0.2s ease",
+          "&:hover": {
+            borderColor: "#E2D9CC",
+            boxShadow: "0 4px 12px rgba(44, 24, 16, 0.08)",
+          },
+        }}
+      >
+        {/* Top Row: Verification Pill + Status & Actions */}
+        <Box
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 1,
+          }}
+        >
+          <Box onClick={(e) => e.stopPropagation()}>
+            {renderVerificationControl(temple)}
+          </Box>
+
+          <Box
+            sx={{ display: "flex", alignItems: "center", gap: 0.8 }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            {renderActiveStatusControl(temple)}
+            <AdminTableActionMenu actions={getTempleActions(temple)} />
+          </Box>
+        </Box>
+
+        {/* Body: Thumbnail + Temple Name + Primary Deity */}
+        <Box sx={{ display: "flex", alignItems: "center", gap: 1.4 }}>
+          <Box
+            sx={{
+              width: 48,
+              height: 48,
+              borderRadius: "10px",
+              overflow: "hidden",
+              bgcolor: "#f1f5f9",
+              flexShrink: 0,
+              position: "relative",
+              border: "1px solid #E2E8F0",
+            }}
+          >
+            <Image
+              src={getTempleImage(temple)}
+              alt={temple.name || "Temple"}
+              fill
+              sizes="48px"
+              style={{ objectFit: "cover" }}
+              unoptimized
+            />
+          </Box>
+          <Box sx={{ minWidth: 0, flex: 1 }}>
+            <Typography
+              sx={{
+                fontFamily: FONTS.OUTFIT,
+                fontWeight: 700,
+                fontSize: "14px",
+                color: "#1e293b",
+                lineHeight: 1.3,
+                display: "-webkit-box",
+                WebkitLineClamp: 2,
+                WebkitBoxOrient: "vertical",
+                overflow: "hidden",
+              }}
+            >
+              {temple.name || "Untitled Temple"}
+            </Typography>
+            {temple.primaryDeity && (
+              <Typography
+                sx={{
+                  fontFamily: FONTS.OUTFIT,
+                  fontSize: "12px",
+                  color: "#64748b",
+                  mt: 0.25,
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                  whiteSpace: "nowrap",
+                }}
+              >
+                {temple.primaryDeity}
+              </Typography>
+            )}
+          </Box>
+        </Box>
+
+        {/* Info Grid: Location & Timings / Deity */}
+        <Box
+          sx={{
+            display: "grid",
+            gridTemplateColumns: timingsDisplay
+              ? "minmax(0, 1.15fr) minmax(0, 0.95fr)"
+              : "1fr",
+            gap: 1,
+            bgcolor: "#FAF8F5",
+            p: 1.2,
+            borderRadius: "10px",
+            border: "1px solid #F0ECE4",
+          }}
+        >
+          <Box sx={{ minWidth: 0 }}>
+            <Typography
+              sx={{
+                fontFamily: FONTS.OUTFIT,
+                fontSize: "11px",
+                color: "#94a3b8",
+                fontWeight: 600,
+                textTransform: "uppercase",
+                letterSpacing: "0.02em",
+              }}
+            >
+              Location
+            </Typography>
+            <Typography
+              sx={{
+                fontFamily: FONTS.OUTFIT,
+                fontSize: "12.5px",
+                color: "#1e293b",
+                fontWeight: 700,
+                lineHeight: 1.35,
+                wordBreak: "break-word",
+              }}
+            >
+              {getTempleLocation(temple)}
+            </Typography>
+          </Box>
+
+          {timingsDisplay && (
+            <Box sx={{ minWidth: 0 }}>
+              <Typography
+                sx={{
+                  fontFamily: FONTS.OUTFIT,
+                  fontSize: "11px",
+                  color: "#94a3b8",
+                  fontWeight: 600,
+                  textTransform: "uppercase",
+                  letterSpacing: "0.02em",
+                }}
+              >
+                Timings
+              </Typography>
+              <Typography
+                sx={{
+                  fontFamily: FONTS.OUTFIT,
+                  fontSize: "12.5px",
+                  color: "#475569",
+                  fontWeight: 600,
+                  lineHeight: 1.35,
+                }}
+              >
+                {timingsDisplay}
+              </Typography>
+            </Box>
+          )}
+        </Box>
+
+        {vStatus === "REJECTED" && temple.verificationRemarks && (
+          <Chip
+            label={`Remarks: ${temple.verificationRemarks}`}
+            size="small"
+            sx={{
+              fontFamily: FONTS.OUTFIT,
+              fontSize: "11.5px",
+              fontWeight: 500,
+              bgcolor: "#fef2f2",
+              color: "#dc2626",
+              border: "1px solid #fecaca",
+              borderRadius: "8px",
+              height: "auto",
+              py: 0.4,
+              justifyContent: "flex-start",
+              "& .MuiChip-label": {
+                whiteSpace: "normal",
+                lineHeight: 1.35,
+              },
+            }}
+          />
+        )}
+      </Paper>
+    );
+  };
+
   return (
-    <Box sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
+    <Box sx={{ display: "flex", flexDirection: "column", gap: { xs: 2, sm: 2.5, md: 3 } }}>
       <AdminPageHeader
         title="Temples"
         subtitle="Manage temples, locations, and details"
@@ -394,6 +677,8 @@ export default function AdminTemplesContent() {
         }}
         keyExtractor={(temple: ITemple) => temple.id}
         getRowHref={(temple) => `/admin/temples/${temple.slug || temple.id}`}
+        renderMobileCard={renderMobileTempleCard}
+        minWidth={900}
         emptyMessage="No temples found matching your criteria."
       />
 

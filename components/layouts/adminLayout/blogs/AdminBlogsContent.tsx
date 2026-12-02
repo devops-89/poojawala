@@ -20,11 +20,15 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
 import StarIcon from "@mui/icons-material/Star";
 import VisibilityIcon from "@mui/icons-material/Visibility";
-import { Avatar, Box, Chip, IconButton, Typography } from "@mui/material";
+import { Box, Chip, Paper, Typography } from "@mui/material";
+import Image from "next/image";
 import NextLink from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import AdminTableActionMenu from "../common/AdminTableActionMenu";
+
+const PLACEHOLDER =
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='8' fill='%23e2e8f0'/%3E%3Cpath d='M16 30 Q24 18 32 30' stroke='%2394a3b8' stroke-width='2' fill='none'/%3E%3Ccircle cx='20' cy='22' r='3' fill='%2394a3b8'/%3E%3C/svg%3E";
 
 const getAuthorName = (blog: any) => {
   if (!blog) return "Editorial Team";
@@ -82,26 +86,38 @@ import {
 } from "@/utils/paginationHelper";
 
 export default function AdminBlogsContent() {
-  const initialPagination = getTablePaginationState("admin_blogs_state", {
-    defaultStatus: "All",
-    defaultLimit: 10,
-  });
+  const router = useRouter();
 
+  const [isMounted, setIsMounted] = useState(false);
   const [searchValue, setSearchValue] = useState("");
-  const [statusFilter, setStatusFilter] = useState(initialPagination.status);
+  const [statusFilter, setStatusFilter] = useState("All");
   const [blogs, setBlogs] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const [page, setPage] = useState(initialPagination.page);
-  const [rowsPerPage, setRowsPerPage] = useState(initialPagination.rowsPerPage);
+  const [page, setPage] = useState(0);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
   const [totalCount, setTotalCount] = useState(0);
 
   useEffect(() => {
+    const savedPagination = getTablePaginationState("admin_blogs_state", {
+      defaultStatus: "All",
+      defaultLimit: 10,
+    });
+    setPage(savedPagination.page);
+    setRowsPerPage(savedPagination.rowsPerPage);
+    if (savedPagination.status) {
+      setStatusFilter(savedPagination.status);
+    }
+    setIsMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (!isMounted) return;
     syncTablePagination(
       "admin_blogs_state",
       { page, rowsPerPage, status: statusFilter },
       { defaultStatus: "All", defaultLimit: 10 }
     );
-  }, [statusFilter, page, rowsPerPage]);
+  }, [statusFilter, page, rowsPerPage, isMounted]);
 
   const [statusChangeTarget, setStatusChangeTarget] = useState<any>(null);
   const [deleteTarget, setDeleteTarget] = useState<any>(null);
@@ -160,11 +176,12 @@ export default function AdminBlogsContent() {
   }, [page, rowsPerPage, searchValue, statusFilter, showSnackbar]);
 
   useEffect(() => {
+    if (!isMounted) return;
     const timer = setTimeout(() => {
       fetchBlogs();
     }, 400);
     return () => clearTimeout(timer);
-  }, [fetchBlogs]);
+  }, [fetchBlogs, isMounted]);
 
   const handleStatusChangeConfirm = async () => {
     if (!statusChangeTarget) return;
@@ -228,146 +245,424 @@ export default function AdminBlogsContent() {
     }
   };
 
+  const getBlogId = (blog: any) => blog.id ?? blog._id;
+
+  const getBlogImage = (blog: any) => {
+    const raw =
+      blog.coverImage || blog.downloadUrl || blog.imageUrl || blog.image;
+    return raw || PLACEHOLDER;
+  };
+
+  const getBlogDate = (blog: any) => {
+    const dateVal = blog.publishedAt || blog.createdAt || blog.updatedAt;
+    if (!dateVal) return "-";
+    const parsed = new Date(dateVal);
+    if (isNaN(parsed.getTime())) return "-";
+    return parsed.toLocaleDateString("en-IN", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    });
+  };
+
+  const renderFeaturedChip = (blog: any) => {
+    const isFeatured = Boolean(blog.isFeatured || blog.featured);
+    if (!isFeatured) return null;
+    return (
+      <Chip
+        icon={<StarIcon sx={{ fontSize: "13px !important", color: "#b45309 !important" }} />}
+        label="Featured"
+        size="small"
+        sx={{
+          bgcolor: "#fef3c7",
+          color: "#92400e",
+          fontWeight: 700,
+          fontSize: "10.5px",
+          height: 22,
+          borderRadius: "6px",
+          fontFamily: FONTS.OUTFIT,
+          border: "1px solid #fde68a",
+          flexShrink: 0,
+        }}
+      />
+    );
+  };
+
+  const renderBlogStatusControl = (blog: any) => {
+    const isAct =
+      blog.status === "PUBLISHED" ||
+      blog.isActive === true ||
+      (blog.status !== "DRAFT" && blog.isActive !== false);
+    return (
+      <AdminStatusSelect
+        size="small"
+        value={isAct ? "Published" : "Draft"}
+        options={[
+          { value: "Published", label: "Published" },
+          { value: "Draft", label: "Draft" },
+        ]}
+        onChange={(val) =>
+          setStatusChangeTarget({
+            blog,
+            newStatus: val === "Published" ? "PUBLISHED" : "DRAFT",
+          })
+        }
+      />
+    );
+  };
+
+  const getBlogActions = (blog: any) => {
+    const blogId = getBlogId(blog);
+    return [
+      {
+        label: "View Details",
+        icon: <VisibilityIcon fontSize="small" />,
+        href: `/admin/blogs/${blogId}`,
+      },
+      {
+        label: "Edit",
+        icon: <EditIcon fontSize="small" />,
+        href: `/admin/blogs/edit/${blogId}`,
+      },
+      {
+        label: "Delete",
+        icon: <DeleteIcon fontSize="small" />,
+        onClick: () => setDeleteTarget(blog),
+        color: "#ef4444",
+      },
+    ];
+  };
+
   const columns: Column<any>[] = [
     {
-      id: "id",
-      label: "ID",
-      render: (blog) => (
-        <Typography
-          sx={{
-            fontWeight: 700,
-            color: COLORS.PRIMARY,
-            fontFamily: FONTS.OUTFIT,
-            fontSize: "0.85rem",
-          }}
-        >
-          B-{blog.id ?? blog._id}
-        </Typography>
-      ),
-    },
-    {
       id: "title",
-      label: "NAME",
+      label: "BLOG",
+      width: "44%",
+      minWidth: 280,
       render: (blog) => {
+        const blogId = getBlogId(blog);
         const titleText = getBlogTitle(blog);
-        const isFeatured = Boolean(blog.isFeatured || blog.featured);
         return (
-          <Box sx={{ display: "flex", alignItems: "center", gap: 1, flexWrap: "wrap" }}>
-            <Typography
-              component={NextLink}
-              href={`/admin/blogs/${blog.id ?? blog._id}`}
+          <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, minWidth: 0 }}>
+            <Box
               sx={{
-                fontWeight: 700,
-                color: "#1e293b",
-                fontFamily: FONTS.OUTFIT,
-                fontSize: "0.95rem",
-                textDecoration: "none",
-                "&:hover": {
-                  color: COLORS.PRIMARY,
-                  textDecoration: "underline",
-                },
+                width: 44,
+                height: 44,
+                borderRadius: "10px",
+                overflow: "hidden",
+                bgcolor: "#f1f5f9",
+                flexShrink: 0,
+                position: "relative",
+                border: "1px solid #E2E8F0",
               }}
             >
-              {titleText}
-            </Typography>
-            {isFeatured && (
-              <Chip
-                icon={<StarIcon sx={{ fontSize: "14px !important", color: "#b45309 !important" }} />}
-                label="Featured"
-                size="small"
-                sx={{
-                  bgcolor: "#fef3c7",
-                  color: "#92400e",
-                  fontWeight: 700,
-                  fontSize: "0.72rem",
-                  height: "22px",
-                  borderRadius: "6px",
-                  fontFamily: FONTS.OUTFIT,
-                  border: "1px solid #fde68a",
-                }}
+              <Image
+                src={getBlogImage(blog)}
+                alt={titleText}
+                fill
+                sizes="44px"
+                style={{ objectFit: "cover" }}
+                unoptimized
               />
-            )}
+            </Box>
+            <Box sx={{ minWidth: 0, flex: 1 }}>
+              <Box sx={{ display: "flex", alignItems: "center", gap: 1, flexWrap: "wrap" }}>
+                <Typography
+                  component={NextLink}
+                  href={`/admin/blogs/${blogId}`}
+                  sx={{
+                    fontWeight: 700,
+                    color: "#1e293b",
+                    fontFamily: FONTS.OUTFIT,
+                    fontSize: "0.95rem",
+                    textDecoration: "none",
+                    lineHeight: 1.3,
+                    display: "-webkit-box",
+                    WebkitLineClamp: 2,
+                    WebkitBoxOrient: "vertical",
+                    overflow: "hidden",
+                    "&:hover": {
+                      color: COLORS.PRIMARY,
+                    },
+                  }}
+                >
+                  {titleText}
+                </Typography>
+                {renderFeaturedChip(blog)}
+              </Box>
+            </Box>
           </Box>
         );
       },
     },
     {
+      id: "category",
+      label: "CATEGORY",
+      width: "16%",
+      minWidth: 120,
+      render: (blog) => (
+        <Chip
+          label={getCategoryName(blog)}
+          size="small"
+          sx={{
+            fontFamily: FONTS.OUTFIT,
+            fontWeight: 600,
+            fontSize: "11.5px",
+            bgcolor: "#F1F5F9",
+            color: "#334155",
+            borderRadius: "6px",
+            height: 24,
+            maxWidth: "100%",
+          }}
+        />
+      ),
+    },
+    {
       id: "author",
       label: "AUTHOR",
-      render: (blog) => {
-        const authorName = getAuthorName(blog);
-        return (
+      width: "18%",
+      minWidth: 140,
+      render: (blog) => (
+        <Box sx={{ minWidth: 0 }}>
           <Typography
+            noWrap
             sx={{
-              color: "#475569",
+              color: "#1e293b",
               fontFamily: FONTS.OUTFIT,
               fontWeight: 600,
               fontSize: "0.875rem",
             }}
           >
-            {authorName}
+            {getAuthorName(blog)}
           </Typography>
-        );
-      },
+          <Typography
+            noWrap
+            sx={{
+              color: "#94a3b8",
+              fontFamily: FONTS.OUTFIT,
+              fontSize: "0.75rem",
+            }}
+          >
+            {getBlogDate(blog)}
+          </Typography>
+        </Box>
+      ),
     },
     {
       id: "status",
       label: "STATUS",
-      render: (blog) => {
-        const isAct =
-          blog.status === "PUBLISHED" ||
-          blog.isActive === true ||
-          (blog.status !== "DRAFT" && blog.isActive !== false);
-        return (
-          <AdminStatusSelect
-            value={isAct ? "Published" : "Draft"}
-            options={[
-              { value: "Published", label: "Published" },
-              { value: "Draft", label: "Draft" },
-            ]}
-            onChange={(val) =>
-              setStatusChangeTarget({
-                blog,
-                newStatus: val === "Published" ? "PUBLISHED" : "DRAFT",
-              })
-            }
-          />
-        );
-      },
+      width: "14%",
+      minWidth: 120,
+      render: (blog) => renderBlogStatusControl(blog),
     },
     {
       id: "actions",
       label: "ACTIONS",
-      align: "center",
+      width: "8%",
+      minWidth: 70,
+      align: "right",
       render: (blog) => (
-        <Box sx={{ display: "flex", justifyContent: "center" }}>
-          <AdminTableActionMenu
-            actions={[
-              {
-                label: "View Details",
-                icon: <VisibilityIcon fontSize="small" />,
-                href: `/admin/blogs/${blog.id ?? blog._id}`,
-              },
-              {
-                label: "Edit",
-                icon: <EditIcon fontSize="small" />,
-                href: `/admin/blogs/edit/${blog.id ?? blog._id}`,
-              },
-              {
-                label: "Delete",
-                icon: <DeleteIcon fontSize="small" />,
-                onClick: () => setDeleteTarget(blog),
-                color: "#ef4444",
-              },
-            ]}
-          />
+        <Box sx={{ display: "flex", justifyContent: "flex-end" }}>
+          <AdminTableActionMenu actions={getBlogActions(blog)} />
         </Box>
       ),
     },
   ];
 
+  const renderMobileBlogCard = (blog: any, index: number) => {
+    const blogId = getBlogId(blog);
+    const titleText = getBlogTitle(blog);
+    const descText = getBlogDescription(blog);
+
+    return (
+      <Paper
+        key={blogId ?? index}
+        elevation={0}
+        onClick={() => router.push(`/admin/blogs/${blogId}`)}
+        sx={{
+          p: 1.8,
+          borderRadius: "14px",
+          border: "1px solid #EFEAE3",
+          bgcolor: "#FFFFFF",
+          boxShadow: "0 1px 4px rgba(44, 24, 16, 0.04)",
+          cursor: "pointer",
+          display: "flex",
+          flexDirection: "column",
+          gap: 1.3,
+          transition: "all 0.2s ease",
+          "&:hover": {
+            borderColor: "#E2D9CC",
+            boxShadow: "0 4px 12px rgba(44, 24, 16, 0.08)",
+          },
+        }}
+      >
+        {/* Top Row: Category + Featured on Left, Status + Actions on Right */}
+        <Box
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 1,
+            flexWrap: "wrap",
+          }}
+        >
+          <Box sx={{ display: "flex", alignItems: "center", gap: 0.75, minWidth: 0, flex: 1 }}>
+            <Chip
+              label={getCategoryName(blog)}
+              size="small"
+              sx={{
+                fontFamily: FONTS.OUTFIT,
+                fontWeight: 600,
+                fontSize: "11px",
+                bgcolor: "#F1F5F9",
+                color: "#334155",
+                borderRadius: "6px",
+                height: 22,
+                maxWidth: "100%",
+                "& .MuiChip-label": {
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                  whiteSpace: "nowrap",
+                },
+              }}
+            />
+            {renderFeaturedChip(blog)}
+          </Box>
+
+          <Box
+            sx={{ display: "flex", alignItems: "center", gap: 0.75 }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            {renderBlogStatusControl(blog)}
+            <AdminTableActionMenu actions={getBlogActions(blog)} />
+          </Box>
+        </Box>
+
+        {/* Body: Thumbnail + Blog Title & Excerpt */}
+        <Box sx={{ display: "flex", alignItems: "center", gap: 1.4 }}>
+          <Box
+            sx={{
+              width: 48,
+              height: 48,
+              borderRadius: "10px",
+              overflow: "hidden",
+              bgcolor: "#f1f5f9",
+              flexShrink: 0,
+              position: "relative",
+              border: "1px solid #E2E8F0",
+            }}
+          >
+            <Image
+              src={getBlogImage(blog)}
+              alt={titleText}
+              fill
+              sizes="48px"
+              style={{ objectFit: "cover" }}
+              unoptimized
+            />
+          </Box>
+          <Box sx={{ minWidth: 0, flex: 1, pr: 2 }}>
+            <Typography
+              sx={{
+                fontFamily: FONTS.OUTFIT,
+                fontWeight: 700,
+                fontSize: "14px",
+                color: "#1e293b",
+                lineHeight: 1.32,
+                textWrap: "balance",
+                display: "-webkit-box",
+                WebkitLineClamp: 2,
+                WebkitBoxOrient: "vertical",
+                overflow: "hidden",
+              }}
+            >
+              {titleText}
+            </Typography>
+            <Typography
+              noWrap
+              sx={{
+                fontFamily: FONTS.OUTFIT,
+                fontSize: "12px",
+                color: "#64748b",
+                mt: 0.3,
+              }}
+            >
+              {descText}
+            </Typography>
+          </Box>
+        </Box>
+
+        {/* Info Grid: Author & Date */}
+        <Box
+          sx={{
+            display: "grid",
+            gridTemplateColumns: "minmax(0, 1.15fr) minmax(0, 0.85fr)",
+            gap: 1,
+            bgcolor: "#FAF8F5",
+            p: 1.2,
+            borderRadius: "10px",
+            border: "1px solid #F0ECE4",
+          }}
+        >
+          <Box sx={{ minWidth: 0 }}>
+            <Typography
+              sx={{
+                fontFamily: FONTS.OUTFIT,
+                fontSize: "11px",
+                color: "#94a3b8",
+                fontWeight: 600,
+                textTransform: "uppercase",
+                letterSpacing: "0.02em",
+              }}
+            >
+              Author
+            </Typography>
+            <Typography
+              noWrap
+              sx={{
+                fontFamily: FONTS.OUTFIT,
+                fontSize: "12.5px",
+                color: "#1e293b",
+                fontWeight: 700,
+                lineHeight: 1.35,
+              }}
+            >
+              {getAuthorName(blog)}
+            </Typography>
+          </Box>
+
+          <Box sx={{ minWidth: 0 }}>
+            <Typography
+              sx={{
+                fontFamily: FONTS.OUTFIT,
+                fontSize: "11px",
+                color: "#94a3b8",
+                fontWeight: 600,
+                textTransform: "uppercase",
+                letterSpacing: "0.02em",
+              }}
+            >
+              Date
+            </Typography>
+            <Typography
+              sx={{
+                fontFamily: FONTS.OUTFIT,
+                fontSize: "12.5px",
+                color: "#475569",
+                fontWeight: 600,
+                lineHeight: 1.35,
+              }}
+            >
+              {getBlogDate(blog)}
+            </Typography>
+          </Box>
+        </Box>
+      </Paper>
+    );
+  };
+
   return (
-    <Box sx={{ display: "flex", flexDirection: "column", gap: 3, p: { xs: 2, md: 3.5 } }}>
+    <Box sx={{ display: "flex", flexDirection: "column", gap: { xs: 2, sm: 2.5, md: 3 } }}>
       <AdminPageHeader
         title="Blogs Management"
         subtitle="Manage articles, spiritual insights, and published blog content."
@@ -400,8 +695,10 @@ export default function AdminBlogsContent() {
           setStatusFilter(tab);
           setPage(0);
         }}
-        keyExtractor={(blog) => blog?.id ?? blog?._id ?? blog?.slug ?? (blog ? getBlogTitle(blog) : "")}
-        getRowHref={(blog) => `/admin/blogs/${blog.id ?? blog._id}`}
+        keyExtractor={(blog) => getBlogId(blog) ?? blog?.slug ?? (blog ? getBlogTitle(blog) : "")}
+        getRowHref={(blog) => `/admin/blogs/${getBlogId(blog)}`}
+        renderMobileCard={renderMobileBlogCard}
+        minWidth={900}
         emptyMessage="No blogs found matching your criteria."
       />
 

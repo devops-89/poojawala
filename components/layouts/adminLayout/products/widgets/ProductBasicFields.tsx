@@ -1,11 +1,55 @@
 "use client";
 import { FONTS } from "@/utils/fonts";
+import { COLORS } from "@/utils/enums";
 
 import { PRODUCT_PRICING_UNIT, formatPricingUnit } from "@/api/productControllers";
 import { getServiceCategoriesAPI } from "@/api/serviceControllers";
+import { adminFieldSx } from "@/components/layouts/adminLayout/services/ServiceBasicFields";
 import { FormControl, FormHelperText, Grid, InputLabel, MenuItem, Select, TextField } from "@mui/material";
 import { useFormikContext } from "formik";
 import React, { useEffect, useState } from "react";
+
+export const productFieldSx = {
+  "& .MuiOutlinedInput-root": {
+    borderRadius: "10px",
+    bgcolor: "#FFFFFF",
+    fontFamily: FONTS.OUTFIT,
+    fontSize: { xs: "13px", sm: "14px" },
+    "&:not(.MuiInputBase-multiline)": {
+      minHeight: { xs: "40px", sm: "42px" },
+    },
+    "& fieldset": { borderColor: "#E2E8F0" },
+    "&:hover fieldset": { borderColor: COLORS.PRIMARY },
+    "&.Mui-focused fieldset": { borderColor: COLORS.PRIMARY },
+  },
+  "& .MuiInputBase-input:not(textarea)": {
+    fontFamily: FONTS.OUTFIT,
+    fontSize: { xs: "13px", sm: "14px" },
+    color: "#1E293B",
+    py: { xs: "8.5px", sm: "9.5px" },
+  },
+  "& .MuiSelect-select": {
+    fontFamily: FONTS.OUTFIT,
+    fontSize: { xs: "13px", sm: "14px" },
+    color: "#1E293B",
+    display: "flex",
+    alignItems: "center",
+    py: { xs: "8.5px !important", sm: "9.5px !important" },
+  },
+  "& textarea": {
+    fontFamily: FONTS.OUTFIT,
+    fontSize: { xs: "13px", sm: "14px" },
+    color: "#1E293B",
+    lineHeight: 1.5,
+  },
+  "& .MuiInputLabel-root": {
+    fontFamily: FONTS.OUTFIT,
+    fontSize: { xs: "13px", sm: "14px" },
+    color: "#64748B",
+    "&.Mui-focused": { color: COLORS.PRIMARY },
+    "&.Mui-error": { color: "#EF4444" },
+  },
+};
 
 const PRICING_UNITS = Object.values(PRODUCT_PRICING_UNIT) as string[];
 
@@ -50,9 +94,10 @@ export default function ProductBasicFields() {
   return (
     <>
       {/* Product Name */}
-      <Grid size={{ xs: 12, md: 6 }}>
+      <Grid size={{ xs: 12, sm: 6 }}>
         <TextField
           fullWidth
+          size="small"
           label="Product Name *"
           name="name"
           placeholder="e.g. Pure Brass Pooja Thali Set"
@@ -72,15 +117,17 @@ export default function ProductBasicFields() {
               ? (errors.name as string)
               : undefined
           }
-          sx={{ "& .MuiOutlinedInput-root": { borderRadius: "12px" } }}
+          sx={adminFieldSx}
         />
       </Grid>
 
       {/* Product Category */}
-      <Grid size={{ xs: 12, md: 6 }}>
+      <Grid size={{ xs: 12, sm: 6 }}>
         <FormControl
           fullWidth
+          size="small"
           variant="outlined"
+          sx={adminFieldSx}
           error={
             Boolean(errors.categoryId) &&
             (touched.categoryId || Boolean(values.categoryId))
@@ -118,19 +165,12 @@ export default function ProductBasicFields() {
                 },
               },
             }}
-            sx={{
-              borderRadius: "12px",
-              fontFamily: FONTS.OUTFIT,
-            }}
           >
-            <MenuItem value="" disabled sx={{ fontFamily: FONTS.OUTFIT }}>
-              Select Product Category
-            </MenuItem>
             {categories.map((cat) => (
               <MenuItem
                 key={cat.id || cat._id}
                 value={cat.id || cat._id}
-                sx={{ fontFamily: FONTS.OUTFIT }}
+                sx={{ fontFamily: FONTS.OUTFIT, fontSize: "13.5px" }}
               >
                 {cat.name || cat.title}
               </MenuItem>
@@ -143,9 +183,10 @@ export default function ProductBasicFields() {
       </Grid>
 
       {/* Price */}
-      <Grid size={{ xs: 12, md: 4 }}>
+      <Grid size={{ xs: 12, sm: 4 }}>
         <TextField
           fullWidth
+          size="small"
           label="Price (₹) *"
           name="price"
           type="number"
@@ -171,13 +212,19 @@ export default function ProductBasicFields() {
               : undefined
           }
           slotProps={{ htmlInput: { min: 0 } }}
-          sx={{ "& .MuiOutlinedInput-root": { borderRadius: "12px" } }}
+          sx={adminFieldSx}
         />
       </Grid>
 
       {/* Pricing Unit */}
-      <Grid size={{ xs: 12, md: 4 }}>
-        <FormControl fullWidth variant="outlined" error={touched.pricingUnit && Boolean(errors.pricingUnit)}>
+      <Grid size={{ xs: 12, sm: 4 }}>
+        <FormControl
+          fullWidth
+          size="small"
+          variant="outlined"
+          sx={adminFieldSx}
+          error={touched.pricingUnit && Boolean(errors.pricingUnit)}
+        >
           <InputLabel id="pricing-unit-label">Pricing Unit *</InputLabel>
           <Select
             labelId="pricing-unit-label"
@@ -210,19 +257,12 @@ export default function ProductBasicFields() {
                 },
               },
             }}
-            sx={{
-              borderRadius: "12px",
-              fontFamily: FONTS.OUTFIT,
-            }}
           >
-            <MenuItem value="" disabled sx={{ fontFamily: FONTS.OUTFIT }}>
-              Select Pricing Unit
-            </MenuItem>
             {PRICING_UNITS.map((unit) => (
               <MenuItem
                 key={unit}
                 value={unit}
-                sx={{ fontFamily: FONTS.OUTFIT }}
+                sx={{ fontFamily: FONTS.OUTFIT, fontSize: "13.5px" }}
               >
                 {formatPricingUnit(unit)}
               </MenuItem>
@@ -235,9 +275,10 @@ export default function ProductBasicFields() {
       </Grid>
 
       {/* Quantity */}
-      <Grid size={{ xs: 12, md: 4 }}>
+      <Grid size={{ xs: 12, sm: 4 }}>
         <TextField
           fullWidth
+          size="small"
           label="Quantity *"
           name="quantity"
           type="number"
@@ -263,7 +304,7 @@ export default function ProductBasicFields() {
               : undefined
           }
           slotProps={{ htmlInput: { min: 0 } }}
-          sx={{ "& .MuiOutlinedInput-root": { borderRadius: "12px" } }}
+          sx={adminFieldSx}
         />
       </Grid>
     </>

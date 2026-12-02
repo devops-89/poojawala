@@ -23,71 +23,74 @@ export default function BookingCustomerCard({
     <Card
       elevation={0}
       sx={{
-        p: 3.5,
-        borderRadius: 4,
+        p: { xs: 2, sm: 2.5, md: 3 },
+        borderRadius: { xs: "14px", sm: "18px" },
         height: "100%",
-        border: "1px solid #f1f5f9",
-        boxShadow: "0 4px 20px rgba(0,0,0,0.03)",
-        transition: "transform 0.2s ease",
-        "&:hover": {
-          transform: "translateY(-2px)",
-          boxShadow: "0 8px 30px rgba(0,0,0,0.06)",
-        },
+        border: "1px solid #EFEAE3",
+        bgcolor: "#FFFFFF",
+        boxShadow: "0 2px 10px rgba(44, 24, 16, 0.03)",
       }}
     >
       <Box
         sx={{
           display: "flex",
           alignItems: "center",
-          gap: 1.5,
-          mb: 3,
-          pb: 2,
+          gap: 1.25,
+          mb: { xs: 1.75, sm: 2.25 },
+          pb: 1.25,
           borderBottom: "1px dashed #e2e8f0",
         }}
       >
         <Box
           sx={{
-            p: 1,
-            borderRadius: 2,
+            p: 0.75,
+            borderRadius: "8px",
             backgroundColor: "#f0fdf4",
             display: "flex",
           }}
         >
-          <PersonIcon sx={{ fontSize: 24, color: "#059669" }} />
+          <PersonIcon sx={{ fontSize: { xs: 19, sm: 21 }, color: "#059669" }} />
         </Box>
         <Typography
-          variant="h6"
           sx={{
             fontWeight: 700,
             color: "#0f172a",
             fontFamily: FONTS.OUTFIT,
+            fontSize: { xs: "14.5px", sm: "16px" },
           }}
         >
           Customer Profile
         </Typography>
       </Box>
 
-      <Box sx={{ display: "flex", flexDirection: "column", gap: 2.5 }}>
+      <Box sx={{ display: "flex", flexDirection: "column", gap: { xs: 1.4, sm: 1.75 } }}>
         <Box
           sx={{
             display: "flex",
-            flexWrap: "wrap",
-            gap: 1,
-            alignItems: "baseline",
+            flexDirection: { xs: "column", sm: "row" },
+            gap: { xs: 0.3, sm: 1 },
+            alignItems: { xs: "flex-start", sm: "baseline" },
           }}
         >
           <Typography
             sx={{
               fontWeight: 500,
               color: "#64748b",
-              minWidth: "80px",
-              fontSize: "0.95rem",
+              minWidth: { xs: "auto", sm: "80px" },
+              fontSize: { xs: "12.5px", sm: "13px" },
+              fontFamily: FONTS.OUTFIT,
             }}
           >
             Name:
           </Typography>
           <Typography
-            sx={{ fontWeight: 600, color: "#0f172a", fontSize: "1.05rem" }}
+            sx={{
+              fontWeight: 600,
+              color: "#0f172a",
+              fontSize: { xs: "13.5px", sm: "14.5px" },
+              fontFamily: FONTS.OUTFIT,
+              wordBreak: "break-word",
+            }}
           >
             {customerName}
           </Typography>
@@ -96,25 +99,33 @@ export default function BookingCustomerCard({
         <Box
           sx={{
             display: "flex",
-            flexWrap: "wrap",
-            gap: 1,
-            alignItems: "baseline",
+            flexDirection: { xs: "column", sm: "row" },
+            gap: { xs: 0.3, sm: 1 },
+            alignItems: { xs: "flex-start", sm: "baseline" },
           }}
         >
           <Typography
             sx={{
               fontWeight: 500,
               color: "#64748b",
-              minWidth: "80px",
+              minWidth: { xs: "auto", sm: "80px" },
               display: "flex",
               alignItems: "center",
               gap: 0.5,
-              fontSize: "0.95rem",
+              fontSize: { xs: "12.5px", sm: "13px" },
+              fontFamily: FONTS.OUTFIT,
             }}
           >
-            <PhoneIcon sx={{ fontSize: 16 }} /> Phone:
+            <PhoneIcon sx={{ fontSize: 15 }} /> Phone:
           </Typography>
-          <Typography sx={{ fontWeight: 600, color: "#334155" }}>
+          <Typography
+            sx={{
+              fontWeight: 600,
+              color: "#334155",
+              fontSize: { xs: "13.5px", sm: "14px" },
+              fontFamily: FONTS.OUTFIT,
+            }}
+          >
             {booking.customer?.phone || "N/A"}
           </Typography>
         </Box>
@@ -122,25 +133,34 @@ export default function BookingCustomerCard({
         <Box
           sx={{
             display: "flex",
-            flexWrap: "wrap",
-            gap: 1,
-            alignItems: "baseline",
+            flexDirection: { xs: "column", sm: "row" },
+            gap: { xs: 0.3, sm: 1 },
+            alignItems: { xs: "flex-start", sm: "baseline" },
           }}
         >
           <Typography
             sx={{
               fontWeight: 500,
               color: "#64748b",
-              minWidth: "80px",
+              minWidth: { xs: "auto", sm: "80px" },
               display: "flex",
               alignItems: "center",
               gap: 0.5,
-              fontSize: "0.95rem",
+              fontSize: { xs: "12.5px", sm: "13px" },
+              fontFamily: FONTS.OUTFIT,
             }}
           >
-            <EmailIcon sx={{ fontSize: 16 }} /> Email:
+            <EmailIcon sx={{ fontSize: 15 }} /> Email:
           </Typography>
-          <Typography sx={{ fontWeight: 600, color: "#334155" }}>
+          <Typography
+            sx={{
+              fontWeight: 600,
+              color: "#334155",
+              fontSize: { xs: "13.5px", sm: "14px" },
+              fontFamily: FONTS.OUTFIT,
+              wordBreak: "break-all",
+            }}
+          >
             {booking.customer?.email || "N/A"}
           </Typography>
         </Box>
@@ -149,8 +169,8 @@ export default function BookingCustomerCard({
           <Box
             sx={{
               display: "flex",
-              flexWrap: "wrap",
-              gap: 1,
+              flexDirection: { xs: "column", sm: "row" },
+              gap: { xs: 0.3, sm: 1 },
               alignItems: "flex-start",
             }}
           >
@@ -158,15 +178,16 @@ export default function BookingCustomerCard({
               sx={{
                 fontWeight: 500,
                 color: "#64748b",
-                minWidth: "80px",
+                minWidth: { xs: "auto", sm: "80px" },
                 display: "flex",
                 alignItems: "center",
                 gap: 0.5,
                 mt: 0.2,
-                fontSize: "0.95rem",
+                fontSize: { xs: "12.5px", sm: "13px" },
+                fontFamily: FONTS.OUTFIT,
               }}
             >
-              <LocationOnIcon sx={{ fontSize: 16 }} /> Address:
+              <LocationOnIcon sx={{ fontSize: 15 }} /> Address:
             </Typography>
             <Typography
               sx={{
@@ -174,6 +195,9 @@ export default function BookingCustomerCard({
                 color: "#334155",
                 flex: 1,
                 lineHeight: 1.5,
+                fontSize: { xs: "13px", sm: "13.5px" },
+                fontFamily: FONTS.OUTFIT,
+                wordBreak: "break-word",
               }}
             >
               {booking.customerAddress?.fullAddress ||

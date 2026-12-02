@@ -304,18 +304,17 @@ export default function AddAstrologyBookingForm() {
           onSubmit={handleSubmit}
           autoComplete="off"
           sx={{
-            maxWidth: 900,
-            mx: 'auto',
+            width: '100%',
             display: 'flex',
             flexDirection: 'column',
-            gap: 4,
+            gap: { xs: 2, sm: 2.5, md: 3 },
           }}
         >
           {/* Page Header */}
           <Box>
             <Breadcrumbs
               separator={<NavigateNextIcon fontSize="small" />}
-              sx={{ mb: 2 }}
+              sx={{ mb: { xs: 1, sm: 1.5 } }}
             >
               <NextLink
                 href="/admin/astrology-bookings"
@@ -324,17 +323,17 @@ export default function AddAstrologyBookingForm() {
                   color: '#64748b',
                   fontFamily: FONTS.OUTFIT,
                   fontWeight: 600,
-                  fontSize: '14px',
+                  fontSize: '13.5px',
                 }}
               >
                 Astrology Bookings
               </NextLink>
               <Typography
                 sx={{
-                  color: '#1e293b',
+                  color: COLORS.PRIMARY,
                   fontFamily: FONTS.OUTFIT,
-                  fontWeight: 600,
-                  fontSize: '14px',
+                  fontWeight: 700,
+                  fontSize: '13.5px',
                 }}
               >
                 Add Booking
@@ -346,31 +345,25 @@ export default function AddAstrologyBookingForm() {
                 fontWeight: 800,
                 color: '#1e293b',
                 fontFamily: FONTS.OUTFIT,
+                fontSize: { xs: '22px', sm: '26px', md: '30px' },
+                lineHeight: 1.2,
               }}
             >
               Add Astrology Booking
-            </Typography>
-            <Typography
-              sx={{
-                fontFamily: FONTS.OUTFIT,
-                color: '#64748b',
-                mt: 0.5,
-              }}
-            >
-              Manually schedule an astrology consultation on behalf of a customer.
             </Typography>
           </Box>
 
           <Paper
             elevation={0}
             sx={{
-              p: 4,
+              p: { xs: 2, sm: 3, md: 3.5 },
               borderRadius: '16px',
-              border: '1px solid #e2e8f0',
+              border: '1px solid #EFEAE3',
               bgcolor: 'white',
+              boxShadow: '0 2px 10px rgba(44, 24, 16, 0.03)',
             }}
           >
-            <Grid container spacing={3}>
+            <Grid container spacing={{ xs: 2, sm: 2.5, md: 3 }}>
               {/* Row 1: Select or Create Customer */}
               <AddBookingCustomerSection
                 showAddCustomer={showAddCustomer}
@@ -390,7 +383,7 @@ export default function AddAstrologyBookingForm() {
                 isCreatingCustomer={isCreatingCustomer}
               />
 
-              {/* Row 2: Select Astrologer & Preview */}
+              {/* Row 2: Select Astrologer & Booking Schedule Date & Time */}
               <AddBookingAstrologerSection
                 astrologers={astrologers}
                 values={values}
@@ -399,21 +392,29 @@ export default function AddAstrologyBookingForm() {
                 handleBlur={handleBlur}
                 setFieldValue={setFieldValue}
                 setAstrologerSearchText={setAstrologerSearchText}
-              />
-
-              {/* Row 3: Booking Schedule Date & Time */}
-              <AddBookingScheduleSection
-                values={values}
-                errors={errors}
-                touched={touched}
-                setFieldValue={setFieldValue}
+                scheduleComponent={
+                  <AddBookingScheduleSection
+                    values={values}
+                    errors={errors}
+                    touched={touched}
+                    setFieldValue={setFieldValue}
+                  />
+                }
               />
             </Grid>
 
-            <Divider sx={{ my: 4 }} />
+            <Divider sx={{ my: { xs: 2.5, sm: 3.5 }, borderColor: '#EFEAE3' }} />
 
             {/* Action Buttons */}
-            <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 2 }}>
+            <Box
+              sx={{
+                display: 'flex',
+                justifyContent: 'flex-end',
+                alignItems: 'center',
+                gap: 1.5,
+                width: '100%',
+              }}
+            >
               <Button
                 component={NextLink}
                 href="/admin/astrology-bookings"
@@ -422,6 +423,13 @@ export default function AddAstrologyBookingForm() {
                   textTransform: 'none',
                   fontWeight: 600,
                   fontFamily: FONTS.OUTFIT,
+                  borderRadius: '10px',
+                  width: { xs: '38%', sm: 'auto' },
+                  height: { xs: '44px', sm: '40px' },
+                  px: 2.5,
+                  border: '1px solid #E2E8F0',
+                  fontSize: { xs: '13px', sm: '13.5px' },
+                  '&:hover': { bgcolor: '#F8FAFC' },
                 }}
               >
                 Cancel
@@ -434,19 +442,21 @@ export default function AddAstrologyBookingForm() {
                   background: COLORS.PRIMARY,
                   color: 'white',
                   textTransform: 'none',
-                  borderRadius: '12px',
-                  fontWeight: 600,
-                  px: 4,
-                  py: 1.2,
-                  boxShadow: 'none',
+                  borderRadius: '10px',
+                  fontWeight: 700,
+                  fontSize: { xs: '13px', sm: '14px' },
                   fontFamily: FONTS.OUTFIT,
+                  boxShadow: 'none',
+                  flex: { xs: 1, sm: 'none' },
+                  height: { xs: '44px', sm: '40px' },
+                  px: 3.5,
                   '&:hover': {
                     background: COLORS.PRIMARY_DARK,
                     boxShadow: 'none',
                   },
                 }}
               >
-                {isSubmitting ? 'Creating...' : 'Create Astrology Booking'}
+                {isSubmitting ? 'Creating...' : 'Create Booking'}
               </Button>
             </Box>
           </Paper>

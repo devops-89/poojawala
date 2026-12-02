@@ -21,12 +21,13 @@ export default function AddBookingScheduleSection({
   setFieldValue,
 }: AddBookingScheduleSectionProps) {
   return (
-    <Grid size={{ xs: 12 }}>
+    <Grid size={{ xs: 12, sm: 6 }}>
       <Typography
         sx={{
           fontFamily: FONTS.OUTFIT,
           fontWeight: 700,
-          mb: 1,
+          fontSize: { xs: '12.5px', sm: '13px' },
+          mb: 0.5,
           color: '#1e293b',
         }}
       >
@@ -34,6 +35,7 @@ export default function AddBookingScheduleSection({
       </Typography>
       <DateTimePicker
         value={values.bookingDate ? moment(values.bookingDate) : null}
+        format="DD/MM/YYYY hh:mm A"
         disablePast
         minDateTime={moment()}
         maxDateTime={moment().add(3, 'months').endOf('day')}
@@ -46,15 +48,23 @@ export default function AddBookingScheduleSection({
         }}
         slotProps={{
           textField: {
+            size: 'small',
             name: 'bookingDate',
             variant: 'outlined',
+            placeholder: 'DD/MM/YYYY hh:mm A',
             error: touched.bookingDate && Boolean(errors.bookingDate),
             helperText: touched.bookingDate
               ? (errors.bookingDate as string)
               : undefined,
             fullWidth: true,
             sx: {
-              '& .MuiOutlinedInput-root': { borderRadius: '12px' },
+              '& .MuiOutlinedInput-root': {
+                borderRadius: '10px',
+                height: { xs: '40px', sm: '42px' },
+                fontSize: { xs: '13px', sm: '13.5px' },
+                fontFamily: FONTS.OUTFIT,
+                '& input': { py: 0 },
+              },
             },
           } as any,
         }}

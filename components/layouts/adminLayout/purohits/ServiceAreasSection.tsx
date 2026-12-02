@@ -269,20 +269,21 @@ export const ServiceAreasSection: React.FC<ServiceAreasSectionProps> = ({
         sx={{
           display: "flex",
           justifyContent: "space-between",
-          alignItems: "center",
-          flexWrap: "wrap",
-          gap: 2,
+          alignItems: { xs: "flex-start", sm: "center" },
+          flexDirection: { xs: "column", sm: "row" },
+          gap: 1.5,
           mb: 2.5,
         }}
       >
         <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-          <LocationOnIcon sx={{ color: COLORS.PRIMARY }} />
+          <LocationOnIcon sx={{ color: COLORS.PRIMARY, fontSize: { xs: 22, sm: 26 } }} />
           <Typography
             variant="h6"
             sx={{
               fontFamily: FONTS.OUTFIT,
               fontWeight: 700,
               color: "#1e293b",
+              fontSize: { xs: "17px", sm: "19px", md: "20px" },
             }}
           >
             4. Service Areas & Operating Locations
@@ -297,8 +298,10 @@ export const ServiceAreasSection: React.FC<ServiceAreasSectionProps> = ({
             borderRadius: "10px",
             textTransform: "none",
             fontWeight: 700,
-            px: 2.5,
-            py: 0.8,
+            fontSize: { xs: "12.5px", sm: "13px" },
+            px: 2,
+            py: 0.7,
+            width: { xs: "100%", sm: "auto" },
             fontFamily: FONTS.OUTFIT,
             "&:hover": {
               borderColor: COLORS.PRIMARY_DARK,
@@ -315,15 +318,17 @@ export const ServiceAreasSection: React.FC<ServiceAreasSectionProps> = ({
           variant="outlined"
           sx={{
             borderRadius: "14px",
-            p: 4,
+            p: { xs: 3, sm: 4 },
             textAlign: "center",
-            borderStyle: "dashed",
+            border: "1px dashed #EFEAE3",
+            bgcolor: "#FFFDF9",
           }}
         >
           <Typography
             sx={{
               fontFamily: FONTS.OUTFIT,
               color: "#64748b",
+              fontSize: { xs: "13px", sm: "14px" },
             }}
           >
             No service areas added yet. Click "Add Service Area" to configure
@@ -331,7 +336,7 @@ export const ServiceAreasSection: React.FC<ServiceAreasSectionProps> = ({
           </Typography>
         </Card>
       ) : (
-        <Grid container spacing={2.5}>
+        <Grid container spacing={{ xs: 2, sm: 2.5 }}>
           {serviceAreas.map((area: any) => (
             <Grid
               size={{ xs: 12, sm: 6 }}
@@ -343,7 +348,7 @@ export const ServiceAreasSection: React.FC<ServiceAreasSectionProps> = ({
                 sx={{
                   width: "100%",
                   borderRadius: "16px",
-                  border: "1px solid #e2e8f0",
+                  border: "1px solid #EFEAE3",
                   bgcolor: "#FFF",
                   boxShadow: "0 2px 8px rgba(0,0,0,0.02)",
                   transition: "all 0.2s ease",
@@ -352,7 +357,7 @@ export const ServiceAreasSection: React.FC<ServiceAreasSectionProps> = ({
                   },
                 }}
               >
-                <CardContent sx={{ p: 2.5, "&:last-child": { pb: 2.5 } }}>
+                <CardContent sx={{ p: { xs: 2, sm: 2.5 }, "&:last-child": { pb: { xs: 2, sm: 2.5 } } }}>
                   <Box
                     sx={{
                       display: "flex",

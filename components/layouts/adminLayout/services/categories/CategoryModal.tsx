@@ -38,6 +38,62 @@ import CategoryImageUpload from "./CategoryImageUpload";
 
 export type CategoryModalMode = "add" | "edit" | "view";
 
+const modalFieldSx = {
+  "& .MuiOutlinedInput-root": {
+    borderRadius: "12px",
+    fontFamily: FONTS.OUTFIT,
+    fontSize: { xs: "12.5px", sm: "13.5px" },
+    bgcolor: "#FFFFFF",
+    "& fieldset": { borderColor: "#EFE6D5" },
+    "&:hover fieldset": { borderColor: "#FFD4BC" },
+    "&.Mui-focused fieldset": { borderColor: COLORS.PRIMARY },
+    "&.Mui-error fieldset": { borderColor: "#EF4444" },
+    "&.MuiInputBase-sizeSmall:not(.MuiInputBase-multiline)": {
+      minHeight: { xs: "40px", sm: "42px" },
+    },
+  },
+  "& .MuiInputBase-input:not(textarea), & .MuiOutlinedInput-input:not(textarea)": {
+    fontFamily: `${FONTS.OUTFIT} !important`,
+    fontSize: { xs: "12.5px", sm: "13.5px" },
+    color: "#1E293B",
+  },
+  "& textarea": {
+    fontFamily: `${FONTS.OUTFIT} !important`,
+    fontSize: { xs: "12.5px", sm: "13.5px" },
+    color: "#1E293B",
+    lineHeight: 1.5,
+  },
+  "& .MuiSelect-select": {
+    fontFamily: `${FONTS.OUTFIT} !important`,
+    fontSize: { xs: "12.5px", sm: "13.5px" },
+    color: "#1E293B",
+    display: "flex",
+    alignItems: "center",
+  },
+  "& input:-webkit-autofill, & input:-webkit-autofill:hover, & input:-webkit-autofill:focus, & input:-webkit-autofill:active": {
+    WebkitBoxShadow: "0 0 0 1000px #FFFFFF inset !important",
+    WebkitTextFillColor: "#1e293b !important",
+    caretColor: "#1e293b",
+    transition: "background-color 50000s ease-in-out 0s",
+  },
+  "& .MuiInputLabel-root": {
+    fontFamily: `${FONTS.OUTFIT} !important`,
+    fontSize: { xs: "12.5px", sm: "13.5px" },
+    color: "#64748B",
+    "&.Mui-focused": { color: COLORS.PRIMARY },
+    "&.Mui-error": { color: "#EF4444" },
+    "&.MuiInputLabel-shrink": {
+      fontSize: { xs: "11px", sm: "12px" },
+    },
+  },
+  "& .MuiFormHelperText-root": {
+    fontFamily: FONTS.OUTFIT,
+    fontSize: "11px",
+    mx: 0.5,
+    mt: 0.3,
+  },
+};
+
 interface CategoryModalProps {
   open: boolean;
   mode: CategoryModalMode;
@@ -307,7 +363,12 @@ export default function CategoryModal({
       fullWidth
       slotProps={{
         paper: {
-          sx: { borderRadius: "16px", p: 1 },
+          sx: {
+            borderRadius: "16px",
+            overflow: "hidden",
+            width: { xs: "calc(100% - 24px)", sm: "100%" },
+            m: { xs: 1.5, sm: "auto" },
+          },
         },
       }}
     >
@@ -315,19 +376,41 @@ export default function CategoryModal({
         sx={{
           fontFamily: FONTS.OUTFIT,
           fontWeight: 700,
+          fontSize: { xs: "17px", sm: "19px" },
           color: "#1e293b",
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
+          bgcolor: "#FAF4EE",
+          borderBottom: "1px solid #F0ECE4",
+          py: { xs: 1.5, sm: 2 },
+          px: { xs: 2, sm: 2.5 },
         }}
       >
         {getTitle()}
-        <IconButton onClick={onClose} size="small">
-          <CloseIcon fontSize="small" />
+        <IconButton
+          onClick={onClose}
+          size="small"
+          sx={{
+            color: "#64748b",
+            bgcolor: "#ffffff",
+            border: "1px solid #E2E8F0",
+            p: 0.6,
+            "&:hover": { bgcolor: "#F8FAFC" },
+          }}
+        >
+          <CloseIcon sx={{ fontSize: 18 }} />
         </IconButton>
       </DialogTitle>
 
-      <DialogContent dividers sx={{ borderBottom: "none" }}>
+      <DialogContent
+        dividers
+        sx={{
+          borderBottom: "none",
+          pt: { xs: "22px !important", sm: "26px !important" },
+          px: { xs: 2, sm: 2.5 },
+        }}
+      >
         {mode === "view" ? (
           loading ? (
             <Box sx={{ display: "flex", justifyContent: "center", py: 4 }}>
@@ -570,6 +653,7 @@ export default function CategoryModal({
             sx={{ display: "flex", flexDirection: "column", gap: 2.5, pt: 1 }}
           >
             <TextField
+              size="small"
               label="Category Name *"
               placeholder="e.g. Festival Poojas"
               fullWidth
@@ -581,34 +665,30 @@ export default function CategoryModal({
               onBlur={() => setTouched(true)}
               error={Boolean(nameError)}
               helperText={nameError || undefined}
-              slotProps={{
-                inputLabel: { shrink: true },
-                formHelperText: {
-                  sx: {
-                    fontFamily: FONTS.OUTFIT,
-                    fontSize: "0.8rem",
-                    fontWeight: 500,
-                    mt: 0.5,
-                  },
-                },
-              }}
+              sx={modalFieldSx}
             />
 
             <TextField
               select
+              size="small"
               label="Category Type *"
               fullWidth
               value={categoryType}
               onChange={(e) =>
                 setCategoryType(e.target.value as "SERVICE" | "PRODUCT")
               }
-              slotProps={{ inputLabel: { shrink: true } }}
+              sx={modalFieldSx}
             >
-              <MenuItem value="SERVICE">Service</MenuItem>
-              <MenuItem value="PRODUCT">Product</MenuItem>
+              <MenuItem value="SERVICE" sx={{ fontFamily: FONTS.OUTFIT, fontSize: "13px" }}>
+                Service
+              </MenuItem>
+              <MenuItem value="PRODUCT" sx={{ fontFamily: FONTS.OUTFIT, fontSize: "13px" }}>
+                Product
+              </MenuItem>
             </TextField>
 
             <TextField
+              size="small"
               label="Description"
               placeholder="Enter category description..."
               fullWidth
@@ -623,29 +703,21 @@ export default function CategoryModal({
                   ? "Description cannot exceed 500 characters"
                   : undefined
               }
-              slotProps={{
-                inputLabel: { shrink: true },
-                formHelperText: {
-                  sx: {
-                    fontFamily: FONTS.OUTFIT,
-                    fontSize: "0.8rem",
-                    fontWeight: 500,
-                    mt: 0.5,
-                  },
-                },
-              }}
+              sx={modalFieldSx}
             />
 
             <TextField
+              size="small"
               label="Meta Title (SEO)"
               placeholder="e.g. Book Online Festival Poojas | 1Pooja"
               fullWidth
               value={metaTitleInput}
               onChange={(e) => setMetaTitleInput(e.target.value)}
-              slotProps={{ inputLabel: { shrink: true } }}
+              sx={modalFieldSx}
             />
 
             <TextField
+              size="small"
               label="Meta Description (SEO)"
               placeholder="Enter meta description for search engines..."
               fullWidth
@@ -653,7 +725,7 @@ export default function CategoryModal({
               rows={2}
               value={metaDescriptionInput}
               onChange={(e) => setMetaDescriptionInput(e.target.value)}
-              slotProps={{ inputLabel: { shrink: true } }}
+              sx={modalFieldSx}
             />
 
             <CategoryImageUpload
@@ -665,7 +737,16 @@ export default function CategoryModal({
         )}
       </DialogContent>
 
-      <DialogActions sx={{ p: 2 }}>
+      <DialogActions
+        sx={{
+          p: { xs: 1.5, sm: 2 },
+          bgcolor: "#FAF4EE",
+          borderTop: "1px solid #F0ECE4",
+          display: "flex",
+          justifyContent: "flex-end",
+          gap: 1,
+        }}
+      >
         {mode === "view" ? (
           <Button
             onClick={onClose}
@@ -673,9 +754,13 @@ export default function CategoryModal({
             sx={{
               borderColor: "#cbd5e1",
               color: "#475569",
-              fontWeight: 600,
+              fontWeight: 700,
               fontFamily: FONTS.OUTFIT,
               borderRadius: "8px",
+              height: { xs: 34, sm: 36 },
+              px: 2.5,
+              textTransform: "none",
+              fontSize: "13.5px",
             }}
           >
             Close
@@ -688,6 +773,10 @@ export default function CategoryModal({
                 color: "#64748b",
                 fontWeight: 600,
                 fontFamily: FONTS.OUTFIT,
+                height: { xs: 34, sm: 36 },
+                px: 2,
+                textTransform: "none",
+                fontSize: "13.5px",
               }}
             >
               Cancel
@@ -699,10 +788,13 @@ export default function CategoryModal({
               sx={{
                 bgcolor: COLORS.PRIMARY,
                 color: "#ffffff",
-                fontWeight: 600,
+                fontWeight: 700,
                 fontFamily: FONTS.OUTFIT,
                 borderRadius: "8px",
-                px: 3,
+                height: { xs: 34, sm: 36 },
+                px: 2.5,
+                textTransform: "none",
+                fontSize: "13.5px",
                 "&:hover": { bgcolor: "#e55800" },
                 "&.Mui-disabled": {
                   bgcolor: "#fed7aa",
@@ -711,7 +803,7 @@ export default function CategoryModal({
               }}
             >
               {saving ? (
-                <CircularProgress size={20} sx={{ color: "#fff" }} />
+                <CircularProgress size={18} sx={{ color: "#fff" }} />
               ) : mode === "add" ? (
                 "Create Category"
               ) : (

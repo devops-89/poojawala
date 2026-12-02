@@ -3,6 +3,7 @@ import React from "react";
 import {
   Autocomplete,
   AutocompleteRenderValueGetItemProps,
+  Avatar,
   Box,
   Chip,
   Grid,
@@ -18,6 +19,42 @@ import {
   LANGUAGES,
   QUALIFICATIONS,
 } from "@/components/layouts/portalLayout/register/constants";
+
+const profileFieldSx = {
+  "& .MuiOutlinedInput-root": {
+    borderRadius: "10px",
+    fontFamily: FONTS.OUTFIT,
+    fontSize: { xs: "12.5px", sm: "13.5px" },
+    bgcolor: "#FFFFFF",
+    minHeight: { xs: "40px", sm: "42px" },
+    "& fieldset": { borderColor: "#EFE6D5" },
+    "&:hover fieldset": { borderColor: "#FFD4BC" },
+    "&.Mui-focused fieldset": { borderColor: COLORS.PRIMARY },
+  },
+  "& .MuiInputBase-input, & .MuiOutlinedInput-input": {
+    fontFamily: `${FONTS.OUTFIT} !important`,
+    fontSize: { xs: "12.5px", sm: "13.5px" },
+    color: "#1E293B",
+    fontWeight: 500,
+    py: { xs: "8px", sm: "9px" },
+  },
+  "& .MuiInputLabel-root": {
+    fontFamily: `${FONTS.OUTFIT} !important`,
+    fontSize: { xs: "12.5px", sm: "13.5px" },
+    color: "#64748B",
+    "&.Mui-focused": { color: COLORS.PRIMARY },
+    "&.MuiInputLabel-shrink": {
+      fontSize: { xs: "11px", sm: "12px" },
+    },
+  },
+  "& .MuiFormHelperText-root": {
+    fontFamily: FONTS.OUTFIT,
+    fontSize: "11px",
+    color: "#8C7E74",
+    mx: 0.5,
+    mt: 0.3,
+  },
+};
 
 export const ASTROLOGY_SPECIALIZATIONS = [
   "Vedic Astrology",
@@ -104,24 +141,36 @@ export const AstrologerProfileSection: React.FC<AstrologerProfileSectionProps> =
 }) => {
   return (
     <Box>
-      <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 2.5 }}>
-        <AutoAwesomeIcon sx={{ color: COLORS.PRIMARY }} />
+      <Box sx={{ display: "flex", alignItems: "center", gap: 1.2, mb: 2.5 }}>
+        <Avatar
+          sx={{
+            width: { xs: 34, sm: 38 },
+            height: { xs: 34, sm: 38 },
+            bgcolor: "#FFF0E6",
+            color: COLORS.PRIMARY,
+            borderRadius: "10px",
+          }}
+        >
+          <AutoAwesomeIcon sx={{ fontSize: { xs: 18, sm: 20 } }} />
+        </Avatar>
         <Typography
           variant="h6"
           sx={{
             fontFamily: FONTS.OUTFIT,
             fontWeight: 700,
             color: "#1e293b",
+            fontSize: { xs: "15px", sm: "17px" },
           }}
         >
           2. Astrologer Profile & Credentials
         </Typography>
       </Box>
 
-      <Grid container spacing={2.5}>
+      <Grid container spacing={{ xs: 2, sm: 2.5 }}>
         {/* Astrology Price */}
         <Grid size={{ xs: 12, sm: 6 }}>
           <TextField
+            size="small"
             fullWidth
             name="astrologyPrice"
             label="Astrology Price (₹) *"
@@ -142,7 +191,7 @@ export const AstrologerProfileSection: React.FC<AstrologerProfileSectionProps> =
               input: {
                 startAdornment: (
                   <CurrencyRupeeIcon
-                    sx={{ color: COLORS.PRIMARY, mr: 0.5, fontSize: 20 }}
+                    sx={{ color: COLORS.PRIMARY, mr: 0.5, fontSize: 18 }}
                   />
                 ),
               },
@@ -156,13 +205,14 @@ export const AstrologerProfileSection: React.FC<AstrologerProfileSectionProps> =
                 ? (errors.astrologyPrice as string)
                 : "Consultation price charged for astrology services"
             }
-            sx={{ "& .MuiOutlinedInput-root": { borderRadius: "12px" } }}
+            sx={profileFieldSx}
           />
         </Grid>
 
         {/* Aadhaar Number */}
         <Grid size={{ xs: 12, sm: 6 }}>
           <TextField
+            size="small"
             fullWidth
             name="aadhaarNumber"
             label="Aadhaar Number *"
@@ -184,7 +234,7 @@ export const AstrologerProfileSection: React.FC<AstrologerProfileSectionProps> =
                 ? (errors.aadhaarNumber as string)
                 : undefined
             }
-            sx={{ "& .MuiOutlinedInput-root": { borderRadius: "12px" } }}
+            sx={profileFieldSx}
           />
         </Grid>
 
@@ -212,15 +262,14 @@ export const AstrologerProfileSection: React.FC<AstrologerProfileSectionProps> =
             renderInput={(params) => (
               <TextField
                 {...params}
+                size="small"
                 fullWidth
                 name="state"
                 label="State *"
                 variant="outlined"
                 error={Boolean(touched.state && errors.state && !values.state?.trim())}
                 helperText={touched.state && errors.state && !values.state?.trim() ? (errors.state as string) : undefined}
-                sx={{
-                  "& .MuiOutlinedInput-root": { borderRadius: "12px" },
-                }}
+                sx={profileFieldSx}
               />
             )}
           />
@@ -249,6 +298,7 @@ export const AstrologerProfileSection: React.FC<AstrologerProfileSectionProps> =
             renderInput={(params) => (
               <TextField
                 {...params}
+                size="small"
                 fullWidth
                 name="city"
                 label="City *"
@@ -266,9 +316,7 @@ export const AstrologerProfileSection: React.FC<AstrologerProfileSectionProps> =
                     ? "Select state to enable city selection"
                     : undefined
                 }
-                sx={{
-                  "& .MuiOutlinedInput-root": { borderRadius: "12px" },
-                }}
+                sx={profileFieldSx}
               />
             )}
           />
@@ -308,6 +356,7 @@ export const AstrologerProfileSection: React.FC<AstrologerProfileSectionProps> =
             renderInput={(params) => (
               <TextField
                 {...params}
+                size="small"
                 fullWidth
                 name="qualification"
                 label="Qualification *"
@@ -320,9 +369,7 @@ export const AstrologerProfileSection: React.FC<AstrologerProfileSectionProps> =
                   touched.qualification &&
                   (errors.qualification as string)
                 }
-                sx={{
-                  "& .MuiOutlinedInput-root": { borderRadius: "12px" },
-                }}
+                sx={profileFieldSx}
               />
             )}
           />
@@ -331,6 +378,7 @@ export const AstrologerProfileSection: React.FC<AstrologerProfileSectionProps> =
         {/* Experience (Years) */}
         <Grid size={{ xs: 12, sm: 6 }}>
           <TextField
+            size="small"
             fullWidth
             name="experienceYears"
             label="Experience (Years) *"
@@ -347,7 +395,7 @@ export const AstrologerProfileSection: React.FC<AstrologerProfileSectionProps> =
               touched.experienceYears &&
               (errors.experienceYears as string)
             }
-            sx={{ "& .MuiOutlinedInput-root": { borderRadius: "12px" } }}
+            sx={profileFieldSx}
           />
         </Grid>
 
@@ -408,6 +456,9 @@ export const AstrologerProfileSection: React.FC<AstrologerProfileSectionProps> =
                       borderColor: "#FFDBBD",
                       color: COLORS.PRIMARY,
                       fontWeight: 600,
+                      fontFamily: FONTS.OUTFIT,
+                      fontSize: "12px",
+                      height: "24px",
                     }}
                     {...tagProps}
                   />
@@ -417,6 +468,7 @@ export const AstrologerProfileSection: React.FC<AstrologerProfileSectionProps> =
             renderInput={(params) => (
               <TextField
                 {...params}
+                size="small"
                 fullWidth
                 name="languages"
                 label="Languages Spoken *"
@@ -430,9 +482,7 @@ export const AstrologerProfileSection: React.FC<AstrologerProfileSectionProps> =
                 helperText={
                   touched.languages && (errors.languages as string)
                 }
-                sx={{
-                  "& .MuiOutlinedInput-root": { borderRadius: "12px" },
-                }}
+                sx={profileFieldSx}
               />
             )}
           />
@@ -497,6 +547,9 @@ export const AstrologerProfileSection: React.FC<AstrologerProfileSectionProps> =
                       borderColor: "#FFDBBD",
                       color: COLORS.PRIMARY,
                       fontWeight: 600,
+                      fontFamily: FONTS.OUTFIT,
+                      fontSize: "12px",
+                      height: "24px",
                     }}
                     {...tagProps}
                   />
@@ -506,6 +559,7 @@ export const AstrologerProfileSection: React.FC<AstrologerProfileSectionProps> =
             renderInput={(params) => (
               <TextField
                 {...params}
+                size="small"
                 fullWidth
                 name="specializations"
                 label="Astrology Specializations *"
@@ -522,9 +576,7 @@ export const AstrologerProfileSection: React.FC<AstrologerProfileSectionProps> =
                   touched.specializations &&
                   (errors.specializations as string)
                 }
-                sx={{
-                  "& .MuiOutlinedInput-root": { borderRadius: "12px" },
-                }}
+                sx={profileFieldSx}
               />
             )}
           />
@@ -533,6 +585,7 @@ export const AstrologerProfileSection: React.FC<AstrologerProfileSectionProps> =
         {/* Bio */}
         <Grid size={{ xs: 12 }}>
           <TextField
+            size="small"
             fullWidth
             multiline
             rows={3}
@@ -549,7 +602,7 @@ export const AstrologerProfileSection: React.FC<AstrologerProfileSectionProps> =
                 ? (errors.bio as string)
                 : undefined
             }
-            sx={{ "& .MuiOutlinedInput-root": { borderRadius: "12px" } }}
+            sx={profileFieldSx}
           />
         </Grid>
       </Grid>

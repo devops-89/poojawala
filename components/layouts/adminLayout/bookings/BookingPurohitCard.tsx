@@ -29,44 +29,40 @@ export default function BookingPurohitCard({
       <Card
         elevation={0}
         sx={{
-          p: 3.5,
-          borderRadius: 4,
+          p: { xs: 2, sm: 2.5, md: 3 },
+          borderRadius: { xs: "14px", sm: "18px" },
           height: "100%",
-          border: "1px solid #f1f5f9",
-          boxShadow: "0 4px 20px rgba(0,0,0,0.03)",
-          transition: "transform 0.2s ease",
-          "&:hover": {
-            transform: "translateY(-2px)",
-            boxShadow: "0 8px 30px rgba(0,0,0,0.06)",
-          },
+          border: "1px solid #EFEAE3",
+          bgcolor: "#FFFFFF",
+          boxShadow: "0 2px 10px rgba(44, 24, 16, 0.03)",
         }}
       >
         <Box
           sx={{
             display: "flex",
             alignItems: "center",
-            gap: 1.5,
-            mb: 3,
-            pb: 2,
+            gap: 1.25,
+            mb: { xs: 1.75, sm: 2.25 },
+            pb: 1.25,
             borderBottom: "1px dashed #e2e8f0",
           }}
         >
           <Box
             sx={{
-              p: 1,
-              borderRadius: 2,
+              p: 0.75,
+              borderRadius: "8px",
               backgroundColor: "#eff6ff",
               display: "flex",
             }}
           >
-            <HandymanIcon sx={{ fontSize: 24, color: "#2563eb" }} />
+            <HandymanIcon sx={{ fontSize: { xs: 19, sm: 21 }, color: "#2563eb" }} />
           </Box>
           <Typography
-            variant="h6"
             sx={{
               fontWeight: 700,
               color: "#0f172a",
               fontFamily: FONTS.OUTFIT,
+              fontSize: { xs: "14.5px", sm: "16px" },
             }}
           >
             Purohit Assigned
@@ -74,27 +70,34 @@ export default function BookingPurohitCard({
         </Box>
 
         {assignedPartner ? (
-          <Box sx={{ display: "flex", flexDirection: "column", gap: 2.5 }}>
+          <Box sx={{ display: "flex", flexDirection: "column", gap: { xs: 1.4, sm: 1.75 } }}>
             <Box
               sx={{
                 display: "flex",
-                flexWrap: "wrap",
-                gap: 1,
-                alignItems: "baseline",
+                flexDirection: { xs: "column", sm: "row" },
+                gap: { xs: 0.3, sm: 1 },
+                alignItems: { xs: "flex-start", sm: "baseline" },
               }}
             >
               <Typography
                 sx={{
                   fontWeight: 500,
                   color: "#64748b",
-                  minWidth: "80px",
-                  fontSize: "0.95rem",
+                  minWidth: { xs: "auto", sm: "80px" },
+                  fontSize: { xs: "12.5px", sm: "13px" },
+                  fontFamily: FONTS.OUTFIT,
                 }}
               >
                 Name:
               </Typography>
               <Typography
-                sx={{ fontWeight: 600, color: "#0f172a", fontSize: "1.05rem" }}
+                sx={{
+                  fontWeight: 600,
+                  color: "#0f172a",
+                  fontSize: { xs: "13.5px", sm: "14.5px" },
+                  fontFamily: FONTS.OUTFIT,
+                  wordBreak: "break-word",
+                }}
               >
                 {technicianName}
               </Typography>
@@ -103,25 +106,33 @@ export default function BookingPurohitCard({
             <Box
               sx={{
                 display: "flex",
-                flexWrap: "wrap",
-                gap: 1,
-                alignItems: "baseline",
+                flexDirection: { xs: "column", sm: "row" },
+                gap: { xs: 0.3, sm: 1 },
+                alignItems: { xs: "flex-start", sm: "baseline" },
               }}
             >
               <Typography
                 sx={{
                   fontWeight: 500,
                   color: "#64748b",
-                  minWidth: "80px",
+                  minWidth: { xs: "auto", sm: "80px" },
                   display: "flex",
                   alignItems: "center",
                   gap: 0.5,
-                  fontSize: "0.95rem",
+                  fontSize: { xs: "12.5px", sm: "13px" },
+                  fontFamily: FONTS.OUTFIT,
                 }}
               >
-                <PhoneIcon sx={{ fontSize: 16 }} /> Phone:
+                <PhoneIcon sx={{ fontSize: 15 }} /> Phone:
               </Typography>
-              <Typography sx={{ fontWeight: 600, color: "#334155" }}>
+              <Typography
+                sx={{
+                  fontWeight: 600,
+                  color: "#334155",
+                  fontSize: { xs: "13.5px", sm: "14px" },
+                  fontFamily: FONTS.OUTFIT,
+                }}
+              >
                 {assignedPartner.phone || assignedPartner.user?.phone || "N/A"}
               </Typography>
             </Box>
@@ -129,25 +140,34 @@ export default function BookingPurohitCard({
             <Box
               sx={{
                 display: "flex",
-                flexWrap: "wrap",
-                gap: 1,
-                alignItems: "baseline",
+                flexDirection: { xs: "column", sm: "row" },
+                gap: { xs: 0.3, sm: 1 },
+                alignItems: { xs: "flex-start", sm: "baseline" },
               }}
             >
               <Typography
                 sx={{
                   fontWeight: 500,
                   color: "#64748b",
-                  minWidth: "80px",
+                  minWidth: { xs: "auto", sm: "80px" },
                   display: "flex",
                   alignItems: "center",
                   gap: 0.5,
-                  fontSize: "0.95rem",
+                  fontSize: { xs: "12.5px", sm: "13px" },
+                  fontFamily: FONTS.OUTFIT,
                 }}
               >
-                <EmailIcon sx={{ fontSize: 16 }} /> Email:
+                <EmailIcon sx={{ fontSize: 15 }} /> Email:
               </Typography>
-              <Typography sx={{ fontWeight: 600, color: "#334155" }}>
+              <Typography
+                sx={{
+                  fontWeight: 600,
+                  color: "#334155",
+                  fontSize: { xs: "13.5px", sm: "14px" },
+                  fontFamily: FONTS.OUTFIT,
+                  wordBreak: "break-all",
+                }}
+              >
                 {assignedPartner.email || assignedPartner.user?.email || "N/A"}
               </Typography>
             </Box>
@@ -158,9 +178,9 @@ export default function BookingPurohitCard({
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              height: "120px",
+              height: { xs: "90px", sm: "110px" },
               backgroundColor: "#f8fafc",
-              borderRadius: 3,
+              borderRadius: "10px",
               border: "1px dashed #cbd5e1",
             }}
           >
@@ -168,6 +188,7 @@ export default function BookingPurohitCard({
               sx={{
                 color: "#64748b",
                 fontWeight: 600,
+                fontSize: { xs: "13px", sm: "14px" },
                 fontFamily: FONTS.OUTFIT,
               }}
             >
@@ -193,44 +214,40 @@ export default function BookingPurohitCard({
     <Card
       elevation={0}
       sx={{
-        p: 3.5,
-        borderRadius: 4,
+        p: { xs: 2, sm: 2.5, md: 3 },
+        borderRadius: { xs: "14px", sm: "18px" },
         height: "100%",
-        border: "1px solid #f1f5f9",
-        boxShadow: "0 4px 20px rgba(0,0,0,0.03)",
-        transition: "transform 0.2s ease",
-        "&:hover": {
-          transform: "translateY(-2px)",
-          boxShadow: "0 8px 30px rgba(0,0,0,0.06)",
-        },
+        border: "1px solid #EFEAE3",
+        bgcolor: "#FFFFFF",
+        boxShadow: "0 2px 10px rgba(44, 24, 16, 0.03)",
       }}
     >
       <Box
         sx={{
           display: "flex",
           alignItems: "center",
-          gap: 1.5,
-          mb: 3,
-          pb: 2,
+          gap: 1.25,
+          mb: { xs: 1.75, sm: 2.25 },
+          pb: 1.25,
           borderBottom: "1px dashed #e2e8f0",
         }}
       >
         <Box
           sx={{
-            p: 1,
-            borderRadius: 2,
+            p: 0.75,
+            borderRadius: "8px",
             backgroundColor: "#fdf4ff",
             display: "flex",
           }}
         >
-          <AutoAwesomeIcon sx={{ fontSize: 24, color: "#c026d3" }} />
+          <AutoAwesomeIcon sx={{ fontSize: { xs: 19, sm: 21 }, color: "#c026d3" }} />
         </Box>
         <Typography
-          variant="h6"
           sx={{
             fontWeight: 700,
             color: "#0f172a",
             fontFamily: FONTS.OUTFIT,
+            fontSize: { xs: "14.5px", sm: "16px" },
           }}
         >
           Astrologer Assigned
@@ -238,27 +255,34 @@ export default function BookingPurohitCard({
       </Box>
 
       {astrologer ? (
-        <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
+        <Box sx={{ display: "flex", flexDirection: "column", gap: { xs: 1.4, sm: 1.75 } }}>
           <Box
             sx={{
               display: "flex",
-              flexWrap: "wrap",
-              gap: 1,
-              alignItems: "baseline",
+              flexDirection: { xs: "column", sm: "row" },
+              gap: { xs: 0.3, sm: 1 },
+              alignItems: { xs: "flex-start", sm: "baseline" },
             }}
           >
             <Typography
               sx={{
                 fontWeight: 500,
                 color: "#64748b",
-                minWidth: "80px",
-                fontSize: "0.95rem",
+                minWidth: { xs: "auto", sm: "80px" },
+                fontSize: { xs: "12.5px", sm: "13px" },
+                fontFamily: FONTS.OUTFIT,
               }}
             >
               Name:
             </Typography>
             <Typography
-              sx={{ fontWeight: 600, color: "#0f172a", fontSize: "1.05rem" }}
+              sx={{
+                fontWeight: 600,
+                color: "#0f172a",
+                fontSize: { xs: "13.5px", sm: "14.5px" },
+                fontFamily: FONTS.OUTFIT,
+                wordBreak: "break-word",
+              }}
             >
               {astrologerName}
             </Typography>
@@ -267,25 +291,33 @@ export default function BookingPurohitCard({
           <Box
             sx={{
               display: "flex",
-              flexWrap: "wrap",
-              gap: 1,
-              alignItems: "baseline",
+              flexDirection: { xs: "column", sm: "row" },
+              gap: { xs: 0.3, sm: 1 },
+              alignItems: { xs: "flex-start", sm: "baseline" },
             }}
           >
             <Typography
               sx={{
                 fontWeight: 500,
                 color: "#64748b",
-                minWidth: "80px",
+                minWidth: { xs: "auto", sm: "80px" },
                 display: "flex",
                 alignItems: "center",
                 gap: 0.5,
-                fontSize: "0.95rem",
+                fontSize: { xs: "12.5px", sm: "13px" },
+                fontFamily: FONTS.OUTFIT,
               }}
             >
-              <PhoneIcon sx={{ fontSize: 16 }} /> Phone:
+              <PhoneIcon sx={{ fontSize: 15 }} /> Phone:
             </Typography>
-            <Typography sx={{ fontWeight: 600, color: "#334155" }}>
+            <Typography
+              sx={{
+                fontWeight: 600,
+                color: "#334155",
+                fontSize: { xs: "13.5px", sm: "14px" },
+                fontFamily: FONTS.OUTFIT,
+              }}
+            >
               {astrologer.phone || "N/A"}
             </Typography>
           </Box>
@@ -293,25 +325,34 @@ export default function BookingPurohitCard({
           <Box
             sx={{
               display: "flex",
-              flexWrap: "wrap",
-              gap: 1,
-              alignItems: "baseline",
+              flexDirection: { xs: "column", sm: "row" },
+              gap: { xs: 0.3, sm: 1 },
+              alignItems: { xs: "flex-start", sm: "baseline" },
             }}
           >
             <Typography
               sx={{
                 fontWeight: 500,
                 color: "#64748b",
-                minWidth: "80px",
+                minWidth: { xs: "auto", sm: "80px" },
                 display: "flex",
                 alignItems: "center",
                 gap: 0.5,
-                fontSize: "0.95rem",
+                fontSize: { xs: "12.5px", sm: "13px" },
+                fontFamily: FONTS.OUTFIT,
               }}
             >
-              <EmailIcon sx={{ fontSize: 16 }} /> Email:
+              <EmailIcon sx={{ fontSize: 15 }} /> Email:
             </Typography>
-            <Typography sx={{ fontWeight: 600, color: "#334155" }}>
+            <Typography
+              sx={{
+                fontWeight: 600,
+                color: "#334155",
+                fontSize: { xs: "13.5px", sm: "14px" },
+                fontFamily: FONTS.OUTFIT,
+                wordBreak: "break-all",
+              }}
+            >
               {astrologer.email || "N/A"}
             </Typography>
           </Box>
@@ -321,23 +362,23 @@ export default function BookingPurohitCard({
               sx={{
                 display: "flex",
                 flexWrap: "wrap",
-                gap: 2,
+                gap: 1.5,
                 alignItems: "center",
                 pt: 0.5,
               }}
             >
               {astroProfile.city && (
                 <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
-                  <LocationCityIcon sx={{ fontSize: 16, color: "#64748b" }} />
-                  <Typography sx={{ fontSize: "0.85rem", color: "#475569", fontWeight: 500 }}>
+                  <LocationCityIcon sx={{ fontSize: 15, color: "#64748b" }} />
+                  <Typography sx={{ fontSize: "12.5px", color: "#475569", fontWeight: 500, fontFamily: FONTS.OUTFIT }}>
                     {astroProfile.city}
                   </Typography>
                 </Box>
               )}
               {astroProfile.experienceYears && (
                 <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
-                  <WorkspacePremiumIcon sx={{ fontSize: 16, color: "#64748b" }} />
-                  <Typography sx={{ fontSize: "0.85rem", color: "#475569", fontWeight: 500 }}>
+                  <WorkspacePremiumIcon sx={{ fontSize: 15, color: "#64748b" }} />
+                  <Typography sx={{ fontSize: "12.5px", color: "#475569", fontWeight: 500, fontFamily: FONTS.OUTFIT }}>
                     {astroProfile.experienceYears} Years Exp
                   </Typography>
                 </Box>
@@ -354,11 +395,13 @@ export default function BookingPurohitCard({
                     label={spec}
                     size="small"
                     sx={{
-                      fontSize: "0.75rem",
+                      fontSize: "11px",
                       fontWeight: 600,
                       backgroundColor: "#fdf4ff",
                       color: "#a21caf",
                       border: "1px solid #f0abfc",
+                      height: "22px",
+                      fontFamily: FONTS.OUTFIT,
                     }}
                   />
                 ))}
@@ -371,9 +414,9 @@ export default function BookingPurohitCard({
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            height: "120px",
+            height: { xs: "90px", sm: "110px" },
             backgroundColor: "#f8fafc",
-            borderRadius: 3,
+            borderRadius: "10px",
             border: "1px dashed #cbd5e1",
           }}
         >
@@ -381,6 +424,7 @@ export default function BookingPurohitCard({
             sx={{
               color: "#64748b",
               fontWeight: 600,
+              fontSize: { xs: "13px", sm: "14px" },
               fontFamily: FONTS.OUTFIT,
             }}
           >

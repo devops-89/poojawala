@@ -116,9 +116,9 @@ export default function PurohitProfileCard({
     <Paper
       elevation={0}
       sx={{
-        p: { xs: 2.5, sm: 4 },
-        borderRadius: "16px",
-        border: "1px solid #e2e8f0",
+        p: { xs: 2, sm: 3, md: 3.5 },
+        borderRadius: { xs: "14px", sm: "16px" },
+        border: "1px solid #EFEAE3",
         bgcolor: "white",
         height: "100%",
       }}
@@ -129,25 +129,27 @@ export default function PurohitProfileCard({
           display: "flex",
           flexDirection: { xs: "column", sm: "row" },
           alignItems: { xs: "flex-start", sm: "center" },
-          gap: 3,
-          mb: 4,
+          gap: { xs: 2, sm: 2.5 },
+          mb: { xs: 2.5, sm: 3.5 },
         }}
       >
         <Avatar
           src={purohit.profileImage || ""}
           sx={{
-            width: { xs: 70, sm: 84 },
-            height: { xs: 70, sm: 84 },
+            width: { xs: 64, sm: 80 },
+            height: { xs: 64, sm: 80 },
             bgcolor: COLORS.PRIMARY,
-            fontSize: "2rem",
+            fontSize: { xs: "1.5rem", sm: "1.85rem" },
             fontWeight: 700,
+            fontFamily: FONTS.OUTFIT,
             border: "3px solid #fff",
-            boxShadow: "0 4px 14px rgba(0,0,0,0.1)",
+            boxShadow: "0 4px 14px rgba(0,0,0,0.08)",
+            flexShrink: 0,
           }}
         >
           {initials}
         </Avatar>
-        <Box sx={{ flex: 1 }}>
+        <Box sx={{ flex: 1, minWidth: 0, width: "100%" }}>
           <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, mb: 1, flexWrap: "wrap" }}>
             {onStatusChange ? (
               <AdminStatusSelect
@@ -184,6 +186,8 @@ export default function PurohitProfileCard({
                   fontWeight: 700,
                   fontFamily: FONTS.OUTFIT,
                   borderRadius: "8px",
+                  height: "28px",
+                  fontSize: "0.75rem",
                 }}
               />
             )}
@@ -221,8 +225,10 @@ export default function PurohitProfileCard({
             sx={{
               fontFamily: FONTS.OUTFIT,
               fontWeight: 800,
-              color: "#1e293b",
-              fontSize: { xs: "1.25rem", sm: "1.5rem" },
+              color: "#0F172A",
+              fontSize: { xs: "1.2rem", sm: "1.35rem", md: "1.5rem" },
+              wordBreak: "break-word",
+              lineHeight: 1.3,
             }}
           >
             {fullName}
@@ -230,8 +236,8 @@ export default function PurohitProfileCard({
           <Typography
             sx={{
               fontFamily: FONTS.OUTFIT,
-              color: "#64748b",
-              fontSize: "0.9rem",
+              color: "#64748B",
+              fontSize: { xs: "0.825rem", sm: "0.875rem" },
               mt: 0.5,
               display: "flex",
               alignItems: "center",
@@ -239,8 +245,8 @@ export default function PurohitProfileCard({
               flexWrap: "wrap",
             }}
           >
-            <LocationOnIcon sx={{ fontSize: 16, color: COLORS.PRIMARY }} />
-            {displayCity}
+            <LocationOnIcon sx={{ fontSize: 16, color: COLORS.PRIMARY, flexShrink: 0 }} />
+            <span>{displayCity}</span>
             {profile.experienceYears
               ? ` • ${profile.experienceYears} Years Experience`
               : ""}
@@ -254,11 +260,11 @@ export default function PurohitProfileCard({
                 alignItems: "center",
                 gap: 0.8,
                 px: 1.5,
-                py: 0.6,
-                mt: 1.5,
-                bgcolor: "#fff7ed",
-                borderRadius: "10px",
-                border: "1.5px solid #fed7aa",
+                py: 0.5,
+                mt: 1.2,
+                bgcolor: "#FFF0E6",
+                borderRadius: "8px",
+                border: "1px solid #FFD8BF",
               }}
             >
               <Typography
@@ -278,7 +284,7 @@ export default function PurohitProfileCard({
                   fontFamily: FONTS.OUTFIT,
                   fontWeight: 800,
                   color: COLORS.PRIMARY,
-                  fontSize: "1.05rem",
+                  fontSize: "1rem",
                   lineHeight: 1,
                 }}
               >
@@ -293,48 +299,48 @@ export default function PurohitProfileCard({
         </Box>
       </Box>
 
-      <Divider sx={{ mb: 4 }} />
+      <Divider sx={{ mb: { xs: 2.5, sm: 3.5 }, borderColor: "#EFEAE3" }} />
 
       {/* Professional Details */}
       <Typography
         sx={{
           fontFamily: FONTS.OUTFIT,
           fontWeight: 700,
-          color: "#1e293b",
-          fontSize: "1.1rem",
-          mb: 2.5,
+          color: "#0F172A",
+          fontSize: { xs: "1rem", sm: "1.05rem" },
+          mb: { xs: 2, sm: 2.5 },
         }}
       >
         Professional Profile
       </Typography>
 
-      <Grid container spacing={2.5} sx={{ mb: 4 }}>
+      <Grid container spacing={{ xs: 2, sm: 2.5 }} sx={{ mb: { xs: 3, sm: 3.5 } }}>
         <Grid size={{ xs: 12 }}>
-          <Typography sx={{ color: "#64748b", fontSize: "0.85rem", fontWeight: 600 }}>
+          <Typography sx={{ color: "#64748B", fontSize: "0.78rem", fontWeight: 600, fontFamily: FONTS.OUTFIT }}>
             Bio
           </Typography>
-          <Typography sx={{ color: "#1e293b", mt: 0.5, fontSize: "0.95rem", lineHeight: 1.6 }}>
+          <Typography sx={{ color: "#1E293B", mt: 0.5, fontSize: "0.875rem", lineHeight: 1.6, fontFamily: FONTS.OUTFIT, wordBreak: "break-word" }}>
             {profile.bio || "No bio provided."}
           </Typography>
         </Grid>
 
         <Grid size={{ xs: 12, sm: isAstrologer ? 12 : 6 }}>
-          <Typography sx={{ color: "#64748b", fontSize: "0.85rem", fontWeight: 600 }}>
+          <Typography sx={{ color: "#64748B", fontSize: "0.78rem", fontWeight: 600, fontFamily: FONTS.OUTFIT }}>
             Qualification
           </Typography>
-          <Typography sx={{ color: "#1e293b", mt: 0.5, fontWeight: 600, fontSize: "0.95rem" }}>
+          <Typography sx={{ color: "#1E293B", mt: 0.5, fontWeight: 600, fontSize: "0.875rem", fontFamily: FONTS.OUTFIT, wordBreak: "break-word" }}>
             {formatQualification(profile.qualification)}
           </Typography>
         </Grid>
 
         {!isAstrologer && (
           <Grid size={{ xs: 12, sm: 6 }}>
-            <Typography sx={{ color: "#64748b", fontSize: "0.85rem", fontWeight: 600 }}>
+            <Typography sx={{ color: "#64748B", fontSize: "0.78rem", fontWeight: 600, fontFamily: FONTS.OUTFIT }}>
               Average Rating
             </Typography>
             <Box sx={{ display: "flex", alignItems: "center", gap: 0.5, mt: 0.5 }}>
               <StarIcon sx={{ color: "#f59e0b", fontSize: 18 }} />
-              <Typography sx={{ color: "#1e293b", fontWeight: 700, fontSize: "0.95rem" }}>
+              <Typography sx={{ color: "#1E293B", fontWeight: 700, fontSize: "0.875rem", fontFamily: FONTS.OUTFIT }}>
                 {purohit.avgRating || profile.avgRating || "0.0"}
               </Typography>
             </Box>
@@ -344,10 +350,10 @@ export default function PurohitProfileCard({
         {isAstrologer ? (
           <>
             <Grid size={{ xs: 12, sm: 6 }}>
-              <Typography sx={{ color: "#64748b", fontSize: "0.85rem", fontWeight: 600 }}>
+              <Typography sx={{ color: "#64748B", fontSize: "0.78rem", fontWeight: 600, fontFamily: FONTS.OUTFIT }}>
                 Commission Percentage
               </Typography>
-              <Typography sx={{ color: "#ea580c", mt: 0.5, fontWeight: 700, fontSize: "1.05rem" }}>
+              <Typography sx={{ color: "#ea580c", mt: 0.5, fontWeight: 700, fontSize: "1rem", fontFamily: FONTS.OUTFIT }}>
                 {profile.commissionPercentage !== undefined && profile.commissionPercentage !== null
                   ? `${profile.commissionPercentage}%`
                   : "0%"}
@@ -355,10 +361,10 @@ export default function PurohitProfileCard({
             </Grid>
 
             <Grid size={{ xs: 12, sm: 6 }}>
-              <Typography sx={{ color: "#64748b", fontSize: "0.85rem", fontWeight: 600 }}>
+              <Typography sx={{ color: "#64748B", fontSize: "0.78rem", fontWeight: 600, fontFamily: FONTS.OUTFIT }}>
                 Astrologer Payout
               </Typography>
-              <Typography sx={{ color: "#059669", mt: 0.5, fontWeight: 700, fontSize: "1.05rem" }}>
+              <Typography sx={{ color: "#059669", mt: 0.5, fontWeight: 700, fontSize: "1rem", fontFamily: FONTS.OUTFIT }}>
                 ₹{profile.astrologerPayout !== undefined && profile.astrologerPayout !== null
                   ? profile.astrologerPayout
                   : "0.00"}
@@ -367,7 +373,7 @@ export default function PurohitProfileCard({
           </>
         ) : (
           <Grid size={{ xs: 12 }}>
-            <Typography sx={{ color: "#64748b", fontSize: "0.85rem", fontWeight: 600, mb: 0.5 }}>
+            <Typography sx={{ color: "#64748B", fontSize: "0.78rem", fontWeight: 600, mb: 0.75, fontFamily: FONTS.OUTFIT }}>
               Service Availability
             </Typography>
             <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap" }}>
@@ -375,25 +381,25 @@ export default function PurohitProfileCard({
                 <Chip
                   label="Online Pooja Available"
                   size="small"
-                  sx={{ bgcolor: "#d1fae5", color: "#059669", fontWeight: 700 }}
+                  sx={{ bgcolor: "#d1fae5", color: "#059669", fontWeight: 600, fontFamily: FONTS.OUTFIT, fontSize: "0.75rem", height: "26px", borderRadius: "6px" }}
                 />
               )}
               {profile.isOfflineAvailable && (
                 <Chip
                   label="Offline / In-Person Available"
                   size="small"
-                  sx={{ bgcolor: "#e0e7ff", color: "#4338ca", fontWeight: 700 }}
+                  sx={{ bgcolor: "#e0e7ff", color: "#4338ca", fontWeight: 600, fontFamily: FONTS.OUTFIT, fontSize: "0.75rem", height: "26px", borderRadius: "6px" }}
                 />
               )}
               {!profile.isOnlineAvailable && !profile.isOfflineAvailable && (
-                <Typography sx={{ color: "#1e293b" }}>N/A</Typography>
+                <Typography sx={{ color: "#1E293B", fontSize: "0.875rem", fontFamily: FONTS.OUTFIT }}>N/A</Typography>
               )}
             </Box>
           </Grid>
         )}
 
         <Grid size={{ xs: 12, sm: 6 }}>
-          <Typography sx={{ color: "#64748b", fontSize: "0.85rem", fontWeight: 600, mb: 0.5 }}>
+          <Typography sx={{ color: "#64748B", fontSize: "0.78rem", fontWeight: 600, mb: 0.75, fontFamily: FONTS.OUTFIT }}>
             Specializations
           </Typography>
           <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap" }}>
@@ -403,17 +409,17 @@ export default function PurohitProfileCard({
                   key={i}
                   label={s}
                   size="small"
-                  sx={{ bgcolor: "#FFF0E6", color: COLORS.PRIMARY, fontWeight: 700 }}
+                  sx={{ bgcolor: "#FFF0E6", color: COLORS.PRIMARY, fontWeight: 600, fontFamily: FONTS.OUTFIT, fontSize: "0.75rem", height: "26px", borderRadius: "6px" }}
                 />
               ))
             ) : (
-              <Typography sx={{ color: "#1e293b", fontSize: "0.9rem" }}>N/A</Typography>
+              <Typography sx={{ color: "#1E293B", fontSize: "0.875rem", fontFamily: FONTS.OUTFIT }}>N/A</Typography>
             )}
           </Box>
         </Grid>
 
         <Grid size={{ xs: 12, sm: 6 }}>
-          <Typography sx={{ color: "#64748b", fontSize: "0.85rem", fontWeight: 600, mb: 0.5 }}>
+          <Typography sx={{ color: "#64748B", fontSize: "0.78rem", fontWeight: 600, mb: 0.75, fontFamily: FONTS.OUTFIT }}>
             Languages Spoken
           </Typography>
           <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap" }}>
@@ -423,11 +429,11 @@ export default function PurohitProfileCard({
                   key={i}
                   label={l}
                   size="small"
-                  sx={{ bgcolor: "#f1f5f9", color: "#475569", fontWeight: 700 }}
+                  sx={{ bgcolor: "#f1f5f9", color: "#475569", fontWeight: 600, fontFamily: FONTS.OUTFIT, fontSize: "0.75rem", height: "26px", borderRadius: "6px" }}
                 />
               ))
             ) : (
-              <Typography sx={{ color: "#1e293b", fontSize: "0.9rem" }}>N/A</Typography>
+              <Typography sx={{ color: "#1E293B", fontSize: "0.875rem", fontFamily: FONTS.OUTFIT }}>N/A</Typography>
             )}
           </Box>
         </Grid>
@@ -436,22 +442,22 @@ export default function PurohitProfileCard({
       {/* Services Offered and Service Areas (Only for Purohit) */}
       {!isAstrologer && (
         <>
-          <Divider sx={{ mb: 4 }} />
+          <Divider sx={{ mb: { xs: 2.5, sm: 3.5 }, borderColor: "#EFEAE3" }} />
 
           {/* Services Offered */}
           <Typography
             sx={{
               fontFamily: FONTS.OUTFIT,
               fontWeight: 700,
-              color: "#1e293b",
-              fontSize: "1.1rem",
-              mb: 2.5,
+              color: "#0F172A",
+              fontSize: { xs: "1rem", sm: "1.05rem" },
+              mb: { xs: 2, sm: 2.5 },
             }}
           >
             Services Offered ({profile.purohitServices?.length || 0})
           </Typography>
           {profile.purohitServices && profile.purohitServices.length > 0 ? (
-            <Grid container spacing={2} sx={{ mb: 4, alignItems: "stretch" }}>
+            <Grid container spacing={{ xs: 1.5, sm: 2 }} sx={{ mb: { xs: 3, sm: 3.5 }, alignItems: "stretch" }}>
               {profile.purohitServices.map((ps: any, index: number) => {
                 const duration = ps.durationMinutes || ps.service?.durationMinutes || "N/A";
                 const offlinePrice = ps.offlinePrice || ps.customPrice;
@@ -463,28 +469,38 @@ export default function PurohitProfileCard({
                     <Paper
                       elevation={0}
                       sx={{
-                        p: 2.5,
-                        bgcolor: "#f8fafc",
-                        borderRadius: "14px",
-                        border: "1px solid #e2e8f0",
+                        p: { xs: 1.75, sm: 2.25 },
+                        bgcolor: "#FAF4EE",
+                        borderRadius: "12px",
+                        border: "1px solid #EFEAE3",
                         width: "100%",
                         display: "flex",
                         flexDirection: "column",
                         justifyContent: "space-between",
                       }}
                     >
-                      <Box sx={{ display: "flex", alignItems: "flex-start", gap: 2, mb: 1.5 }}>
+                      <Box sx={{ display: "flex", alignItems: "flex-start", gap: 1.5, mb: 1.5 }}>
                         <Avatar
                           src={iconImg}
-                          sx={{ width: 44, height: 44, borderRadius: "10px", bgcolor: "#fff", border: "1px solid #e2e8f0" }}
+                          sx={{
+                            width: { xs: 38, sm: 42 },
+                            height: { xs: 38, sm: 42 },
+                            borderRadius: "10px",
+                            bgcolor: "#fff",
+                            border: "1px solid #EFEAE3",
+                            fontFamily: FONTS.OUTFIT,
+                            fontWeight: 700,
+                            color: COLORS.PRIMARY,
+                            flexShrink: 0,
+                          }}
                         >
                           {ps.service?.name?.[0] || "P"}
                         </Avatar>
-                        <Box sx={{ flex: 1 }}>
-                          <Typography sx={{ fontWeight: 700, color: "#1e293b", fontSize: "0.95rem" }}>
+                        <Box sx={{ flex: 1, minWidth: 0 }}>
+                          <Typography sx={{ fontWeight: 700, color: "#0F172A", fontSize: "0.925rem", fontFamily: FONTS.OUTFIT, wordBreak: "break-word" }}>
                             {ps.service?.name || "Pooja Service"}
                           </Typography>
-                          <Typography sx={{ fontSize: "0.825rem", color: "#64748b", mt: 0.2 }}>
+                          <Typography sx={{ fontSize: "0.78rem", color: "#64748B", mt: 0.3, fontFamily: FONTS.OUTFIT }}>
                             Duration: <b>{duration} mins</b>
                           </Typography>
                         </Box>
@@ -492,42 +508,42 @@ export default function PurohitProfileCard({
 
                       <Box sx={{ display: "flex", flexDirection: "column", gap: 0.5, mb: 1.5 }}>
                         {offlinePrice && (
-                          <Typography sx={{ fontSize: "0.85rem", color: "#1e293b" }}>
+                          <Typography sx={{ fontSize: "0.825rem", color: "#1E293B", fontFamily: FONTS.OUTFIT }}>
                             Offline Price: <b style={{ color: COLORS.PRIMARY }}>₹{offlinePrice}</b>
                           </Typography>
                         )}
                         {onlinePrice && (
-                          <Typography sx={{ fontSize: "0.85rem", color: "#1e293b" }}>
+                          <Typography sx={{ fontSize: "0.825rem", color: "#1E293B", fontFamily: FONTS.OUTFIT }}>
                             Online Price: <b style={{ color: "#059669" }}>₹{onlinePrice}</b>
                           </Typography>
                         )}
                         {!offlinePrice && !onlinePrice && (
-                          <Typography sx={{ fontSize: "0.85rem", color: "#64748b" }}>
+                          <Typography sx={{ fontSize: "0.825rem", color: "#64748B", fontFamily: FONTS.OUTFIT }}>
                             Price: ₹{ps.customPrice || "N/A"}
                           </Typography>
                         )}
                       </Box>
 
-                      <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap", alignItems: "center" }}>
+                      <Box sx={{ display: "flex", gap: 0.75, flexWrap: "wrap", alignItems: "center" }}>
                         {ps.isOffline && (
                           <Chip
                             label="Offline"
                             size="small"
-                            sx={{ bgcolor: "#e0e7ff", color: "#4338ca", fontSize: "0.75rem", fontWeight: 700 }}
+                            sx={{ bgcolor: "#e0e7ff", color: "#4338ca", fontSize: "0.72rem", height: "22px", borderRadius: "5px", fontWeight: 700, fontFamily: FONTS.OUTFIT }}
                           />
                         )}
                         {ps.isOnline && (
                           <Chip
                             label="Online"
                             size="small"
-                            sx={{ bgcolor: "#d1fae5", color: "#059669", fontSize: "0.75rem", fontWeight: 700 }}
+                            sx={{ bgcolor: "#d1fae5", color: "#059669", fontSize: "0.72rem", height: "22px", borderRadius: "5px", fontWeight: 700, fontFamily: FONTS.OUTFIT }}
                           />
                         )}
                         {ps.isActive && (
                           <Chip
                             label="Active"
                             size="small"
-                            sx={{ bgcolor: "#d1fae5", color: "#047857", fontSize: "0.75rem", fontWeight: 700 }}
+                            sx={{ bgcolor: "#d1fae5", color: "#047857", fontSize: "0.72rem", height: "22px", borderRadius: "5px", fontWeight: 700, fontFamily: FONTS.OUTFIT }}
                           />
                         )}
                       </Box>
@@ -537,37 +553,37 @@ export default function PurohitProfileCard({
               })}
             </Grid>
           ) : (
-            <Typography sx={{ color: "#64748b", fontSize: "0.9rem", mb: 4 }}>
+            <Typography sx={{ color: "#64748B", fontSize: "0.875rem", fontFamily: FONTS.OUTFIT, mb: { xs: 3, sm: 3.5 } }}>
               No services offered yet.
             </Typography>
           )}
 
-          <Divider sx={{ mb: 4 }} />
+          <Divider sx={{ mb: { xs: 2.5, sm: 3.5 }, borderColor: "#EFEAE3" }} />
 
           {/* Service Areas / Operating Locations */}
           <Typography
             sx={{
               fontFamily: FONTS.OUTFIT,
               fontWeight: 700,
-              color: "#1e293b",
-              fontSize: "1.1rem",
-              mb: 2.5,
+              color: "#0F172A",
+              fontSize: { xs: "1rem", sm: "1.05rem" },
+              mb: { xs: 2, sm: 2.5 },
             }}
           >
             Service Areas & Locations ({serviceAreas.length})
           </Typography>
 
           {serviceAreas.length > 0 ? (
-            <Grid container spacing={2} sx={{ mb: 4, alignItems: "stretch" }}>
+            <Grid container spacing={{ xs: 1.5, sm: 2 }} sx={{ mb: { xs: 3, sm: 3.5 }, alignItems: "stretch" }}>
               {serviceAreas.map((area: any, index: number) => (
                 <Grid size={{ xs: 12, sm: 6 }} key={area.id || index} sx={{ display: "flex" }}>
                   <Paper
                     elevation={0}
                     sx={{
-                      p: 2.5,
-                      bgcolor: "#f8fafc",
-                      borderRadius: "14px",
-                      border: "1px solid #e2e8f0",
+                      p: { xs: 1.75, sm: 2.25 },
+                      bgcolor: "#FAF4EE",
+                      borderRadius: "12px",
+                      border: "1px solid #EFEAE3",
                       width: "100%",
                       display: "flex",
                       flexDirection: "column",
@@ -575,27 +591,27 @@ export default function PurohitProfileCard({
                     }}
                   >
                     <Box>
-                      <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 1.5, gap: 1 }}>
-                        <Typography sx={{ fontWeight: 700, color: "#1e293b", fontSize: "0.95rem" }}>
+                      <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 1, gap: 1, flexWrap: "wrap" }}>
+                        <Typography sx={{ fontWeight: 700, color: "#0F172A", fontSize: "0.925rem", fontFamily: FONTS.OUTFIT }}>
                           {area.addressLabel || "Location"}
                         </Typography>
                         {area.isDefault && (
                           <Chip
                             label="Primary Location"
                             size="small"
-                            sx={{ bgcolor: "#ffedd5", color: "#c2410c", fontWeight: 700, fontSize: "0.75rem" }}
+                            sx={{ bgcolor: "#ffedd5", color: "#c2410c", fontWeight: 700, fontSize: "0.72rem", height: "22px", borderRadius: "5px", fontFamily: FONTS.OUTFIT }}
                           />
                         )}
                       </Box>
-                      <Typography sx={{ fontSize: "0.85rem", color: "#334155", mb: 1.5, lineHeight: 1.5 }}>
+                      <Typography sx={{ fontSize: "0.825rem", color: "#334155", mb: 1.5, lineHeight: 1.5, fontFamily: FONTS.OUTFIT, wordBreak: "break-word" }}>
                         {area.fullAddress || `${area.streetName || ""}, ${area.city || ""}`}
                       </Typography>
                     </Box>
-                    <Box sx={{ display: "flex", gap: 1.5, color: "#64748b", fontSize: "0.8rem", flexWrap: "wrap", borderTop: "1px dashed #cbd5e1", pt: 1.5, mt: 1 }}>
-                      <span>City: <b>{area.city || "N/A"}</b></span>
-                      <span>Pincode: <b>{area.pincode || "N/A"}</b></span>
+                    <Box sx={{ display: "flex", gap: 1.5, color: "#64748B", fontSize: "0.78rem", flexWrap: "wrap", borderTop: "1px dashed #CBD5E1", pt: 1.25, mt: 1, fontFamily: FONTS.OUTFIT }}>
+                      <span>City: <b style={{ color: "#0F172A" }}>{area.city || "N/A"}</b></span>
+                      <span>Pincode: <b style={{ color: "#0F172A" }}>{area.pincode || "N/A"}</b></span>
                       {area.serviceRadiusKm && (
-                        <span>Radius: <b>{area.serviceRadiusKm} km</b></span>
+                        <span>Radius: <b style={{ color: "#0F172A" }}>{area.serviceRadiusKm} km</b></span>
                       )}
                     </Box>
                   </Paper>
@@ -603,65 +619,86 @@ export default function PurohitProfileCard({
               ))}
             </Grid>
           ) : (
-            <Typography sx={{ color: "#64748b", fontSize: "0.9rem", mb: 4 }}>
+            <Typography sx={{ color: "#64748B", fontSize: "0.875rem", fontFamily: FONTS.OUTFIT, mb: { xs: 3, sm: 3.5 } }}>
               No service areas added yet.
             </Typography>
           )}
         </>
       )}
 
-      <Divider sx={{ mb: 4 }} />
+      <Divider sx={{ mb: { xs: 2.5, sm: 3.5 }, borderColor: "#EFEAE3" }} />
 
       {/* Verification Documents */}
       <Typography
         sx={{
           fontFamily: FONTS.OUTFIT,
           fontWeight: 700,
-          color: "#1e293b",
-          fontSize: "1.1rem",
-          mb: 2.5,
+          color: "#0F172A",
+          fontSize: { xs: "1rem", sm: "1.05rem" },
+          mb: { xs: 2, sm: 2.5 },
         }}
       >
         Verification Documents
       </Typography>
 
-      <Grid container spacing={2}>
+      <Grid container spacing={{ xs: 1.5, sm: 2 }}>
         {profile.aadhaarDocUrl && (
           <Grid size={{ xs: 12, sm: 6 }}>
             <Box
               sx={{
-                p: 2.5,
-                bgcolor: "#f8fafc",
+                p: { xs: 1.5, sm: 2 },
+                bgcolor: "#FAF4EE",
                 borderRadius: "12px",
-                border: "1px solid #e2e8f0",
+                border: "1px solid #EFEAE3",
                 display: "flex",
                 justifyContent: "space-between",
                 alignItems: "center",
+                gap: 1.5,
               }}
             >
-              <Box>
-                <Typography sx={{ fontWeight: 700, color: "#1e293b" }}>
+              <Box sx={{ minWidth: 0, flex: 1 }}>
+                <Typography sx={{ fontWeight: 700, color: "#0F172A", fontSize: "0.9rem", fontFamily: FONTS.OUTFIT }}>
                   Aadhaar Card
                 </Typography>
-                <Typography sx={{ fontSize: "0.85rem", color: "#64748b", mt: 0.5 }}>
+                <Typography sx={{ fontSize: "0.78rem", color: "#64748B", mt: 0.3, fontFamily: FONTS.OUTFIT, wordBreak: "break-all" }}>
                   {profile.aadhaarNumber || "Uploaded"}
                 </Typography>
               </Box>
-              <Box sx={{ display: "flex", gap: 1 }}>
+              <Box sx={{ display: "flex", gap: 1, flexShrink: 0 }}>
                 <IconButton
+                  size="small"
                   onClick={() => onPreviewDoc(profile.aadhaarDocUrl)}
-                  sx={{ color: COLORS.PRIMARY, bgcolor: "#FFF0E6", "&:hover": { bgcolor: "#FFE0CC" } }}
+                  title="Preview Document"
+                  sx={{
+                    color: COLORS.PRIMARY,
+                    bgcolor: "#FFF",
+                    border: "1px solid #EFEAE3",
+                    width: 34,
+                    height: 34,
+                    borderRadius: "8px",
+                    "&:hover": { bgcolor: "#FFF0E6", borderColor: COLORS.PRIMARY },
+                  }}
                 >
-                  <VisibilityIcon fontSize="small" />
+                  <VisibilityIcon sx={{ fontSize: 18 }} />
                 </IconButton>
                 <IconButton
+                  size="small"
                   component="a"
                   href={profile.aadhaarDocDownloadUrl || profile.aadhaarDocUrl}
                   target="_blank"
                   download
-                  sx={{ color: COLORS.PRIMARY, bgcolor: "#FFF0E6", "&:hover": { bgcolor: "#FFE0CC" } }}
+                  title="Download Document"
+                  sx={{
+                    color: COLORS.PRIMARY,
+                    bgcolor: "#FFF",
+                    border: "1px solid #EFEAE3",
+                    width: 34,
+                    height: 34,
+                    borderRadius: "8px",
+                    "&:hover": { bgcolor: "#FFF0E6", borderColor: COLORS.PRIMARY },
+                  }}
                 >
-                  <DownloadIcon fontSize="small" />
+                  <DownloadIcon sx={{ fontSize: 18 }} />
                 </IconButton>
               </Box>
             </Box>
@@ -672,38 +709,59 @@ export default function PurohitProfileCard({
           <Grid size={{ xs: 12, sm: 6 }}>
             <Box
               sx={{
-                p: 2.5,
-                bgcolor: "#f8fafc",
+                p: { xs: 1.5, sm: 2 },
+                bgcolor: "#FAF4EE",
                 borderRadius: "12px",
-                border: "1px solid #e2e8f0",
+                border: "1px solid #EFEAE3",
                 display: "flex",
                 justifyContent: "space-between",
                 alignItems: "center",
+                gap: 1.5,
               }}
             >
-              <Box>
-                <Typography sx={{ fontWeight: 700, color: "#1e293b" }}>
+              <Box sx={{ minWidth: 0, flex: 1 }}>
+                <Typography sx={{ fontWeight: 700, color: "#0F172A", fontSize: "0.9rem", fontFamily: FONTS.OUTFIT }}>
                   PAN Card
                 </Typography>
-                <Typography sx={{ fontSize: "0.85rem", color: "#64748b", mt: 0.5 }}>
+                <Typography sx={{ fontSize: "0.78rem", color: "#64748B", mt: 0.3, fontFamily: FONTS.OUTFIT }}>
                   Uploaded
                 </Typography>
               </Box>
-              <Box sx={{ display: "flex", gap: 1 }}>
+              <Box sx={{ display: "flex", gap: 1, flexShrink: 0 }}>
                 <IconButton
+                  size="small"
                   onClick={() => onPreviewDoc(profile.panDocUrl)}
-                  sx={{ color: COLORS.PRIMARY, bgcolor: "#FFF0E6", "&:hover": { bgcolor: "#FFE0CC" } }}
+                  title="Preview Document"
+                  sx={{
+                    color: COLORS.PRIMARY,
+                    bgcolor: "#FFF",
+                    border: "1px solid #EFEAE3",
+                    width: 34,
+                    height: 34,
+                    borderRadius: "8px",
+                    "&:hover": { bgcolor: "#FFF0E6", borderColor: COLORS.PRIMARY },
+                  }}
                 >
-                  <VisibilityIcon fontSize="small" />
+                  <VisibilityIcon sx={{ fontSize: 18 }} />
                 </IconButton>
                 <IconButton
+                  size="small"
                   component="a"
                   href={profile.panDocDownloadUrl || profile.panDocUrl}
                   target="_blank"
                   download
-                  sx={{ color: COLORS.PRIMARY, bgcolor: "#FFF0E6", "&:hover": { bgcolor: "#FFE0CC" } }}
+                  title="Download Document"
+                  sx={{
+                    color: COLORS.PRIMARY,
+                    bgcolor: "#FFF",
+                    border: "1px solid #EFEAE3",
+                    width: 34,
+                    height: 34,
+                    borderRadius: "8px",
+                    "&:hover": { bgcolor: "#FFF0E6", borderColor: COLORS.PRIMARY },
+                  }}
                 >
-                  <DownloadIcon fontSize="small" />
+                  <DownloadIcon sx={{ fontSize: 18 }} />
                 </IconButton>
               </Box>
             </Box>
@@ -714,40 +772,61 @@ export default function PurohitProfileCard({
           <Grid size={{ xs: 12, sm: 6 }}>
             <Box
               sx={{
-                p: 2.5,
-                bgcolor: "#f8fafc",
+                p: { xs: 1.5, sm: 2 },
+                bgcolor: "#FAF4EE",
                 borderRadius: "12px",
-                border: "1px solid #e2e8f0",
+                border: "1px solid #EFEAE3",
                 display: "flex",
                 justifyContent: "space-between",
                 alignItems: "center",
+                gap: 1.5,
               }}
             >
-              <Box>
-                <Typography sx={{ fontWeight: 700, color: "#1e293b" }}>
+              <Box sx={{ minWidth: 0, flex: 1 }}>
+                <Typography sx={{ fontWeight: 700, color: "#0F172A", fontSize: "0.9rem", fontFamily: FONTS.OUTFIT }}>
                   Certificate
                 </Typography>
-                <Typography sx={{ fontSize: "0.85rem", color: "#64748b", mt: 0.5 }}>
+                <Typography sx={{ fontSize: "0.78rem", color: "#64748B", mt: 0.3, fontFamily: FONTS.OUTFIT, wordBreak: "break-word" }}>
                   {formatQualification(profile.qualification) !== "N/A"
                     ? formatQualification(profile.qualification)
                     : "Uploaded"}
                 </Typography>
               </Box>
-              <Box sx={{ display: "flex", gap: 1 }}>
+              <Box sx={{ display: "flex", gap: 1, flexShrink: 0 }}>
                 <IconButton
+                  size="small"
                   onClick={() => onPreviewDoc(profile.certificateUrl)}
-                  sx={{ color: COLORS.PRIMARY, bgcolor: "#FFF0E6", "&:hover": { bgcolor: "#FFE0CC" } }}
+                  title="Preview Document"
+                  sx={{
+                    color: COLORS.PRIMARY,
+                    bgcolor: "#FFF",
+                    border: "1px solid #EFEAE3",
+                    width: 34,
+                    height: 34,
+                    borderRadius: "8px",
+                    "&:hover": { bgcolor: "#FFF0E6", borderColor: COLORS.PRIMARY },
+                  }}
                 >
-                  <VisibilityIcon fontSize="small" />
+                  <VisibilityIcon sx={{ fontSize: 18 }} />
                 </IconButton>
                 <IconButton
+                  size="small"
                   component="a"
                   href={profile.certificateDownloadUrl || profile.certificateUrl}
                   target="_blank"
                   download
-                  sx={{ color: COLORS.PRIMARY, bgcolor: "#FFF0E6", "&:hover": { bgcolor: "#FFE0CC" } }}
+                  title="Download Document"
+                  sx={{
+                    color: COLORS.PRIMARY,
+                    bgcolor: "#FFF",
+                    border: "1px solid #EFEAE3",
+                    width: 34,
+                    height: 34,
+                    borderRadius: "8px",
+                    "&:hover": { bgcolor: "#FFF0E6", borderColor: COLORS.PRIMARY },
+                  }}
                 >
-                  <DownloadIcon fontSize="small" />
+                  <DownloadIcon sx={{ fontSize: 18 }} />
                 </IconButton>
               </Box>
             </Box>
@@ -758,38 +837,59 @@ export default function PurohitProfileCard({
           <Grid size={{ xs: 12, sm: 6 }}>
             <Box
               sx={{
-                p: 2.5,
-                bgcolor: "#f8fafc",
+                p: { xs: 1.5, sm: 2 },
+                bgcolor: "#FAF4EE",
                 borderRadius: "12px",
-                border: "1px solid #e2e8f0",
+                border: "1px solid #EFEAE3",
                 display: "flex",
                 justifyContent: "space-between",
                 alignItems: "center",
+                gap: 1.5,
               }}
             >
-              <Box>
-                <Typography sx={{ fontWeight: 700, color: "#1e293b" }}>
+              <Box sx={{ minWidth: 0, flex: 1 }}>
+                <Typography sx={{ fontWeight: 700, color: "#0F172A", fontSize: "0.9rem", fontFamily: FONTS.OUTFIT }}>
                   Temple Affiliation
                 </Typography>
-                <Typography sx={{ fontSize: "0.85rem", color: "#64748b", mt: 0.5 }}>
+                <Typography sx={{ fontSize: "0.78rem", color: "#64748B", mt: 0.3, fontFamily: FONTS.OUTFIT }}>
                   Uploaded
                 </Typography>
               </Box>
-              <Box sx={{ display: "flex", gap: 1 }}>
+              <Box sx={{ display: "flex", gap: 1, flexShrink: 0 }}>
                 <IconButton
+                  size="small"
                   onClick={() => onPreviewDoc(profile.templeAffiliationProofUrl)}
-                  sx={{ color: COLORS.PRIMARY, bgcolor: "#FFF0E6", "&:hover": { bgcolor: "#FFE0CC" } }}
+                  title="Preview Document"
+                  sx={{
+                    color: COLORS.PRIMARY,
+                    bgcolor: "#FFF",
+                    border: "1px solid #EFEAE3",
+                    width: 34,
+                    height: 34,
+                    borderRadius: "8px",
+                    "&:hover": { bgcolor: "#FFF0E6", borderColor: COLORS.PRIMARY },
+                  }}
                 >
-                  <VisibilityIcon fontSize="small" />
+                  <VisibilityIcon sx={{ fontSize: 18 }} />
                 </IconButton>
                 <IconButton
+                  size="small"
                   component="a"
                   href={profile.templeAffiliationProofDownloadUrl || profile.templeAffiliationProofUrl}
                   target="_blank"
                   download
-                  sx={{ color: COLORS.PRIMARY, bgcolor: "#FFF0E6", "&:hover": { bgcolor: "#FFE0CC" } }}
+                  title="Download Document"
+                  sx={{
+                    color: COLORS.PRIMARY,
+                    bgcolor: "#FFF",
+                    border: "1px solid #EFEAE3",
+                    width: 34,
+                    height: 34,
+                    borderRadius: "8px",
+                    "&:hover": { bgcolor: "#FFF0E6", borderColor: COLORS.PRIMARY },
+                  }}
                 >
-                  <DownloadIcon fontSize="small" />
+                  <DownloadIcon sx={{ fontSize: 18 }} />
                 </IconButton>
               </Box>
             </Box>
@@ -801,7 +901,7 @@ export default function PurohitProfileCard({
           !profile.certificateUrl &&
           !profile.templeAffiliationProofUrl && (
             <Grid size={{ xs: 12 }}>
-              <Typography sx={{ color: "#64748b", fontSize: "0.9rem" }}>
+              <Typography sx={{ color: "#64748B", fontSize: "0.875rem", fontFamily: FONTS.OUTFIT }}>
                 No documents uploaded yet.
               </Typography>
             </Grid>

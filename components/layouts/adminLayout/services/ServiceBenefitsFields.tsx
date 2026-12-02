@@ -27,6 +27,7 @@ import {
 } from "@mui/material";
 import { useFormikContext } from "formik";
 import React, { forwardRef, useImperativeHandle, useState } from "react";
+import { adminFieldSx } from "./ServiceBasicFields";
 
 export interface ServiceBenefitsFieldsRef {
   validateOnContinue: () => boolean;
@@ -188,8 +189,8 @@ const ServiceBenefitsFields = forwardRef<
         id="service-benefits-section"
         sx={{
           border: "1px solid #e2e8f0",
-          borderRadius: "16px",
-          p: 3,
+          borderRadius: { xs: "12px", sm: "16px" },
+          p: { xs: 2, sm: 3 },
           bgcolor: "#f8fafc",
         }}
       >
@@ -199,29 +200,26 @@ const ServiceBenefitsFields = forwardRef<
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
-            mb: 2.5,
+            gap: 1.5,
+            flexWrap: "wrap",
+            mb: { xs: 1.75, sm: 2 },
           }}
         >
-          <Box>
-            <Typography
-              sx={{
-                fontFamily: FONTS.OUTFIT,
-                fontWeight: 700,
-                color: "#1e293b",
-                fontSize: "1.05rem",
-              }}
-            >
-              Service Benefits
-            </Typography>
-            <Typography sx={{ fontSize: "0.85rem", color: "#64748b" }}>
-              Add key highlights and benefits of this ritual.
-            </Typography>
-          </Box>
+          <Typography
+            sx={{
+              fontFamily: FONTS.OUTFIT,
+              fontWeight: 700,
+              color: "#1e293b",
+              fontSize: { xs: "0.98rem", sm: "1.05rem" },
+            }}
+          >
+            Service Benefits
+          </Typography>
           {!isAdding && (
             <Button
               size="small"
               variant="contained"
-              startIcon={<AddIcon />}
+              startIcon={<AddIcon sx={{ fontSize: { xs: 16, sm: 18 } }} />}
               onClick={handleStartAdd}
               sx={{
                 bgcolor: COLORS.PRIMARY,
@@ -230,6 +228,11 @@ const ServiceBenefitsFields = forwardRef<
                 borderRadius: "10px",
                 fontWeight: 600,
                 fontFamily: FONTS.OUTFIT,
+                fontSize: { xs: "12px", sm: "13px" },
+                px: { xs: 1.5, sm: 2 },
+                height: { xs: "32px", sm: "36px" },
+                whiteSpace: "nowrap",
+                flexShrink: 0,
                 boxShadow: "none",
                 "&:hover": {
                   bgcolor: COLORS.PRIMARY_DARK,
@@ -246,9 +249,9 @@ const ServiceBenefitsFields = forwardRef<
         {isAdding && (
           <Box
             sx={{
-              p: 2.5,
-              mb: 3,
-              borderRadius: "14px",
+              p: { xs: 1.75, sm: 2.5 },
+              mb: { xs: 2, sm: 3 },
+              borderRadius: { xs: "12px", sm: "14px" },
               border: "1.5px solid #fed7aa",
               bgcolor: "#fffbf5",
               boxShadow: "0 2px 8px rgba(234, 88, 12, 0.05)",
@@ -320,12 +323,7 @@ const ServiceBenefitsFields = forwardRef<
                   }}
                   error={Boolean(titleError)}
                   helperText={titleError || undefined}
-                  sx={{
-                    "& .MuiOutlinedInput-root": {
-                      borderRadius: "10px",
-                      bgcolor: "white",
-                    },
-                  }}
+                  sx={adminFieldSx}
                 />
               </Grid>
 
@@ -371,12 +369,7 @@ const ServiceBenefitsFields = forwardRef<
                   }}
                   error={Boolean(descError)}
                   helperText={descError || undefined}
-                  sx={{
-                    "& .MuiOutlinedInput-root": {
-                      borderRadius: "10px",
-                      bgcolor: "white",
-                    },
-                  }}
+                  sx={adminFieldSx}
                 />
               </Grid>
 
@@ -408,6 +401,7 @@ const ServiceBenefitsFields = forwardRef<
                       bgcolor: COLORS.PRIMARY,
                       fontWeight: 700,
                       fontFamily: FONTS.OUTFIT,
+                      whiteSpace: "nowrap",
                       boxShadow: "none",
                       "&:hover": {
                         bgcolor: COLORS.PRIMARY_DARK,
@@ -427,14 +421,14 @@ const ServiceBenefitsFields = forwardRef<
         {benefits.length === 0 && !isAdding ? (
           <Box
             sx={{
-              p: 3,
+              p: { xs: 2, sm: 3 },
               textAlign: "center",
               bgcolor: "white",
               borderRadius: "12px",
               border: "1px dashed #cbd5e1",
             }}
           >
-            <Typography sx={{ color: "#94a3b8", fontSize: "0.9rem", fontFamily: FONTS.OUTFIT }}>
+            <Typography sx={{ color: "#94a3b8", fontSize: { xs: "0.82rem", sm: "0.9rem" }, fontFamily: FONTS.OUTFIT }}>
               No benefits added yet. Click &quot;Add Benefit&quot; above to add highlights.
             </Typography>
           </Box>
@@ -444,7 +438,7 @@ const ServiceBenefitsFields = forwardRef<
               <Box
                 key={`benefit-${index}`}
                 sx={{
-                  p: 2,
+                  p: { xs: 1.5, sm: 2 },
                   bgcolor: "white",
                   borderRadius: "12px",
                   border: "1px solid #e2e8f0",
@@ -460,11 +454,11 @@ const ServiceBenefitsFields = forwardRef<
                     display: "flex",
                     justifyContent: "space-between",
                     alignItems: "flex-start",
-                    gap: 1.5,
+                    gap: 1.2,
                   }}
                 >
-                  <Box sx={{ flex: 1 }}>
-                    <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 0.5 }}>
+                  <Box sx={{ flex: 1, minWidth: 0 }}>
+                    <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 0.5, flexWrap: "wrap" }}>
                       <Box
                         sx={{
                           px: 1,
@@ -475,6 +469,7 @@ const ServiceBenefitsFields = forwardRef<
                           fontWeight: 700,
                           fontSize: "0.75rem",
                           fontFamily: FONTS.OUTFIT,
+                          flexShrink: 0,
                         }}
                       >
                         Benefit {index + 1}
@@ -483,7 +478,7 @@ const ServiceBenefitsFields = forwardRef<
                         sx={{
                           fontFamily: FONTS.OUTFIT,
                           fontWeight: 700,
-                          fontSize: "0.95rem",
+                          fontSize: { xs: "0.9rem", sm: "0.95rem" },
                           color: "#1e293b",
                         }}
                       >
@@ -494,7 +489,7 @@ const ServiceBenefitsFields = forwardRef<
                       <Typography
                         sx={{
                           fontFamily: FONTS.OUTFIT,
-                          fontSize: "0.86rem",
+                          fontSize: { xs: "0.82rem", sm: "0.86rem" },
                           color: "#64748b",
                           whiteSpace: "pre-line",
                           mt: 0.5,
@@ -505,7 +500,7 @@ const ServiceBenefitsFields = forwardRef<
                     )}
                   </Box>
 
-                  <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
+                  <Box sx={{ display: "flex", alignItems: "center", gap: 0.5, flexShrink: 0 }}>
                     <IconButton
                       size="small"
                       onClick={() => handleStartEdit(index)}

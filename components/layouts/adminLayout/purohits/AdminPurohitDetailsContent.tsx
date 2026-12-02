@@ -184,7 +184,7 @@ export default function AdminPurohitDetailsContent() {
     purohit.username;
 
   return (
-    <Box sx={{ display: "flex", flexDirection: "column", gap: 4 }}>
+    <Box sx={{ display: "flex", flexDirection: "column", gap: { xs: 2.5, sm: 3.5 } }}>
       <AdminDetailsHeader
         title={isAstrologer ? "Astrologer Details" : "Purohit Details"}
         breadcrumbs={[
@@ -196,7 +196,7 @@ export default function AdminPurohitDetailsContent() {
         ]}
       />
 
-      <Grid container spacing={3}>
+      <Grid container spacing={{ xs: 2, sm: 2.5, md: 3 }}>
         <Grid size={{ xs: 12, lg: 8 }}>
           <PurohitProfileCard
             purohit={purohit}
@@ -223,6 +223,15 @@ export default function AdminPurohitDetailsContent() {
         onClose={() => setPreviewDocUrl(null)}
         maxWidth="md"
         fullWidth
+        slotProps={{
+          paper: {
+            sx: {
+              borderRadius: { xs: "12px", sm: "16px" },
+              m: { xs: 1.5, sm: 2 },
+              maxHeight: { xs: "calc(100% - 32px)", sm: "calc(100% - 64px)" },
+            },
+          },
+        }}
       >
         <DialogTitle
           sx={{
@@ -231,18 +240,21 @@ export default function AdminPurohitDetailsContent() {
             alignItems: "center",
             fontWeight: 700,
             fontFamily: FONTS.OUTFIT,
+            fontSize: { xs: "1rem", sm: "1.15rem" },
+            py: { xs: 1.5, sm: 2 },
+            px: { xs: 2, sm: 2.5 },
           }}
         >
           Document Preview
-          <IconButton onClick={() => setPreviewDocUrl(null)}>
-            <CloseIcon />
+          <IconButton onClick={() => setPreviewDocUrl(null)} size="small" sx={{ color: "#64748B" }}>
+            <CloseIcon fontSize="small" />
           </IconButton>
         </DialogTitle>
         <DialogContent
           dividers
           sx={{
-            p: 2,
-            height: "75vh",
+            p: { xs: 1.5, sm: 2 },
+            height: { xs: "60vh", sm: "72vh" },
             bgcolor: "#f8fafc",
             display: "flex",
             justifyContent: "center",
@@ -288,7 +300,7 @@ export default function AdminPurohitDetailsContent() {
                       target="_blank"
                       rel="noopener noreferrer"
                       variant="contained"
-                      sx={{ bgcolor: COLORS.PRIMARY }}
+                      sx={{ bgcolor: COLORS.PRIMARY, fontFamily: FONTS.OUTFIT, textTransform: "none", borderRadius: "8px" }}
                     >
                       Open / Download Document
                     </Button>
@@ -297,13 +309,22 @@ export default function AdminPurohitDetailsContent() {
               </object>
             ))}
         </DialogContent>
-        <DialogActions>
+        <DialogActions sx={{ px: { xs: 2, sm: 2.5 }, py: 1.5 }}>
           <Button
             onClick={() => setPreviewDocUrl(null)}
+            variant="outlined"
+            size="small"
             sx={{
-              color: "#64748b",
+              color: "#64748B",
+              borderColor: "#cbd5e1",
               fontWeight: 600,
               fontFamily: FONTS.OUTFIT,
+              borderRadius: "8px",
+              textTransform: "none",
+              fontSize: "13px",
+              height: "34px",
+              px: 2.5,
+              "&:hover": { borderColor: "#94a3b8", bgcolor: "#f8fafc" },
             }}
           >
             Close

@@ -38,9 +38,10 @@ export default function ServiceHeaderCard({
     <Paper
       elevation={0}
       sx={{
-        p: 4,
-        borderRadius: "24px",
-        border: "1px solid #e2e8f0",
+        p: { xs: 2, sm: 3, md: 3.5 },
+        borderRadius: { xs: "16px", sm: "20px" },
+        border: "1px solid #EFEAE3",
+        boxShadow: "0 2px 10px rgba(44, 24, 16, 0.03)",
         background: "linear-gradient(135deg, #ffffff 0%, #fff7f2 100%)",
         position: "relative",
         overflow: "hidden",
@@ -49,22 +50,22 @@ export default function ServiceHeaderCard({
       <Box
         sx={{
           display: "flex",
-          alignItems: "center",
-          gap: 4,
-          flexWrap: { xs: "wrap", sm: "nowrap" },
+          flexDirection: { xs: "column", sm: "row" },
+          alignItems: { xs: "flex-start", sm: "center" },
+          gap: { xs: 2, sm: 3, md: 3.5 },
         }}
       >
         <Box
           sx={{
-            width: 120,
-            height: 120,
+            width: { xs: "100%", sm: 100, md: 112 },
+            height: { xs: 190, sm: 100, md: 112 },
             position: "relative",
-            borderRadius: "20px",
+            borderRadius: { xs: "14px", sm: "18px" },
             overflow: "hidden",
-            boxShadow:
-              "0 10px 25px -5px rgba(0,0,0,0.1), 0 8px 10px -6px rgba(0,0,0,0.1)",
+            boxShadow: "0 6px 18px rgba(44, 24, 16, 0.08)",
             flexShrink: 0,
-            border: "4px solid white",
+            border: "3px solid white",
+            bgcolor: "#FFF0E6",
           }}
         >
           <Image
@@ -75,15 +76,16 @@ export default function ServiceHeaderCard({
             unoptimized={true}
           />
         </Box>
-        <Box sx={{ flex: 1 }}>
+        <Box sx={{ flex: 1, minWidth: 0, width: "100%" }}>
           <Typography
             variant="h3"
             sx={{
               fontFamily: FONTS.OUTFIT,
               fontWeight: 800,
               color: "#1e293b",
-              fontSize: { xs: "1.75rem", md: "2.25rem" },
-              mb: 1.5,
+              fontSize: { xs: "1.25rem", sm: "1.65rem", md: "2rem" },
+              lineHeight: 1.25,
+              mb: { xs: 1.25, sm: 1.5 },
             }}
           >
             {service.name}
@@ -93,31 +95,32 @@ export default function ServiceHeaderCard({
             sx={{
               display: "flex",
               alignItems: "center",
-              gap: 1.5,
-              mb: 1.5,
+              gap: { xs: 0.85, sm: 1.2 },
+              mb: { xs: 1.25, sm: 1.5 },
               flexWrap: "wrap",
             }}
           >
             <Chip
+              size="small"
               label={service.isActive ? "Active" : "Inactive"}
               sx={{
-                bgcolor: service.isActive ? "#10b981" : "#f1f5f9",
-                color: service.isActive ? "#ffffff" : "#94a3b8",
+                bgcolor: service.isActive ? "#dcfce7" : "#fee2e2",
+                color: service.isActive ? "#166534" : "#991b1b",
                 fontWeight: 700,
+                fontSize: { xs: "11.5px", sm: "12.5px" },
                 fontFamily: FONTS.OUTFIT,
-                borderRadius: "8px",
-                boxShadow: service.isActive
-                  ? "0 4px 14px 0 rgba(16, 185, 129, 0.39)"
-                  : "none",
+                borderRadius: "7px",
+                height: { xs: 24, sm: 26 },
               }}
             />
 
             {/* Temple Service Chip */}
             {isTempleService && (
               <Chip
+                size="small"
                 icon={
                   <TempleHinduIcon
-                    sx={{ color: "#ffffff !important", fontSize: "1.1rem" }}
+                    sx={{ color: "#ffffff !important", fontSize: "0.95rem" }}
                   />
                 }
                 label="Temple Service"
@@ -125,9 +128,10 @@ export default function ServiceHeaderCard({
                   bgcolor: COLORS.PRIMARY,
                   color: "#ffffff",
                   fontWeight: 700,
+                  fontSize: { xs: "11.5px", sm: "12.5px" },
                   fontFamily: FONTS.OUTFIT,
-                  borderRadius: "8px",
-                  boxShadow: "0 4px 14px 0 rgba(255, 98, 0, 0.35)",
+                  borderRadius: "7px",
+                  height: { xs: 24, sm: 26 },
                 }}
               />
             )}
@@ -135,14 +139,17 @@ export default function ServiceHeaderCard({
             {/* Upcoming Festival Chip (only when isUpcomingFestival is true) */}
             {service.isUpcomingFestival && (
               <Chip
+                size="small"
                 label="Upcoming Festival"
                 sx={{
-                  bgcolor: "#8b5cf6",
-                  color: "#ffffff",
+                  bgcolor: "#f3e8ff",
+                  color: "#7e22ce",
+                  border: "1px solid #d8b4fe",
                   fontWeight: 700,
+                  fontSize: { xs: "11.5px", sm: "12.5px" },
                   fontFamily: FONTS.OUTFIT,
-                  borderRadius: "8px",
-                  boxShadow: "0 4px 14px 0 rgba(139, 92, 246, 0.39)",
+                  borderRadius: "7px",
+                  height: { xs: 24, sm: 26 },
                 }}
               />
             )}
@@ -150,18 +157,19 @@ export default function ServiceHeaderCard({
             {/* Service Mode Chip (Online / Offline / Online & Offline) */}
             {(service.isOnline || service.isOffline) && (
               <Chip
+                size="small"
                 icon={
                   service.isOnline && service.isOffline ? (
                     <LanguageIcon
-                      sx={{ color: "#0d9488 !important", fontSize: "1.05rem" }}
+                      sx={{ color: "#0d9488 !important", fontSize: "0.95rem" }}
                     />
                   ) : service.isOnline ? (
                     <WifiIcon
-                      sx={{ color: "#0d9488 !important", fontSize: "1.05rem" }}
+                      sx={{ color: "#0d9488 !important", fontSize: "0.95rem" }}
                     />
                   ) : (
                     <LocationOnIcon
-                      sx={{ color: "#0d9488 !important", fontSize: "1.05rem" }}
+                      sx={{ color: "#0d9488 !important", fontSize: "0.95rem" }}
                     />
                   )
                 }
@@ -176,17 +184,20 @@ export default function ServiceHeaderCard({
                   bgcolor: "#ccfbf1",
                   color: "#0f766e",
                   fontWeight: 700,
+                  fontSize: { xs: "11.5px", sm: "12.5px" },
                   fontFamily: FONTS.OUTFIT,
-                  borderRadius: "8px",
+                  borderRadius: "7px",
                   border: "1px solid #99f6e4",
+                  height: { xs: 24, sm: 26 },
                 }}
               />
             )}
 
             <Chip
+              size="small"
               icon={
                 <AccessTimeIcon
-                  style={{ color: COLORS.PRIMARY, fontSize: "1.1rem" }}
+                  style={{ color: COLORS.PRIMARY, fontSize: "0.95rem" }}
                 />
               }
               label={`${service.durationMinutes} Mins`}
@@ -194,22 +205,27 @@ export default function ServiceHeaderCard({
                 bgcolor: "#FFF0E6",
                 color: COLORS.PRIMARY,
                 fontWeight: 700,
+                fontSize: { xs: "11.5px", sm: "12.5px" },
                 fontFamily: FONTS.OUTFIT,
-                borderRadius: "8px",
+                borderRadius: "7px",
                 border: "1px solid #ffedd5",
+                height: { xs: 24, sm: 26 },
               }}
             />
 
             {service.category?.name && (
               <Chip
+                size="small"
                 label={service.category.name}
                 sx={{
                   bgcolor: "#e0f2fe",
                   color: "#0369a1",
                   fontWeight: 700,
+                  fontSize: { xs: "11.5px", sm: "12.5px" },
                   fontFamily: FONTS.OUTFIT,
-                  borderRadius: "8px",
+                  borderRadius: "7px",
                   border: "1px solid #bae6fd",
+                  height: { xs: 24, sm: 26 },
                 }}
               />
             )}
@@ -220,8 +236,9 @@ export default function ServiceHeaderCard({
               sx={{
                 fontFamily: FONTS.OUTFIT,
                 color: "#64748b",
-                fontSize: "0.95rem",
+                fontSize: { xs: "0.85rem", sm: "0.92rem" },
                 fontWeight: 600,
+                lineHeight: 1.5,
               }}
             >
               <Box
@@ -239,7 +256,7 @@ export default function ServiceHeaderCard({
               sx={{
                 fontFamily: FONTS.OUTFIT,
                 color: "#64748b",
-                fontSize: "0.95rem",
+                fontSize: { xs: "0.85rem", sm: "0.92rem" },
                 fontWeight: 600,
                 mt: 0.5,
               }}

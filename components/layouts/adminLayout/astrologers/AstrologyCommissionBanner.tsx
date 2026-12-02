@@ -8,18 +8,55 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
+  IconButton,
   InputAdornment,
   TextField,
   Typography,
 } from "@mui/material";
 import PercentIcon from "@mui/icons-material/Percent";
 import EditIcon from "@mui/icons-material/Edit";
+import CloseIcon from "@mui/icons-material/Close";
 import { FONTS } from "@/utils/fonts";
+import { COLORS } from "@/utils/enums";
 import {
   getPlatformSettingsAPI,
   upsertPlatformSettingAPI,
 } from "@/api/userControllers";
 import { useSnackbarStore } from "@/stores/snackbarStore";
+
+const modalFieldSx = {
+  "& .MuiOutlinedInput-root": {
+    borderRadius: "10px",
+    fontFamily: FONTS.OUTFIT,
+    fontSize: { xs: "12.5px", sm: "13.5px" },
+    bgcolor: "#FFFFFF",
+    "& fieldset": { borderColor: "#EFE6D5" },
+    "&:hover fieldset": { borderColor: "#FFD4BC" },
+    "&.Mui-focused fieldset": { borderColor: COLORS.PRIMARY },
+  },
+  "& .MuiInputBase-input, & .MuiOutlinedInput-input": {
+    fontFamily: `${FONTS.OUTFIT} !important`,
+    fontSize: { xs: "12.5px", sm: "13.5px" },
+    color: "#1E293B",
+    fontWeight: 500,
+  },
+  "& .MuiInputLabel-root": {
+    fontFamily: `${FONTS.OUTFIT} !important`,
+    fontSize: { xs: "12.5px", sm: "13.5px" },
+    color: "#64748B",
+    "&.Mui-focused": { color: COLORS.PRIMARY },
+    "&.MuiInputLabel-shrink": {
+      fontSize: { xs: "11px", sm: "12px" },
+    },
+  },
+  "& .MuiFormHelperText-root": {
+    fontFamily: FONTS.OUTFIT,
+    fontSize: "11px",
+    color: "#8C7E74",
+    mx: 0.5,
+    mt: 0.4,
+  },
+};
 
 export const parsePlatformSetting = (
   res: any,
@@ -170,43 +207,43 @@ export const AstrologyCommissionBanner: React.FC<AstrologyCommissionBannerProps>
       {/* Top Banner: Global Astrology Platform Commission */}
       <Box
         sx={{
-          p: { xs: 2.5, sm: 3 },
-          borderRadius: "20px",
+          p: { xs: 2, sm: 2.5 },
+          borderRadius: { xs: "14px", sm: "16px" },
           background: "linear-gradient(135deg, #ffffff 0%, #fff7ed 100%)",
-          border: "1.5px solid #fed7aa",
-          boxShadow: "0 4px 20px -2px rgba(249, 115, 22, 0.08)",
+          border: "1px solid #fed7aa",
+          boxShadow: "0 2px 10px rgba(249, 115, 22, 0.05)",
           display: "flex",
           flexDirection: { xs: "column", md: "row" },
           alignItems: { xs: "flex-start", md: "center" },
           justifyContent: "space-between",
-          gap: 2.5,
+          gap: { xs: 2, sm: 2.5 },
         }}
       >
         {/* Left side: Icon + Title + Description */}
-        <Box sx={{ display: "flex", alignItems: "flex-start", gap: 2, flex: 1 }}>
+        <Box sx={{ display: "flex", alignItems: "flex-start", gap: 1.5, flex: 1, minWidth: 0 }}>
           <Box
             sx={{
-              width: 50,
-              height: 50,
-              borderRadius: "14px",
-              background: "linear-gradient(135deg, #ea580c 0%, #f97316 100%)",
+              width: { xs: 40, sm: 46 },
+              height: { xs: 40, sm: 46 },
+              borderRadius: "12px",
+              background: `linear-gradient(135deg, ${COLORS.PRIMARY} 0%, #f97316 100%)`,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
               color: "#fff",
-              boxShadow: "0 4px 12px rgba(234, 88, 12, 0.25)",
+              boxShadow: "0 3px 10px rgba(234, 88, 12, 0.22)",
               flexShrink: 0,
               mt: 0.2,
             }}
           >
-            <PercentIcon sx={{ fontSize: 26 }} />
+            <PercentIcon sx={{ fontSize: { xs: 20, sm: 22 } }} />
           </Box>
-          <Box sx={{ display: "flex", flexDirection: "column", gap: 0.5 }}>
+          <Box sx={{ display: "flex", flexDirection: "column", gap: 0.3, minWidth: 0 }}>
             <Typography
               sx={{
                 fontFamily: FONTS.OUTFIT,
                 fontWeight: 700,
-                fontSize: { xs: "1.1rem", sm: "1.25rem" },
+                fontSize: { xs: "1rem", sm: "1.15rem" },
                 color: "#0f172a",
               }}
             >
@@ -215,13 +252,14 @@ export const AstrologyCommissionBanner: React.FC<AstrologyCommissionBannerProps>
             <Typography
               sx={{
                 fontFamily: FONTS.OUTFIT,
-                fontSize: "0.88rem",
+                fontSize: { xs: "0.8rem", sm: "0.86rem" },
                 color: "#475569",
                 lineHeight: 1.45,
+                wordBreak: "break-word",
               }}
             >
               {loadingCommission ? (
-                <CircularProgress size={14} sx={{ color: "#ea580c" }} />
+                <CircularProgress size={14} sx={{ color: COLORS.PRIMARY }} />
               ) : (
                 platformDescription || "Astrology platform commission percentage"
               )}
@@ -234,9 +272,9 @@ export const AstrologyCommissionBanner: React.FC<AstrologyCommissionBannerProps>
           sx={{
             display: "flex",
             alignItems: "center",
-            gap: { xs: 2.5, sm: 3 },
+            gap: { xs: 2, sm: 2.5 },
             flexShrink: 0,
-            alignSelf: { xs: "stretch", sm: "center" },
+            alignSelf: { xs: "stretch", sm: "auto" },
             justifyContent: { xs: "space-between", sm: "flex-end" },
           }}
         >
@@ -244,26 +282,26 @@ export const AstrologyCommissionBanner: React.FC<AstrologyCommissionBannerProps>
             <Typography
               sx={{
                 fontFamily: FONTS.OUTFIT,
-                fontSize: "0.75rem",
+                fontSize: "0.72rem",
                 fontWeight: 700,
                 color: "#64748b",
                 textTransform: "uppercase",
-                letterSpacing: "0.6px",
+                letterSpacing: "0.5px",
               }}
             >
-              Commission Percentage
+              Commission
             </Typography>
             <Typography
               sx={{
                 fontFamily: FONTS.OUTFIT,
                 fontWeight: 800,
-                fontSize: { xs: "1.5rem", sm: "1.85rem" },
-                color: "#ea580c",
+                fontSize: { xs: "1.35rem", sm: "1.65rem" },
+                color: COLORS.PRIMARY,
                 lineHeight: 1.1,
               }}
             >
               {loadingCommission ? (
-                <CircularProgress size={20} sx={{ color: "#ea580c" }} />
+                <CircularProgress size={18} sx={{ color: COLORS.PRIMARY }} />
               ) : (
                 `${platformCommission || "0"}%`
               )}
@@ -272,20 +310,22 @@ export const AstrologyCommissionBanner: React.FC<AstrologyCommissionBannerProps>
 
           <Button
             variant="contained"
-            startIcon={<EditIcon sx={{ fontSize: 18 }} />}
+            startIcon={<EditIcon sx={{ fontSize: "16px !important" }} />}
             onClick={handleOpenCommissionModal}
             sx={{
               fontFamily: FONTS.OUTFIT,
               fontWeight: 600,
+              fontSize: { xs: "12px", sm: "13px" },
               textTransform: "none",
-              borderRadius: "12px",
-              px: 3,
-              py: 1.3,
-              bgcolor: "#ea580c",
-              boxShadow: "0 4px 14px rgba(234, 88, 12, 0.25)",
+              borderRadius: "8px",
+              height: { xs: "34px", sm: "36px" },
+              px: { xs: 2, sm: 2.5 },
+              bgcolor: COLORS.PRIMARY,
+              boxShadow: "none",
               whiteSpace: "nowrap",
               "&:hover": {
-                bgcolor: "#c2410c",
+                bgcolor: "#e05600",
+                boxShadow: "none",
               },
             }}
           >
@@ -298,24 +338,78 @@ export const AstrologyCommissionBanner: React.FC<AstrologyCommissionBannerProps>
       <Dialog
         open={isCommissionModalOpen}
         onClose={() => !isSavingCommission && setIsCommissionModalOpen(false)}
-        maxWidth="sm"
+        maxWidth="xs"
         fullWidth
-        sx={{
-          "& .MuiDialog-paper": {
-            borderRadius: "20px",
-            p: 1,
+        slotProps={{
+          paper: {
+            sx: {
+              borderRadius: "16px",
+              border: "1px solid #EFE6D5",
+              overflow: "hidden",
+              m: { xs: 2, sm: "auto" },
+              width: { xs: "calc(100% - 32px)", sm: "100%" },
+            },
           },
         }}
       >
-        <DialogTitle sx={{ fontFamily: FONTS.OUTFIT, fontWeight: 700, pb: 1 }}>
-          Update Astrology Platform Commission
+        <DialogTitle
+          sx={{
+            bgcolor: "#FAF4EE",
+            px: { xs: 2.5, sm: 3 },
+            py: { xs: 1.8, sm: 2 },
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            borderBottom: "1px solid #EFE6D5",
+          }}
+        >
+          <Typography
+            sx={{
+              fontFamily: FONTS.OUTFIT,
+              fontWeight: 800,
+              color: "#2C1810",
+              fontSize: { xs: "15px", sm: "17px" },
+            }}
+          >
+            Update Astrology Commission
+          </Typography>
+          <IconButton
+            onClick={() => setIsCommissionModalOpen(false)}
+            size="small"
+            disabled={isSavingCommission}
+            sx={{
+              color: "#8C7E74",
+              "&:hover": { bgcolor: "#EFE6D5", color: "#2C1810" },
+            }}
+          >
+            <CloseIcon sx={{ fontSize: 18 }} />
+          </IconButton>
         </DialogTitle>
-        <DialogContent sx={{ display: "flex", flexDirection: "column", gap: 2.5, pt: 1 }}>
-          <Typography sx={{ fontFamily: FONTS.OUTFIT, fontSize: "0.88rem", color: "#64748b" }}>
-            {platformDescription || "Astrology platform commission percentage"}
+
+        <DialogContent
+          sx={{
+            display: "flex",
+            flexDirection: "column",
+            gap: 2.5,
+            px: { xs: 2.5, sm: 3 },
+            pt: { xs: "22px !important", sm: "26px !important" },
+            pb: { xs: "20px !important", sm: "24px !important" },
+          }}
+        >
+          <Typography
+            sx={{
+              fontFamily: FONTS.OUTFIT,
+              fontSize: { xs: "12.5px", sm: "13px" },
+              color: "#64748B",
+              lineHeight: 1.5,
+              mb: 0.5,
+            }}
+          >
+            Configure the platform commission percentage deducted for astrology consultations.
           </Typography>
 
           <TextField
+            size="small"
             fullWidth
             label="Commission Percentage (%) *"
             value={inputCommissionValue}
@@ -341,47 +435,53 @@ export const AstrologyCommissionBanner: React.FC<AstrologyCommissionBannerProps>
               input: {
                 endAdornment: (
                   <InputAdornment position="end">
-                    <PercentIcon sx={{ color: "#ea580c", fontSize: 20 }} />
+                    <PercentIcon sx={{ color: COLORS.PRIMARY, fontSize: 18 }} />
                   </InputAdornment>
                 ),
               },
             }}
             placeholder="e.g. 25"
-            helperText="Enter the commission percentage to deduct (0 - 100%)"
-            sx={{
-              "& .MuiOutlinedInput-root": {
-                borderRadius: "12px",
-                fontFamily: FONTS.OUTFIT,
-              },
-            }}
+            helperText="Enter commission percentage (0 - 100%)"
+            sx={modalFieldSx}
           />
 
           <TextField
+            size="small"
             fullWidth
             label="Description"
             multiline
-            rows={3}
+            rows={2.5}
             value={inputCommissionDesc}
             onChange={(e) => setInputCommissionDesc(e.target.value)}
             placeholder="e.g. Astrology platform commission percentage"
             helperText="Brief note explaining this commission setting"
-            sx={{
-              "& .MuiOutlinedInput-root": {
-                borderRadius: "12px",
-                fontFamily: FONTS.OUTFIT,
-              },
-            }}
+            sx={modalFieldSx}
           />
         </DialogContent>
-        <DialogActions sx={{ p: 2, pt: 0, gap: 1 }}>
+
+        <DialogActions
+          sx={{
+            px: { xs: 2.5, sm: 3 },
+            py: { xs: 1.8, sm: 2 },
+            borderTop: "1px solid #EFE6D5",
+            bgcolor: "#FAF4EE",
+            gap: 1.5,
+          }}
+        >
           <Button
             onClick={() => setIsCommissionModalOpen(false)}
             disabled={isSavingCommission}
             sx={{
               fontFamily: FONTS.OUTFIT,
               textTransform: "none",
-              color: "#64748b",
+              color: "#64748B",
+              fontSize: { xs: "12.5px", sm: "13px" },
               fontWeight: 600,
+              border: "1px solid #CBD5E1",
+              borderRadius: "8px",
+              height: "36px",
+              px: 2.5,
+              "&:hover": { bgcolor: "#F1F5F9", borderColor: "#94A3B8" },
             }}
           >
             Cancel
@@ -392,15 +492,18 @@ export const AstrologyCommissionBanner: React.FC<AstrologyCommissionBannerProps>
             disabled={isSavingCommission || !inputCommissionValue.trim()}
             sx={{
               fontFamily: FONTS.OUTFIT,
-              fontWeight: 600,
+              fontWeight: 700,
+              fontSize: { xs: "12.5px", sm: "13px" },
               textTransform: "none",
-              borderRadius: "12px",
+              borderRadius: "8px",
+              height: "36px",
               px: 3,
-              bgcolor: "#ea580c",
-              "&:hover": { bgcolor: "#c2410c" },
+              bgcolor: COLORS.PRIMARY,
+              boxShadow: "none",
+              "&:hover": { bgcolor: "#E05600", boxShadow: "none" },
             }}
           >
-            {isSavingCommission ? <CircularProgress size={20} color="inherit" /> : "Save Changes"}
+            {isSavingCommission ? <CircularProgress size={18} color="inherit" /> : "Save Changes"}
           </Button>
         </DialogActions>
       </Dialog>
