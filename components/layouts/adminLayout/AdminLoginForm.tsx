@@ -174,14 +174,6 @@ export default function AdminLoginForm() {
     }
   };
 
-  const handleBack = () => {
-    if (typeof window !== "undefined" && window.history.length > 1) {
-      router.back();
-    } else {
-      router.push("/");
-    }
-  };
-
   return (
     <Box
       sx={{
@@ -526,7 +518,8 @@ export default function AdminLoginForm() {
           {/* Back to Website Button */}
           <Box sx={{ mt: 1.3 }}>
             <Button
-              onClick={handleBack}
+              component={NextLink}
+              href="/"
               fullWidth
               startIcon={<ArrowBackIcon sx={{ fontSize: 17 }} />}
               sx={{

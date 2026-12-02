@@ -252,7 +252,7 @@ export default function AdminHeader({ onMenuClick }: AdminHeaderProps) {
       useUserStore.getState().clearProfile();
       showSnackbar("Logout successful", "success");
       setTimeout(() => {
-        window.location.href = "/admin";
+        window.location.replace("/admin");
       }, 300);
     }
   };

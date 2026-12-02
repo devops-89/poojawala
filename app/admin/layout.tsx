@@ -1,44 +1,70 @@
 'use client';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Box } from '@mui/material';
 import { usePathname, useRouter } from 'next/navigation';
 import AdminSidebar from '@/components/layouts/adminLayout/AdminSidebar';
 import AdminHeader from '@/components/layouts/adminLayout/AdminHeader';
 
+const hasValidAdminSession = (): boolean => {
+  if (typeof window === 'undefined') return false;
+  const userStr = sessionStorage.getItem('user');
+  if (!userStr) return false;
+  try {
+    const user = JSON.parse(userStr);
+    const role = String(user?.role || '').toUpperCase();
+    return role === 'ADMIN' || role === 'SUPER_ADMIN' || role === 'SUPERADMIN';
+  } catch {
+    return false;
+  }
+};
+
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [isAuthorized, setIsAuthorized] = useState(false);
 
-  React.useEffect(() => {
-    const userStr = sessionStorage.getItem('user');
-    let isAuthorized = false;
-
-    if (userStr) {
-      try {
-        const user = JSON.parse(userStr);
-        if (user.role === 'ADMIN' || user.role === 'SUPER_ADMIN' || user.role === 'SUPERADMIN') {
-          isAuthorized = true;
-          sessionStorage.setItem('activeRole', 'ADMIN');
-          sessionStorage.setItem('role', 'ADMIN');
-        }
-      } catch (e) {}
-    }
-
-    if (pathname === '/admin') {
-      if (isAuthorized) {
-        router.replace('/admin/dashboard');
+  useEffect(() => {
+    const checkAuth = () => {
+      const valid = hasValidAdminSession();
+      if (valid) {
+        sessionStorage.setItem('activeRole', 'ADMIN');
+        sessionStorage.setItem('role', 'ADMIN');
       }
-    } else {
-      if (!isAuthorized) {
+      setIsAuthorized(valid);
+
+      if (pathname === '/admin') {
+        if (valid) {
+          router.replace('/admin/dashboard');
+        }
+      } else if (!valid) {
         router.replace('/admin');
       }
-    }
+    };
+
+    checkAuth();
+
+    // Prevent browser back/forward cache (bfcache) from showing protected admin pages after logout
+    const handlePageShow = () => {
+      const valid = hasValidAdminSession();
+      setIsAuthorized(valid);
+      if (pathname !== '/admin' && !valid) {
+        window.location.replace('/admin');
+      }
+    };
+
+    window.addEventListener('pageshow', handlePageShow);
+    return () => window.removeEventListener('pageshow', handlePageShow);
   }, [pathname, router]);
 
   // Do not show sidebar on the login page
   if (pathname === '/admin') {
     return <Box sx={{ minHeight: '100vh' }}>{children}</Box>;
+  }
+
+  // Block protected admin routes from rendering before client auth verification completes
+  if (!isAuthorized) {
+    return null;
   }
 
   return (
