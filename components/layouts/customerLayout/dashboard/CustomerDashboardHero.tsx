@@ -3,8 +3,11 @@ import { FONTS } from "@/utils/fonts";
 import { COLORS } from "@/utils/enums";
 
 import { useUserStore } from "@/stores/userStore";
-import { useSnackbarStore } from "@/stores/snackbarStore";
+import { getServiceCategoriesAPI } from "@/api/serviceControllers";
+import { normalizePoojaText } from "@/utils/helpers";
+import { CategoryOption } from "@/utils/types";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
+import CategoryOutlinedIcon from "@mui/icons-material/CategoryOutlined";
 import LocationOnIcon from "@mui/icons-material/LocationOn";
 import SearchIcon from "@mui/icons-material/Search";
 import {
@@ -26,24 +29,56 @@ export default function CustomerDashboardHero() {
   const router = useRouter();
   const { profile, fetchProfile } = useUserStore();
 
+  const [serviceMode, setServiceMode] = useState<"offline" | "online">("offline");
   const [selectedState, setSelectedState] = useState<string | null>(null);
   const [selectedCity, setSelectedCity] = useState<string | null>(null);
+  const [onlineSearch, setOnlineSearch] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState<CategoryOption | null>(null);
+  const [categoryOptions, setCategoryOptions] = useState<CategoryOption[]>([]);
   const [searchError, setSearchError] = useState("");
-  const { showSnackbar } = useSnackbarStore();
 
   useEffect(() => {
     fetchProfile(true);
-    if (typeof window !== "undefined") {
-      const storedState =
-        sessionStorage.getItem("user_selected_state") ||
-        localStorage.getItem("user_selected_state");
-      const storedCity =
-        sessionStorage.getItem("user_selected_city") ||
-        localStorage.getItem("user_selected_city");
-      if (storedState) setSelectedState(storedState);
-      if (storedCity) setSelectedCity(storedCity);
-    }
   }, [fetchProfile]);
+
+  useEffect(() => {
+    if (serviceMode !== "online" || categoryOptions.length > 0) return;
+    let isActive = true;
+    const fetchCategories = async () => {
+      try {
+        const res = await getServiceCategoriesAPI(1, 100, "", true, "SERVICE");
+        const list =
+          Array.isArray(res)
+            ? res
+            : Array.isArray(res?.data?.data)
+              ? res.data.data
+              : Array.isArray(res?.data)
+                ? res.data
+                : Array.isArray(res?.data?.categories)
+                  ? res.data.categories
+                  : Array.isArray(res?.categories)
+                    ? res.categories
+                    : [];
+        if (!isActive) return;
+        const formatted: CategoryOption[] = list
+          .filter((c: any) => c.isActive !== false)
+          .map((c: any) => ({
+            id: String(c.id || c._id),
+            name: normalizePoojaText(c.name || c.title || "Category"),
+          }));
+        setCategoryOptions([
+          { id: "All", name: "All Categories" },
+          ...formatted,
+        ]);
+      } catch (err) {
+        console.error("Failed to fetch service categories:", err);
+      }
+    };
+    fetchCategories();
+    return () => {
+      isActive = false;
+    };
+  }, [serviceMode, categoryOptions.length]);
 
   // Extract user first name or full name from profile
   const rawFirstName =
@@ -80,25 +115,50 @@ export default function CustomerDashboardHero() {
   }, [selectedStateObj]);
 
   const handleSearch = () => {
+    const params = new URLSearchParams();
+
+    if (serviceMode === "online") {
+      const trimmedSearch = onlineSearch.trim();
+      const hasCategory = Boolean(selectedCategory);
+
+      if (!trimmedSearch && !hasCategory) {
+        setSearchError("Please enter a pooja name or select a Category.");
+        return;
+      }
+
+      setSearchError("");
+      params.set("isOnline", "true");
+      if (trimmedSearch) {
+        params.set("search", trimmedSearch);
+      }
+      if (
+        selectedCategory &&
+        selectedCategory.id !== "All" &&
+        selectedCategory.name !== "All Categories"
+      ) {
+        params.set("categoryId", String(selectedCategory.id));
+        params.set("category", selectedCategory.name);
+      }
+
+      router.push(`/customer/services?${params.toString()}`);
+      return;
+    }
+
     const hasState = Boolean(
       selectedState &&
       selectedState !== "All" &&
-      selectedState !== "All States"
+      selectedState !== "All States",
     );
     const hasCity = Boolean(
-      selectedCity &&
-      selectedCity !== "All" &&
-      selectedCity !== "All Cities"
+      selectedCity && selectedCity !== "All" && selectedCity !== "All Cities",
     );
 
     if (!hasState && !hasCity) {
-      setSearchError("Please select at least one filter criterion (State or City) to search.");
-      showSnackbar("Please select at least one filter criterion to search.", "warning");
+      setSearchError("Please select a State or City.");
       return;
     }
 
     setSearchError("");
-    const params = new URLSearchParams();
     params.set("isOffline", "true");
     if (hasState) {
       params.set("state", selectedState!.trim());
@@ -107,10 +167,44 @@ export default function CustomerDashboardHero() {
       params.set("city", selectedCity!.trim());
     }
 
-    const queryString = params.toString();
-    const targetUrl = `/customer/services?${queryString}`;
+    router.push(`/customer/services?${params.toString()}`);
+  };
 
-    router.push(targetUrl);
+  const fieldLabelSx = {
+    fontFamily: FONTS.OUTFIT,
+    fontSize: { xs: "11px", sm: "12px" },
+    fontWeight: 700,
+    color: "#475569",
+    letterSpacing: "0.5px",
+    textTransform: "uppercase",
+    mb: { xs: 0.5, sm: 0.8 },
+  };
+
+  const filterInputSx = {
+    "& .MuiOutlinedInput-root": {
+      bgcolor: "#FAFAFA",
+      borderRadius: "12px",
+      fontFamily: FONTS.OUTFIT,
+      fontSize: { xs: "13px", sm: "13.5px" },
+      minHeight: { xs: "42px", sm: "44px" },
+      py: "4px !important",
+      transition: "all 0.2s ease",
+      "& fieldset": { borderColor: "#E2E8F0" },
+      "&:hover fieldset": {
+        borderColor: COLORS.PRIMARY,
+      },
+      "&.Mui-focused": {
+        bgcolor: "#FFFFFF",
+        "& fieldset": {
+          borderColor: COLORS.PRIMARY,
+          borderWidth: "1.5px",
+        },
+      },
+    },
+    "& .MuiOutlinedInput-input": {
+      py: "5px !important",
+      fontSize: { xs: "13px", sm: "13.5px" },
+    },
   };
 
   return (
@@ -198,11 +292,11 @@ export default function CustomerDashboardHero() {
               variant="h1"
               sx={{
                 fontFamily: FONTS.OUTFIT,
-                fontWeight: 800,
+                fontWeight: 700,
                 color: "#1E293B",
-                fontSize: { xs: "1.7rem", sm: "2.4rem", md: "3.1rem" },
-                lineHeight: 1.16,
-                letterSpacing: "-0.025em",
+                fontSize: { xs: "24px", sm: "30px", md: "36px" },
+                lineHeight: 1.2,
+                letterSpacing: "-0.02em",
                 mb: 2,
               }}
             >
@@ -251,43 +345,94 @@ export default function CustomerDashboardHero() {
               position: "relative",
             }}
           >
-            {/* Card Header with Icon */}
+            {/* Card Header with Icon & Mode Toggle */}
             <Box
               sx={{
                 display: "flex",
+                flexWrap: "wrap",
                 alignItems: "center",
-                gap: 1.5,
+                justifyContent: "space-between",
+                gap: 1.25,
                 mb: { xs: 2, sm: 2.5 },
               }}
             >
+              <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
+                <Box
+                  sx={{
+                    width: { xs: 38, sm: 44 },
+                    height: { xs: 38, sm: 44 },
+                    borderRadius: "12px",
+                    background:
+                      "linear-gradient(135deg, rgba(255, 98, 0, 0.15) 0%, rgba(255, 98, 0, 0.05) 100%)",
+                    border: "1px solid rgba(255, 98, 0, 0.2)",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    color: COLORS.PRIMARY,
+                    flexShrink: 0,
+                  }}
+                >
+                  <SearchIcon sx={{ fontSize: { xs: 20, sm: 22 } }} />
+                </Box>
+                <Typography
+                  sx={{
+                    fontFamily: FONTS.OUTFIT,
+                    fontWeight: 800,
+                    color: "#1E293B",
+                    fontSize: { xs: "18px", sm: "20px", md: "22px" },
+                    lineHeight: 1.2,
+                  }}
+                >
+                  Find Pooja Services
+                </Typography>
+              </Box>
+
               <Box
                 sx={{
-                  width: { xs: 38, sm: 44 },
-                  height: { xs: 38, sm: 44 },
-                  borderRadius: "12px",
-                  background:
-                    "linear-gradient(135deg, rgba(255, 98, 0, 0.15) 0%, rgba(255, 98, 0, 0.05) 100%)",
-                  border: "1px solid rgba(255, 98, 0, 0.2)",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  color: COLORS.PRIMARY,
-                  flexShrink: 0,
+                  display: "inline-flex",
+                  p: "3px",
+                  borderRadius: "10px",
+                  bgcolor: "#FFF4EB",
+                  border: "1px solid #FFE2CC",
                 }}
               >
-                <SearchIcon sx={{ fontSize: { xs: 20, sm: 22 } }} />
+                {(["offline", "online"] as const).map((mode) => {
+                  const active = serviceMode === mode;
+                  return (
+                    <Button
+                      key={mode}
+                      type="button"
+                      size="small"
+                      onClick={() => {
+                        setServiceMode(mode);
+                        if (searchError) setSearchError("");
+                      }}
+                      sx={{
+                        fontFamily: FONTS.OUTFIT,
+                        fontSize: { xs: "12px", sm: "12.5px" },
+                        fontWeight: active ? 700 : 600,
+                        textTransform: "none",
+                        borderRadius: "8px",
+                        px: { xs: 1.5, sm: 1.75 },
+                        py: 0.45,
+                        minWidth: 0,
+                        bgcolor: active ? COLORS.PRIMARY : "transparent",
+                        color: active ? "#FFFFFF" : "#64748B",
+                        boxShadow: active
+                          ? "0 2px 8px rgba(255, 98, 0, 0.25)"
+                          : "none",
+                        "&:hover": {
+                          bgcolor: active
+                            ? COLORS.PRIMARY_DARK
+                            : "rgba(255, 98, 0, 0.08)",
+                        },
+                      }}
+                    >
+                      {mode === "offline" ? "Offline" : "Online"}
+                    </Button>
+                  );
+                })}
               </Box>
-              <Typography
-                sx={{
-                  fontFamily: FONTS.OUTFIT,
-                  fontWeight: 800,
-                  color: "#1E293B",
-                  fontSize: { xs: "18px", sm: "20px", md: "22px" },
-                  lineHeight: 1.2,
-                }}
-              >
-                Find Pooja Services
-              </Typography>
             </Box>
 
             {/* Form Fields */}
@@ -297,191 +442,219 @@ export default function CustomerDashboardHero() {
                 e.preventDefault();
                 handleSearch();
               }}
-              sx={{ display: "flex", flexDirection: "column", gap: { xs: 1.75, sm: 2.25 } }}
+              sx={{
+                display: "flex",
+                flexDirection: "column",
+                gap: { xs: 1.75, sm: 2.25 },
+              }}
             >
-              {/* State & City Selector Row */}
-              <Grid container spacing={{ xs: 1.5, sm: 2 }}>
-                {/* State Autocomplete / Dropdown */}
-                <Grid size={{ xs: 12, sm: 6 }}>
-                  <Typography
-                    sx={{
-                      fontFamily: FONTS.OUTFIT,
-                      fontSize: { xs: "11px", sm: "12px" },
-                      fontWeight: 700,
-                      color: "#475569",
-                      letterSpacing: "0.5px",
-                      textTransform: "uppercase",
-                      mb: { xs: 0.5, sm: 0.8 },
-                    }}
-                  >
-                    STATE
-                  </Typography>
-                  <FormControl fullWidth>
-                    <Autocomplete
-                      openOnFocus
-                      forcePopupIcon
-                      options={stateOptions}
-                      value={selectedState}
-                      onChange={(_, newValue) => {
-                        setSelectedState(newValue);
-                        setSelectedCity(null);
-                        if (searchError) setSearchError("");
-                        if (typeof window !== "undefined") {
-                          if (newValue && newValue !== "All") {
-                            sessionStorage.setItem("user_selected_state", newValue);
-                            localStorage.setItem("user_selected_state", newValue);
-                          } else {
-                            sessionStorage.removeItem("user_selected_state");
-                            localStorage.removeItem("user_selected_state");
-                          }
-                          sessionStorage.removeItem("user_selected_city");
-                          localStorage.removeItem("user_selected_city");
-                        }
-                      }}
-                      renderInput={(params) => (
-                        <TextField
-                          {...params}
-                          placeholder="Select State"
-                          autoComplete="off"
-                          slotProps={{
-                            ...params.slotProps,
-                            input: {
-                              ...params.slotProps?.input,
-                              startAdornment: (
-                                <>
-                                  <InputAdornment position="start">
-                                    <LocationOnIcon
-                                      sx={{
-                                        color: COLORS.PRIMARY,
-                                        fontSize: { xs: 17, sm: 19 },
-                                      }}
-                                    />
-                                  </InputAdornment>
-                                  {params.slotProps?.input?.startAdornment}
-                                </>
-                              ),
-                            },
-                          }}
-                          sx={{
-                            bgcolor: "#FAFAFA",
-                            "& .MuiOutlinedInput-root": {
-                              borderRadius: "12px",
-                              fontFamily: FONTS.OUTFIT,
-                              fontSize: { xs: "13.5px", sm: "14px" },
-                              minHeight: { xs: 44, sm: 50 },
-                              transition: "all 0.2s ease",
-                              "& fieldset": { borderColor: "#E2E8F0" },
-                              "&:hover fieldset": {
-                                borderColor: COLORS.PRIMARY,
-                              },
-                              "&.Mui-focused": {
-                                bgcolor: "#FFFFFF",
-                                "& fieldset": {
-                                  borderColor: COLORS.PRIMARY,
-                                  borderWidth: "1.5px",
-                                },
-                              },
-                            },
-                            "& .MuiOutlinedInput-input": {
-                              py: { xs: "9.5px !important", sm: "13px !important" },
-                              fontSize: { xs: "13.5px", sm: "14px" },
-                            },
-                          }}
-                        />
-                      )}
-                    />
-                  </FormControl>
-                </Grid>
-
-                {/* City Autocomplete / Dropdown */}
-                <Grid size={{ xs: 12, sm: 6 }}>
-                  <Typography
-                    sx={{
-                      fontFamily: FONTS.OUTFIT,
-                      fontSize: { xs: "11px", sm: "12px" },
-                      fontWeight: 700,
-                      color: "#475569",
-                      letterSpacing: "0.5px",
-                      textTransform: "uppercase",
-                      mb: { xs: 0.5, sm: 0.8 },
-                    }}
-                  >
-                    CITY
-                  </Typography>
-                  <FormControl fullWidth>
-                    <Autocomplete
-                      openOnFocus
-                      forcePopupIcon
-                      options={cityOptions}
-                      value={selectedCity}
-                      onChange={(_, newValue) => {
-                        setSelectedCity(newValue);
-                        if (searchError) setSearchError("");
-                        if (typeof window !== "undefined") {
-                          if (newValue && newValue !== "All") {
-                            sessionStorage.setItem("user_selected_city", newValue);
-                            localStorage.setItem("user_selected_city", newValue);
-                          } else {
+              {/* Conditional Filter Row: Offline (State & City) vs Online (Search & Category) */}
+              {serviceMode === "offline" ? (
+                <Grid container spacing={{ xs: 1.5, sm: 2 }}>
+                  {/* State Autocomplete / Dropdown */}
+                  <Grid size={{ xs: 12, sm: 6 }}>
+                    <Typography sx={fieldLabelSx}>STATE</Typography>
+                    <FormControl fullWidth>
+                      <Autocomplete
+                        size="small"
+                        openOnFocus
+                        forcePopupIcon
+                        options={stateOptions}
+                        value={selectedState}
+                        onChange={(_, newValue) => {
+                          setSelectedState(newValue);
+                          setSelectedCity(null);
+                          if (searchError) setSearchError("");
+                          if (typeof window !== "undefined") {
+                            if (newValue && newValue !== "All") {
+                              sessionStorage.setItem(
+                                "user_selected_state",
+                                newValue,
+                              );
+                              localStorage.setItem(
+                                "user_selected_state",
+                                newValue,
+                              );
+                            } else {
+                              sessionStorage.removeItem("user_selected_state");
+                              localStorage.removeItem("user_selected_state");
+                            }
                             sessionStorage.removeItem("user_selected_city");
                             localStorage.removeItem("user_selected_city");
                           }
-                        }
-                      }}
-                      renderInput={(params) => (
-                        <TextField
-                          {...params}
-                          placeholder="Select City"
-                          autoComplete="off"
-                          slotProps={{
-                            ...params.slotProps,
-                            input: {
-                              ...params.slotProps?.input,
-                              startAdornment: (
-                                <>
-                                  <InputAdornment position="start">
-                                    <LocationOnIcon
-                                      sx={{
-                                        color: COLORS.PRIMARY,
-                                        fontSize: { xs: 17, sm: 19 },
-                                      }}
-                                    />
-                                  </InputAdornment>
-                                  {params.slotProps?.input?.startAdornment}
-                                </>
-                              ),
-                            },
-                          }}
-                          sx={{
-                            bgcolor: "#FAFAFA",
-                            "& .MuiOutlinedInput-root": {
-                              borderRadius: "12px",
-                              fontFamily: FONTS.OUTFIT,
-                              fontSize: { xs: "13.5px", sm: "14px" },
-                              minHeight: { xs: 44, sm: 50 },
-                              transition: "all 0.2s ease",
-                              "& fieldset": { borderColor: "#E2E8F0" },
-                              "&:hover fieldset": {
-                                borderColor: COLORS.PRIMARY,
+                        }}
+                        renderInput={(params) => (
+                          <TextField
+                            {...params}
+                            placeholder="Select State"
+                            autoComplete="off"
+                            slotProps={{
+                              ...params.slotProps,
+                              input: {
+                                ...params.slotProps?.input,
+                                startAdornment: (
+                                  <>
+                                    <InputAdornment position="start">
+                                      <LocationOnIcon
+                                        sx={{
+                                          color: COLORS.PRIMARY,
+                                          fontSize: { xs: 17, sm: 19 },
+                                        }}
+                                      />
+                                    </InputAdornment>
+                                    {params.slotProps?.input?.startAdornment}
+                                  </>
+                                ),
                               },
-                              "&.Mui-focused": {
-                                bgcolor: "#FFFFFF",
-                                "& fieldset": {
-                                  borderColor: COLORS.PRIMARY,
-                                  borderWidth: "1.5px",
-                                },
+                            }}
+                            sx={filterInputSx}
+                          />
+                        )}
+                      />
+                    </FormControl>
+                  </Grid>
+
+                  {/* City Autocomplete / Dropdown */}
+                  <Grid size={{ xs: 12, sm: 6 }}>
+                    <Typography sx={fieldLabelSx}>CITY</Typography>
+                    <FormControl fullWidth>
+                      <Autocomplete
+                        size="small"
+                        openOnFocus
+                        forcePopupIcon
+                        options={cityOptions}
+                        value={selectedCity}
+                        onChange={(_, newValue) => {
+                          setSelectedCity(newValue);
+                          if (searchError) setSearchError("");
+                          if (typeof window !== "undefined") {
+                            if (newValue && newValue !== "All") {
+                              sessionStorage.setItem(
+                                "user_selected_city",
+                                newValue,
+                              );
+                              localStorage.setItem(
+                                "user_selected_city",
+                                newValue,
+                              );
+                            } else {
+                              sessionStorage.removeItem("user_selected_city");
+                              localStorage.removeItem("user_selected_city");
+                            }
+                          }
+                        }}
+                        renderInput={(params) => (
+                          <TextField
+                            {...params}
+                            placeholder="Select City"
+                            autoComplete="off"
+                            slotProps={{
+                              ...params.slotProps,
+                              input: {
+                                ...params.slotProps?.input,
+                                startAdornment: (
+                                  <>
+                                    <InputAdornment position="start">
+                                      <LocationOnIcon
+                                        sx={{
+                                          color: COLORS.PRIMARY,
+                                          fontSize: { xs: 17, sm: 19 },
+                                        }}
+                                      />
+                                    </InputAdornment>
+                                    {params.slotProps?.input?.startAdornment}
+                                  </>
+                                ),
                               },
-                            },
-                            "& .MuiOutlinedInput-input": {
-                              py: { xs: "9.5px !important", sm: "13px !important" },
-                              fontSize: { xs: "13.5px", sm: "14px" },
-                            },
-                          }}
-                        />
-                      )}
-                    />
-                  </FormControl>
+                            }}
+                            sx={filterInputSx}
+                          />
+                        )}
+                      />
+                    </FormControl>
+                  </Grid>
                 </Grid>
-              </Grid>
+              ) : (
+                <Grid container spacing={{ xs: 1.5, sm: 2 }}>
+                  {/* Online Search Input */}
+                  <Grid size={{ xs: 12, sm: 6 }}>
+                    <Typography sx={fieldLabelSx}>SEARCH POOJA</Typography>
+                    <FormControl fullWidth>
+                      <TextField
+                        size="small"
+                        placeholder="Search online poojas..."
+                        value={onlineSearch}
+                        onChange={(e) => {
+                          setOnlineSearch(e.target.value);
+                          if (searchError) setSearchError("");
+                        }}
+                        slotProps={{
+                          input: {
+                            startAdornment: (
+                              <InputAdornment position="start">
+                                <SearchIcon
+                                  sx={{
+                                    color: COLORS.PRIMARY,
+                                    fontSize: { xs: 17, sm: 19 },
+                                  }}
+                                />
+                              </InputAdornment>
+                            ),
+                          },
+                        }}
+                        sx={filterInputSx}
+                      />
+                    </FormControl>
+                  </Grid>
+
+                  {/* Online Category Autocomplete */}
+                  <Grid size={{ xs: 12, sm: 6 }}>
+                    <Typography sx={fieldLabelSx}>CATEGORY</Typography>
+                    <FormControl fullWidth>
+                      <Autocomplete
+                        size="small"
+                        openOnFocus
+                        forcePopupIcon
+                        options={categoryOptions}
+                        getOptionLabel={(opt) => opt.name}
+                        isOptionEqualToValue={(a, b) => a.id === b.id}
+                        value={selectedCategory}
+                        onChange={(_, newValue) => {
+                          setSelectedCategory(newValue);
+                          if (searchError) setSearchError("");
+                        }}
+                        renderInput={(params) => (
+                          <TextField
+                            {...params}
+                            placeholder="Select Category"
+                            autoComplete="off"
+                            slotProps={{
+                              ...params.slotProps,
+                              input: {
+                                ...params.slotProps?.input,
+                                startAdornment: (
+                                  <>
+                                    <InputAdornment position="start">
+                                      <CategoryOutlinedIcon
+                                        sx={{
+                                          color: COLORS.PRIMARY,
+                                          fontSize: { xs: 17, sm: 19 },
+                                        }}
+                                      />
+                                    </InputAdornment>
+                                    {params.slotProps?.input?.startAdornment}
+                                  </>
+                                ),
+                              },
+                            }}
+                            sx={filterInputSx}
+                          />
+                        )}
+                      />
+                    </FormControl>
+                  </Grid>
+                </Grid>
+              )}
 
               {searchError && (
                 <Typography
@@ -506,8 +679,9 @@ export default function CustomerDashboardHero() {
                 }
                 sx={{
                   mt: { xs: 0.25, sm: 0.5 },
-                  py: { xs: 1.25, sm: 1.5 },
-                  borderRadius: "14px",
+                  minHeight: { xs: "42px", sm: "44px" },
+                  py: 1,
+                  borderRadius: "12px",
                   background:
                     "linear-gradient(135deg, #FF6200 0%, #E65800 100%)",
                   color: "#FFFFFF",
@@ -526,7 +700,7 @@ export default function CustomerDashboardHero() {
                   },
                 }}
               >
-                Search Services
+                {serviceMode === "online" ? "Search Online Services" : "Search Services"}
               </Button>
             </Box>
           </Paper>

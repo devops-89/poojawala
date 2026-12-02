@@ -2,7 +2,8 @@
 import { FONTS } from "@/utils/fonts";
 import { COLORS } from "@/utils/enums";
 import AddIcon from "@mui/icons-material/Add";
-import { Box, Button, Grid, Paper, Skeleton, Typography } from "@mui/material";
+import DeleteOutlinedIcon from "@mui/icons-material/DeleteOutlined";
+import { Box, Button, Grid, IconButton, Paper, Skeleton, Tooltip, Typography } from "@mui/material";
 import { CustomerAddress } from "./CustomerCartContent";
 
 interface SavedAddressesSectionProps {
@@ -10,6 +11,7 @@ interface SavedAddressesSectionProps {
   selectedAddressId: string | number;
   onSelectAddress: (id: string | number) => void;
   onOpenAddModal: () => void;
+  onDeleteAddress?: (addr: CustomerAddress) => void;
   loading: boolean;
 }
 
@@ -18,6 +20,7 @@ export default function SavedAddressesSection({
   selectedAddressId,
   onSelectAddress,
   onOpenAddModal,
+  onDeleteAddress,
   loading,
 }: SavedAddressesSectionProps) {
   return (
@@ -229,58 +232,88 @@ export default function SavedAddressesSection({
                     )}
                   </Box>
 
-                  {/* Card Bottom Actions (NO Edit option) */}
+                  {/* Card Bottom Actions */}
                   <Box
                     sx={{
                       display: "flex",
                       alignItems: "center",
+                      justifyContent: "space-between",
                       gap: 1.5,
                       mt: 2,
                     }}
                   >
-                    {isSelected ? (
-                      <Box
-                        sx={{
-                          bgcolor: "#FFF0E6",
-                          border: "1px solid #FF6200",
-                          color: COLORS.PRIMARY,
-                          px: 2,
-                          py: 0.6,
-                          borderRadius: "8px",
-                          fontSize: "13px",
-                          fontWeight: 700,
-                          fontFamily: FONTS.PRIMARY,
-                        }}
-                      >
-                        Selected
-                      </Box>
-                    ) : (
-                      <Button
-                        size="small"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onSelectAddress(addr.id);
-                        }}
-                        sx={{
-                          border: "1px solid #EADCCF",
-                          color: "#2C1810",
-                          px: 2,
-                          py: 0.5,
-                          borderRadius: "8px",
-                          fontSize: "13px",
-                          fontWeight: 600,
-                          fontFamily: FONTS.PRIMARY,
-                          textTransform: "none",
-                          bgcolor: "white",
-                          "&:hover": {
-                            borderColor: COLORS.PRIMARY,
+                    <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
+                      {isSelected ? (
+                        <Box
+                          sx={{
+                            bgcolor: "#FFF0E6",
+                            border: "1px solid #FF6200",
                             color: COLORS.PRIMARY,
-                            bgcolor: "#FFF9F5",
-                          },
-                        }}
-                      >
-                        Deliver Here
-                      </Button>
+                            px: 2,
+                            py: 0.6,
+                            borderRadius: "8px",
+                            fontSize: "13px",
+                            fontWeight: 700,
+                            fontFamily: FONTS.PRIMARY,
+                          }}
+                        >
+                          Selected
+                        </Box>
+                      ) : (
+                        <Button
+                          size="small"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onSelectAddress(addr.id);
+                          }}
+                          sx={{
+                            border: "1px solid #EADCCF",
+                            color: "#2C1810",
+                            px: 2,
+                            py: 0.5,
+                            borderRadius: "8px",
+                            fontSize: "13px",
+                            fontWeight: 600,
+                            fontFamily: FONTS.PRIMARY,
+                            textTransform: "none",
+                            bgcolor: "white",
+                            "&:hover": {
+                              borderColor: COLORS.PRIMARY,
+                              color: COLORS.PRIMARY,
+                              bgcolor: "#FFF9F5",
+                            },
+                          }}
+                        >
+                          Deliver Here
+                        </Button>
+                      )}
+                    </Box>
+
+                    {onDeleteAddress && (
+                      <Tooltip title="Delete Address">
+                        <IconButton
+                          size="small"
+                          aria-label={`Delete ${addr.addressLabel || "address"}`}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onDeleteAddress(addr);
+                          }}
+                          sx={{
+                            color: "#94A3B8",
+                            border: "1px solid #EFE6D5",
+                            borderRadius: "8px",
+                            p: 0.7,
+                            transition: "all 0.2s ease",
+                            "&:hover": {
+                              color: "#DC2626",
+                              bgcolor: "#FEF2F2",
+                              borderColor: "#FECACA",
+                            },
+                          }}
+                        >
+                          <DeleteOutlinedIcon sx={{ fontSize: 18 }} />
+                        </IconButton>
+                      </Tooltip>
                     )}
                   </Box>
                 </Paper>

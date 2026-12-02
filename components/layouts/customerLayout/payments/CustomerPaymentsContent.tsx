@@ -4,6 +4,7 @@ import { COLORS } from "@/utils/enums";
 import React, { useEffect, useState } from 'react';
 import { Box, Typography, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Chip, Pagination, Card, Divider, Tooltip, IconButton, CircularProgress } from '@mui/material';
 import AppTablePagination from '@/components/widgets/AppTablePagination';
+import CustomerBackButton from '@/components/widgets/CustomerBackButton';
 import AccountBalanceWalletIcon from '@mui/icons-material/AccountBalanceWallet';
 import EventIcon from '@mui/icons-material/Event';
 import DownloadIcon from '@mui/icons-material/Download';
@@ -147,12 +148,27 @@ export default function CustomerPaymentsContent() {
 
   return (
     <Box>
-      <Typography variant="h4" sx={{ fontFamily: FONTS.PRIMARY, fontWeight: 800, color: '#1e293b', mb: 0.5 }}>
-        My Payments
-      </Typography>
-      <Typography sx={{ fontFamily: FONTS.PRIMARY, color: '#64748b', mb: 4 }}>
-        View and manage your payment history.
-      </Typography>
+      <Box
+        sx={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: { xs: 'flex-start', sm: 'center' },
+          flexWrap: 'wrap',
+          gap: 1.5,
+          mb: 4,
+        }}
+      >
+        <Box>
+          <Typography variant="h4" sx={{ fontFamily: FONTS.PRIMARY, fontWeight: 800, color: '#1e293b', mb: 0.5 }}>
+            My Payments
+          </Typography>
+          <Typography sx={{ fontFamily: FONTS.PRIMARY, color: '#64748b' }}>
+            View and manage your payment history.
+          </Typography>
+        </Box>
+
+        <CustomerBackButton />
+      </Box>
 
       <Paper sx={{ borderRadius: '12px', border: '1px solid #e2e8f0', boxShadow: '0 1px 3px rgba(0,0,0,0.05)', overflow: 'hidden' }}>
         {/* Desktop View (Table) */}

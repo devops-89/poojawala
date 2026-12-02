@@ -3591,6 +3591,7 @@ export default function OfflineServiceLocationModal({
                 color: "#7F1D1D",
                 border: "1px solid #FECACA",
                 borderRadius: "14px",
+                mt: { xs: 1.75, sm: 2.5 },
                 mb: 3,
                 fontSize: "13.5px",
               }}

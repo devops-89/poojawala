@@ -24,11 +24,15 @@ import {
   deleteCartItemAPI,
   updateCartItemQuantityAPI,
 } from "@/api/cartControllers";
-import { getCustomerAddressesAPI } from "@/api/userControllers";
+import {
+  deleteCustomerAddressAPI,
+  getCustomerAddressesAPI,
+} from "@/api/userControllers";
 import { useCartStore } from "@/stores/cartStore";
 import { useSnackbarStore } from "@/stores/snackbarStore";
 
 import AddAddressModal from "@/components/widgets/AddAddressModal";
+import ConfirmDeleteDialog from "@/components/widgets/ConfirmDeleteDialog";
 import CartBottomFeatureStrip from "./CartBottomFeatureStrip";
 import CartHeader from "./CartHeader";
 import CartItemsList from "./CartItemsList";
@@ -59,6 +63,10 @@ export default function CustomerCartContent() {
   );
   const [addressLoading, setAddressLoading] = useState(true);
   const [addressModalOpen, setAddressModalOpen] = useState(false);
+  const [addressToDelete, setAddressToDelete] = useState<CustomerAddress | null>(
+    null,
+  );
+  const [isDeletingAddress, setIsDeletingAddress] = useState(false);
 
   // Confirmation Modal state
   const [confirmModal, setConfirmModal] = useState<{
@@ -120,8 +128,12 @@ export default function CustomerCartContent() {
         );
 
         setAddresses(formatted);
-        const defaultAddr = formatted.find((a) => a.isDefault) || formatted[0];
-        if (defaultAddr) setSelectedAddressId(defaultAddr.id);
+        const existingSelection = formatted.find(
+          (a) => String(a.id) === String(selectedAddressId),
+        );
+        const defaultAddr =
+          existingSelection || formatted.find((a) => a.isDefault) || formatted[0];
+        setSelectedAddressId(defaultAddr ? defaultAddr.id : "");
       } else {
         setAddresses([]);
         setSelectedAddressId("");
@@ -235,6 +247,35 @@ export default function CustomerCartContent() {
     }
   };
 
+  const handleConfirmDeleteAddress = async () => {
+    if (!addressToDelete) return;
+    setIsDeletingAddress(true);
+    try {
+      await deleteCustomerAddressAPI(addressToDelete.id);
+      const remaining = addresses.filter(
+        (a) => String(a.id) !== String(addressToDelete.id),
+      );
+      setAddresses(remaining);
+      if (String(selectedAddressId) === String(addressToDelete.id)) {
+        const nextDefault =
+          remaining.find((a) => a.isDefault) || remaining[0];
+        setSelectedAddressId(nextDefault ? nextDefault.id : "");
+      }
+      showSnackbar("Address deleted successfully", "success");
+      setAddressToDelete(null);
+    } catch (error: any) {
+      console.error("Failed to delete address:", error);
+      showSnackbar(
+        error?.response?.data?.message ||
+          error?.message ||
+          "Failed to delete address. Please try again.",
+        "error",
+      );
+    } finally {
+      setIsDeletingAddress(false);
+    }
+  };
+
   const handlePlaceOrder = async () => {
     if (items.length === 0) {
       showSnackbar("Your cart is empty", "error");
@@ -286,14 +327,17 @@ export default function CustomerCartContent() {
         {/* Header Section */}
         <CartHeader />
 
-        {/* Saved Addresses Section */}
-        <SavedAddressesSection
-          addresses={addresses}
-          selectedAddressId={selectedAddressId}
-          onSelectAddress={(id) => setSelectedAddressId(id)}
-          onOpenAddModal={() => setAddressModalOpen(true)}
-          loading={addressLoading}
-        />
+        {/* Saved Addresses Section (only shown when cart has items) */}
+        {items.length > 0 && (
+          <SavedAddressesSection
+            addresses={addresses}
+            selectedAddressId={selectedAddressId}
+            onSelectAddress={(id) => setSelectedAddressId(id)}
+            onOpenAddModal={() => setAddressModalOpen(true)}
+            onDeleteAddress={(addr) => setAddressToDelete(addr)}
+            loading={addressLoading}
+          />
+        )}
 
         {/* Content Body Grid */}
         {items.length === 0 ? (
@@ -424,6 +468,35 @@ export default function CustomerCartContent() {
         open={addressModalOpen}
         onClose={() => setAddressModalOpen(false)}
         onSuccess={() => fetchAddresses()}
+      />
+
+      {/* Confirmation Dialog for Deleting Saved Address */}
+      <ConfirmDeleteDialog
+        open={Boolean(addressToDelete)}
+        title="Delete Saved Address"
+        itemName={addressToDelete?.addressLabel || "this address"}
+        customMessage={
+          <>
+            Are you sure you want to permanently delete{" "}
+            <strong>{addressToDelete?.addressLabel || "this address"}</strong>?
+            {addressToDelete?.fullAddress && (
+              <Box
+                component="span"
+                sx={{
+                  fontSize: "12.5px",
+                  color: "#6B7280",
+                  display: "block",
+                  mt: 0.75,
+                }}
+              >
+                {addressToDelete.fullAddress}
+              </Box>
+            )}
+          </>
+        }
+        onClose={() => !isDeletingAddress && setAddressToDelete(null)}
+        onConfirm={handleConfirmDeleteAddress}
+        loading={isDeletingAddress}
       />
 
       {/* Confirmation Dialog for Remove / Clear */}

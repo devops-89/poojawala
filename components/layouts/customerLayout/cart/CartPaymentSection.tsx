@@ -2,6 +2,7 @@
 import { FONTS } from "@/utils/fonts";
 import { COLORS } from "@/utils/enums";
 import React from "react";
+import { useRouter } from "next/navigation";
 import {
   Box,
   Typography,
@@ -32,6 +33,8 @@ export default function CartPaymentSection({
   isCartEmpty,
   finalTotal,
 }: CartPaymentSectionProps) {
+  const router = useRouter();
+
   return (
     <Paper
       elevation={0}
@@ -167,6 +170,32 @@ export default function CartPaymentSection({
         ) : (
           `Place Sacred Order • ₹${finalTotal.toLocaleString("en-IN")}`
         )}
+      </Button>
+
+      <Button
+        fullWidth
+        type="button"
+        variant="outlined"
+        disabled={isSubmittingOrder}
+        onClick={() => router.push("/customer/products")}
+        sx={{
+          mt: 1.5,
+          borderColor: "#E2D5C8",
+          color: "#64534A",
+          py: 1.2,
+          borderRadius: "14px",
+          fontWeight: 700,
+          fontSize: "14.5px",
+          fontFamily: FONTS.PRIMARY,
+          textTransform: "none",
+          "&:hover": {
+            borderColor: "#C8B8A8",
+            bgcolor: "#FAF7F4",
+            color: "#2C1810",
+          },
+        }}
+      >
+        Cancel & Back to Products
       </Button>
     </Paper>
   );

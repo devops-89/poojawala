@@ -8,6 +8,7 @@ import { getServiceCategoriesAPI } from "@/api/serviceControllers";
 import { useCartStore } from "@/stores/cartStore";
 import { useSnackbarStore } from "@/stores/snackbarStore";
 import { extractProductImage, getProductInitials } from "@/utils/helpers";
+import CustomerBackButton from "@/components/widgets/CustomerBackButton";
 import CheckIcon from "@mui/icons-material/Check";
 import Inventory2OutlinedIcon from "@mui/icons-material/Inventory2Outlined";
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
@@ -117,7 +118,6 @@ export default function CustomerProductsContent() {
   const cartItems = useCartStore((state) => state.items);
   const addItem = useCartStore((state) => state.addItem);
   const removeItem = useCartStore((state) => state.removeItem);
-  const openCart = useCartStore((state) => state.openCart);
   const setCartFromApi = useCartStore((state) => state.setCartFromApi);
 
   const [products, setProducts] = useState<ProductItem[]>([]);
@@ -284,12 +284,15 @@ export default function CustomerProductsContent() {
         });
       }
       showSnackbar(`Added ${item.title} (₹${item.price}) to your cart`, "success");
-      openCart();
     }
   };
 
   return (
     <Box sx={{ pb: { xs: 5, md: 8 } }}>
+      <Box sx={{ display: "flex", justifyContent: "flex-end", mb: 1.5 }}>
+        <CustomerBackButton />
+      </Box>
+
       {/* Hero Section */}
       <CustomerProductsHero />
 

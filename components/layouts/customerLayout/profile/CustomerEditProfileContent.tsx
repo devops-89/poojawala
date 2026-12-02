@@ -9,10 +9,17 @@ import {
 } from "@/api/userControllers";
 import AddAddressModal from "@/components/widgets/AddAddressModal";
 import AppBreadcrumbs from "@/components/widgets/AppBreadcrumbs";
+import CustomerBackButton from "@/components/widgets/CustomerBackButton";
 import { useSnackbarStore } from "@/stores/snackbarStore";
 import { useUserStore } from "@/stores/userStore";
 import { convertImageToWebP } from "@/utils/imageHelper";
-import { sanitizeAddressInput, sanitizeAddressLabelInput, sanitizeLettersOnly, sanitizePincodeInput, validateAddressPayload } from "@/utils/helpers";
+import {
+  sanitizeAddressInput,
+  sanitizeAddressLabelInput,
+  sanitizeLettersOnly,
+  sanitizePincodeInput,
+  validateAddressPayload,
+} from "@/utils/helpers";
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
 import LocationOnIcon from "@mui/icons-material/LocationOn";
@@ -39,7 +46,7 @@ import {
 } from "@mui/material";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import React, { Suspense, useEffect, useMemo, useState } from "react";
+import React, { Suspense, useEffect, useMemo, useRef, useState } from "react";
 
 const maxDobDate = (() => {
   const d = new Date();
@@ -81,6 +88,8 @@ function CustomerEditProfileContentInner() {
   const [gotra, setGotra] = useState("");
   const [profileImage, setProfileImage] = useState<File | null>(null);
   const [previewImage, setPreviewImage] = useState<string>("");
+  const [isImageRemoved, setIsImageRemoved] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   // --- Address State ---
   const [addresses, setAddresses] = useState<any[]>([]);
@@ -91,6 +100,9 @@ function CustomerEditProfileContentInner() {
   const [isFetchingLocation, setIsFetchingLocation] = useState(false);
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [addressToDelete, setAddressToDelete] = useState<number | null>(null);
+  const [settingDefaultId, setSettingDefaultId] = useState<
+    number | string | null
+  >(null);
   const [addressData, setAddressData] = useState({
     venueType: "HOME",
     fullAddress: "",
@@ -128,6 +140,7 @@ function CustomerEditProfileContentInner() {
       setRashi(profile.rashi || "");
       setGotra(profile.gotra || "");
       setPreviewImage(profile.profileImage || "");
+      setIsImageRemoved(false);
       setAddresses(profile.addresses || []);
     }
   }, [profile]);
@@ -135,6 +148,7 @@ function CustomerEditProfileContentInner() {
   const isPersonalDirty = useMemo(() => {
     if (!profile) return false;
     if (profileImage !== null) return true;
+    if (isImageRemoved && Boolean(profile.profileImage)) return true;
     const initialDob = profile.dob ? profile.dob.split("T")[0] : "";
     return (
       firstName.trim() !== (profile.firstName || "").trim() ||
@@ -144,7 +158,17 @@ function CustomerEditProfileContentInner() {
       rashi !== (profile.rashi || "") ||
       gotra.trim() !== (profile.gotra || "").trim()
     );
-  }, [profile, profileImage, firstName, lastName, dob, birthPlace, rashi, gotra]);
+  }, [
+    profile,
+    profileImage,
+    isImageRemoved,
+    firstName,
+    lastName,
+    dob,
+    birthPlace,
+    rashi,
+    gotra,
+  ]);
 
   const isSavePersonalDisabled = saving || !isPersonalDirty;
 
@@ -158,7 +182,17 @@ function CustomerEditProfileContentInner() {
       const webpFile = await convertImageToWebP(file);
       setProfileImage(webpFile);
       setPreviewImage(URL.createObjectURL(webpFile));
+      setIsImageRemoved(false);
     }
+  };
+
+  const handleRemoveImage = () => {
+    setProfileImage(null);
+    setPreviewImage("");
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+    setIsImageRemoved(Boolean(profile?.profileImage));
   };
 
   const handleSavePersonal = async () => {
@@ -177,6 +211,7 @@ function CustomerEditProfileContentInner() {
 
       await updateProfileAPI(formData);
       setProfileImage(null);
+      setIsImageRemoved(false);
       await fetchProfile(true);
       showSnackbar("Profile updated successfully", "success");
     } catch (error: any) {
@@ -282,7 +317,10 @@ function CustomerEditProfileContentInner() {
     try {
       const validation = validateAddressPayload(addressData);
       if (!validation.isValid) {
-        showSnackbar(validation.firstError || "Please check address fields", "error");
+        showSnackbar(
+          validation.firstError || "Please check address fields",
+          "error",
+        );
         return;
       }
       setSaving(true);
@@ -310,6 +348,44 @@ function CustomerEditProfileContentInner() {
       showSnackbar(errMsg, "error");
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleSetDefaultAddress = async (address: any) => {
+    if (!address?.id || address.isDefault || settingDefaultId !== null) return;
+    setSettingDefaultId(address.id);
+    try {
+      const payload = {
+        venueType: address.venueType || "HOME",
+        fullAddress: sanitizeAddressInput(address.fullAddress || ""),
+        addressLabel: sanitizeAddressLabelInput(address.addressLabel || ""),
+        city: sanitizeLettersOnly(address.city || ""),
+        state: sanitizeLettersOnly(address.state || ""),
+        pincode: sanitizePincodeInput(
+          String(address.pincode || address.zipCode || ""),
+        ),
+        latitude:
+          address.latitude && String(address.latitude) !== "0"
+            ? String(address.latitude)
+            : "0",
+        longitude:
+          address.longitude && String(address.longitude) !== "0"
+            ? String(address.longitude)
+            : "0",
+        isDefault: true,
+      };
+      await updateCustomerAddressAPI(address.id, payload);
+      await fetchProfile(true);
+      showSnackbar("Default address updated", "success");
+    } catch (error: any) {
+      const errRes = error?.response?.data;
+      const errMsg =
+        (Array.isArray(errRes?.error) && errRes.error[0]) ||
+        errRes?.message ||
+        "Failed to set default address";
+      showSnackbar(errMsg, "error");
+    } finally {
+      setSettingDefaultId(null);
     }
   };
 
@@ -350,9 +426,27 @@ function CustomerEditProfileContentInner() {
     );
   }
 
+  const fieldSx = {
+    "& .MuiOutlinedInput-root": {
+      fontFamily: FONTS.OUTFIT,
+      borderRadius: "12px",
+      bgcolor: "#FFFFFF",
+      minHeight: { xs: "42px", sm: "44px" },
+      fontSize: { xs: "13.5px", sm: "14px" },
+      "& fieldset": { borderColor: "#CBD5E1" },
+      "&:hover fieldset": { borderColor: "#FFD4BC" },
+      "&.Mui-focused fieldset": { borderColor: COLORS.PRIMARY },
+    },
+    "& .MuiInputLabel-root": {
+      fontFamily: FONTS.OUTFIT,
+      fontSize: { xs: "13px", sm: "13.5px" },
+      "&.Mui-focused": { color: COLORS.PRIMARY },
+    },
+  };
+
   return (
-    <Box sx={{ p: { xs: 2, md: 4 }, maxWidth: 1200, mx: "auto" }}>
-      <Box sx={{ mb: 4 }}>
+    <Box sx={{ p: { xs: 0, sm: 1, md: 3 }, pb: { xs: 4, md: 6 }, maxWidth: 1200, mx: "auto" }}>
+      <Box sx={{ mb: { xs: 2.5, md: 4 } }}>
         <AppBreadcrumbs
           items={[
             { label: "Dashboard", href: "/customer/dashboard" },
@@ -360,70 +454,98 @@ function CustomerEditProfileContentInner() {
             { label: "Edit Profile" },
           ]}
         />
-        <Box>
-          <Typography
-            variant="h4"
-            sx={{
-              fontFamily: FONTS.OUTFIT,
-              fontWeight: 800,
-              color: "#0f172a",
-            }}
-          >
-            Edit Profile
-          </Typography>
-          <Typography
-            sx={{ color: "#64748b", fontFamily: FONTS.OUTFIT }}
-          >
-            Update your personal information and addresses
-          </Typography>
+        <Box
+          sx={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: { xs: "flex-start", sm: "center" },
+            flexWrap: "wrap",
+            gap: 1.5,
+          }}
+        >
+          <Box>
+            <Typography
+              variant="h4"
+              sx={{
+                fontFamily: FONTS.OUTFIT,
+                fontWeight: 800,
+                color: "#0f172a",
+                fontSize: { xs: "22px", sm: "26px", md: "30px" },
+              }}
+            >
+              Edit Profile
+            </Typography>
+            <Typography
+              sx={{
+                color: "#64748b",
+                fontFamily: FONTS.OUTFIT,
+                fontSize: { xs: "13px", sm: "14px" },
+              }}
+            >
+              Update your personal information and addresses
+            </Typography>
+          </Box>
+          <CustomerBackButton label="Back to Profile" href="/customer/profile" />
         </Box>
       </Box>
 
-      <Grid container spacing={4}>
-        {/* Left Sidebar Tabs */}
+      <Grid container spacing={{ xs: 2.5, md: 4 }}>
+        {/* Left Sidebar Tabs (Horizontal segmented tabs on mobile, vertical sidebar on desktop) */}
         <Grid size={{ xs: 12, md: 3 }}>
           <Paper
             elevation={0}
             sx={{
-              borderRadius: "16px",
+              borderRadius: "14px",
               border: "1px solid #e2e8f0",
               overflow: "hidden",
+              display: "flex",
+              flexDirection: { xs: "row", md: "column" },
             }}
           >
-            {TABS.map((tab) => (
-              <Box
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                sx={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 2,
-                  p: 2.5,
-                  cursor: "pointer",
-                  borderBottom: "1px solid #e2e8f0",
-                  bgcolor: activeTab === tab.id ? "#FFF0E6" : "white",
-                  color: activeTab === tab.id ? COLORS.PRIMARY : "#475569",
-                  borderLeft:
-                    activeTab === tab.id
-                      ? "4px solid #FF6200"
-                      : "4px solid transparent",
-                  transition: "all 0.2s ease",
-                  "&:hover": {
-                    bgcolor: activeTab === tab.id ? "#FFF0E6" : "#f8fafc",
-                  },
-                }}
-              >
-                {tab.icon}
-                <Typography
+            {TABS.map((tab) => {
+              const isActive = activeTab === tab.id;
+              return (
+                <Box
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
                   sx={{
-                    fontFamily: FONTS.OUTFIT,
-                    fontWeight: activeTab === tab.id ? 700 : 500,
+                    flex: { xs: 1, md: "initial" },
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: { xs: "center", md: "flex-start" },
+                    gap: { xs: 1, md: 2 },
+                    p: { xs: 1.5, sm: 2, md: 2.5 },
+                    cursor: "pointer",
+                    borderBottom: {
+                      xs: isActive ? "3px solid #FF6200" : "1px solid transparent",
+                      md: "1px solid #e2e8f0",
+                    },
+                    borderLeft: {
+                      xs: "none",
+                      md: isActive ? "4px solid #FF6200" : "4px solid transparent",
+                    },
+                    bgcolor: isActive ? "#FFF0E6" : "white",
+                    color: isActive ? COLORS.PRIMARY : "#475569",
+                    transition: "all 0.2s ease",
+                    "&:hover": {
+                      bgcolor: isActive ? "#FFF0E6" : "#f8fafc",
+                    },
                   }}
                 >
-                  {tab.label}
-                </Typography>
-              </Box>
-            ))}
+                  {tab.icon}
+                  <Typography
+                    sx={{
+                      fontFamily: FONTS.OUTFIT,
+                      fontWeight: isActive ? 700 : 500,
+                      fontSize: { xs: "13.5px", sm: "14.5px" },
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    {tab.label}
+                  </Typography>
+                </Box>
+              );
+            })}
           </Paper>
         </Grid>
 
@@ -432,7 +554,7 @@ function CustomerEditProfileContentInner() {
           <Paper
             elevation={0}
             sx={{
-              p: { xs: 3, md: 4 },
+              p: { xs: 2, sm: 3, md: 4 },
               borderRadius: "16px",
               border: "1px solid #e2e8f0",
             }}
@@ -452,11 +574,17 @@ function CustomerEditProfileContentInner() {
                 </Typography>
 
                 <Box
-                  sx={{ display: "flex", alignItems: "center", gap: 3, mb: 5 }}
+                  sx={{
+                    display: "flex",
+                    alignItems: "center",
+                    flexWrap: "wrap",
+                    gap: { xs: 2, sm: 3 },
+                    mb: { xs: 4, sm: 5 },
+                  }}
                 >
                   <Box sx={{ position: "relative" }}>
                     <Avatar
-                      src={previewImage}
+                      src={previewImage || undefined}
                       sx={{
                         width: 100,
                         height: 100,
@@ -482,6 +610,7 @@ function CustomerEditProfileContentInner() {
                     >
                       <PhotoCameraIcon sx={{ fontSize: 18 }} />
                       <input
+                        ref={fileInputRef}
                         type="file"
                         hidden
                         accept="image/*"
@@ -509,29 +638,65 @@ function CustomerEditProfileContentInner() {
                     >
                       JPG, PNG or GIF. Max size 2MB.
                     </Typography>
+                    {previewImage && (
+                      <Button
+                        type="button"
+                        size="small"
+                        variant="outlined"
+                        onClick={handleRemoveImage}
+                        disabled={saving}
+                        startIcon={
+                          <DeleteIcon sx={{ fontSize: "15px !important" }} />
+                        }
+                        sx={{
+                          mt: 1,
+                          color: "#dc2626",
+                          borderColor: "#fecaca",
+                          bgcolor: "#fef2f2",
+                          fontFamily: FONTS.OUTFIT,
+                          fontWeight: 600,
+                          fontSize: "12px",
+                          textTransform: "none",
+                          borderRadius: "8px",
+                          px: 1.5,
+                          py: 0.4,
+                          "&:hover": {
+                            bgcolor: "#fee2e2",
+                            borderColor: "#ef4444",
+                          },
+                        }}
+                      >
+                        Remove Image
+                      </Button>
+                    )}
                   </Box>
                 </Box>
 
-                <Grid container spacing={3}>
+                <Grid container spacing={{ xs: 2, sm: 2.5 }}>
                   <Grid size={{ xs: 12, md: 6 }}>
                     <TextField
                       fullWidth
+                      size="small"
                       label="First Name"
                       value={firstName}
                       onChange={(e) => setFirstName(e.target.value)}
+                      sx={fieldSx}
                     />
                   </Grid>
                   <Grid size={{ xs: 12, md: 6 }}>
                     <TextField
                       fullWidth
+                      size="small"
                       label="Last Name"
                       value={lastName}
                       onChange={(e) => setLastName(e.target.value)}
+                      sx={fieldSx}
                     />
                   </Grid>
                   <Grid size={{ xs: 12, md: 6 }}>
                     <TextField
                       fullWidth
+                      size="small"
                       type="date"
                       label="Date of Birth"
                       slotProps={{
@@ -540,61 +705,108 @@ function CustomerEditProfileContentInner() {
                       }}
                       value={dob}
                       onChange={(e) => setDob(e.target.value)}
+                      sx={fieldSx}
                     />
                   </Grid>
                   <Grid size={{ xs: 12, md: 6 }}>
                     <TextField
                       fullWidth
+                      size="small"
                       label="Birth Place"
                       value={birthPlace}
                       onChange={(e) => setBirthPlace(e.target.value)}
+                      sx={fieldSx}
                     />
                   </Grid>
                   <Grid size={{ xs: 12, md: 6 }}>
                     <TextField
                       fullWidth
+                      size="small"
                       label="Rashi"
                       value={rashi}
                       onChange={(e) => setRashi(e.target.value)}
+                      sx={fieldSx}
                     />
                   </Grid>
                   <Grid size={{ xs: 12, md: 6 }}>
                     <TextField
                       fullWidth
+                      size="small"
                       label="Gotra"
                       value={gotra}
                       onChange={(e) => setGotra(e.target.value)}
+                      sx={fieldSx}
                     />
                   </Grid>
                 </Grid>
 
                 <Box
-                  sx={{ mt: 5, display: "flex", justifyContent: "flex-end" }}
+                  sx={{
+                    mt: { xs: 3, sm: 4 },
+                    display: "flex",
+                    flexDirection: { xs: "column-reverse", sm: "row" },
+                    justifyContent: "flex-end",
+                    gap: 1.5,
+                  }}
                 >
+                  <Box
+                    component="button"
+                    type="button"
+                    onClick={() => router.push("/customer/profile")}
+                    disabled={saving}
+                    sx={{
+                      bgcolor: "white",
+                      color: "#64748b",
+                      px: 3.5,
+                      py: { xs: 1.25, sm: 1.4 },
+                      borderRadius: "10px",
+                      border: "1px solid #cbd5e1",
+                      cursor: saving ? "not-allowed" : "pointer",
+                      fontFamily: FONTS.OUTFIT,
+                      fontWeight: 600,
+                      fontSize: "0.92rem",
+                      transition: "all 0.2s",
+                      "&:hover": {
+                        bgcolor: "#f8fafc",
+                        color: "#1e293b",
+                        borderColor: "#94a3b8",
+                      },
+                    }}
+                  >
+                    Cancel
+                  </Box>
                   <Box
                     component="button"
                     onClick={handleSavePersonal}
                     disabled={isSavePersonalDisabled}
                     sx={{
-                      bgcolor: isSavePersonalDisabled ? "#cbd5e1 !important" : "#FF6200 !important",
-                      color: isSavePersonalDisabled ? "#64748b !important" : "white !important",
+                      bgcolor: isSavePersonalDisabled
+                        ? "#cbd5e1 !important"
+                        : "#FF6200 !important",
+                      color: isSavePersonalDisabled
+                        ? "#64748b !important"
+                        : "white !important",
                       px: 4,
-                      py: 1.5,
-                      borderRadius: "8px",
+                      py: { xs: 1.25, sm: 1.4 },
+                      borderRadius: "10px",
                       border: "none",
-                      cursor: isSavePersonalDisabled ? "not-allowed" : "pointer",
+                      cursor: isSavePersonalDisabled
+                        ? "not-allowed"
+                        : "pointer",
                       fontFamily: FONTS.OUTFIT,
                       fontWeight: 700,
-                      fontSize: "0.95rem",
+                      fontSize: "0.92rem",
                       transition: "background-color 0.2s",
                       opacity: isSavePersonalDisabled ? 0.7 : 1,
                       "&:hover": {
-                        bgcolor: isSavePersonalDisabled ? "#cbd5e1 !important" : "#ea580c !important",
+                        bgcolor: isSavePersonalDisabled
+                          ? "#cbd5e1 !important"
+                          : "#ea580c !important",
                       },
                     }}
                   >
                     {saving ? (
-                      <CircularProgress size={24} color="inherit" />
+                      <CircularProgress size={22} color="inherit" />
                     ) : (
                       "Update Changes"
                     )}
@@ -610,7 +822,9 @@ function CustomerEditProfileContentInner() {
                     display: "flex",
                     justifyContent: "space-between",
                     alignItems: "center",
-                    mb: 4,
+                    flexWrap: "wrap",
+                    gap: 1.5,
+                    mb: { xs: 2.5, sm: 3.5 },
                   }}
                 >
                   <Typography
@@ -618,6 +832,7 @@ function CustomerEditProfileContentInner() {
                     sx={{
                       fontFamily: FONTS.OUTFIT,
                       fontWeight: 700,
+                      fontSize: { xs: "17px", sm: "20px" },
                     }}
                   >
                     My Addresses
@@ -630,11 +845,13 @@ function CustomerEditProfileContentInner() {
                       color: "white !important",
                       border: "none",
                       cursor: "pointer",
-                      px: 3,
-                      py: 1,
+                      px: { xs: 2, sm: 3 },
+                      py: { xs: 0.85, sm: 1 },
+                      fontSize: { xs: "13px", sm: "14px" },
                       fontFamily: FONTS.OUTFIT,
                       fontWeight: 600,
-                      borderRadius: "8px",
+                      borderRadius: "10px",
+                      whiteSpace: "nowrap",
                       transition: "background-color 0.2s",
                       "&:hover": { bgcolor: "#ea580c !important" },
                     }}
@@ -643,7 +860,7 @@ function CustomerEditProfileContentInner() {
                   </Box>
                 </Box>
 
-                <Grid container spacing={3}>
+                <Grid container spacing={{ xs: 2, sm: 2.5 }}>
                   {addresses.length === 0 ? (
                     <Grid size={{ xs: 12 }}>
                       <Box
@@ -673,28 +890,39 @@ function CustomerEditProfileContentInner() {
                       <Grid size={{ xs: 12 }} key={address.id}>
                         <Card
                           elevation={0}
+                          onClick={() =>
+                            !address.isDefault &&
+                            handleSetDefaultAddress(address)
+                          }
                           sx={{
-                            border: "1px solid",
+                            border: "1.5px solid",
                             borderColor: address.isDefault
                               ? COLORS.PRIMARY
                               : "#e2e8f0",
+                            bgcolor: address.isDefault ? "#FFFDF9" : "#FFFFFF",
                             borderRadius: "12px",
                             position: "relative",
                             overflow: "visible",
+                            cursor: address.isDefault ? "default" : "pointer",
+                            transition: "all 0.2s ease",
+                            "&:hover": {
+                              borderColor: address.isDefault
+                                ? COLORS.PRIMARY
+                                : "#FFD4BC",
+                            },
                           }}
                         >
                           <CardContent
                             sx={{
-                              p: 3,
-                              pt: 3,
+                              p: { xs: 2, sm: 2.75 },
                               display: "flex",
                               flexDirection: { xs: "column", sm: "row" },
                               justifyContent: "space-between",
                               alignItems: { xs: "flex-start", sm: "center" },
-                              gap: { xs: 2, sm: 0 },
+                              gap: { xs: 1.75, sm: 2.5 },
                             }}
                           >
-                            <Box>
+                            <Box sx={{ flex: 1, minWidth: 0 }}>
                               <Typography
                                 component="div"
                                 sx={{
@@ -798,16 +1026,60 @@ function CustomerEditProfileContentInner() {
                             <Box
                               sx={{
                                 display: "flex",
+                                alignItems: "center",
+                                flexWrap: "nowrap",
+                                flexShrink: 0,
                                 gap: 1,
                                 width: { xs: "100%", sm: "auto" },
                                 justifyContent: {
                                   xs: "flex-end",
-                                  sm: "flex-start",
+                                  sm: "flex-end",
                                 },
                               }}
                             >
+                              {!address.isDefault && (
+                                <Button
+                                  type="button"
+                                  size="small"
+                                  variant="outlined"
+                                  disabled={settingDefaultId !== null}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleSetDefaultAddress(address);
+                                  }}
+                                  sx={{
+                                    borderColor: "#FFD4BC",
+                                    color: COLORS.PRIMARY,
+                                    bgcolor: "#FFF8F2",
+                                    fontFamily: FONTS.OUTFIT,
+                                    fontWeight: 700,
+                                    fontSize: "12px",
+                                    textTransform: "none",
+                                    borderRadius: "8px",
+                                    px: 1.5,
+                                    py: 0.55,
+                                    whiteSpace: "nowrap",
+                                    "&:hover": {
+                                      bgcolor: "#FFEFE2",
+                                      borderColor: COLORS.PRIMARY,
+                                    },
+                                  }}
+                                >
+                                  {settingDefaultId === address.id ? (
+                                    <CircularProgress
+                                      size={14}
+                                      sx={{ color: COLORS.PRIMARY }}
+                                    />
+                                  ) : (
+                                    "Set as Default"
+                                  )}
+                                </Button>
+                              )}
                               <IconButton
-                                onClick={() => handleOpenAddressModal(address)}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleOpenAddressModal(address);
+                                }}
                                 sx={{
                                   color: "#3b82f6",
                                   bgcolor: "#eff6ff",
@@ -817,9 +1089,10 @@ function CustomerEditProfileContentInner() {
                                 <EditIcon fontSize="small" />
                               </IconButton>
                               <IconButton
-                                onClick={() =>
-                                  handleDeleteAddressClick(address.id)
-                                }
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleDeleteAddressClick(address.id);
+                                }}
                                 sx={{
                                   color: "#ef4444",
                                   bgcolor: "#fef2f2",
@@ -868,9 +1141,7 @@ function CustomerEditProfileContentInner() {
           Delete Address
         </DialogTitle>
         <DialogContent dividers>
-          <Typography
-            sx={{ fontFamily: FONTS.OUTFIT, color: "#475569" }}
-          >
+          <Typography sx={{ fontFamily: FONTS.OUTFIT, color: "#475569" }}>
             Are you sure you want to delete this address? This action cannot be
             undone.
           </Typography>

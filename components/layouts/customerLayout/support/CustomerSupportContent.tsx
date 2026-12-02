@@ -39,10 +39,8 @@ import {
 } from "@mui/material";
 import React, { useCallback, useEffect, useState } from "react";
 
-import {
-  getComplaintByIdAPI,
-  getComplaintsAPI,
-} from "@/api/bookingControllers";
+import { getComplaintByIdAPI, getComplaintsAPI } from "@/api/bookingControllers";
+import CustomerBackButton from "@/components/widgets/CustomerBackButton";
 import { useTicketModalStore } from "@/stores/ticketModalStore";
 
 export enum COMPLAINT_STATUS {
@@ -191,23 +189,32 @@ export default function CustomerSupportContent() {
           </Typography>
         </Box>
         <Box
-          component="button"
-          onClick={() => openModal(0, undefined, fetchComplaints)}
           sx={{
-            display: "inline-flex",
+            display: "flex",
             alignItems: "center",
-            justifyContent: "center",
-            gap: "8px",
-            border: "none",
-            cursor: "pointer",
-            backgroundColor: COLORS.PRIMARY,
-            color: "#ffffff",
-            fontFamily: FONTS.PRIMARY,
-            textTransform: "none",
-            borderRadius: "30px",
-            fontWeight: 700,
-            fontSize: "14px",
-            px: 3,
+            flexWrap: "wrap",
+            gap: 1.25,
+          }}
+        >
+          <CustomerBackButton />
+          <Box
+            component="button"
+            onClick={() => openModal(0, undefined, fetchComplaints)}
+            sx={{
+              display: "inline-flex",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: "8px",
+              border: "none",
+              cursor: "pointer",
+              backgroundColor: COLORS.PRIMARY,
+              color: "#ffffff",
+              fontFamily: FONTS.PRIMARY,
+              textTransform: "none",
+              borderRadius: "30px",
+              fontWeight: 700,
+              fontSize: "14px",
+              px: 3,
             py: 1.2,
             boxShadow: "0 4px 14px rgba(30, 41, 59, 0.3)",
             transition: "all 0.2s ease-in-out",
@@ -219,6 +226,7 @@ export default function CustomerSupportContent() {
         >
           <AddIcon sx={{ fontSize: 20 }} />
           Raise Ticket
+        </Box>
         </Box>
       </Box>
 

@@ -1,6 +1,7 @@
 "use client";
+import CustomerBackButton from "@/components/widgets/CustomerBackButton";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
-import { Breadcrumbs, Typography } from "@mui/material";
+import { Box, Breadcrumbs, Typography } from "@mui/material";
 import NextLink from "next/link";
 
 interface Props {
@@ -42,26 +43,41 @@ export default function ServiceDetailsBreadcrumbs({
       : "/customer/services");
 
   return (
-    <Breadcrumbs
-      separator={<ChevronRightIcon fontSize="small" sx={{ color: "#A39288" }} />}
-      sx={{ mb: 3 }}
+    <Box
+      sx={{
+        display: "flex",
+        justifyContent: "space-between",
+        alignItems: "center",
+        flexWrap: "wrap",
+        gap: 1.25,
+        mb: { xs: 2.25, sm: 3 },
+      }}
     >
-      <NextLink
+      <Breadcrumbs
+        separator={<ChevronRightIcon fontSize="small" sx={{ color: "#A39288" }} />}
+      >
+        <NextLink
+          href={resolvedHref}
+          style={{ textDecoration: "none", color: "#64534A", fontWeight: 600, fontSize: "14px" }}
+        >
+          {resolvedLabel}
+        </NextLink>
+        <Typography
+          sx={{
+            color: "#2C1810",
+            fontWeight: 700,
+            fontSize: "14px",
+            wordBreak: "break-word",
+          }}
+        >
+          {serviceName}
+        </Typography>
+      </Breadcrumbs>
+
+      <CustomerBackButton
+        label={`Back to ${resolvedLabel}`}
         href={resolvedHref}
-        style={{ textDecoration: "none", color: "#64534A", fontWeight: 600, fontSize: "14px" }}
-      >
-        {resolvedLabel}
-      </NextLink>
-      <Typography
-        sx={{
-          color: "#2C1810",
-          fontWeight: 700,
-          fontSize: "14px",
-          wordBreak: "break-word",
-        }}
-      >
-        {serviceName}
-      </Typography>
-    </Breadcrumbs>
+      />
+    </Box>
   );
 }

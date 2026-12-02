@@ -19,6 +19,7 @@ import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
 import { getTemplesAPI } from "@/api/templeControllers";
 import { FONTS } from "@/utils/fonts";
 import { COLORS } from "@/utils/enums";
+import CustomerBackButton from "@/components/widgets/CustomerBackButton";
 import CustomerTempleCard from "./CustomerTempleCard";
 
 export default function CustomerTemplesContent() {
@@ -120,30 +121,42 @@ export default function CustomerTemplesContent() {
       <Box sx={{ mb: { xs: 2.5, sm: 3.5 } }}>
         <Box
           sx={{
-            display: "inline-flex",
+            display: "flex",
+            justifyContent: "space-between",
             alignItems: "center",
-            gap: 0.75,
-            bgcolor: "#FFF0E6",
-            border: "1px solid #FFD4BC",
-            borderRadius: "20px",
-            px: 1.5,
-            py: 0.4,
+            flexWrap: "wrap",
+            gap: 1.25,
             mb: 1.25,
           }}
         >
-          <TempleHinduIcon sx={{ fontSize: 13, color: COLORS.PRIMARY }} />
-          <Typography
+          <Box
             sx={{
-              fontFamily: FONTS.OUTFIT,
-              fontSize: "11px",
-              fontWeight: 800,
-              color: COLORS.PRIMARY,
-              textTransform: "uppercase",
-              letterSpacing: "0.8px",
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 0.75,
+              bgcolor: "#FFF0E6",
+              border: "1px solid #FFD4BC",
+              borderRadius: "20px",
+              px: 1.5,
+              py: 0.4,
             }}
           >
-            SACRED PILGRIMAGE DESTINATIONS
-          </Typography>
+            <TempleHinduIcon sx={{ fontSize: 13, color: COLORS.PRIMARY }} />
+            <Typography
+              sx={{
+                fontFamily: FONTS.OUTFIT,
+                fontSize: "11px",
+                fontWeight: 800,
+                color: COLORS.PRIMARY,
+                textTransform: "uppercase",
+                letterSpacing: "0.8px",
+              }}
+            >
+              SACRED PILGRIMAGE DESTINATIONS
+            </Typography>
+          </Box>
+
+          <CustomerBackButton />
         </Box>
 
         <Typography

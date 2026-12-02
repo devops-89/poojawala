@@ -193,6 +193,11 @@ export default function CustomerCartDrawer() {
     router.push("/customer/cart");
   };
 
+  const handleBrowseProducts = () => {
+    closeCart();
+    router.push("/customer/products");
+  };
+
   return (
     <Drawer
       anchor="right"
@@ -341,7 +346,7 @@ export default function CustomerCartDrawer() {
               Explore our pooja samagri and sacred ritual items to add them to your ceremony.
             </Typography>
             <Button
-              onClick={handleProceedToBooking}
+              onClick={handleBrowseProducts}
               variant="contained"
               sx={{
                 bgcolor: COLORS.PRIMARY,
@@ -697,7 +702,7 @@ export default function CustomerCartDrawer() {
               },
             }}
           >
-            Proceed to Checkout
+            Proceed to Order
           </Button>
         </Box>
       )}

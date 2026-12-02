@@ -14,11 +14,14 @@ import { COLORS } from "@/utils/enums";
 import { FONTS } from "@/utils/fonts";
 import { extractBackendErrorMessage } from "@/utils/helpers";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import CheckCircleRoundedIcon from "@mui/icons-material/CheckCircleRounded";
 import {
   Box,
   Button,
   CircularProgress,
   Container,
+  Dialog,
+  DialogContent,
   TextField,
   Typography,
 } from "@mui/material";
@@ -39,7 +42,37 @@ export default function VerifyOtpContent() {
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
   const [resendTimer, setResendTimer] = useState(60);
   const [isRedirecting, setIsRedirecting] = useState(false);
+  const [successDialogOpen, setSuccessDialogOpen] = useState(false);
+  const [redirectCountdown, setRedirectCountdown] = useState(3);
   const isSuccessRef = useRef(false);
+  const successRedirectUrlRef = useRef<string>("/customer/dashboard");
+  const hasNavigatedRef = useRef(false);
+
+  const navigateToDashboard = React.useCallback(() => {
+    if (hasNavigatedRef.current) return;
+    hasNavigatedRef.current = true;
+    const targetUrl = successRedirectUrlRef.current || "/customer/dashboard";
+    setSuccessDialogOpen(false);
+    setIsRedirecting(true);
+    showLoader("Redirecting to dashboard...");
+    if (typeof window !== "undefined") {
+      window.location.href = targetUrl;
+    } else {
+      router.replace(targetUrl);
+    }
+  }, [router, showLoader]);
+
+  useEffect(() => {
+    if (!successDialogOpen) return;
+    if (redirectCountdown <= 0) {
+      navigateToDashboard();
+      return;
+    }
+    const timer = setTimeout(() => {
+      setRedirectCountdown((prev) => prev - 1);
+    }, 1000);
+    return () => clearTimeout(timer);
+  }, [successDialogOpen, redirectCountdown, navigateToDashboard]);
 
   const redirectUrl =
     searchParams.get("redirect") ||
@@ -96,6 +129,7 @@ export default function VerifyOtpContent() {
   };
 
   useEffect(() => {
+    if (isSuccessRef.current) return;
     const userStr = sessionStorage.getItem("user");
     if (userStr) {
       try {
@@ -295,27 +329,27 @@ export default function VerifyOtpContent() {
             useUserStore.getState().setProfile(userObj);
           }
 
-          showSnackbar("Account created successfully!", "success");
           isSuccessRef.current = true;
-          setIsRedirecting(true);
-          showLoader("Redirecting to dashboard...");
+          setIsSubmitting(false);
+          hideLoader();
+          showSnackbar("Account created successfully!", "success");
 
           const targetUrl =
             redirectUrl && redirectUrl.startsWith("/customer/")
               ? redirectUrl
               : "/customer/dashboard";
 
-          if (redirectUrl && redirectUrl.startsWith("/customer/")) {
+          if (
+            redirectUrl &&
+            redirectUrl.startsWith("/customer/") &&
+            typeof window !== "undefined"
+          ) {
             sessionStorage.removeItem("post_login_redirect");
           }
 
-          setTimeout(() => {
-            if (typeof window !== "undefined") {
-              window.location.href = targetUrl;
-            } else {
-              router.replace(targetUrl);
-            }
-          }, 300);
+          successRedirectUrlRef.current = targetUrl;
+          setRedirectCountdown(3);
+          setSuccessDialogOpen(true);
           return;
         } else {
           showSnackbar(
@@ -780,6 +814,101 @@ export default function VerifyOtpContent() {
           </Box>
         </Box>
       </Container>
+
+      <Dialog
+        open={successDialogOpen}
+        onClose={navigateToDashboard}
+        maxWidth="xs"
+        fullWidth
+        slotProps={{
+          paper: {
+            sx: {
+              borderRadius: "24px",
+              p: { xs: 1, sm: 1.5 },
+              background: "linear-gradient(135deg, #FFFFFF 0%, #FFF9F4 100%)",
+              border: "1px solid rgba(255, 98, 0, 0.16)",
+              boxShadow: "0 24px 60px rgba(0, 0, 0, 0.14)",
+            },
+          },
+        }}
+      >
+        <DialogContent sx={{ textAlign: "center", py: 3.5, px: 3 }}>
+          <Box
+            sx={{
+              width: 68,
+              height: 68,
+              borderRadius: "50%",
+              bgcolor: "rgba(22, 163, 74, 0.12)",
+              color: "#16A34A",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              mx: "auto",
+              mb: 2,
+            }}
+          >
+            <CheckCircleRoundedIcon sx={{ fontSize: 40 }} />
+          </Box>
+
+          <Typography
+            sx={{
+              fontFamily: FONTS.OUTFIT,
+              fontWeight: 700,
+              fontSize: "22px",
+              color: "#1F1A17",
+              mb: 1,
+            }}
+          >
+            Registration Successful!
+          </Typography>
+
+          <Typography
+            sx={{
+              fontFamily: FONTS.OUTFIT,
+              fontSize: "14px",
+              color: "#6B7280",
+              lineHeight: 1.55,
+              mb: 3,
+            }}
+          >
+            Your account has been created successfully. Welcome to 1Pooja!
+          </Typography>
+
+          <Button
+            fullWidth
+            onClick={navigateToDashboard}
+            sx={{
+              fontFamily: FONTS.OUTFIT,
+              background: "linear-gradient(135deg, #FF6200 0%, #E55800 100%)",
+              color: "#FFFFFF",
+              fontWeight: 700,
+              fontSize: "15px",
+              textTransform: "none",
+              borderRadius: "30px",
+              py: 1.3,
+              boxShadow: "0 8px 20px rgba(255, 98, 0, 0.25)",
+              "&:hover": {
+                background: COLORS.PRIMARY_DARK,
+                boxShadow: "0 10px 24px rgba(255, 98, 0, 0.32)",
+              },
+            }}
+          >
+            Go to Dashboard
+          </Button>
+
+          <Typography
+            sx={{
+              fontFamily: FONTS.OUTFIT,
+              fontSize: "12.5px",
+              color: "#9CA3AF",
+              mt: 1.75,
+              fontWeight: 500,
+            }}
+          >
+            Redirecting automatically in {Math.max(redirectCountdown, 0)}s...
+          </Typography>
+        </DialogContent>
+      </Dialog>
     </Box>
   );
 }

@@ -5,6 +5,32 @@ import { useEffect, useRef, useState } from "react";
 import { AddressFormData, StatusMessage } from "@/utils/types";
 import { PINCODE_REGEX, isValidIndianPincodeFormat, sanitizeAddressInput, sanitizeAddressLabelInput, sanitizeLettersOnly, sanitizePincodeInput } from "@/utils/helpers";
 
+const stripTrailingIndia = (rawAddress: string): string => {
+  const parts = (rawAddress || "").split(", ").filter(Boolean);
+  if (parts[parts.length - 1] === "India") parts.pop();
+  return parts.join(", ");
+};
+
+const buildPostalFallbackAddress = (
+  area: string,
+  city: string,
+  state: string,
+  pin: string,
+): string => {
+  const cleanArea = (area || "").replace(/\s+(S\.O|B\.O|H\.O)\.?$/i, "").trim();
+  const uniqueParts: string[] = [];
+  for (const part of [cleanArea, city, state, pin]) {
+    const trimmed = (part || "").trim();
+    if (
+      trimmed &&
+      !uniqueParts.some((existing) => existing.toLowerCase() === trimmed.toLowerCase())
+    ) {
+      uniqueParts.push(trimmed);
+    }
+  }
+  return uniqueParts.join(", ");
+};
+
 export function useAddressGeocoding(open: boolean, initialData?: any | null) {
   const [isFetchingLocation, setIsFetchingLocation] = useState(false);
   const [isSearchingGeo, setIsSearchingGeo] = useState(false);
@@ -33,6 +59,7 @@ export function useAddressGeocoding(open: boolean, initialData?: any | null) {
   const exactRef = useRef<boolean>(false);
   const addressDebounceRef = useRef<any>(null);
   const lastSearchedQueryRef = useRef<string>("");
+  const pincodeLookupSeqRef = useRef<number>(0);
 
   useEffect(() => {
     if (
@@ -237,10 +264,7 @@ export function useAddressGeocoding(open: boolean, initialData?: any | null) {
           a.district ||
           "";
 
-        let displayAddress = d.display_name || "";
-        const parts = displayAddress.split(", ");
-        if (parts[parts.length - 1] === "India") parts.pop();
-        displayAddress = parts.join(", ");
+        const displayAddress = stripTrailingIndia(d.display_name || "");
 
         setAddressData((prev) => ({
           ...prev,
@@ -489,6 +513,7 @@ export function useAddressGeocoding(open: boolean, initialData?: any | null) {
   };
 
   const lookupPincode = async (pin: string) => {
+    const lookupSeq = ++pincodeLookupSeqRef.current;
     setIsSearchingGeo(true);
     setPincodeError("");
     setStatusMessage({
@@ -509,13 +534,13 @@ export function useAddressGeocoding(open: boolean, initialData?: any | null) {
           city: "",
           state: "",
         }));
-        setIsSearchingGeo(false);
         return;
       }
 
       let fetchedCity = "";
       let fetchedState = "";
       let fetchedArea = "";
+      let fetchedPlaceName = "";
       let isPostalValid: boolean | null = null;
 
       // 2. Fetch details from official India Post Pincode API
@@ -528,8 +553,11 @@ export function useAddressGeocoding(open: boolean, initialData?: any | null) {
         );
         clearTimeout(timeoutId);
 
+        if (lookupSeq !== pincodeLookupSeqRef.current) return;
+
         if (postRes.ok) {
           const postData = await postRes.json();
+          if (lookupSeq !== pincodeLookupSeqRef.current) return;
           if (
             Array.isArray(postData) &&
             postData[0]?.Status === "Success" &&
@@ -554,6 +582,8 @@ export function useAddressGeocoding(open: boolean, initialData?: any | null) {
         console.error("Postal API lookup error:", e);
       }
 
+      if (lookupSeq !== pincodeLookupSeqRef.current) return;
+
       // 3. If India Post confirmed it does NOT exist, stop immediately
       if (isPostalValid === false) {
         setPincodeError("Invalid Indian Pincode. No postal records found for this pincode.");
@@ -566,7 +596,6 @@ export function useAddressGeocoding(open: boolean, initialData?: any | null) {
           city: "",
           state: "",
         }));
-        setIsSearchingGeo(false);
         return;
       }
 
@@ -578,12 +607,17 @@ export function useAddressGeocoding(open: boolean, initialData?: any | null) {
             pin
           )}.json?access_token=${token}&country=IN&types=postcode&limit=1`;
           const res = await fetch(mbUrl);
+          if (lookupSeq !== pincodeLookupSeqRef.current) return;
           if (res.ok) {
             const data = await res.json();
+            if (lookupSeq !== pincodeLookupSeqRef.current) return;
             if (data?.features?.length > 0) {
               const feat = data.features[0];
               if (feat.place_type?.includes("postcode") && feat.text === pin) {
                 isPostalValid = true;
+                if (feat.place_name) {
+                  fetchedPlaceName = stripTrailingIndia(feat.place_name);
+                }
                 const context = feat.context || [];
                 for (const item of context) {
                   if (item.id.startsWith("place") || item.id.startsWith("district")) {
@@ -600,6 +634,8 @@ export function useAddressGeocoding(open: boolean, initialData?: any | null) {
           console.error("Mapbox strict postcode lookup error:", e);
         }
 
+        if (lookupSeq !== pincodeLookupSeqRef.current) return;
+
         if (!isPostalValid) {
           setPincodeError("Invalid Indian Pincode. No postal records found for this pincode.");
           setStatusMessage({
@@ -611,7 +647,6 @@ export function useAddressGeocoding(open: boolean, initialData?: any | null) {
             city: "",
             state: "",
           }));
-          setIsSearchingGeo(false);
           return;
         }
       }
@@ -633,13 +668,18 @@ export function useAddressGeocoding(open: boolean, initialData?: any | null) {
           query,
         )}.json?access_token=${token}&country=IN&limit=1`;
         const res = await fetch(mbUrl);
+        if (lookupSeq !== pincodeLookupSeqRef.current) return;
         if (res.ok) {
           const data = await res.json();
+          if (lookupSeq !== pincodeLookupSeqRef.current) return;
           if (data?.features?.length > 0) {
             const feat = data.features[0];
             lon = feat.center[0];
             lat = feat.center[1];
             foundCoords = true;
+            if (feat.place_name) {
+              fetchedPlaceName = stripTrailingIndia(feat.place_name);
+            }
           }
         }
       } catch (e) {
@@ -653,12 +693,17 @@ export function useAddressGeocoding(open: boolean, initialData?: any | null) {
             `${pin}, India`,
           )}`;
           const res = await fetch(nomUrl);
+          if (lookupSeq !== pincodeLookupSeqRef.current) return;
           if (res.ok) {
             const data = await res.json();
+            if (lookupSeq !== pincodeLookupSeqRef.current) return;
             if (Array.isArray(data) && data.length > 0) {
               lat = parseFloat(data[0].lat);
               lon = parseFloat(data[0].lon);
               foundCoords = true;
+              if (!fetchedPlaceName && data[0].display_name) {
+                fetchedPlaceName = stripTrailingIndia(data[0].display_name);
+              }
             }
           }
         } catch (e) {
@@ -666,12 +711,31 @@ export function useAddressGeocoding(open: boolean, initialData?: any | null) {
         }
       }
 
+      if (lookupSeq !== pincodeLookupSeqRef.current) return;
+
+      const postalFallback = buildPostalFallbackAddress(
+        fetchedArea,
+        fetchedCity,
+        fetchedState,
+        pin,
+      );
+      let resolvedFullAddress =
+        fetchedPlaceName && fetchedPlaceName.split(",").length >= 3
+          ? fetchedPlaceName
+          : postalFallback || fetchedPlaceName;
+
+      if (resolvedFullAddress && !resolvedFullAddress.includes(pin)) {
+        resolvedFullAddress = `${resolvedFullAddress}, ${pin}`;
+      }
+
+      const nextFullAddress = sanitizeAddressInput(resolvedFullAddress);
+
       setAddressData((prev) => ({
         ...prev,
         pincode: pin,
         city: fetchedCity || prev.city,
         state: fetchedState || prev.state,
-        fullAddress: prev.fullAddress,
+        fullAddress: nextFullAddress || prev.fullAddress,
         latitude: foundCoords ? lat.toFixed(6) : prev.latitude,
         longitude: foundCoords ? lon.toFixed(6) : prev.longitude,
       }));
@@ -680,14 +744,18 @@ export function useAddressGeocoding(open: boolean, initialData?: any | null) {
         placeMarkerOnMap(lat, lon, 15);
       }
       setStatusMessage({
-        text: "City, State & coordinates auto-filled from Pincode!",
+        text: "Address, City, State & coordinates auto-filled from Pincode!",
         type: "success",
       });
     } catch (err) {
       console.error(err);
-      setPincodeError("Error verifying pincode. Please try again.");
+      if (lookupSeq === pincodeLookupSeqRef.current) {
+        setPincodeError("Error verifying pincode. Please try again.");
+      }
     } finally {
-      setIsSearchingGeo(false);
+      if (lookupSeq === pincodeLookupSeqRef.current) {
+        setIsSearchingGeo(false);
+      }
     }
   };
 
@@ -696,6 +764,8 @@ export function useAddressGeocoding(open: boolean, initialData?: any | null) {
     setAddressData((prev) => ({ ...prev, pincode: digitsOnly }));
 
     if (digitsOnly.length < 6) {
+      pincodeLookupSeqRef.current += 1;
+      setIsSearchingGeo(false);
       setPincodeError("");
       setStatusMessage({ text: "", type: "" });
     } else if (PINCODE_REGEX.test(digitsOnly)) {

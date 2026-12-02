@@ -696,38 +696,38 @@ export default function CustomerAstrologerDetailsContent() {
       <Paper
         elevation={0}
         sx={{
-          p: { xs: 2.25, sm: 3.5, md: 4 },
-          borderRadius: "24px",
+          p: { xs: 2, sm: 3, md: 4 },
+          borderRadius: { xs: "18px", sm: "24px" },
           border: "1.5px solid #FFD4BC",
           bgcolor: "#ffffff",
           boxShadow: "0 6px 24px -4px rgba(255, 98, 0, 0.08)",
         }}
       >
-        <Box sx={{ mb: { xs: 2, sm: 3 } }}>
-          <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 0.5 }}>
-            <EventAvailableIcon sx={{ color: COLORS.PRIMARY, fontSize: 26 }} />
+        <Box sx={{ mb: { xs: 1.75, sm: 2.5 } }}>
+          <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 0.4 }}>
+            <EventAvailableIcon sx={{ color: COLORS.PRIMARY, fontSize: { xs: 22, sm: 26 } }} />
             <Typography
               variant="h5"
               sx={{
                 fontFamily: FONTS.OUTFIT,
                 fontWeight: 800,
                 color: "#2C1810",
-                fontSize: { xs: "1.2rem", sm: "1.45rem" },
+                fontSize: { xs: "1.12rem", sm: "1.4rem" },
               }}
             >
               Book Astrology Consultation
             </Typography>
           </Box>
-          <Typography sx={{ fontFamily: FONTS.OUTFIT, color: "#64748b", fontSize: { xs: "13px", sm: "14px" } }}>
+          <Typography sx={{ fontFamily: FONTS.OUTFIT, color: "#64748b", fontSize: { xs: "12.5px", sm: "14px" } }}>
             Select your preferred consultation date and time slot (09:00 AM – 10:00 PM).
           </Typography>
         </Box>
 
-        <Divider sx={{ mb: 3, borderColor: "#EFE6D5" }} />
+        <Divider sx={{ mb: { xs: 2.25, sm: 3 }, borderColor: "#EFE6D5" }} />
 
-        <Box component="form" onSubmit={handleInitiateBooking} sx={{ display: "flex", flexDirection: "column", gap: { xs: 2, sm: 2.5 } }}>
+        <Box component="form" onSubmit={handleInitiateBooking} sx={{ display: "flex", flexDirection: "column", gap: { xs: 1.75, sm: 2.25 } }}>
           {/* Scheduled Date and Time Fields */}
-          <Grid container spacing={{ xs: 2, sm: 2.5 }}>
+          <Grid container spacing={{ xs: 1.75, sm: 2.5 }}>
             {/* Consultation Date */}
             <Grid size={{ xs: 12, sm: 6 }}>
               <LocalizationProvider dateAdapter={AdapterMoment}>
@@ -750,16 +750,30 @@ export default function CustomerAstrologerDetailsContent() {
                   slotProps={{
                     textField: {
                       fullWidth: true,
+                      size: "small",
                       required: true,
                       onClick: () => setOpenCalendar(true),
                       sx: {
-                        "& .MuiOutlinedInput-root": {
-                          borderRadius: "14px",
+                        "& .MuiOutlinedInput-root, & .MuiPickersOutlinedInput-root": {
+                          borderRadius: "12px",
                           fontFamily: FONTS.OUTFIT,
+                          fontSize: { xs: "13.5px", sm: "14px" },
                           bgcolor: "#FAFAFA",
-                          "& fieldset": { borderColor: "#E2E8F0" },
-                          "&:hover fieldset": { borderColor: COLORS.PRIMARY },
-                          "&.Mui-focused fieldset": { borderColor: `${COLORS.PRIMARY} !important` },
+                          minHeight: { xs: "42px", sm: "44px" },
+                          "& fieldset, & .MuiPickersOutlinedInput-notchedOutline": {
+                            borderColor: "#E2E8F0",
+                          },
+                          "&:hover fieldset, &:hover .MuiPickersOutlinedInput-notchedOutline": {
+                            borderColor: COLORS.PRIMARY,
+                          },
+                          "&.Mui-focused fieldset, &.Mui-focused .MuiPickersOutlinedInput-notchedOutline": {
+                            borderColor: `${COLORS.PRIMARY} !important`,
+                          },
+                        },
+                        "& .MuiInputLabel-root": {
+                          fontFamily: FONTS.OUTFIT,
+                          fontSize: { xs: "13px", sm: "13.5px" },
+                          "&.Mui-focused": { color: COLORS.PRIMARY },
                         },
                       },
                     },
@@ -770,8 +784,17 @@ export default function CustomerAstrologerDetailsContent() {
 
             {/* Consultation Time Slot */}
             <Grid size={{ xs: 12, sm: 6 }}>
-              <FormControl fullWidth required>
-                <InputLabel shrink sx={{ fontFamily: FONTS.OUTFIT }}>Consultation Time Slot</InputLabel>
+              <FormControl fullWidth required size="small">
+                <InputLabel
+                  shrink
+                  sx={{
+                    fontFamily: FONTS.OUTFIT,
+                    fontSize: { xs: "13px", sm: "13.5px" },
+                    "&.Mui-focused": { color: COLORS.PRIMARY },
+                  }}
+                >
+                  Consultation Time Slot
+                </InputLabel>
                 <Select
                   value={scheduledTime}
                   label="Consultation Time Slot"
@@ -780,7 +803,7 @@ export default function CustomerAstrologerDetailsContent() {
                   onChange={(e) => setScheduledTime(e.target.value)}
                   startAdornment={
                     <InputAdornment position="start">
-                      <AccessTimeIcon sx={{ color: COLORS.PRIMARY, fontSize: 20, ml: 0.5 }} />
+                      <AccessTimeIcon sx={{ color: COLORS.PRIMARY, fontSize: { xs: 18, sm: 20 }, ml: 0.25 }} />
                     </InputAdornment>
                   }
                   MenuProps={{
@@ -791,15 +814,17 @@ export default function CustomerAstrologerDetailsContent() {
                         sx: {
                           maxHeight: 250,
                           mt: 1,
-                          borderRadius: "14px",
+                          borderRadius: "12px",
                           boxShadow: "0 10px 30px rgba(0,0,0,0.15)",
                         },
                       },
                     },
                   }}
                   sx={{
-                    borderRadius: "14px",
+                    borderRadius: "12px",
                     fontFamily: FONTS.OUTFIT,
+                    fontSize: { xs: "13.5px", sm: "14px" },
+                    minHeight: { xs: "42px", sm: "44px" },
                     bgcolor: "#FAFAFA",
                     "& fieldset": { borderColor: "#E2E8F0" },
                     "&:hover fieldset": { borderColor: COLORS.PRIMARY },
@@ -862,55 +887,93 @@ export default function CustomerAstrologerDetailsContent() {
               flexDirection: { xs: "column", sm: "row" },
               justifyContent: "space-between",
               alignItems: { xs: "stretch", sm: "center" },
-              gap: 2,
-              p: { xs: 2, sm: 2.25 },
+              gap: { xs: 1.5, sm: 2 },
+              p: { xs: 1.75, sm: 2.25 },
               bgcolor: "#FFF8F2",
-              borderRadius: "18px",
+              borderRadius: { xs: "14px", sm: "18px" },
               border: "1.5px solid #FFD4BC",
             }}
           >
-            <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 1 }}>
+            <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 1 }}>
               <Box>
                 <Typography sx={{ fontSize: "10.5px", fontWeight: 700, color: "#8A7A70", letterSpacing: "0.5px", textTransform: "uppercase", fontFamily: FONTS.OUTFIT }}>
                   ASTROLOGY FEE
                 </Typography>
-                <Typography sx={{ fontSize: { xs: "20px", sm: "22px" }, fontWeight: 800, color: COLORS.PRIMARY, fontFamily: FONTS.OUTFIT, lineHeight: 1.2 }}>
+                <Typography sx={{ fontSize: { xs: "19px", sm: "22px" }, fontWeight: 800, color: COLORS.PRIMARY, fontFamily: FONTS.OUTFIT, lineHeight: 1.2 }}>
                   {astrologyPriceDisplay}
                 </Typography>
               </Box>
             </Box>
 
-            <Button
-              type="submit"
-              variant="contained"
-              disabled={submitting || availableSlots.length === 0 || !scheduledTime}
-              startIcon={
-                submitting ? (
-                  <CircularProgress size={20} color="inherit" />
-                ) : (
-                  <PaymentIcon />
-                )
-              }
+            <Box
               sx={{
-                background: COLORS.PRIMARY,
-                color: "white",
-                px: { xs: 3, sm: 4.5 },
-                py: { xs: 1.2, sm: 1.3 },
-                borderRadius: "30px",
-                fontWeight: 700,
-                fontSize: "14.5px",
-                fontFamily: FONTS.OUTFIT,
-                textTransform: "none",
+                display: "flex",
+                flexDirection: "row",
+                gap: 1.25,
                 width: { xs: "100%", sm: "auto" },
-                boxShadow: "0 6px 20px rgba(255, 98, 0, 0.28)",
-                "&:hover": {
-                  background: COLORS.PRIMARY_DARK,
-                  boxShadow: "0 8px 24px rgba(255, 98, 0, 0.35)",
-                },
               }}
             >
-              {submitting ? "Processing..." : `Proceed to Payment`}
-            </Button>
+              <Button
+                type="button"
+                variant="outlined"
+                disabled={submitting}
+                onClick={() => router.push("/customer/astrologers")}
+                sx={{
+                  color: "#64534A",
+                  borderColor: "#E2D5C8",
+                  bgcolor: "#FFFFFF",
+                  px: { xs: 2, sm: 3 },
+                  minHeight: { xs: "42px", sm: "44px" },
+                  borderRadius: "12px",
+                  fontWeight: 700,
+                  fontSize: { xs: "13.5px", sm: "14px" },
+                  fontFamily: FONTS.OUTFIT,
+                  textTransform: "none",
+                  flex: { xs: 1, sm: "initial" },
+                  whiteSpace: "nowrap",
+                  "&:hover": {
+                    borderColor: "#C8B8A8",
+                    bgcolor: "#FAF7F4",
+                    color: "#2C1810",
+                  },
+                }}
+              >
+                Cancel
+              </Button>
+
+              <Button
+                type="submit"
+                variant="contained"
+                disabled={submitting || availableSlots.length === 0 || !scheduledTime}
+                startIcon={
+                  submitting ? (
+                    <CircularProgress size={18} color="inherit" />
+                  ) : (
+                    <PaymentIcon sx={{ fontSize: "18px !important" }} />
+                  )
+                }
+                sx={{
+                  background: COLORS.PRIMARY,
+                  color: "white",
+                  px: { xs: 2, sm: 4 },
+                  minHeight: { xs: "42px", sm: "44px" },
+                  borderRadius: "12px",
+                  fontWeight: 700,
+                  fontSize: { xs: "13.5px", sm: "14.5px" },
+                  fontFamily: FONTS.OUTFIT,
+                  textTransform: "none",
+                  flex: { xs: 1.6, sm: "initial" },
+                  whiteSpace: "nowrap",
+                  boxShadow: "0 6px 20px rgba(255, 98, 0, 0.28)",
+                  "&:hover": {
+                    background: COLORS.PRIMARY_DARK,
+                    boxShadow: "0 8px 24px rgba(255, 98, 0, 0.35)",
+                  },
+                }}
+              >
+                {submitting ? "Processing..." : `Proceed to Payment`}
+              </Button>
+            </Box>
           </Box>
         </Box>
       </Paper>

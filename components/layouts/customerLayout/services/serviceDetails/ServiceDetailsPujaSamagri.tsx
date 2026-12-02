@@ -116,7 +116,6 @@ export default function ServiceDetailsPujaSamagri({
   const cartItems = useCartStore((state) => state.items);
   const addItem = useCartStore((state) => state.addItem);
   const removeItem = useCartStore((state) => state.removeItem);
-  const openCart = useCartStore((state) => state.openCart);
   const setCartFromApi = useCartStore((state) => state.setCartFromApi);
   const [items, setItems] = useState<SamagriItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -231,7 +230,6 @@ export default function ServiceDetailsPujaSamagri({
         `Added ${item.title} (₹${item.price}) to your cart`,
         "success",
       );
-      openCart();
     }
   };
 
@@ -766,8 +764,7 @@ export default function ServiceDetailsPujaSamagri({
 
           <Button
             onClick={() => {
-              const el = document.getElementById("booking-form-section");
-              if (el) el.scrollIntoView({ behavior: "smooth" });
+              router.push("/customer/cart");
             }}
             variant="contained"
             sx={{
@@ -781,7 +778,7 @@ export default function ServiceDetailsPujaSamagri({
               "&:hover": { bgcolor: COLORS.PRIMARY },
             }}
           >
-            Proceed to Booking
+            Proceed to Order
           </Button>
         </Paper>
       )}

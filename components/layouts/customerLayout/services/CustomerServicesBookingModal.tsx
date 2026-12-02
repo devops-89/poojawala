@@ -848,35 +848,69 @@ export default function CustomerServicesBookingModal({
           </Grid>
         </Grid>
 
-        {/* Submit Button */}
-        <Button
-          variant="contained"
-          fullWidth
-          onClick={onSubmit}
-          disabled={submitting}
+        {/* Action Buttons */}
+        <Box
           sx={{
-            mt: 2,
-            background: COLORS.PRIMARY,
-            color: "white",
-            textTransform: "none",
-            borderRadius: "20px",
-            fontFamily: FONTS.OUTFIT,
-            fontWeight: 700,
-            fontSize: "13.5px",
-            py: 1.1,
-            boxShadow: "0 4px 14px rgba(255, 98, 0, 0.25)",
-            "&:hover": {
-              background: COLORS.PRIMARY_DARK,
-              boxShadow: "0 6px 18px rgba(255, 98, 0, 0.35)",
-            },
+            mt: 2.25,
+            display: "flex",
+            flexDirection: { xs: "column-reverse", sm: "row" },
+            gap: 1.25,
           }}
         >
-          {submitting ? (
-            <CircularProgress size={20} color="inherit" />
-          ) : (
-            "Confirm Booking"
-          )}
-        </Button>
+          <Button
+            type="button"
+            variant="outlined"
+            fullWidth
+            onClick={onClose}
+            disabled={submitting}
+            sx={{
+              color: "#64534A",
+              borderColor: "#E2D5C8",
+              textTransform: "none",
+              borderRadius: "20px",
+              fontFamily: FONTS.OUTFIT,
+              fontWeight: 700,
+              fontSize: "13.5px",
+              minHeight: "42px",
+              py: 1,
+              "&:hover": {
+                borderColor: "#C8B8A8",
+                bgcolor: "#FAF7F4",
+                color: "#2C1810",
+              },
+            }}
+          >
+            Cancel
+          </Button>
+          <Button
+            variant="contained"
+            fullWidth
+            onClick={onSubmit}
+            disabled={submitting}
+            sx={{
+              background: COLORS.PRIMARY,
+              color: "white",
+              textTransform: "none",
+              borderRadius: "20px",
+              fontFamily: FONTS.OUTFIT,
+              fontWeight: 700,
+              fontSize: "13.5px",
+              minHeight: "42px",
+              py: 1,
+              boxShadow: "0 4px 14px rgba(255, 98, 0, 0.25)",
+              "&:hover": {
+                background: COLORS.PRIMARY_DARK,
+                boxShadow: "0 6px 18px rgba(255, 98, 0, 0.35)",
+              },
+            }}
+          >
+            {submitting ? (
+              <CircularProgress size={20} color="inherit" />
+            ) : (
+              "Confirm Booking"
+            )}
+          </Button>
+        </Box>
       </Box>
     </Modal>
   );
