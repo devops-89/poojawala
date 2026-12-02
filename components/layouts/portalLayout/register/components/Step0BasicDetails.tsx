@@ -41,20 +41,38 @@ export default function Step0BasicDetails({
   maxDobDate,
 }: Step0Props) {
   const inputFieldSx = {
-    "& .MuiOutlinedInput-root": {
+    "& .MuiOutlinedInput-root, & .MuiPickersOutlinedInput-root": {
       borderRadius: "12px",
       fontFamily: FONTS.OUTFIT,
       fontSize: { xs: "12.5px", sm: "13.5px" },
-      bgcolor: "rgba(255, 255, 255, 0.8)",
+      bgcolor: "#FFFFFF",
       minHeight: { xs: "42px", sm: "44px" },
       transition: "all 0.2s ease",
-      "&:hover fieldset": { borderColor: "#FFD4BC" },
-      "&.Mui-focused fieldset": { borderColor: COLORS.PRIMARY },
+      "& fieldset, & .MuiPickersOutlinedInput-notchedOutline": {
+        borderColor: "#CBD5E1",
+      },
+      "&:hover fieldset, &:hover .MuiPickersOutlinedInput-notchedOutline": {
+        borderColor: "#FFD4BC",
+      },
+      "&.Mui-focused fieldset, &.Mui-focused .MuiPickersOutlinedInput-notchedOutline": {
+        borderColor: COLORS.PRIMARY,
+      },
+      "&.Mui-error fieldset, &.Mui-error .MuiPickersOutlinedInput-notchedOutline": {
+        borderColor: "#EF4444",
+      },
+      "& input:-webkit-autofill, & input:-webkit-autofill:hover, & input:-webkit-autofill:focus, & input:-webkit-autofill:active":
+        {
+          WebkitBoxShadow: "0 0 0 1000px #FFFFFF inset !important",
+          WebkitTextFillColor: "#1E293B !important",
+          caretColor: "#1E293B",
+          borderRadius: "12px !important",
+          transition: "background-color 50000s ease-in-out 0s",
+        },
     },
-    "& .MuiInputBase-input, & .MuiOutlinedInput-input": {
+    "& .MuiInputBase-input, & .MuiOutlinedInput-input, & .MuiPickersSectionList-root": {
       fontFamily: `${FONTS.OUTFIT} !important`,
       fontSize: { xs: "12.5px", sm: "13.5px" },
-      py: { xs: "8px", sm: "10px" },
+      py: { xs: "8.5px", sm: "10px" },
     },
     "& .MuiInputLabel-root": {
       fontFamily: `${FONTS.OUTFIT} !important`,
@@ -98,6 +116,7 @@ export default function Step0BasicDetails({
           <TextField
             select
             fullWidth
+            size="small"
             name="role"
             label="Role (भूमिका) *"
             variant="outlined"
@@ -181,6 +200,7 @@ export default function Step0BasicDetails({
         <Grid size={{ xs: 12, sm: 6 }}>
           <TextField
             fullWidth
+            size="small"
             name="firstName"
             label="First Name (पहला नाम) *"
             variant="outlined"
@@ -202,6 +222,7 @@ export default function Step0BasicDetails({
         <Grid size={{ xs: 12, sm: 6 }}>
           <TextField
             fullWidth
+            size="small"
             name="lastName"
             label="Last Name (अंतिम नाम) *"
             variant="outlined"
@@ -223,6 +244,7 @@ export default function Step0BasicDetails({
         <Grid size={{ xs: 12, sm: 6 }}>
           <MuiTelInput
             fullWidth
+            size="small"
             disableDropdown
             onlyCountries={["IN"]}
             name="mobileNumber"
@@ -286,9 +308,11 @@ export default function Step0BasicDetails({
         <Grid size={{ xs: 12, sm: 6 }}>
           <TextField
             fullWidth
+            size="small"
             name="email"
             label="Email Address (ईमेल पता) *"
             type="email"
+            autoComplete="off"
             variant="outlined"
             value={formik.values.email}
             onKeyDown={allowOnlyEmailCharsOnKeyDown}
@@ -297,6 +321,11 @@ export default function Step0BasicDetails({
             }}
             error={formik.touched.email && Boolean(formik.errors.email)}
             helperText={formik.touched.email && (formik.errors.email as string)}
+            slotProps={{
+              htmlInput: {
+                autoComplete: "off",
+              },
+            }}
             sx={inputFieldSx}
           />
         </Grid>
@@ -315,8 +344,12 @@ export default function Step0BasicDetails({
                 }
               }}
               slotProps={{
+                openPickerIcon: {
+                  sx: { fontSize: 20, color: "#64748B" },
+                },
                 textField: {
                   fullWidth: true,
+                  size: "small",
                   name: "dob",
                   variant: "outlined",
                   onBlur: () => formik.setFieldTouched("dob", true),
@@ -332,9 +365,11 @@ export default function Step0BasicDetails({
         <Grid size={{ xs: 12, sm: 6 }}>
           <TextField
             fullWidth
+            size="small"
             name="password"
             label="Password (पासवर्ड) *"
             type={showPassword ? "text" : "password"}
+            autoComplete="new-password"
             variant="outlined"
             value={formik.values.password}
             onChange={formik.handleChange}
@@ -344,14 +379,23 @@ export default function Step0BasicDetails({
             }
             sx={inputFieldSx}
             slotProps={{
+              htmlInput: {
+                autoComplete: "new-password",
+              },
               input: {
                 endAdornment: (
                   <InputAdornment position="end">
                     <IconButton
+                      size="small"
                       onClick={() => setShowPassword(!showPassword)}
                       edge="end"
+                      sx={{ color: "#64748B" }}
                     >
-                      {showPassword ? <VisibilityOff /> : <Visibility />}
+                      {showPassword ? (
+                        <VisibilityOff sx={{ fontSize: 19 }} />
+                      ) : (
+                        <Visibility sx={{ fontSize: 19 }} />
+                      )}
                     </IconButton>
                   </InputAdornment>
                 ),
