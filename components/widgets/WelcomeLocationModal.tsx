@@ -22,6 +22,11 @@ import { COLORS } from "@/utils/enums";
 import { FONTS } from "@/utils/fonts";
 import { useSnackbarStore } from "@/stores/snackbarStore";
 import { useUserStore } from "@/stores/userStore";
+import {
+  hasUserCompletedWelcomeLocation,
+  isAnyUserAuthenticated,
+  saveWelcomeLocationSelection,
+} from "@/utils/welcomeLocationStorage";
 
 export default function WelcomeLocationModal() {
   const pathname = usePathname();
@@ -66,35 +71,24 @@ export default function WelcomeLocationModal() {
     }
 
     // If any user is logged in, do NOT show this welcome modal
-    const token =
-      sessionStorage.getItem("accessToken") ||
-      localStorage.getItem("accessToken");
-    const userStr =
-      sessionStorage.getItem("user") || localStorage.getItem("user");
-    const role =
-      sessionStorage.getItem("role") ||
-      sessionStorage.getItem("activeRole") ||
-      localStorage.getItem("role");
-
-    if (profile || token || userStr || role) {
+    if (profile || isAnyUserAuthenticated()) {
       setOpen(false);
       return;
     }
 
-    const alreadyShown =
-      sessionStorage.getItem("1pooja_welcome_modal_shown") ||
-      sessionStorage.getItem("poojawala_welcome_modal_shown");
-    if (alreadyShown) {
+    // Never show again once the user has submitted State & City
+    if (hasUserCompletedWelcomeLocation()) {
       setOpen(false);
       return;
     }
 
     // Smoothly show for fresh unauthenticated visitors
     const timer = setTimeout(() => {
-      const currentToken =
-        sessionStorage.getItem("accessToken") ||
-        localStorage.getItem("accessToken");
-      if (!currentToken && !useUserStore.getState().profile) {
+      if (
+        !isAnyUserAuthenticated() &&
+        !useUserStore.getState().profile &&
+        !hasUserCompletedWelcomeLocation()
+      ) {
         setOpen(true);
       }
     }, 400);
@@ -119,13 +113,7 @@ export default function WelcomeLocationModal() {
     setFormError(null);
     setOpen(false);
 
-    sessionStorage.setItem("1pooja_welcome_modal_shown", "true");
-    if (typeof window !== "undefined") {
-      sessionStorage.setItem("user_selected_state", selectedState);
-      sessionStorage.setItem("user_selected_city", selectedCity);
-      localStorage.setItem("user_selected_state", selectedState);
-      localStorage.setItem("user_selected_city", selectedCity);
-    }
+    saveWelcomeLocationSelection(selectedState, selectedCity);
 
     showSnackbar(`Location set to ${selectedCity}, ${selectedState}`, "success");
   };

@@ -3,6 +3,10 @@
 import React, { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { useUserStore } from "@/stores/userStore";
+import {
+  hasUserCompletedWelcomeLocation,
+  isAnyUserAuthenticated,
+} from "@/utils/welcomeLocationStorage";
 
 const WelcomeLocationModal = dynamic(
   () => import("@/components/widgets/WelcomeLocationModal"),
@@ -17,33 +21,24 @@ export default function WelcomeLocationModalTrigger() {
     if (typeof window === "undefined") return;
 
     // If user is already logged in, do NOT load or display the modal
-    const token =
-      sessionStorage.getItem("accessToken") ||
-      localStorage.getItem("accessToken");
-    const userStr =
-      sessionStorage.getItem("user") || localStorage.getItem("user");
-    const role =
-      sessionStorage.getItem("role") ||
-      sessionStorage.getItem("activeRole") ||
-      localStorage.getItem("role");
-
-    if (profile || token || userStr || role) {
+    if (profile || isAnyUserAuthenticated()) {
       setShouldLoad(false);
       return;
     }
 
-    // Check if user has already submitted the modal in this session
-    const alreadyFilled =
-      sessionStorage.getItem("1pooja_welcome_modal_shown") ||
-      sessionStorage.getItem("poojawala_welcome_modal_shown");
-    if (alreadyFilled) return;
+    // Check if user has already submitted the location modal previously
+    if (hasUserCompletedWelcomeLocation()) {
+      setShouldLoad(false);
+      return;
+    }
 
     // Load shortly after home page render for fresh visitors
     const timer = setTimeout(() => {
-      const currentToken =
-        sessionStorage.getItem("accessToken") ||
-        localStorage.getItem("accessToken");
-      if (!currentToken && !useUserStore.getState().profile) {
+      if (
+        !isAnyUserAuthenticated() &&
+        !useUserStore.getState().profile &&
+        !hasUserCompletedWelcomeLocation()
+      ) {
         setShouldLoad(true);
       }
     }, 600);
