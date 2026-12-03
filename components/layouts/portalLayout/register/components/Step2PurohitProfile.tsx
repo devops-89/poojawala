@@ -19,11 +19,15 @@ import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import Grid from '@mui/material/Grid';
 import { FormikProps } from 'formik';
 import { State, City } from '@/utils/indianLocations';
-import { QUALIFICATIONS, LANGUAGES, SPECIALIZATIONS } from '../constants';
 import {
-  cleanItem,
-  ASTROLOGY_SPECIALIZATIONS,
-} from '@/components/layouts/adminLayout/astrologers/EditAstrologerForm';
+  QUALIFICATIONS,
+  LANGUAGES,
+  SPECIALIZATIONS,
+  GROUPED_ASTROLOGY_SPECIALIZATIONS,
+  getSpecializationCategory,
+} from '../constants';
+import { cleanItem } from '@/components/layouts/adminLayout/astrologers/EditAstrologerForm';
+import { renderSpecializationGroup } from './renderSpecializationGroup';
 import { FONTS } from '@/utils/fonts';
 import { COLORS, USER_ROLE } from '@/utils/enums';
 import {
@@ -668,7 +672,18 @@ export default function Step2PurohitProfile({
             forcePopupIcon
             size="small"
             slotProps={popperSlotProps}
-            options={formik.values.role === USER_ROLE.ASTROLOGER ? ASTROLOGY_SPECIALIZATIONS : SPECIALIZATIONS}
+            options={
+              formik.values.role === USER_ROLE.ASTROLOGER
+                ? GROUPED_ASTROLOGY_SPECIALIZATIONS
+                : SPECIALIZATIONS
+            }
+            groupBy={(option) =>
+              getSpecializationCategory(
+                option,
+                formik.values.role === USER_ROLE.ASTROLOGER
+              )
+            }
+            renderGroup={renderSpecializationGroup}
             value={formik.values.specializations || []}
             filterOptions={(options, params) => {
               const filtered = filter(options, params);

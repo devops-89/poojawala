@@ -121,11 +121,22 @@ export default function CustomerTempleDetailsContent({
 
         let list: any[] = [];
         if (Array.isArray(res)) list = res;
+        else if (Array.isArray(res?.data?.data?.data)) list = res.data.data.data;
         else if (Array.isArray(res?.data?.data)) list = res.data.data;
         else if (Array.isArray(res?.data)) list = res.data;
         else if (Array.isArray(res?.services)) list = res.services;
 
-        setServices(list.filter((s: any) => s && s.isActive !== false));
+        setServices(
+          list.filter((s: any) => {
+            if (!s || s.isActive === false) return false;
+            const sTempleId = s.templeId ?? s.temple?.id;
+            return (
+              sTempleId !== undefined &&
+              sTempleId !== null &&
+              String(sTempleId) === String(temple.id)
+            );
+          })
+        );
       } catch (err) {
         console.error("Failed to load services for temple:", err);
       } finally {
@@ -152,11 +163,10 @@ export default function CustomerTempleDetailsContent({
   }, [loading, servicesLoading]);
 
   const handleBookClick = () => {
+    if (servicesLoading || services.length === 0) return;
     const el = document.getElementById("temple-services-section");
     if (el) {
       el.scrollIntoView({ behavior: "smooth" });
-    } else {
-      router.push(`/customer/services?templeId=${temple?.id}`);
     }
   };
 
@@ -284,6 +294,7 @@ export default function CustomerTempleDetailsContent({
         temple={temple}
         heroImage={heroImage}
         onBookClick={handleBookClick}
+        hasServices={!servicesLoading && services.length > 0}
       />
 
       {/* 2. About Section */}

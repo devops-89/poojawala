@@ -62,7 +62,12 @@ export default function PopularPackages() {
             {packages.map((pkg) => (
               <Grid
                 key={pkg.id}
-                size={{ xs: 12, sm: 6, md: packages.length === 3 ? 4 : 3 }}
+                size={{
+                  xs: 12,
+                  sm: 6,
+                  md: packages.length === 3 ? 4 : 6,
+                  lg: packages.length === 3 ? 4 : 3,
+                }}
                 sx={{ display: "flex" }}
               >
                 <PopularPackageCard pkg={pkg} onSelect={handleSelectPackage} />

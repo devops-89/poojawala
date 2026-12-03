@@ -2519,8 +2519,18 @@ export default function OfflineServiceLocationModal({
                 mb: 2,
               }}
             >
-              <Box sx={{ display: "flex", alignItems: "center", gap: 1, minWidth: 0, flex: "1 1 180px" }}>
-                <LocationOnIcon sx={{ color: COLORS.PRIMARY, fontSize: 20, flexShrink: 0 }} />
+              <Box
+                sx={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 1,
+                  minWidth: 0,
+                  flex: "1 1 180px",
+                }}
+              >
+                <LocationOnIcon
+                  sx={{ color: COLORS.PRIMARY, fontSize: 20, flexShrink: 0 }}
+                />
                 <Typography
                   sx={{
                     fontFamily: FONTS.PRIMARY,
@@ -2552,7 +2562,10 @@ export default function OfflineServiceLocationModal({
                   textTransform: "none",
                   whiteSpace: "nowrap",
                   flexShrink: 0,
-                  "&:hover": { bgcolor: "#FFF4EB", borderColor: COLORS.PRIMARY },
+                  "&:hover": {
+                    bgcolor: "#FFF4EB",
+                    borderColor: COLORS.PRIMARY,
+                  },
                 }}
               >
                 Change Location
@@ -2761,7 +2774,10 @@ export default function OfflineServiceLocationModal({
                         sx={{
                           display: "flex",
                           flexDirection: { xs: "row", sm: "column" },
-                          justifyContent: { xs: "space-between", sm: "flex-start" },
+                          justifyContent: {
+                            xs: "space-between",
+                            sm: "flex-start",
+                          },
                           alignItems: { xs: "center", sm: "flex-end" },
                           textAlign: { xs: "left", sm: "right" },
                           flexShrink: 0,

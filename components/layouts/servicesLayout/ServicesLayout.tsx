@@ -8,6 +8,7 @@ import ServicesHero from "./ServicesHero";
 import { useServicesLayout } from "./useServicesLayout";
 
 export default function ServicesLayout() {
+  const servicesLayout = useServicesLayout();
   const {
     mode,
     isOnline,
@@ -23,7 +24,7 @@ export default function ServicesLayout() {
     selectedCategoryId,
     selectedCategoryName,
     handleCategoryChange,
-  } = useServicesLayout();
+  } = servicesLayout;
 
   const isMobile = useMediaQuery("(max-width:600px)");
 
@@ -37,7 +38,7 @@ export default function ServicesLayout() {
       }}
     >
       {isMobile ? (
-        <MobileServicesLayout />
+        <MobileServicesLayout servicesLayout={servicesLayout} />
       ) : (
         <>
           <ServicesHero mode={mode} />

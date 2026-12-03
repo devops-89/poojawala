@@ -47,7 +47,14 @@ export default function PortalHeader({
 }: PortalHeaderProps) {
   const router = useRouter();
   const showSnackbar = useSnackbarStore((state) => state.showSnackbar);
-  const { unreadCount, notifications, clearNotifications } = useSocketStore();
+  const {
+    unreadCount,
+    notifications,
+    lastAddedId,
+    hydrateNotifications,
+    markAllAsRead,
+    clearNotifications,
+  } = useSocketStore();
   const { profile, fetchProfile } = useUserStore();
 
   const [notifAnchorEl, setNotifAnchorEl] = useState<null | HTMLElement>(null);
@@ -57,21 +64,22 @@ export default function PortalHeader({
 
   useEffect(() => {
     setMounted(true);
-  }, []);
+    hydrateNotifications();
+  }, [hydrateNotifications]);
 
   useEffect(() => {
     fetchProfile();
   }, [fetchProfile]);
 
   useEffect(() => {
-    if (notifications.length > 0) {
+    if (lastAddedId && notifications.length > 0) {
       setTransientAlert({ show: true, msg: notifications[0].message });
       const timer = setTimeout(() => {
         setTransientAlert({ show: false, msg: '' });
       }, 5000);
       return () => clearTimeout(timer);
     }
-  }, [notifications[0]?.id]);
+  }, [lastAddedId, notifications]);
 
   const handleOpenNotif = (event: React.MouseEvent<HTMLElement>) => {
     setNotifAnchorEl(event.currentTarget);
@@ -80,7 +88,7 @@ export default function PortalHeader({
   const handleCloseNotif = () => {
     setNotifAnchorEl(null);
     if (unreadCount > 0) {
-      clearNotifications();
+      markAllAsRead();
     }
   };
 

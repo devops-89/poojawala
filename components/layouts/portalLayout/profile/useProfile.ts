@@ -38,7 +38,6 @@ export function useProfile() {
   // --- Form State ---
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
-  const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [dob, setDob] = useState("");
@@ -129,7 +128,6 @@ export function useProfile() {
     personal: {
       firstName: string;
       lastName: string;
-      username: string;
       dob: string;
       birthPlace: string;
       bio: string;
@@ -151,7 +149,7 @@ export function useProfile() {
   } | null>(null);
 
   useEffect(() => {
-    fetchProfile().finally(() => setLoading(false));
+    fetchProfile(true).finally(() => setLoading(false));
   }, [fetchProfile]);
 
   useEffect(() => {
@@ -190,11 +188,24 @@ export function useProfile() {
       setVerificationStatus(p.verificationStatus || profile.verificationStatus || null);
       setRejectionReason(p.rejectionReason || profile.rejectionReason || null);
 
-      setFirstName(profile.firstName || "");
-      setLastName(profile.lastName || "");
-      setUsername(profile.username || "");
-      setEmail(profile.email || "");
-      setPhone(profile.phone || "");
+      const resolvedPhone = String(
+        profile.phone ||
+        profile.mobileNumber ||
+        profile.mobile ||
+        profile.phoneNumber ||
+        p?.phone ||
+        p?.mobileNumber ||
+        profile?.user?.phone ||
+        ""
+      ).trim();
+
+      const resolvedFirstName = profile.firstName || profile?.user?.firstName || "";
+      const resolvedLastName = profile.lastName || profile?.user?.lastName || "";
+
+      setFirstName(resolvedFirstName);
+      setLastName(resolvedLastName);
+      setEmail(profile.email || profile?.user?.email || "");
+      setPhone(resolvedPhone);
 
       let formattedDob = "";
       if (profile.dob) {
@@ -215,9 +226,8 @@ export function useProfile() {
 
       setInitialData({
         personal: {
-          firstName: profile.firstName || "",
-          lastName: profile.lastName || "",
-          username: profile.username || "",
+          firstName: resolvedFirstName,
+          lastName: resolvedLastName,
           dob: formattedDob,
           birthPlace: profile.birthPlace || "",
           bio: p.bio || profile.bio || "",
@@ -247,12 +257,11 @@ export function useProfile() {
     return (
       firstName.trim() !== p.firstName.trim() ||
       lastName.trim() !== p.lastName.trim() ||
-      username.trim() !== p.username.trim() ||
       dob !== p.dob ||
       birthPlace.trim() !== p.birthPlace.trim() ||
       bio.trim() !== p.bio.trim()
     );
-  }, [initialData, profileImage, firstName, lastName, username, dob, birthPlace, bio]);
+  }, [initialData, profileImage, firstName, lastName, dob, birthPlace, bio]);
 
   const isSkillsDirty = useMemo(() => {
     if (!initialData) return false;
@@ -375,7 +384,6 @@ export function useProfile() {
       const formData = new FormData();
       formData.append("firstName", firstName);
       formData.append("lastName", lastName);
-      formData.append("username", username);
       if (dob) formData.append("dob", new Date(dob).toISOString());
       formData.append("bio", bio);
       formData.append("city", city);
@@ -735,7 +743,6 @@ export function useProfile() {
     // Personal info
     firstName, setFirstName,
     lastName, setLastName,
-    username, setUsername,
     email, setEmail,
     phone, setPhone,
     dob, setDob,

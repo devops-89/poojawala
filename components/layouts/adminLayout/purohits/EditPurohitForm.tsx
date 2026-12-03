@@ -16,7 +16,7 @@ import {
   Typography,
 } from "@mui/material";
 import SaveIcon from "@mui/icons-material/Save";
-import AppBreadcrumbs from "@/components/widgets/AppBreadcrumbs";
+import AdminDetailsHeader from "../common/AdminDetailsHeader";
 import { useSnackbarStore } from "@/stores/snackbarStore";
 import { getPurohitByIdAPI, updateUserByAdminAPI } from "@/api/userControllers";
 import { convertImageToWebP } from "@/utils/imageHelper";
@@ -586,30 +586,16 @@ export default function EditPurohitForm({ id }: EditPurohitFormProps) {
 
   return (
     <Box sx={{ display: "flex", flexDirection: "column", gap: 3, pb: 6 }}>
-      {/* Header & Breadcrumbs */}
-      <Box>
-        <AppBreadcrumbs
-          items={[
-            { label: "Dashboard", href: "/admin/dashboard" },
-            { label: "Purohits", href: "/admin/purohits" },
-            { label: "Edit Purohit" },
-          ]}
-        />
-        <Box sx={{ mt: 1 }}>
-          <Typography
-            variant="h4"
-            sx={{
-              fontFamily: FONTS.OUTFIT,
-              fontWeight: 800,
-              color: "#1e293b",
-              fontSize: { xs: "22px", sm: "26px", md: "30px" },
-              lineHeight: 1.2,
-            }}
-          >
-            Edit Purohit Profile
-          </Typography>
-        </Box>
-      </Box>
+      <AdminDetailsHeader
+        title="Edit Purohit Profile"
+        breadcrumbs={[
+          { label: "Dashboard", href: "/admin/dashboard" },
+          { label: "Purohits", href: "/admin/purohits" },
+          { label: "Edit Purohit" },
+        ]}
+        backHref="/admin/purohits"
+        backLabel="Back to Purohits"
+      />
 
       {/* Main Form Container */}
       <Paper

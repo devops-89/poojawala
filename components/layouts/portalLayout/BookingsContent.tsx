@@ -1,10 +1,9 @@
 "use client";
-import AppBreadcrumbs from "@/components/widgets/AppBreadcrumbs";
+import PartnerPageHeader from "./PartnerPageHeader";
 import AppTablePagination from "@/components/widgets/AppTablePagination";
 
 import React from "react";
 import { useRouter } from "next/navigation";
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import {
   Box,
   Button,
@@ -54,116 +53,17 @@ export default function BookingsContent() {
   const b = useBookings();
   const router = useRouter();
 
-  const handleBack = () => {
-    if (typeof window !== "undefined" && window.history.length > 1) {
-      router.back();
-    } else {
-      router.push("/partner/dashboard");
-    }
-  };
-
   return (
     <Box>
-      <AppBreadcrumbs
-        items={[
+      <PartnerPageHeader
+        breadcrumbs={[
           { label: "Dashboard", href: "/partner/dashboard" },
           { label: "Bookings" },
         ]}
+        title="Pooja Bookings"
+        subtitle="Manage your incoming requests and active jobs."
+        sx={{ mb: { xs: 2.25, md: 3 } }}
       />
-
-      {/* Header with Title and Standard Branded Back Button */}
-      <Box
-        sx={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: { xs: "flex-start", sm: "center" },
-          flexDirection: { xs: "column", sm: "row" },
-          gap: 1.5,
-          mt: 1,
-          mb: { xs: 2.5, md: 3.5 },
-        }}
-      >
-        <Box sx={{ minWidth: 0 }}>
-          <Typography
-            variant="h4"
-            sx={{
-              fontFamily: FONTS.OUTFIT,
-              fontWeight: 800,
-              color: "#1E293B",
-              fontSize: { xs: "22px", sm: "28px", md: "32px" },
-              lineHeight: 1.2,
-            }}
-          >
-            Pooja Bookings
-          </Typography>
-          <Typography
-            sx={{
-              fontFamily: FONTS.OUTFIT,
-              color: "#64748B",
-              fontSize: { xs: "13px", sm: "14.5px" },
-              mt: 0.5,
-            }}
-          >
-            Manage your incoming requests and active jobs.
-          </Typography>
-        </Box>
-
-        <Button
-          onClick={handleBack}
-          startIcon={
-            <Box
-              sx={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                width: 24,
-                height: 24,
-                borderRadius: "50%",
-                bgcolor: "rgba(255, 98, 0, 0.12)",
-                color: COLORS.PRIMARY,
-                transition: "all 0.25s ease",
-              }}
-            >
-              <ArrowBackIcon sx={{ fontSize: 14 }} />
-            </Box>
-          }
-          sx={{
-            color: "#1F1A17",
-            bgcolor: "#FFFFFF",
-            border: "1.5px solid rgba(255, 98, 0, 0.28)",
-            borderRadius: "32px",
-            pl: 1.2,
-            pr: 2.2,
-            py: 0.6,
-            fontFamily: FONTS.OUTFIT,
-            fontWeight: 600,
-            fontSize: "13px",
-            textTransform: "none",
-            boxShadow:
-              "0 4px 14px -2px rgba(255, 98, 0, 0.15), 0 2px 6px rgba(0, 0, 0, 0.04)",
-            flexShrink: 0,
-            alignSelf: { xs: "flex-start", sm: "auto" },
-            transition: "all 0.25s ease",
-            "& .MuiButton-startIcon": {
-              mr: 1,
-            },
-            "&:hover": {
-              bgcolor: "#FFFFFF",
-              borderColor: COLORS.PRIMARY,
-              color: COLORS.PRIMARY,
-              transform: "translateY(-1px)",
-              boxShadow: "0 6px 18px -2px rgba(255, 98, 0, 0.25)",
-              "& .MuiButton-startIcon > div": {
-                bgcolor: COLORS.PRIMARY,
-                color: "#FFFFFF",
-                transform: "translateX(-2px)",
-              },
-            },
-          }}
-        >
-          Back to Dashboard
-        </Button>
-      </Box>
 
       {/* Job List Container */}
       <Paper

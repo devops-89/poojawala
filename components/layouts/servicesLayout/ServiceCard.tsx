@@ -121,7 +121,7 @@ export default function ServiceCard({
       {/* Card Content Section */}
       <CardContent
         sx={{
-          p: { xs: 2, sm: 2.5, md: 3 },
+          p: { xs: 2, sm: 2.25, md: 2.75 },
           flexGrow: 1,
           display: 'flex',
           flexDirection: 'column',
@@ -190,8 +190,9 @@ export default function ServiceCard({
               sx={{
                 fontFamily: FONTS.OUTFIT,
                 fontWeight: 800,
-                fontSize: { xs: '20px', sm: '22px' },
+                fontSize: { xs: '18px', sm: '19px', md: '21px' },
                 color: COLORS.PRIMARY,
+                wordBreak: 'break-word',
               }}
             >
               {formattedPrice}

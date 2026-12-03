@@ -10,7 +10,7 @@ import { City, State } from "@/utils/indianLocations";
 import { Box, Button, CircularProgress, Divider, Paper, Typography } from "@mui/material";
 import EditIcon from "@mui/icons-material/Edit";
 import SaveIcon from "@mui/icons-material/Save";
-import AppBreadcrumbs from "@/components/widgets/AppBreadcrumbs";
+import AdminDetailsHeader from "../common/AdminDetailsHeader";
 import { useSnackbarStore } from "@/stores/snackbarStore";
 import { getPurohitByIdAPI, updateUserByAdminAPI } from "@/api/userControllers";
 import { convertImageToWebP } from "@/utils/imageHelper";
@@ -473,38 +473,16 @@ export default function EditAstrologerForm({ id }: EditAstrologerFormProps) {
 
   return (
     <Box sx={{ display: "flex", flexDirection: "column", gap: 3, pb: 6 }}>
-      {/* Header & Breadcrumbs */}
-      <Box>
-        <AppBreadcrumbs
-          items={[
-            { label: "Dashboard", href: "/admin/dashboard" },
-            { label: "Astrologers", href: "/admin/astrologers" },
-            { label: "Edit Astrologer" },
-          ]}
-        />
-        <Box
-          sx={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            mt: 1.5,
-          }}
-        >
-          <Box>
-            <Typography
-              variant="h4"
-              sx={{
-                fontFamily: FONTS.OUTFIT,
-                fontWeight: 800,
-                color: "#1e293b",
-                fontSize: { xs: "22px", sm: "26px", md: "28px" },
-              }}
-            >
-              Edit Astrologer Profile
-            </Typography>
-          </Box>
-        </Box>
-      </Box>
+      <AdminDetailsHeader
+        title="Edit Astrologer Profile"
+        breadcrumbs={[
+          { label: "Dashboard", href: "/admin/dashboard" },
+          { label: "Astrologers", href: "/admin/astrologers" },
+          { label: "Edit Astrologer" },
+        ]}
+        backHref="/admin/astrologers"
+        backLabel="Back to Astrologers"
+      />
 
       {/* Main Form Container */}
       <Paper

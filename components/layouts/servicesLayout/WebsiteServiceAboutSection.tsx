@@ -54,14 +54,14 @@ export default function WebsiteServiceAboutSection({
   }
 
   return (
-    <Box sx={{ py: { xs: 5, md: 7 }, borderTop: "1px solid #F3E8DB", maxWidth: "900px" }}>
+    <Box sx={{ py: { xs: 3.5, md: 6 }, borderTop: "1px solid #F3E8DB", maxWidth: "900px" }}>
       {/* Section Heading */}
       <Typography
         variant="h3"
         sx={{
           fontFamily: FONTS.OUTFIT,
           fontWeight: 700,
-          fontSize: { xs: "28px", sm: "36px", md: "44px" },
+          fontSize: { xs: "21px", sm: "26px", md: "32px" },
           color: "#1A1A1A",
           lineHeight: 1.25,
           mb: 1.5,

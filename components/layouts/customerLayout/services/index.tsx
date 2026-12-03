@@ -22,6 +22,7 @@ export const ServicesPage = () => {
   const searchParams = useSearchParams();
   const isOffline = searchParams.get("isOffline") === "true";
   const isOnline = searchParams.get("isOnline") === "true";
+  const urlTempleId = searchParams.get("templeId") || "";
   const [services, setServices] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
@@ -84,7 +85,11 @@ export const ServicesPage = () => {
     const urlCategory = searchParams.get("category");
     const urlPage = searchParams.get("page");
 
-    if (urlState || urlCity || urlSearch || urlCategoryId || urlCategory || urlPage) {
+    if (urlTempleId || urlState || urlCity || urlSearch || urlCategoryId || urlCategory || urlPage) {
+      if (urlTempleId && !urlState && !urlCity) {
+        setSelectedState("All");
+        setSelectedCity("All");
+      }
       if (urlState) setSelectedState(urlState);
       if (urlCity) setSelectedCity(urlCity);
       else if (urlState) setSelectedCity("All");
@@ -217,7 +222,8 @@ export const ServicesPage = () => {
       showSnackbar("Please select a scheduled date and time", "error");
       return;
     }
-    const scheduledTimeMs = new Date(bookingForm.scheduledAt).getTime();
+    const localTimeStr = bookingForm.scheduledAt.replace("Z", "");
+    const scheduledTimeMs = new Date(localTimeStr).getTime();
     const nowMs = Date.now();
     if (scheduledTimeMs <= nowMs) {
       showSnackbar("The selected time slot has already passed. Please select a future time slot.", "error");
@@ -273,7 +279,7 @@ export const ServicesPage = () => {
 
       const payload = {
         serviceId: Number(selectedServiceId),
-        scheduledAt: new Date(bookingForm.scheduledAt).toISOString(),
+        scheduledAt: bookingForm.scheduledAt,
         customerAddressId: customerAddressId ? Number(customerAddressId) : null,
         specialInstructions: bookingForm.specialInstructions || "",
         plan: "BASIC",
@@ -393,11 +399,11 @@ export const ServicesPage = () => {
           6,
           debouncedSearch,
           true,
-          cityParam,
-          stateParam,
+          urlTempleId ? undefined : cityParam,
+          urlTempleId ? undefined : stateParam,
           catIdParam,
-          undefined,
-          false,
+          urlTempleId || undefined,
+          Boolean(urlTempleId),
           isOnline ? true : undefined,
           isOffline ? true : undefined
         );
@@ -411,25 +417,37 @@ export const ServicesPage = () => {
           } else if (Array.isArray(res.services)) {
             rawList = res.services;
           }
+        }
 
-          const pagination = d?.pagination || res.pagination || d;
-          const total =
-            pagination?.total ||
+        // Filter only active services (isActive: true) and strictly match templeId when provided
+        const activeServices = rawList.filter((item: any) => {
+          if (!item || item.isActive === false) return false;
+          if (urlTempleId) {
+            const itemTempleId = item.templeId ?? item.temple?.id;
+            return (
+              itemTempleId !== undefined &&
+              itemTempleId !== null &&
+              String(itemTempleId) === String(urlTempleId)
+            );
+          }
+          return true;
+        });
+
+        const d = res?.data;
+        const pagination = d?.pagination || res?.pagination || d;
+        const total = urlTempleId
+          ? activeServices.length
+          : pagination?.total ||
             pagination?.totalCount ||
             d?.total ||
-            rawList.length;
-          const tPages =
-            pagination?.totalPages ||
+            activeServices.length;
+        const tPages = urlTempleId
+          ? Math.max(1, Math.ceil(activeServices.length / 6))
+          : pagination?.totalPages ||
             pagination?.pageCount ||
             Math.ceil(total / 6) ||
             1;
-          setTotalPages(tPages);
-        }
-
-        // Filter only active services (isActive: true)
-        const activeServices = rawList.filter(
-          (item: any) => item.isActive !== false,
-        );
+        setTotalPages(tPages);
         setServices(activeServices);
       } catch (error) {
         console.error("Failed to fetch services:", error);
@@ -438,7 +456,7 @@ export const ServicesPage = () => {
       }
     };
     fetchServices();
-  }, [page, debouncedSearch, selectedCity, selectedState, selectedCategoryId, isInitialized, isOffline, isOnline]);
+  }, [page, debouncedSearch, selectedCity, selectedState, selectedCategoryId, urlTempleId, isInitialized, isOffline, isOnline]);
 
   // All Indian States from country-state-city
   const indianStates = useMemo(() => State.getStatesOfCountry("IN") || [], []);
@@ -502,6 +520,9 @@ export const ServicesPage = () => {
             setSelectedCategoryName("All Categories");
             setSearchTerm("");
             setPage(1);
+            if (urlTempleId) {
+              router.replace("/customer/services");
+            }
           }}
         />
       ) : (

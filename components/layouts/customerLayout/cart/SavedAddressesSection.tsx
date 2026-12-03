@@ -64,19 +64,20 @@ export default function SavedAddressesSection({
 
         <Button
           onClick={onOpenAddModal}
-          startIcon={<AddIcon />}
+          startIcon={<AddIcon sx={{ fontSize: "17px !important" }} />}
           sx={{
             color: COLORS.PRIMARY,
             borderColor: COLORS.PRIMARY,
             borderStyle: "dashed",
             borderWidth: "1.5px",
-            borderRadius: "12px",
-            px: 2.5,
-            py: 1,
+            borderRadius: "10px",
+            px: { xs: 1.75, sm: 2.25 },
+            py: 0.75,
             fontFamily: FONTS.PRIMARY,
             fontWeight: 700,
-            fontSize: "14px",
+            fontSize: "13px",
             textTransform: "none",
+            whiteSpace: "nowrap",
             "&:hover": {
               bgcolor: "rgba(255, 98, 0, 0.08)",
               borderColor: COLORS.PRIMARY,
@@ -89,7 +90,7 @@ export default function SavedAddressesSection({
       </Box>
 
       {/* Address Cards Grid */}
-      <Grid container spacing={2.5}>
+      <Grid container spacing={{ xs: 2, sm: 2.5 }}>
         {loading ? (
           [1, 2].map((n) => (
             <Grid size={{ xs: 12, sm: 6 }} key={n}>
@@ -147,7 +148,7 @@ export default function SavedAddressesSection({
                   elevation={0}
                   onClick={() => onSelectAddress(addr.id)}
                   sx={{
-                    p: { xs: 2.5, sm: 3 },
+                    p: { xs: 2, sm: 2.5 },
                     borderRadius: "18px",
                     cursor: "pointer",
                     position: "relative",
@@ -162,7 +163,8 @@ export default function SavedAddressesSection({
                     display: "flex",
                     flexDirection: "column",
                     justifyContent: "space-between",
-                    minHeight: 160,
+                    height: "100%",
+                    minHeight: { xs: "auto", sm: 160 },
                   }}
                 >
                   {/* Top Badge for Selected */}
@@ -207,8 +209,9 @@ export default function SavedAddressesSection({
                       sx={{
                         fontFamily: FONTS.PRIMARY,
                         color: "#64534A",
-                        fontSize: "14px",
+                        fontSize: "13.5px",
                         lineHeight: 1.5,
+                        wordBreak: "break-word",
                         mb: 0.5,
                       }}
                     >

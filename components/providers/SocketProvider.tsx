@@ -7,10 +7,18 @@ import { useSnackbarStore } from '@/stores/snackbarStore';
 import { SERVER_ENDPOINTS } from '@/api/serverConstant';
 
 export default function SocketProvider({ children }: { children: React.ReactNode }) {
-  const { setSocket, setUnreadCount, incrementUnread, triggerRefresh, addNotification } = useSocketStore();
+  const {
+    setSocket,
+    hydrateNotifications,
+    setUnreadCount,
+    incrementUnread,
+    triggerRefresh,
+    addNotification,
+  } = useSocketStore();
   const showSnackbar = useSnackbarStore((state) => state.showSnackbar);
 
   useEffect(() => {
+    hydrateNotifications();
     const userStr = sessionStorage.getItem('user');
     let userId = null;
     let userRole = '';
@@ -200,7 +208,15 @@ export default function SocketProvider({ children }: { children: React.ReactNode
     return () => {
       socket.disconnect();
     };
-  }, [setSocket, setUnreadCount, incrementUnread, triggerRefresh, showSnackbar]);
+  }, [
+    setSocket,
+    hydrateNotifications,
+    setUnreadCount,
+    incrementUnread,
+    triggerRefresh,
+    addNotification,
+    showSnackbar,
+  ]);
 
   return <>{children}</>;
 }

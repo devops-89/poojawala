@@ -77,34 +77,6 @@ const MobileHeroSection = () => (
       />
 
       <Box sx={{ position: "relative", zIndex: 2 }}>
-        <Box
-          sx={{
-            display: "inline-flex",
-            alignItems: "center",
-            gap: 0.6,
-            px: 1.4,
-            py: 0.45,
-            borderRadius: "20px",
-            bgcolor: "rgba(255, 255, 255, 0.14)",
-            backdropFilter: "blur(6px)",
-            border: "1px solid rgba(255, 255, 255, 0.25)",
-            mb: 1.5,
-          }}
-        >
-          <AutoAwesomeIcon sx={{ fontSize: 13, color: "#FFB300" }} />
-          <Typography
-            sx={{
-              fontFamily: FONTS.OUTFIT,
-              fontSize: "11px",
-              fontWeight: 700,
-              color: COLORS.WHITE,
-              letterSpacing: "0.04em",
-            }}
-          >
-            100% Verified Vedic Pandits
-          </Typography>
-        </Box>
-
         <Typography
           component="h1"
           sx={{
@@ -135,7 +107,7 @@ const MobileHeroSection = () => (
           temple, or online.
         </Typography>
 
-        <Box sx={{ display: "flex", gap: 1.25 }}>
+        <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1.25 }}>
           <Button
             component={Link}
             href="/sign-up?from=book-now"
@@ -190,11 +162,11 @@ const MobileHeroSection = () => (
     {/* Quick Shortcut Row */}
     <Box
       sx={{
-        px: 2,
+        px: { xs: 1.5, sm: 2 },
         pt: 2,
         display: "grid",
-        gridTemplateColumns: "repeat(4, 1fr)",
-        gap: 1,
+        gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
+        gap: { xs: 0.75, sm: 1 },
       }}
     >
       {QUICK_LINKS.map((item) => {
@@ -211,11 +183,13 @@ const MobileHeroSection = () => (
               flexDirection: "column",
               alignItems: "center",
               gap: 0.6,
-              p: 1.1,
+              px: 0.5,
+              py: 1.1,
               borderRadius: "16px",
               bgcolor: COLORS.WHITE,
               border: `1px solid ${COLORS.BORDER_LIGHT}`,
               boxShadow: "0 2px 10px rgba(44, 24, 16, 0.04)",
+              minWidth: 0,
             }}
           >
             <Box
@@ -234,11 +208,12 @@ const MobileHeroSection = () => (
             <Typography
               sx={{
                 fontFamily: FONTS.OUTFIT,
-                fontSize: "11px",
+                fontSize: { xs: "10.5px", sm: "11px" },
                 fontWeight: 700,
                 color: COLORS.TEXT_DARK,
                 textAlign: "center",
                 lineHeight: 1.2,
+                whiteSpace: "nowrap",
               }}
             >
               {item.label}

@@ -269,9 +269,9 @@ export function useAddressGeocoding(open: boolean, initialData?: any | null) {
         setAddressData((prev) => ({
           ...prev,
           fullAddress: sanitizeAddressInput(displayAddress),
-          city: rawCity,
-          state: a.state || prev.state,
-          pincode: (a.postcode || prev.pincode).replace(/\s/g, ""),
+          city: sanitizeLettersOnly(rawCity).slice(0, 60) || prev.city,
+          state: sanitizeLettersOnly(a.state || "").slice(0, 60) || prev.state,
+          pincode: sanitizePincodeInput(a.postcode || prev.pincode),
           latitude: lat.toFixed(6),
           longitude: lng.toFixed(6),
         }));
@@ -730,11 +730,14 @@ export function useAddressGeocoding(open: boolean, initialData?: any | null) {
 
       const nextFullAddress = sanitizeAddressInput(resolvedFullAddress);
 
+      const nextCity = sanitizeLettersOnly(fetchedCity).slice(0, 60);
+      const nextState = sanitizeLettersOnly(fetchedState).slice(0, 60);
+
       setAddressData((prev) => ({
         ...prev,
         pincode: pin,
-        city: fetchedCity || prev.city,
-        state: fetchedState || prev.state,
+        city: nextCity || prev.city,
+        state: nextState || prev.state,
         fullAddress: nextFullAddress || prev.fullAddress,
         latitude: foundCoords ? lat.toFixed(6) : prev.latitude,
         longitude: foundCoords ? lon.toFixed(6) : prev.longitude,

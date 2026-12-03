@@ -1,10 +1,8 @@
 "use client";
 
 import React from "react";
-import { Box, Button, CircularProgress, Grid, Typography } from "@mui/material";
-import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
+import { Box, CircularProgress, Grid, Typography } from "@mui/material";
 import TempleHinduIcon from "@mui/icons-material/TempleHindu";
-import NextLink from "next/link";
 import CustomerServiceCard from "@/components/layouts/customerLayout/services/CustomerServiceCard";
 import { COLORS } from "@/utils/enums";
 import { FONTS } from "@/utils/fonts";
@@ -20,8 +18,6 @@ export default function CustomerTempleServices({
   services,
   servicesLoading,
 }: CustomerTempleServicesProps) {
-  const bookUrl = `/customer/services?templeId=${temple?.id}`;
-
   return (
     <Box
       id="temple-services-section"
@@ -67,13 +63,13 @@ export default function CustomerTempleServices({
           ))}
         </Grid>
       ) : (
-        /* Empty State / Booking Callout */
+        /* Empty State: No temple services configured by admin */
         <Box
           sx={{
             p: { xs: 2.5, sm: 3.2 },
             borderRadius: "20px",
             bgcolor: "#FAF7F4",
-            border: "1.5px dashed #FFD4BC",
+            border: "1.5px dashed #EFE6D5",
             textAlign: "center",
             maxWidth: "540px",
             mx: "auto",
@@ -104,7 +100,7 @@ export default function CustomerTempleServices({
               mb: 0.6,
             }}
           >
-            Book a Consecrated Pooja at {temple?.name}
+            No Temple Services Available
           </Typography>
           <Typography
             sx={{
@@ -114,35 +110,10 @@ export default function CustomerTempleServices({
               lineHeight: 1.55,
               maxWidth: 440,
               mx: "auto",
-              mb: 2.2,
             }}
           >
-            Looking to perform an Archana, Rudrabhishek, or customized Vedic havan at
-            this temple? Browse all authentic pooja packages and schedule a verified Pandit.
+            No pooja services have been added for {temple?.name || "this temple"} yet. Please check back later.
           </Typography>
-          <Button
-            component={NextLink}
-            href={bookUrl}
-            variant="contained"
-            endIcon={<ArrowForwardIcon sx={{ fontSize: 15 }} />}
-            sx={{
-              background: COLORS.PRIMARY,
-              color: "#FFFFFF",
-              borderRadius: "10px",
-              px: 3,
-              py: 0.9,
-              fontWeight: 700,
-              fontSize: "13px",
-              fontFamily: FONTS.OUTFIT,
-              textTransform: "none",
-              boxShadow: "0 4px 14px rgba(255, 98, 0, 0.22)",
-              "&:hover": {
-                background: COLORS.PRIMARY_DARK,
-              },
-            }}
-          >
-            Explore & Book Temple Pooja
-          </Button>
         </Box>
       )}
     </Box>

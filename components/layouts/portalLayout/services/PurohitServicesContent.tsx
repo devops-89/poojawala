@@ -1,5 +1,5 @@
 'use client';
-import AppBreadcrumbs from "@/components/widgets/AppBreadcrumbs";
+import PartnerPageHeader from "../PartnerPageHeader";
 
 import React, { useState, useEffect, useMemo } from 'react';
 import {
@@ -266,23 +266,17 @@ export default function PurohitServicesContent() {
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-      <Box>
-        <AppBreadcrumbs
-          items={[
-            { label: "Dashboard", href: "/partner/dashboard" },
-            { label: "My Services", href: "/partner/my-services" },
-            { label: "Available Services" },
-          ]}
-        />
-        <Box>
-          <Typography variant="h4" sx={{ fontFamily: FONTS.OUTFIT, fontWeight: 800, color: COLORS.SLATE_DARK }}>
-            Available Services
-          </Typography>
-          <Typography sx={{ fontFamily: FONTS.OUTFIT, color: COLORS.SLATE_MUTED, mt: 0.5 }}>
-            Browse all services and add them to your profile
-          </Typography>
-        </Box>
-      </Box>
+      <PartnerPageHeader
+        breadcrumbs={[
+          { label: "Dashboard", href: "/partner/dashboard" },
+          { label: "My Services", href: "/partner/my-services" },
+          { label: "Available Services" },
+        ]}
+        title="Available Services"
+        subtitle="Browse all services and add them to your profile"
+        backLabel="Back to My Services"
+        backHref="/partner/my-services"
+      />
 
       {/* Mode Availability Warning Banner if both modes disabled */}
       {profileLoaded &&

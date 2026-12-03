@@ -38,6 +38,8 @@ export default function AdminHeader({ onMenuClick }: AdminHeaderProps) {
   const {
     unreadCount,
     notifications,
+    hydrateNotifications,
+    markAllAsRead,
     clearNotifications,
     setUnreadCount,
     addNotification,
@@ -52,6 +54,7 @@ export default function AdminHeader({ onMenuClick }: AdminHeaderProps) {
   const { showSnackbar } = useSnackbarStore();
 
   useEffect(() => {
+    hydrateNotifications();
     fetchProfile().then((res) => {
       if (res) setCurrentUser(res);
     });
@@ -62,7 +65,7 @@ export default function AdminHeader({ onMenuClick }: AdminHeaderProps) {
         if (parsed) setCurrentUser(parsed);
       } catch (e) {}
     }
-  }, [fetchProfile]);
+  }, [fetchProfile, hydrateNotifications]);
 
   useEffect(() => {
     const userId =
@@ -231,7 +234,7 @@ export default function AdminHeader({ onMenuClick }: AdminHeaderProps) {
   const handleCloseNotif = () => {
     setAnchorEl(null);
     if (unreadCount > 0) {
-      clearNotifications();
+      markAllAsRead();
     }
   };
 

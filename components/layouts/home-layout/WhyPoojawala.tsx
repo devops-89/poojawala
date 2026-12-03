@@ -6,9 +6,9 @@ import { FONTS } from '@/utils/fonts';
 
 export default function WhyPoojawala() {
   return (
-    <Box id="why-poojawala" sx={{ position: 'relative', overflow: 'hidden', bgcolor: '#ffffff', minHeight: { xs: 'auto', md: '800px' }, py: { xs: 5, md: 9 }, display: 'flex', alignItems: 'center', scrollMarginTop: '90px' }}>
+    <Box id="why-poojawala" sx={{ position: 'relative', overflow: 'hidden', bgcolor: '#ffffff', minHeight: { xs: 'auto', md: '500px', lg: '580px' }, py: { xs: 5, md: 9 }, display: 'flex', alignItems: 'center', scrollMarginTop: '90px' }}>
       <Container maxWidth="lg" sx={{ position: 'relative', zIndex: 2, display: 'flex', alignItems: 'center' }}>
-        <Box sx={{ width: '100%', maxWidth: '875px', pr: { md: 5 }, display: 'flex', flexDirection: 'column' }}>
+        <Box sx={{ width: '100%', maxWidth: { xs: '100%', md: '520px', lg: '660px' }, pr: { md: 4 }, display: 'flex', flexDirection: 'column' }}>
           <Typography 
             variant="h2" 
             sx={{ 
@@ -45,7 +45,7 @@ export default function WhyPoojawala() {
               mb: '20px'
             }}
           >
-            1Pooja is a trusted online platform that connects families with <span style={{ color: '#CC2E2E', fontStyle: 'italic', fontWeight: 600 }}>verified pandits and purohits</span> for religious ceremonies across India.
+            1Pooja is a trusted online platform that connects families with <span style={{ color: '#CC2E2E', fontWeight: 700 }}>verified pandits and purohits</span> for religious ceremonies across India.
           </Typography>
           
           <Typography 
@@ -83,8 +83,8 @@ export default function WhyPoojawala() {
             right: 0,
             top: '50%',
             transform: 'translate(30%, -50%)',
-            width: '700px',
-            height: '700px',
+            width: { md: '500px', lg: '640px' },
+            height: { md: '500px', lg: '640px' },
           }}
         >
           <Image 
@@ -104,8 +104,8 @@ export default function WhyPoojawala() {
             right: 0,
             top: '50%',
             transform: 'translate(30%, -50%)',
-            width: '650px',
-            height: '650px',
+            width: { md: '460px', lg: '600px' },
+            height: { md: '460px', lg: '600px' },
           }}
         >
           <Image 

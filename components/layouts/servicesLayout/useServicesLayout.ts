@@ -85,28 +85,48 @@ export const useServicesLayout = () => {
     categoryParam || "All Categories",
   );
 
-  const prevParamsRef = useRef({ stateParam, cityParam });
+  const prevParamsRef = useRef({
+    stateParam,
+    cityParam,
+    categoryIdParam,
+    categoryParam,
+    searchParam,
+  });
 
   // Sync incoming URL parameter changes into local filter state
   useEffect(() => {
     const prev = prevParamsRef.current;
 
-    if (stateParam !== null) {
+    if (stateParam !== prev.stateParam) {
       setSelectedState(stateParam || "All");
-    } else if (prev.stateParam !== null) {
-      setSelectedState("All");
     }
 
-    if (cityParam !== null) {
+    if (cityParam !== prev.cityParam) {
       setSelectedCity(cityParam || "All");
-    } else if (prev.cityParam !== null) {
-      setSelectedCity("All");
     }
 
-    prevParamsRef.current = { stateParam, cityParam };
-    setSelectedCategoryId(categoryIdParam || "");
-    setSelectedCategoryName(categoryParam || "All Categories");
-    setSearchQuery(searchParam || "");
+    if (categoryIdParam !== prev.categoryIdParam) {
+      setSelectedCategoryId(categoryIdParam || "");
+      if (!categoryIdParam) {
+        setSelectedCategoryName("All Categories");
+      }
+    }
+
+    if (categoryParam !== prev.categoryParam) {
+      setSelectedCategoryName(categoryParam || "All Categories");
+    }
+
+    if (searchParam !== prev.searchParam) {
+      setSearchQuery(searchParam || "");
+    }
+
+    prevParamsRef.current = {
+      stateParam,
+      cityParam,
+      categoryIdParam,
+      categoryParam,
+      searchParam,
+    };
   }, [stateParam, cityParam, categoryIdParam, categoryParam, searchParam]);
 
   // Keep document title & description aligned with active service mode
@@ -141,6 +161,9 @@ export const useServicesLayout = () => {
     }
     if (!isAllValue(selectedCategoryId, "All Categories")) {
       params.set("categoryId", selectedCategoryId);
+      if (!isAllValue(selectedCategoryName, "All Categories")) {
+        params.set("category", selectedCategoryName);
+      }
     }
     if (searchQuery) params.set("search", searchQuery);
 
@@ -162,6 +185,7 @@ export const useServicesLayout = () => {
     selectedState,
     selectedCity,
     selectedCategoryId,
+    selectedCategoryName,
     searchQuery,
   ]);
 

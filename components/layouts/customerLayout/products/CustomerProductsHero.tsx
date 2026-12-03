@@ -72,7 +72,6 @@ export default function CustomerProductsHero() {
               component="span"
               sx={{
                 fontFamily: FONTS.OUTFIT,
-                fontStyle: "italic",
                 fontWeight: 800,
                 color: "#FF6200",
                 fontSize: "inherit",

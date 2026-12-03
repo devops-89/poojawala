@@ -3,7 +3,7 @@ import { FONTS } from "@/utils/fonts";
 
 export default function HeroSection() {
   return (
-    <section className="relative w-full overflow-hidden flex flex-col pt-8 sm:pt-10 md:pt-12 pb-10 sm:pb-12 md:pb-16 min-h-[380px] sm:min-h-[460px] md:h-[calc(100vh-80px)]">
+    <section className="relative w-full overflow-hidden flex flex-col pt-8 sm:pt-10 md:pt-12 pb-10 sm:pb-12 md:pb-14 min-h-[380px] sm:min-h-[460px] md:min-h-[500px] md:h-[calc(100vh-80px)] md:max-h-[680px]">
       {/* Background Image: Native picture for instantaneous discovery and paint */}
       <picture className="absolute inset-0 w-full h-full pointer-events-none z-0">
         <source

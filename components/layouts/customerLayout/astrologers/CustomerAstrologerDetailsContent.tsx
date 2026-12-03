@@ -20,6 +20,7 @@ import {
   Typography,
 } from "@mui/material";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import CustomerBackButton from "@/components/widgets/CustomerBackButton";
 import LocationOnIcon from "@mui/icons-material/LocationOn";
 import StarIcon from "@mui/icons-material/Star";
 import SchoolIcon from "@mui/icons-material/School";
@@ -86,9 +87,9 @@ export default function CustomerAstrologerDetailsContent() {
   const [submitting, setSubmitting] = useState<boolean>(false);
   const [imgError, setImgError] = useState<boolean>(false);
 
-  // Booking Form State - only scheduledAt
+  // Booking Form State - unselected by default so customer selects manually
   const todayStr = useMemo(() => getTodayStr(), []);
-  const [scheduledDate, setScheduledDate] = useState<string>(todayStr);
+  const [scheduledDate, setScheduledDate] = useState<string>("");
   const [openCalendar, setOpenCalendar] = useState(false);
   const [scheduledTime, setScheduledTime] = useState<string>("");
 
@@ -177,8 +178,9 @@ export default function CustomerAstrologerDetailsContent() {
       .map((w: string) => w[0]?.toUpperCase())
       .join("") || "A";
 
-  // Calculate available time slots (9:00 AM to 10:00 PM)
+  // Calculate available time slots (9:00 AM to 10:00 PM) once a date is selected
   const availableSlots = useMemo(() => {
+    if (!scheduledDate) return [];
     const slots: { value: string; label: string }[] = [];
     const now = new Date();
     const isToday = scheduledDate === todayStr;
@@ -210,17 +212,16 @@ export default function CustomerAstrologerDetailsContent() {
     return slots;
   }, [scheduledDate, todayStr]);
 
-  // Auto-select first available time slot if current selected is invalid
+  // Clear previously selected time slot only if the date is cleared or slot becomes invalid for that date
   useEffect(() => {
-    if (availableSlots.length > 0) {
-      const isValid = availableSlots.some((s) => s.value === scheduledTime);
-      if (!isValid) {
-        setScheduledTime(availableSlots[0].value);
-      }
-    } else {
+    if (!scheduledDate) {
+      if (scheduledTime) setScheduledTime("");
+      return;
+    }
+    if (scheduledTime && !availableSlots.some((s) => s.value === scheduledTime)) {
       setScheduledTime("");
     }
-  }, [availableSlots, scheduledTime]);
+  }, [scheduledDate, availableSlots, scheduledTime]);
 
 
   const handleInitiateBooking = async (e: React.FormEvent) => {
@@ -244,11 +245,13 @@ export default function CustomerAstrologerDetailsContent() {
       return;
     }
 
+    const scheduledAtIso = `${scheduledDate}T${scheduledTime}:00.000Z`;
+
     setSubmitting(true);
     try {
       const payload = {
         astrologerId: Number(astrologer.id),
-        scheduledAt: scheduledDateTime.toISOString(),
+        scheduledAt: scheduledAtIso,
       };
 
       const res = await customerCreateAstrologyBookingAPI(payload);
@@ -282,7 +285,7 @@ export default function CustomerAstrologerDetailsContent() {
           const payload = {
             bookingId: resData?.id,
             astrologerId: Number(astrologer.id),
-            scheduledAt: scheduledDateTime.toISOString(),
+            scheduledAt: scheduledAtIso,
             message: "New Astrology Consultation Scheduled",
           };
           socket.emit("New Astrology Consultation Scheduled", payload);
@@ -417,26 +420,8 @@ export default function CustomerAstrologerDetailsContent() {
   return (
     <Box sx={{ maxWidth: 1000, mx: "auto", pb: { xs: 6, sm: 10 } }}>
       {/* Back Button */}
-      <Box sx={{ mb: { xs: 2, sm: 3 } }}>
-        <Button
-          variant="text"
-          component={NextLink}
-          href="/customer/astrologers"
-          startIcon={<ArrowBackIcon />}
-          sx={{
-            color: "#64748b",
-            fontFamily: FONTS.OUTFIT,
-            fontWeight: 600,
-            fontSize: "14px",
-            textTransform: "none",
-            borderRadius: "10px",
-            px: 1.5,
-            py: 0.6,
-            "&:hover": { color: COLORS.PRIMARY, bgcolor: "#fff7ed" },
-          }}
-        >
-          Back to Astrologers
-        </Button>
+      <Box sx={{ mb: { xs: 1.5, sm: 3 } }}>
+        <CustomerBackButton label="Back to Astrologers" href="/customer/astrologers" />
       </Box>
 
       {/* Top: Astrologer Profile Card */}
@@ -801,6 +786,21 @@ export default function CustomerAstrologerDetailsContent() {
                   notched
                   displayEmpty
                   onChange={(e) => setScheduledTime(e.target.value)}
+                  renderValue={(selected) => {
+                    if (!selected) {
+                      return (
+                        <span style={{ color: "#94A3B8", fontFamily: FONTS.OUTFIT }}>
+                          {scheduledDate ? "Select time slot" : "Select date first"}
+                        </span>
+                      );
+                    }
+                    const match = availableSlots.find((s) => s.value === selected);
+                    return (
+                      <span style={{ fontFamily: FONTS.OUTFIT, color: "#1E293B" }}>
+                        {match ? match.label : selected}
+                      </span>
+                    );
+                  }}
                   startAdornment={
                     <InputAdornment position="start">
                       <AccessTimeIcon sx={{ color: COLORS.PRIMARY, fontSize: { xs: 18, sm: 20 }, ml: 0.25 }} />
@@ -810,6 +810,9 @@ export default function CustomerAstrologerDetailsContent() {
                     disableScrollLock: true,
                     autoFocus: false,
                     slotProps: {
+                      list: {
+                        autoFocusItem: false,
+                      },
                       paper: {
                         sx: {
                           maxHeight: 250,
@@ -831,16 +834,30 @@ export default function CustomerAstrologerDetailsContent() {
                     "&.Mui-focused fieldset": { borderColor: `${COLORS.PRIMARY} !important` },
                   }}
                 >
-                  {availableSlots.length === 0 ? (
-                    <MenuItem value="" disabled>
+                  {!scheduledDate ? (
+                    <MenuItem value="" disabled sx={{ fontFamily: FONTS.OUTFIT }}>
+                      Please select a consultation date first
+                    </MenuItem>
+                  ) : availableSlots.length === 0 ? (
+                    <MenuItem value="" disabled sx={{ fontFamily: FONTS.OUTFIT }}>
                       No slots available for today (minimum 2 hours advance notice required)
                     </MenuItem>
                   ) : (
-                    availableSlots.map((slot) => (
-                      <MenuItem key={slot.value} value={slot.value} sx={{ fontFamily: FONTS.OUTFIT }}>
-                        {slot.label}
-                      </MenuItem>
-                    ))
+                    [
+                      <MenuItem
+                        key="placeholder"
+                        value=""
+                        disabled
+                        sx={{ display: "none" }}
+                      >
+                        Select time slot
+                      </MenuItem>,
+                      ...availableSlots.map((slot) => (
+                        <MenuItem key={slot.value} value={slot.value} sx={{ fontFamily: FONTS.OUTFIT }}>
+                          {slot.label}
+                        </MenuItem>
+                      )),
+                    ]
                   )}
                 </Select>
               </FormControl>
@@ -874,7 +891,7 @@ export default function CustomerAstrologerDetailsContent() {
             </Typography>
           </Box>
 
-          {availableSlots.length === 0 && (
+          {scheduledDate && availableSlots.length === 0 && (
             <Typography sx={{ color: "#d97706", fontSize: "0.88rem", fontFamily: FONTS.OUTFIT }}>
               No slots available for today (consultations require at least 2 hours advance booking). Please select tomorrow or another future date.
             </Typography>
@@ -944,7 +961,7 @@ export default function CustomerAstrologerDetailsContent() {
               <Button
                 type="submit"
                 variant="contained"
-                disabled={submitting || availableSlots.length === 0 || !scheduledTime}
+                disabled={submitting || !scheduledDate || !scheduledTime || availableSlots.length === 0}
                 startIcon={
                   submitting ? (
                     <CircularProgress size={18} color="inherit" />

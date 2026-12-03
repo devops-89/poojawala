@@ -273,10 +273,11 @@ const PopularPackageCard = ({ pkg, onSelect }: PopularPackageCardProps) => {
             sx={{
               display: "flex",
               alignItems: "baseline",
-              flexWrap: "nowrap",
-              gap: 0.6,
+              flexWrap: "wrap",
+              columnGap: 0.6,
+              rowGap: 0.1,
               mb: 1.25,
-              height: "28px",
+              minHeight: "28px",
             }}
           >
             <Typography
@@ -340,9 +341,9 @@ const PopularPackageCard = ({ pkg, onSelect }: PopularPackageCardProps) => {
               color: COLORS.PRIMARY,
               bgcolor: COLORS.BG_CREAM,
               borderRadius: "16px",
-              px: 1,
+              px: { xs: 0.75, lg: 1 },
               py: 1.05,
-              fontSize: "12.5px",
+              fontSize: { xs: "12px", lg: "12.5px" },
               fontWeight: 600,
               fontFamily: FONTS.OUTFIT,
               textTransform: "none",
@@ -369,9 +370,9 @@ const PopularPackageCard = ({ pkg, onSelect }: PopularPackageCardProps) => {
               bgcolor: COLORS.PRIMARY,
               color: COLORS.WHITE,
               borderRadius: "16px",
-              px: 1,
+              px: { xs: 0.75, lg: 1 },
               py: 1.05,
-              fontSize: "12.5px",
+              fontSize: { xs: "12px", lg: "12.5px" },
               fontWeight: 700,
               fontFamily: FONTS.OUTFIT,
               textTransform: "none",

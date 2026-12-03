@@ -2,8 +2,8 @@
 
 import React from "react";
 import { Box, Breadcrumbs, Button, Grid, Typography } from "@mui/material";
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
+import CustomerBackButton from "@/components/widgets/CustomerBackButton";
 import LocationOnIcon from "@mui/icons-material/LocationOn";
 import TempleHinduIcon from "@mui/icons-material/TempleHindu";
 import NextLink from "next/link";
@@ -17,6 +17,7 @@ interface CustomerTempleHeroProps {
   temple: any;
   heroImage: string;
   onBookClick: () => void;
+  hasServices?: boolean;
 }
 
 const formatTime = (timeStr?: string | null) => {
@@ -37,6 +38,7 @@ export default function CustomerTempleHero({
   temple,
   heroImage,
   onBookClick,
+  hasServices = false,
 }: CustomerTempleHeroProps) {
   const router = useRouter();
   const [imgError, setImgError] = React.useState(false);
@@ -120,26 +122,10 @@ export default function CustomerTempleHero({
           </Typography>
         </Breadcrumbs>
 
-        <Button
+        <CustomerBackButton
+          label="Back to Temples"
           onClick={() => router.push("/customer/temples")}
-          startIcon={<ArrowBackIcon sx={{ fontSize: 16 }} />}
-          sx={{
-            color: "#64748b",
-            fontFamily: FONTS.OUTFIT,
-            textTransform: "none",
-            fontSize: "13px",
-            fontWeight: 600,
-            borderRadius: "10px",
-            px: 1.75,
-            py: 0.5,
-            whiteSpace: "nowrap",
-            border: "1px solid #EFE6D5",
-            bgcolor: "#FFFFFF",
-            "&:hover": { color: COLORS.PRIMARY, bgcolor: "rgba(255, 98, 0, 0.05)", borderColor: "#FFD4BC" },
-          }}
-        >
-          Back to Temples
-        </Button>
+        />
       </Box>
 
       {/* Hero Section */}
@@ -248,34 +234,36 @@ export default function CustomerTempleHero({
             </Box>
 
             {/* Action CTAs */}
-            <Box sx={{ display: "flex", flexWrap: "wrap", gap: 2, alignItems: "center" }}>
-              <Button
-                variant="contained"
-                onClick={onBookClick}
-                endIcon={<ArrowForwardIcon sx={{ fontSize: 16 }} />}
-                sx={{
-                  background: COLORS.PRIMARY,
-                  color: "#FFFFFF",
-                  borderRadius: "10px",
-                  px: 3,
-                  py: 1,
-                  width: { xs: "100%", sm: "auto" },
-                  fontSize: "14px",
-                  fontWeight: 700,
-                  fontFamily: FONTS.OUTFIT,
-                  textTransform: "none",
-                  boxShadow: "0 6px 20px rgba(255, 98, 0, 0.25)",
-                  transition: "all 0.25s ease",
-                  "&:hover": {
-                    background: COLORS.PRIMARY_DARK,
-                    transform: "translateY(-1px)",
-                    boxShadow: "0 8px 24px rgba(255, 98, 0, 0.35)",
-                  },
-                }}
-              >
-                Book Temple Pooja
-              </Button>
-            </Box>
+            {hasServices && (
+              <Box sx={{ display: "flex", flexWrap: "wrap", gap: 2, alignItems: "center" }}>
+                <Button
+                  variant="contained"
+                  onClick={onBookClick}
+                  endIcon={<ArrowForwardIcon sx={{ fontSize: 16 }} />}
+                  sx={{
+                    background: COLORS.PRIMARY,
+                    color: "#FFFFFF",
+                    borderRadius: "10px",
+                    px: 3,
+                    py: 1,
+                    width: { xs: "100%", sm: "auto" },
+                    fontSize: "14px",
+                    fontWeight: 700,
+                    fontFamily: FONTS.OUTFIT,
+                    textTransform: "none",
+                    boxShadow: "0 6px 20px rgba(255, 98, 0, 0.25)",
+                    transition: "all 0.25s ease",
+                    "&:hover": {
+                      background: COLORS.PRIMARY_DARK,
+                      transform: "translateY(-1px)",
+                      boxShadow: "0 8px 24px rgba(255, 98, 0, 0.35)",
+                    },
+                  }}
+                >
+                  Book Temple Pooja
+                </Button>
+              </Box>
+            )}
           </Grid>
 
           {/* Right Side Temple Banner Image (top on mobile) */}

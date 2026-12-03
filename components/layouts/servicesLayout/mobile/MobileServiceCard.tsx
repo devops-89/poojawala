@@ -114,8 +114,8 @@ const MobileServiceCard = ({
       <Box sx={{ display: "flex", gap: 1.5, alignItems: "flex-start" }}>
         <Box
           sx={{
-            width: 112,
-            height: 112,
+            width: { xs: 96, sm: 112 },
+            height: { xs: 96, sm: 112 },
             flexShrink: 0,
             borderRadius: "14px",
             overflow: "hidden",
@@ -192,8 +192,9 @@ const MobileServiceCard = ({
             sx={{
               display: "flex",
               alignItems: "baseline",
-              flexWrap: "nowrap",
-              gap: 0.5,
+              flexWrap: "wrap",
+              columnGap: 0.5,
+              rowGap: 0.1,
             }}
           >
             <Typography

@@ -36,6 +36,71 @@ import {
 } from "@/utils/helpers";
 import FormikValidationSnackbar from "@/components/widgets/FormikValidationSnackbar";
 
+const authLabelSx = {
+  fontFamily: FONTS.OUTFIT_ONLY,
+  fontSize: { xs: "12.5px", sm: "13.5px" },
+  fontWeight: 600,
+  color: "#374151",
+  mb: 0.6,
+};
+
+const authFieldSx = {
+  "& .MuiOutlinedInput-root": {
+    fontFamily: FONTS.OUTFIT_ONLY,
+    fontSize: { xs: "14px", sm: "15px" },
+    borderRadius: "12px",
+    minHeight: { xs: "46px", sm: "50px" },
+    backgroundColor: "rgba(255, 255, 255, 0.58)",
+    backdropFilter: "blur(10px)",
+    WebkitBackdropFilter: "blur(10px)",
+    transition: "all 0.2s ease-in-out",
+    "& .MuiOutlinedInput-input": {
+      py: { xs: "11px", sm: "13px" },
+    },
+    "&:has(input:-webkit-autofill)": {
+      backgroundColor: "#FFFFFF !important",
+    },
+    "& fieldset": {
+      borderColor: "rgba(220, 200, 185, 0.75)",
+      borderWidth: "1.2px",
+    },
+    "&:hover": {
+      backgroundColor: "rgba(255, 255, 255, 0.78)",
+    },
+    "&:hover fieldset": {
+      borderColor: COLORS.PRIMARY,
+    },
+    "&.Mui-focused": {
+      backgroundColor: "rgba(255, 255, 255, 0.94)",
+      boxShadow: "0 0 0 4px rgba(255, 98, 0, 0.12)",
+      "& fieldset": {
+        borderColor: COLORS.PRIMARY,
+        borderWidth: "1.5px",
+      },
+    },
+    "&.Mui-error": {
+      backgroundColor: "#FFF8F7",
+      "& fieldset": {
+        borderColor: "#E53E3E",
+      },
+    },
+    "& input:-webkit-autofill, & input:-webkit-autofill:hover, & input:-webkit-autofill:focus, & input:-webkit-autofill:active":
+    {
+      WebkitBoxShadow: "0 0 0 1000px #FFFFFF inset !important",
+      WebkitTextFillColor: "#181411 !important",
+      caretColor: "#181411",
+      borderRadius: "0px !important",
+      transition: "background-color 50000s ease-in-out 0s",
+    },
+  },
+  "& .MuiFormHelperText-root": {
+    fontFamily: FONTS.OUTFIT_ONLY,
+    fontSize: "12px",
+    marginLeft: "4px",
+    marginTop: "4px",
+  },
+};
+
 const validationSchema = Yup.object().shape({
   email: Yup.string()
     .matches(EMAIL_STRICT_REGEX, EMAIL_STRICT_MESSAGE)
@@ -50,11 +115,7 @@ export default function SignInContent() {
   const [showPassword, setShowPassword] = useState(false);
 
   const handleBack = () => {
-    if (typeof window !== "undefined" && window.history.length > 1) {
-      router.back();
-    } else {
-      router.push("/");
-    }
+    router.push("/");
   };
 
   const redirectParam =
@@ -108,6 +169,7 @@ export default function SignInContent() {
       <Box
         sx={{
           minHeight: "100vh",
+          overflowX: "hidden",
           backgroundImage: "url('/images/login-bg.png')",
           backgroundSize: "cover",
           backgroundPosition: { xs: "70% center", md: "center" },
@@ -115,25 +177,24 @@ export default function SignInContent() {
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
-          justifyContent: "center",
+          justifyContent: { xs: "center", md: "space-between" },
           position: "relative",
-          py: { xs: 3, sm: 4, md: 6 },
-          px: { xs: 2, sm: 3, md: 4 },
+          py: { xs: 2.5, sm: 3.5, md: 3.5 },
+          px: { xs: 2, sm: 3, md: 5 },
+          gap: { md: 3 },
         }}
       >
-        {/* Desktop Top Header: Logo Left + Back Button Right */}
+        {/* Desktop Top Header: Logo Left + Back Button Right (in-flow so short viewports never overlap) */}
         <Box
           sx={{
             display: { xs: "none", md: "flex" },
-            position: "absolute",
-            top: 28,
-            left: 0,
-            right: 0,
-            px: { md: 6 },
             alignItems: "center",
             justifyContent: "space-between",
             width: "100%",
+            maxWidth: "1050px",
+            mx: "auto",
             zIndex: 10,
+            flexShrink: 0,
           }}
         >
           {/* Logo: Left-aligned on Desktop */}
@@ -152,7 +213,7 @@ export default function SignInContent() {
               src="/images/1Poojalogo.webp"
               alt="1Pooja Logo"
               sx={{
-                height: "52px",
+                height: { md: "46px", lg: "52px" },
                 width: "auto",
                 objectFit: "contain",
                 filter: "drop-shadow(0 3px 12px rgba(0, 0, 0, 0.08))",
@@ -169,15 +230,15 @@ export default function SignInContent() {
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
-                  width: 28,
-                  height: 28,
+                  width: 26,
+                  height: 26,
                   borderRadius: "50%",
                   bgcolor: "rgba(255, 98, 0, 0.12)",
                   color: COLORS.PRIMARY,
                   transition: "all 0.25s ease",
                 }}
               >
-                <ArrowBackIcon sx={{ fontSize: 16 }} />
+                <ArrowBackIcon sx={{ fontSize: 15 }} />
               </Box>
             }
             sx={{
@@ -185,19 +246,19 @@ export default function SignInContent() {
               bgcolor: "#FFFFFF",
               border: "1.5px solid rgba(255, 98, 0, 0.28)",
               borderRadius: "32px",
-              pl: 1.2,
-              pr: 2.6,
-              py: 0.8,
+              pl: 1.1,
+              pr: 2.3,
+              py: 0.7,
               fontFamily: FONTS.OUTFIT_ONLY,
               fontWeight: 600,
-              fontSize: "14px",
+              fontSize: "13.5px",
               letterSpacing: "0.1px",
               textTransform: "none",
               boxShadow:
                 "0 6px 20px -3px rgba(255, 98, 0, 0.2), 0 2px 8px rgba(0, 0, 0, 0.05)",
               transition: "all 0.25s cubic-bezier(0.4, 0, 0.2, 1)",
               "& .MuiButton-startIcon": {
-                mr: 1.2,
+                mr: 1.1,
               },
               "&:hover": {
                 bgcolor: "#FFFFFF",
@@ -224,6 +285,7 @@ export default function SignInContent() {
         {/* Master Card Container: Contains mobile header & the card, perfectly aligned */}
         <Container
           maxWidth="lg"
+          disableGutters
           sx={{
             display: "flex",
             flexDirection: "column",
@@ -231,7 +293,7 @@ export default function SignInContent() {
             justifyContent: "center",
             position: "relative",
             zIndex: 1,
-            px: { xs: 0, sm: 2 },
+            my: { md: "auto" },
           }}
         >
           {/* Mobile Top Header: Logo centered, strictly aligned with Card */}
@@ -242,7 +304,7 @@ export default function SignInContent() {
               justifyContent: "center",
               width: "100%",
               maxWidth: { xs: "100%", sm: "460px" },
-              mb: { xs: 2, sm: 2.5 },
+              mb: { xs: 1.75, sm: 2.25 },
             }}
           >
             {/* Logo: Centered directly above card */}
@@ -262,7 +324,7 @@ export default function SignInContent() {
                 src="/images/1Poojalogo.webp"
                 alt="1Pooja Logo"
                 sx={{
-                  height: { xs: "48px", sm: "54px" },
+                  height: { xs: "44px", sm: "50px" },
                   width: "auto",
                   objectFit: "contain",
                   filter: "drop-shadow(0 3px 12px rgba(0, 0, 0, 0.08))",
@@ -275,16 +337,16 @@ export default function SignInContent() {
             sx={{
               maxWidth: { xs: "100%", sm: "460px", md: "1050px" },
               width: "100%",
-              borderRadius: { xs: "24px", sm: "32px" },
+              borderRadius: { xs: "20px", sm: "26px", md: "28px" },
               overflow: "hidden",
               boxShadow:
                 "0 35px 85px -15px rgba(190, 85, 20, 0.22), 0 18px 40px -6px rgba(0, 0, 0, 0.08), 0 4px 16px rgba(0, 0, 0, 0.04), inset 0 1.5px 2px rgba(255, 255, 255, 1), inset 0 -1px 2px rgba(255, 255, 255, 0.4)",
               border: "1.5px solid rgba(255, 255, 255, 0.95)",
               outline: "1px solid rgba(230, 195, 160, 0.3)",
               background:
-                "linear-gradient(135deg, rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0.22) 100%)",
-              backdropFilter: "blur(6px) saturate(140%)",
-              WebkitBackdropFilter: "blur(6px) saturate(140%)",
+                "linear-gradient(135deg, rgba(255, 255, 255, 0.44) 0%, rgba(255, 255, 255, 0.26) 100%)",
+              backdropFilter: "blur(8px) saturate(140%)",
+              WebkitBackdropFilter: "blur(8px) saturate(140%)",
               display: "flex",
               flexDirection: { xs: "column", md: "row" },
               position: "relative",
@@ -294,7 +356,7 @@ export default function SignInContent() {
             <Box
               sx={{
                 flex: { md: 1 },
-                p: { xs: "22px 18px", sm: "30px 24px", md: "48px 44px" },
+                p: { xs: "22px 18px", sm: "28px 26px", md: "38px 36px", lg: "46px 44px" },
                 display: "flex",
                 flexDirection: "column",
                 justifyContent: "center",
@@ -309,10 +371,10 @@ export default function SignInContent() {
                 sx={{
                   fontFamily: FONTS.OUTFIT,
                   fontWeight: 700,
-                  fontSize: { xs: "23px", sm: "28px", md: "36px" },
+                  fontSize: { xs: "22px", sm: "27px", md: "32px", lg: "36px" },
                   color: "#1F1A17",
                   letterSpacing: "-0.5px",
-                  mb: 0.5,
+                  mb: 0.4,
                 }}
               >
                 Welcome Back
@@ -320,9 +382,9 @@ export default function SignInContent() {
               <Typography
                 sx={{
                   fontFamily: FONTS.OUTFIT_ONLY,
-                  fontSize: { xs: "13.5px", sm: "14.5px" },
+                  fontSize: { xs: "13px", sm: "14px", md: "14.5px" },
                   color: "#6B7280",
-                  mb: { xs: 2, md: 3.5 },
+                  mb: { xs: 2, sm: 2.5, md: 3 },
                 }}
               >
                 Sign in to continue to your account.
@@ -499,15 +561,7 @@ export default function SignInContent() {
 
                     {/* Email Field */}
                     <Box sx={{ mb: { xs: 1.5, md: 2 } }}>
-                      <Typography
-                        sx={{
-                          fontFamily: FONTS.OUTFIT_ONLY,
-                          fontSize: { xs: "12.5px", sm: "13.5px" },
-                          fontWeight: 600,
-                          color: "#374151",
-                          mb: 0.5,
-                        }}
-                      >
+                      <Typography sx={authLabelSx}>
                         Email address
                       </Typography>
                       <Field name="email">
@@ -537,83 +591,22 @@ export default function SignInContent() {
                                           meta.touched && meta.error
                                             ? "#E53E3E"
                                             : "#9CA3AF",
-                                        fontSize: 20,
+                                        fontSize: 19,
                                       }}
                                     />
                                   </InputAdornment>
                                 ),
                               },
                             }}
-                            sx={{
-                              "& .MuiOutlinedInput-root": {
-                                fontFamily: FONTS.OUTFIT_ONLY,
-                                borderRadius: "12px",
-                                backgroundColor: "rgba(255, 255, 255, 0.52)",
-                                backdropFilter: "blur(10px)",
-                                WebkitBackdropFilter: "blur(10px)",
-                                transition: "all 0.2s ease-in-out",
-                                "&:has(input:-webkit-autofill)": {
-                                  backgroundColor: "#FFFFFF !important",
-                                },
-                                "& fieldset": {
-                                  borderColor: "rgba(220, 200, 185, 0.75)",
-                                  borderWidth: "1.2px",
-                                },
-                                "&:hover": {
-                                  backgroundColor: "rgba(255, 255, 255, 0.72)",
-                                },
-                                "&:hover fieldset": {
-                                  borderColor: COLORS.PRIMARY,
-                                },
-                                "&.Mui-focused": {
-                                  backgroundColor: "rgba(255, 255, 255, 0.9)",
-                                  boxShadow:
-                                    "0 0 0 4px rgba(255, 98, 0, 0.12)",
-                                  "& fieldset": {
-                                    borderColor: COLORS.PRIMARY,
-                                    borderWidth: "1.5px",
-                                  },
-                                },
-                                "&.Mui-error": {
-                                  backgroundColor: "#FFF8F7",
-                                  "& fieldset": {
-                                    borderColor: "#E53E3E",
-                                  },
-                                },
-                                "& input:-webkit-autofill, & input:-webkit-autofill:hover, & input:-webkit-autofill:focus, & input:-webkit-autofill:active":
-                                {
-                                  WebkitBoxShadow:
-                                    "0 0 0 1000px #FFFFFF inset !important",
-                                  WebkitTextFillColor: "#181411 !important",
-                                  caretColor: "#181411",
-                                  borderRadius: "0px !important",
-                                  transition:
-                                    "background-color 50000s ease-in-out 0s",
-                                },
-                              },
-                              "& .MuiFormHelperText-root": {
-                                fontFamily: FONTS.OUTFIT_ONLY,
-                                fontSize: "12px",
-                                marginLeft: "4px",
-                                marginTop: "4px",
-                              },
-                            }}
+                            sx={authFieldSx}
                           />
                         )}
                       </Field>
                     </Box>
 
                     {/* Password Field */}
-                    <Box sx={{ mb: 1 }}>
-                      <Typography
-                        sx={{
-                          fontFamily: FONTS.OUTFIT_ONLY,
-                          fontSize: { xs: "12.5px", sm: "13.5px" },
-                          fontWeight: 600,
-                          color: "#374151",
-                          mb: 0.5,
-                        }}
-                      >
+                    <Box sx={{ mb: 0.75 }}>
+                      <Typography sx={authLabelSx}>
                         Password
                       </Typography>
                       <Field name="password">
@@ -636,7 +629,7 @@ export default function SignInContent() {
                                           meta.touched && meta.error
                                             ? "#E53E3E"
                                             : "#9CA3AF",
-                                        fontSize: 20,
+                                        fontSize: 19,
                                       }}
                                     />
                                   </InputAdornment>
@@ -653,69 +646,16 @@ export default function SignInContent() {
                                       sx={{ color: "#6B7280" }}
                                     >
                                       {showPassword ? (
-                                        <VisibilityOff sx={{ fontSize: 20 }} />
+                                        <VisibilityOff sx={{ fontSize: 19 }} />
                                       ) : (
-                                        <Visibility sx={{ fontSize: 20 }} />
+                                        <Visibility sx={{ fontSize: 19 }} />
                                       )}
                                     </IconButton>
                                   </InputAdornment>
                                 ),
                               },
                             }}
-                            sx={{
-                              "& .MuiOutlinedInput-root": {
-                                fontFamily: FONTS.OUTFIT_ONLY,
-                                borderRadius: "12px",
-                                backgroundColor: "rgba(255, 255, 255, 0.52)",
-                                backdropFilter: "blur(10px)",
-                                WebkitBackdropFilter: "blur(10px)",
-                                transition: "all 0.2s ease-in-out",
-                                "&:has(input:-webkit-autofill)": {
-                                  backgroundColor: "#FFFFFF !important",
-                                },
-                                "& fieldset": {
-                                  borderColor: "rgba(220, 200, 185, 0.75)",
-                                  borderWidth: "1.2px",
-                                },
-                                "&:hover": {
-                                  backgroundColor: "rgba(255, 255, 255, 0.72)",
-                                },
-                                "&:hover fieldset": {
-                                  borderColor: COLORS.PRIMARY,
-                                },
-                                "&.Mui-focused": {
-                                  backgroundColor: "rgba(255, 255, 255, 0.9)",
-                                  boxShadow:
-                                    "0 0 0 4px rgba(255, 98, 0, 0.12)",
-                                  "& fieldset": {
-                                    borderColor: COLORS.PRIMARY,
-                                    borderWidth: "1.5px",
-                                  },
-                                },
-                                "&.Mui-error": {
-                                  backgroundColor: "#FFF8F7",
-                                  "& fieldset": {
-                                    borderColor: "#E53E3E",
-                                  },
-                                },
-                                "& input:-webkit-autofill, & input:-webkit-autofill:hover, & input:-webkit-autofill:focus, & input:-webkit-autofill:active":
-                                {
-                                  WebkitBoxShadow:
-                                    "0 0 0 1000px #FFFFFF inset !important",
-                                  WebkitTextFillColor: "#181411 !important",
-                                  caretColor: "#181411",
-                                  borderRadius: "0px !important",
-                                  transition:
-                                    "background-color 50000s ease-in-out 0s",
-                                },
-                              },
-                              "& .MuiFormHelperText-root": {
-                                fontFamily: FONTS.OUTFIT_ONLY,
-                                fontSize: "12px",
-                                marginLeft: "4px",
-                                marginTop: "4px",
-                              },
-                            }}
+                            sx={authFieldSx}
                           />
                         )}
                       </Field>
@@ -727,8 +667,8 @@ export default function SignInContent() {
                         display: "flex",
                         justifyContent: "flex-end",
                         alignItems: "center",
-                        mt: 0.75,
-                        mb: { xs: 2, md: 3 },
+                        mt: 0.5,
+                        mb: { xs: 2, md: 2.5 },
                       }}
                     >
                       <MuiLink
@@ -767,19 +707,20 @@ export default function SignInContent() {
                         background:
                           "linear-gradient(135deg, #FF6200 0%, #FF8533 100%)",
                         color: "white",
-                        py: { xs: 1.25, md: 1.5 },
-                        borderRadius: "14px",
+                        minHeight: { xs: "44px", sm: "48px" },
+                        py: { xs: 1.1, md: 1.25 },
+                        borderRadius: "12px",
                         textTransform: "none",
                         fontFamily: FONTS.OUTFIT_ONLY,
                         fontWeight: 700,
-                        fontSize: { xs: "15px", md: "16px" },
+                        fontSize: { xs: "14.5px", sm: "15.5px" },
                         letterSpacing: "0.2px",
-                        boxShadow: "0 10px 24px -4px rgba(255, 98, 0, 0.4)",
+                        boxShadow: "0 8px 20px -4px rgba(255, 98, 0, 0.36)",
                         transition: "all 0.25s ease",
                         "&:hover": {
                           background:
                             "linear-gradient(135deg, #E65800 0%, #FF7315 100%)",
-                          boxShadow: "0 14px 28px -4px rgba(255, 98, 0, 0.5)",
+                          boxShadow: "0 12px 24px -4px rgba(255, 98, 0, 0.45)",
                           transform: "translateY(-1.5px)",
                         },
                         "&:active": {
@@ -878,7 +819,7 @@ export default function SignInContent() {
             <Box
               sx={{
                 flex: { md: 1.05 },
-                p: { md: "48px 44px" },
+                p: { md: "38px 36px 150px", lg: "46px 44px 160px" },
                 position: "relative",
                 overflow: "hidden",
                 display: { xs: "none", md: "flex" },
@@ -983,14 +924,14 @@ export default function SignInContent() {
                 alt="Sacred Lotus Om Artwork"
                 sx={{
                   position: "absolute",
-                  bottom: { xs: -10, md: -15 },
-                  right: { xs: -10, md: -15 },
-                  width: { xs: "220px", sm: "270px", md: "320px", lg: "350px" },
+                  bottom: { md: -12, lg: -15 },
+                  right: { md: -12, lg: -15 },
+                  width: { md: "265px", lg: "320px" },
                   height: "auto",
                   objectFit: "contain",
                   pointerEvents: "none",
                   zIndex: 0,
-                  opacity: { xs: 0.88, md: 0.95 },
+                  opacity: { md: 0.9, lg: 0.95 },
                 }}
               />
             </Box>
@@ -1003,8 +944,8 @@ export default function SignInContent() {
             display: { xs: "flex", md: "none" },
             justifyContent: "center",
             width: "100%",
-            mt: 2.5,
-            mb: 1.5,
+            mt: 2,
+            mb: 1,
             position: "relative",
             zIndex: 2,
           }}

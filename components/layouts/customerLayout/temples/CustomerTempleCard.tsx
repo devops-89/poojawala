@@ -14,9 +14,13 @@ const FALLBACK_TEMPLE_IMAGE = "/images/home/poojaPackages/satyanarayan.webp";
 
 interface CustomerTempleCardProps {
   temple: any;
+  hasActiveServices?: boolean;
 }
 
-export default function CustomerTempleCard({ temple }: CustomerTempleCardProps) {
+export default function CustomerTempleCard({
+  temple,
+  hasActiveServices = false,
+}: CustomerTempleCardProps) {
   const router = useRouter();
   const [imgError, setImgError] = useState(false);
 
@@ -255,30 +259,32 @@ export default function CustomerTempleCard({ temple }: CustomerTempleCardProps) 
               View Temple
             </Button>
 
-            <Button
-              variant="outlined"
-              onClick={handleBookPoojaClick}
-              startIcon={<AutoAwesomeIcon sx={{ fontSize: "14px !important" }} />}
-              sx={{
-                flex: { xs: 1, sm: "0 0 auto", md: 1, lg: "0 0 auto" },
-                color: COLORS.PRIMARY,
-                borderColor: COLORS.PRIMARY,
-                fontFamily: FONTS.OUTFIT,
-                fontWeight: 700,
-                fontSize: "12.5px",
-                textTransform: "none",
-                borderRadius: "10px",
-                px: { xs: 1.5, sm: 2, md: 1.5, lg: 2 },
-                py: 0.65,
-                whiteSpace: "nowrap",
-                "&:hover": {
-                  borderColor: COLORS.PRIMARY_DARK,
-                  bgcolor: "#FFF0E6",
-                },
-              }}
-            >
-              Book Pooja
-            </Button>
+            {hasActiveServices && (
+              <Button
+                variant="outlined"
+                onClick={handleBookPoojaClick}
+                startIcon={<AutoAwesomeIcon sx={{ fontSize: "14px !important" }} />}
+                sx={{
+                  flex: { xs: 1, sm: "0 0 auto", md: 1, lg: "0 0 auto" },
+                  color: COLORS.PRIMARY,
+                  borderColor: COLORS.PRIMARY,
+                  fontFamily: FONTS.OUTFIT,
+                  fontWeight: 700,
+                  fontSize: "12.5px",
+                  textTransform: "none",
+                  borderRadius: "10px",
+                  px: { xs: 1.5, sm: 2, md: 1.5, lg: 2 },
+                  py: 0.65,
+                  whiteSpace: "nowrap",
+                  "&:hover": {
+                    borderColor: COLORS.PRIMARY_DARK,
+                    bgcolor: "#FFF0E6",
+                  },
+                }}
+              >
+                Book Pooja
+              </Button>
+            )}
           </Box>
         </Box>
       </Paper>

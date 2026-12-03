@@ -39,9 +39,9 @@ const ServicesHero = ({ mode }: ServicesHeroProps) => {
     <Box
       sx={{
         width: "100%",
-        height: { xs: "auto", md: "calc(100vh - 80px)" },
-        minHeight: { xs: "380px", sm: "460px", md: "calc(100vh - 80px)" },
-        maxHeight: { md: "calc(100vh - 80px)" },
+        height: "auto",
+        minHeight: { xs: "340px", sm: "380px", md: "440px", lg: "480px" },
+        maxHeight: { md: "540px" },
         backgroundImage: {
           xs: "linear-gradient(180deg, rgba(12, 6, 2, 0.78) 0%, rgba(12, 6, 2, 0.52) 60%, rgba(12, 6, 2, 0.18) 100%), url(/images/servicesHero-mobile.webp)",
           sm: "linear-gradient(90deg, rgba(12, 6, 2, 0.82) 0%, rgba(12, 6, 2, 0.55) 55%, rgba(12, 6, 2, 0.12) 80%, transparent 100%), url(/images/servicesHero.webp)",
@@ -52,9 +52,9 @@ const ServicesHero = ({ mode }: ServicesHeroProps) => {
         backgroundRepeat: "no-repeat",
         display: "flex",
         flexDirection: "column",
-        pt: { xs: 3.5, sm: 4, md: 4 },
-        pb: { xs: 4, sm: 5, md: 6 },
-        mb: { xs: 4, md: 6 },
+        pt: { xs: 3, sm: 3.5, md: 4 },
+        pb: { xs: 3.5, sm: 4.5, md: 5 },
+        mb: { xs: 3, md: 4.5 },
       }}
     >
       <Container

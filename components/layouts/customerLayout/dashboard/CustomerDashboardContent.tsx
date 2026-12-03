@@ -24,7 +24,7 @@ import {
   Pagination 
 } from '@mui/material';
 import AppTablePagination from '@/components/widgets/AppTablePagination';
-import CustomerBackButton from '@/components/widgets/CustomerBackButton';
+import CustomerPageHeader from '../CustomerPageHeader';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import EventIcon from '@mui/icons-material/Event';
 import AccountBalanceWalletIcon from '@mui/icons-material/AccountBalanceWallet';
@@ -302,30 +302,15 @@ export default function CustomerDashboardContent() {
 
   return (
     <Box sx={{ pb: { xs: 4, md: 6 } }}>
-      <Box
-        sx={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          flexWrap: 'wrap',
-          gap: 1.5,
-          mb: { xs: 2, md: 2.5 },
+      <CustomerPageHeader
+        title="My Bookings"
+        backHref="/customer/dashboard"
+        titleSx={{
+          color: '#2C1810',
+          fontSize: { xs: '22px', sm: '28px', md: '32px' },
         }}
-      >
-        <Typography
-          variant="h4"
-          sx={{
-            fontFamily: FONTS.OUTFIT,
-            fontWeight: 800,
-            color: '#2C1810',
-            fontSize: { xs: '24px', sm: '28px', md: '32px' },
-          }}
-        >
-          My Bookings
-        </Typography>
-
-        <CustomerBackButton />
-      </Box>
+        sx={{ mb: { xs: 2, md: 2.5 } }}
+      />
 
       {/* Booking Type Navigation Tabs */}
       <Box sx={{ borderBottom: '1px solid #EFE6D5', mb: { xs: 2, md: 3 } }}>

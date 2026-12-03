@@ -3,7 +3,7 @@ import { FONTS } from "@/utils/fonts";
 import { COLORS, USER_ROLE } from "@/utils/enums";
 import { extractBackendErrorMessage } from "@/utils/helpers";
 
-import { getMeAPI, resendOtpAPI } from "@/api/authControllers";
+import { getMeAPI } from "@/api/authControllers";
 import {
   registerPurohitAPI,
   sendOtpAPI,
@@ -11,6 +11,7 @@ import {
 } from "@/api/userControllers";
 import { extractRoleCsrfToken, saveRoleCsrfToken } from "@/api/config";
 import { useSnackbarStore } from "@/stores/snackbarStore";
+import { useUserStore } from "@/stores/userStore";
 import { convertImageToWebP } from "@/utils/imageHelper";
 import {
   Box,
@@ -47,69 +48,11 @@ export default function PortalRegisterContent() {
   const searchParams = useSearchParams();
   const initialStep = parseInt(searchParams.get("step") || "0", 10);
   const isAdminFlow = initialStep === 2;
-  const [activeStep, setActiveStep] = useState(initialStep);
-  const [lastActiveStep, setLastActiveStep] = useState<number>(2);
-  const [isOtpVerified, setIsOtpVerified] = useState(false);
-  const [otpVerifiedAt, setOtpVerifiedAt] = useState<number | null>(null);
-  const [isRestored, setIsRestored] = useState(false);
+  const [activeStep, setActiveStep] = useState(isAdminFlow ? 0 : initialStep);
   const [previewFile, setPreviewFile] = useState<File | null>(null);
-
-  useEffect(() => {
-    if (activeStep > 1) {
-      setLastActiveStep(activeStep);
-    }
-  }, [activeStep]);
 
   const router = useRouter();
   const { showSnackbar } = useSnackbarStore();
-
-  const checkOtpExpiration = (): boolean => {
-    if (isOtpVerified && otpVerifiedAt && !isAdminFlow) {
-      const elapsed = Date.now() - otpVerifiedAt;
-      const THIRTY_MINUTES_MS = 30 * 60 * 1000;
-      if (elapsed > THIRTY_MINUTES_MS) {
-        setIsOtpVerified(false);
-        setOtpVerifiedAt(null);
-        setActiveStep(1);
-        formik.setFieldValue("otp", ["", "", "", "", "", ""]);
-        showSnackbar(
-          "Your OTP verification has expired. Please verify OTP again.",
-          "error"
-        );
-        return true;
-      }
-    }
-    return false;
-  };
-
-  useEffect(() => {
-    if (isAdminFlow) return;
-
-    const verifyExpiration = () => {
-      if (isOtpVerified && otpVerifiedAt) {
-        const elapsed = Date.now() - otpVerifiedAt;
-        if (elapsed > 30 * 60 * 1000) {
-          setIsOtpVerified(false);
-          setOtpVerifiedAt(null);
-          setActiveStep(1);
-          formik.setFieldValue("otp", ["", "", "", "", "", ""]);
-          showSnackbar(
-            "Your 30-minute OTP verification session has expired. Please verify OTP again.",
-            "error"
-          );
-        }
-      }
-    };
-
-    verifyExpiration();
-    const timer = setInterval(verifyExpiration, 10000);
-    window.addEventListener("focus", verifyExpiration);
-
-    return () => {
-      clearInterval(timer);
-      window.removeEventListener("focus", verifyExpiration);
-    };
-  }, [isOtpVerified, otpVerifiedAt, isAdminFlow, showSnackbar]);
 
   useEffect(() => {
     const userStr = sessionStorage.getItem("user");
@@ -197,7 +140,7 @@ export default function PortalRegisterContent() {
       },
     },
     validate: (values) => {
-      const stepList = getStepsForRole(values.role);
+      const stepList = getStepsForRole(values.role, isAdminFlow);
       const safeStep = Math.min(activeStep, Math.max(0, stepList.length - 1));
       const stepObj = stepList[safeStep] || stepList[0];
       const schema = stepValidationSchemas[stepObj.id];
@@ -210,71 +153,13 @@ export default function PortalRegisterContent() {
       }
     },
     onSubmit: async (values) => {
-      const stepList = getStepsForRole(values.role);
+      const stepList = getStepsForRole(values.role, isAdminFlow);
       const safeStep = Math.min(activeStep, Math.max(0, stepList.length - 1));
       const stepObj = stepList[safeStep] || stepList[0];
+      const nextStepObj = stepList[safeStep + 1];
       const isLastStep = safeStep === stepList.length - 1;
 
-      if (stepObj.id === "basic") {
-        if (isOtpVerified && !checkOtpExpiration()) {
-          setActiveStep(2);
-          formik.setTouched({});
-          return;
-        }
-        setIsSendingOtp(true);
-        try {
-          const res = await sendOtpAPI({
-            phone: values.mobileNumber,
-            email: values.email,
-            role: values.role,
-            countryCode: values.countryCode,
-          });
-          if (res.success || res.message) {
-            showSnackbar("OTP sent successfully!", "success");
-            setActiveStep(1);
-            formik.setTouched({});
-          }
-        } catch (error: any) {
-          showSnackbar(extractBackendErrorMessage(error, "Failed to send OTP"), "error");
-        } finally {
-          setIsSendingOtp(false);
-        }
-        return;
-      }
-
-      if (stepObj.id === "otp") {
-        setIsVerifyingOtp(true);
-        try {
-          const otpStr = values.otp.join("");
-          if (otpStr.length < 6) {
-            showSnackbar("Please enter 6-digit OTP", "error");
-            setIsVerifyingOtp(false);
-            return;
-          }
-          const res = await verifyOtpAPI({
-            phone: values.mobileNumber,
-            email: values.email,
-            otp: otpStr,
-            role: values.role,
-            countryCode: values.countryCode,
-          });
-          if (res.success || res.message) {
-            showSnackbar("OTP Verified successfully!", "success");
-            setIsOtpVerified(true);
-            setOtpVerifiedAt(Date.now());
-            setActiveStep(Math.max(2, lastActiveStep));
-            formik.setTouched({});
-          }
-        } catch (error: any) {
-          showSnackbar(extractBackendErrorMessage(error, "Invalid OTP"), "error");
-        } finally {
-          setIsVerifyingOtp(false);
-        }
-        return;
-      }
-
-      if (isLastStep) {
-        if (checkOtpExpiration()) return;
+      const submitRegistrationForm = async () => {
         setIsSubmittingForm(true);
         try {
           const fd = new FormData();
@@ -406,31 +291,65 @@ export default function PortalRegisterContent() {
           const res = await registerPurohitAPI(fd);
           if (res.success || res.message) {
             const token =
-              res.tokens?.access?.token || res.token || res.accessToken;
-            let userObj = res.user;
-            if (token) {
-              try {
-                const meResponse = await getMeAPI(token);
-                userObj =
-                  meResponse?.user ||
-                  meResponse?.data ||
-                  meResponse ||
-                  res.user;
-              } catch (e) {
-                console.error("Error fetching user after register", e);
-              }
-            }
-            if (userObj) {
-              sessionStorage.setItem("user", JSON.stringify(userObj));
-            }
-            const activeRole = userObj?.role || res.user?.role || values.role;
-            const csrf = extractRoleCsrfToken(res, activeRole);
+              res.tokens?.access?.token ||
+              res.data?.tokens?.access?.token ||
+              res.token ||
+              res.accessToken;
+            let userObj =
+              res.user ||
+              res.data?.user ||
+              (res.data && (res.data.id || res.data.email || res.data.firstName)
+                ? res.data
+                : undefined);
+            const activeRole = (
+              userObj?.role ||
+              res.user?.role ||
+              values.role ||
+              USER_ROLE.PUROHIT
+            ).toUpperCase();
+
+            try {
+              sessionStorage.setItem("role", activeRole);
+              sessionStorage.setItem("activeRole", activeRole);
+            } catch {}
+
+            const csrf = extractRoleCsrfToken(res, activeRole) || res.csrfToken;
             if (csrf) {
               saveRoleCsrfToken(csrf, activeRole);
             }
             if (res.csrfToken) {
               sessionStorage.setItem("csrfToken", res.csrfToken);
             }
+
+            let fetchedFullProfile = false;
+            try {
+              const meResponse = await getMeAPI(token);
+              const meUser =
+                meResponse?.user ||
+                meResponse?.data?.user ||
+                meResponse?.data?.data ||
+                meResponse?.data ||
+                meResponse;
+              if (
+                meUser &&
+                typeof meUser === "object" &&
+                (meUser.id || meUser.email || meUser.firstName || meUser.name)
+              ) {
+                userObj = { ...(userObj || {}), ...meUser };
+                fetchedFullProfile = true;
+              }
+            } catch (e) {
+              console.error("Error fetching user after register", e);
+            }
+
+            if (userObj) {
+              sessionStorage.setItem("user", JSON.stringify(userObj));
+              localStorage.setItem("user", JSON.stringify(userObj));
+              useUserStore.getState().setProfile(userObj, fetchedFullProfile);
+            } else {
+              useUserStore.getState().clearProfile();
+            }
+
             try {
               sessionStorage.removeItem(DRAFT_STORAGE_KEY);
               localStorage.removeItem(DRAFT_STORAGE_KEY);
@@ -446,32 +365,74 @@ export default function PortalRegisterContent() {
           }
         } catch (error: any) {
           const errMsg = extractBackendErrorMessage(error, "Registration failed");
-          const lowerMsg = errMsg.toLowerCase();
-          const isOtpOrSessionError =
-            lowerMsg.includes("otp") ||
-            lowerMsg.includes("expire") ||
-            lowerMsg.includes("verify") ||
-            lowerMsg.includes("session") ||
-            lowerMsg.includes("unauthorized") ||
-            error.response?.status === 400 ||
-            error.response?.status === 401;
-
-          if (isOtpOrSessionError && !isAdminFlow) {
-            setIsOtpVerified(false);
-            setOtpVerifiedAt(null);
-            setActiveStep(1);
-            formik.setFieldValue("otp", ["", "", "", "", "", ""]);
-            showSnackbar(`${errMsg}. Please verify OTP again.`, "error");
-          } else {
-            showSnackbar(errMsg, "error");
-          }
-
-
-
-
+          showSnackbar(errMsg, "error");
         } finally {
           setIsSubmittingForm(false);
         }
+      };
+
+      // Step before OTP: send OTP and proceed to OTP verification step
+      if (!isAdminFlow && nextStepObj?.id === "otp") {
+        setIsSendingOtp(true);
+        try {
+          const res = await sendOtpAPI({
+            phone: values.mobileNumber,
+            email: values.email,
+            role: values.role,
+            countryCode: values.countryCode,
+          });
+          if (res.success || res.message) {
+            showSnackbar("OTP sent successfully!", "success");
+            formik.setFieldValue("otp", ["", "", "", "", "", ""]);
+            setResendTimer(30);
+            setActiveStep(safeStep + 1);
+            formik.setTouched({});
+          }
+        } catch (error: any) {
+          showSnackbar(
+            extractBackendErrorMessage(error, "Failed to send OTP"),
+            "error"
+          );
+        } finally {
+          setIsSendingOtp(false);
+        }
+        return;
+      }
+
+      // Final OTP step: verify OTP and immediately submit registration
+      if (stepObj.id === "otp") {
+        const otpStr = values.otp.join("");
+        if (otpStr.length < 6) {
+          showSnackbar("Please enter 6-digit OTP", "error");
+          return;
+        }
+        setIsVerifyingOtp(true);
+        let otpVerified = false;
+        try {
+          const res = await verifyOtpAPI({
+            phone: values.mobileNumber,
+            email: values.email,
+            otp: otpStr,
+            role: values.role,
+            countryCode: values.countryCode,
+          });
+          if (res.success || res.message) {
+            otpVerified = true;
+          }
+        } catch (error: any) {
+          showSnackbar(extractBackendErrorMessage(error, "Invalid OTP"), "error");
+        } finally {
+          setIsVerifyingOtp(false);
+        }
+
+        if (otpVerified) {
+          await submitRegistrationForm();
+        }
+        return;
+      }
+
+      if (isLastStep) {
+        await submitRegistrationForm();
       } else {
         setActiveStep((prev) => prev + 1);
         formik.setTouched({});
@@ -479,139 +440,29 @@ export default function PortalRegisterContent() {
     },
   });
 
-  // Restore draft state from sessionStorage on mount (cleared when tab is closed)
+  // Clear any leftover incomplete registration draft on mount so reopening/reloading starts fresh
   useEffect(() => {
-    const userStr = sessionStorage.getItem("user");
-    if (userStr) {
-      try {
-        const userObj = JSON.parse(userStr);
-        if ((userObj.role === "PUROHIT" || userObj.role === "ASTROLOGER") && !(userObj.isAdminCreated || userObj.is_admin_created)) {
-          if (userObj.role === "ASTROLOGER") {
-            router.replace("/partner/astrologybookings");
-          } else {
-            router.replace("/partner/dashboard");
-          }
-          return;
-        }
-      } catch (e) {}
-    }
-
     try {
       localStorage.removeItem(DRAFT_STORAGE_KEY);
-
-      const saved = sessionStorage.getItem(DRAFT_STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (parsed.values) {
-          const restoredFirstName =
-            parsed.values.firstName ||
-            (parsed.values.fullName
-              ? parsed.values.fullName.trim().split(/\s+/)[0]
-              : "");
-          const restoredLastName =
-            parsed.values.lastName ||
-            (parsed.values.fullName
-              ? parsed.values.fullName.trim().split(/\s+/).slice(1).join(" ")
-              : "");
-
-          formik.setValues({
-            ...formik.initialValues,
-            ...parsed.values,
-            firstName: restoredFirstName,
-            lastName: restoredLastName,
-            identityDocType: parsed.values.identityDocType || "aadhaar",
-            otp: parsed.values.otp || ["", "", "", "", "", ""],
-            documents: {
-              identityDoc: null,
-              certificate: null,
-              templeAffiliationProof: null,
-              profilePhoto: null,
-            },
-          });
-        }
-        if (typeof parsed.isOtpVerified === "boolean") {
-          setIsOtpVerified(parsed.isOtpVerified);
-        }
-        if (typeof parsed.otpVerifiedAt === "number") {
-          const elapsed = Date.now() - parsed.otpVerifiedAt;
-          if (elapsed > 30 * 60 * 1000) {
-            setIsOtpVerified(false);
-            setOtpVerifiedAt(null);
-            if (!isAdminFlow) setActiveStep(1);
-          } else {
-            setOtpVerifiedAt(parsed.otpVerifiedAt);
-          }
-        }
-
-
-        if (typeof parsed.lastActiveStep === "number") {
-          setLastActiveStep(parsed.lastActiveStep);
-        }
-        if (typeof parsed.activeStep === "number" && !isAdminFlow) {
-          let restoredStep = parsed.activeStep;
-          if (restoredStep === 1 && parsed.isOtpVerified) {
-            restoredStep = 2;
-          }
-          setActiveStep(restoredStep);
-        }
-      }
+      sessionStorage.removeItem(DRAFT_STORAGE_KEY);
     } catch (e) {
-      console.error("Failed to restore draft from sessionStorage", e);
-    } finally {
-      setIsRestored(true);
+      console.error("Failed to clear stale registration draft", e);
     }
   }, []);
 
-  // Save state to sessionStorage whenever formik values or activeStep change
-  useEffect(() => {
-    if (!isRestored) return;
-    try {
-      const draft = {
-        values: {
-          role: formik.values.role,
-          firstName: formik.values.firstName,
-          lastName: formik.values.lastName,
-          astrologyPrice: formik.values.astrologyPrice,
-          ratePerMinute: formik.values.ratePerMinute,
-          fullName: formik.values.fullName,
-          countryCode: formik.values.countryCode,
-          mobileNumber: formik.values.mobileNumber,
-          email: formik.values.email,
-          password: formik.values.password,
-          dob: formik.values.dob,
-          otp: formik.values.otp,
-          bio: formik.values.bio,
-          qualification: formik.values.qualification,
-          experienceYears: formik.values.experienceYears,
-          aadhaarNumber: formik.values.aadhaarNumber,
-          state: formik.values.state,
-          city: formik.values.city,
-          languages: formik.values.languages,
-          specializations: formik.values.specializations,
-          isOnlineAvailable: formik.values.isOnlineAvailable,
-          isOfflineAvailable: formik.values.isOfflineAvailable,
-          paymentMethod: formik.values.paymentMethod,
-          upiId: formik.values.upiId,
-          bankName: formik.values.bankName,
-          accountName: formik.values.accountName,
-          accountNumber: formik.values.accountNumber,
-          ifscCode: formik.values.ifscCode,
-        },
-        activeStep,
-        lastActiveStep,
-        isOtpVerified,
-        otpVerifiedAt,
-      };
-      sessionStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(draft));
-    } catch (e) {
-      console.error("Failed to save draft to sessionStorage", e);
-    }
-  }, [formik.values, activeStep, lastActiveStep, isOtpVerified, otpVerifiedAt, isRestored]);
+  const currentStepList = getStepsForRole(formik.values.role, isAdminFlow);
+  const safeActiveStep = Math.min(
+    activeStep,
+    Math.max(0, currentStepList.length - 1)
+  );
+  const currentStep = currentStepList[safeActiveStep] || currentStepList[0];
+  const nextStep = currentStepList[safeActiveStep + 1];
+  const isLastStep = safeActiveStep === currentStepList.length - 1;
 
   // Resend OTP Timer
   useEffect(() => {
     let interval: any = null;
-    if (activeStep === 1 && resendTimer > 0) {
+    if (currentStep.id === "otp" && resendTimer > 0) {
       interval = setInterval(() => {
         setResendTimer((prev) => prev - 1);
       }, 1000);
@@ -619,7 +470,7 @@ export default function PortalRegisterContent() {
     return () => {
       if (interval) clearInterval(interval);
     };
-  }, [activeStep, resendTimer]);
+  }, [currentStep.id, resendTimer]);
 
   const handlePortalResendOtp = async () => {
     if (resendTimer > 0) return;
@@ -665,34 +516,10 @@ export default function PortalRegisterContent() {
       };
       markTouched(errors);
       formik.setTouched(touchedObj);
-
-      const extractErrors = (obj: any): string[] => {
-        let msgs: string[] = [];
-        Object.values(obj).forEach((val: any) => {
-          if (typeof val === "string") {
-            msgs.push(val);
-          } else if (typeof val === "object" && val !== null) {
-            msgs = msgs.concat(extractErrors(val));
-          }
-        });
-        return msgs;
-      };
-
-      const errorMsgs = extractErrors(errors);
-      const firstMsg = errorMsgs[0] || "Please fill in all mandatory fields";
-      showSnackbar(firstMsg, "error");
     } else {
       formik.handleSubmit(e);
     }
   };
-
-  const currentStepList = getStepsForRole(formik.values.role);
-  const safeActiveStep = Math.min(
-    activeStep,
-    Math.max(0, currentStepList.length - 1)
-  );
-  const currentStep = currentStepList[safeActiveStep] || currentStepList[0];
-  const isLastStep = safeActiveStep === currentStepList.length - 1;
 
   return (
     <Box
@@ -738,7 +565,7 @@ export default function PortalRegisterContent() {
           {/* Desktop Stepper (MD and up) - Non-clickable progress display */}
           <Box sx={{ display: { xs: "none", md: "block" }, mb: 6 }}>
             <Stepper
-              activeStep={isAdminFlow ? Math.max(0, safeActiveStep - 2) : safeActiveStep}
+              activeStep={safeActiveStep}
               alternativeLabel
               sx={{
                 "& .MuiStepIcon-root.Mui-active": { color: COLORS.PRIMARY },
@@ -746,8 +573,7 @@ export default function PortalRegisterContent() {
                 "& .MuiStep-root": { cursor: "default", pointerEvents: "none" },
               }}
             >
-              {(isAdminFlow ? currentStepList.slice(2) : currentStepList).map(
-                (stepItem) => {
+              {currentStepList.map((stepItem) => {
                   return (
                     <Step
                       key={stepItem.id}
@@ -767,8 +593,7 @@ export default function PortalRegisterContent() {
                       </StepLabel>
                     </Step>
                   );
-                },
-              )}
+                })}
             </Stepper>
           </Box>
 
@@ -1020,20 +845,16 @@ export default function PortalRegisterContent() {
                 }}
               >
                 {isLastStep
-                  ? isSubmittingForm
+                  ? isVerifyingOtp || isSubmittingForm
                     ? "Submitting..."
-                    : "Submit Registration"
-                  : currentStep.id === "basic"
-                    ? isOtpVerified
-                      ? "Next Step"
-                      : isSendingOtp
-                        ? "Sending OTP..."
-                        : "Next Step"
                     : currentStep.id === "otp"
-                      ? isVerifyingOtp
-                        ? "Verifying..."
-                        : "Verify OTP"
-                      : "Next Step"}
+                      ? "Verify & Submit"
+                      : "Submit Registration"
+                  : nextStep?.id === "otp"
+                    ? isSendingOtp
+                      ? "Sending OTP..."
+                      : "Send OTP"
+                    : "Next Step"}
               </Button>
             </Box>
           </form>

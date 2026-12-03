@@ -7,7 +7,7 @@ import {
   rescheduleBookingAPI,
 } from "@/api/bookingControllers";
 import { getPaymentLinkAPI, settleBookingPaymentAPI } from "@/api/paymentControllers";
-import AppBreadcrumbs from "@/components/widgets/AppBreadcrumbs";
+import CustomerPageHeader from "../CustomerPageHeader";
 import { useSnackbarStore } from "@/stores/snackbarStore";
 import { useTicketModalStore } from "@/stores/ticketModalStore";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
@@ -314,65 +314,18 @@ export default function CustomerBookingDetailsContent({
 
   return (
     <Box sx={{ maxWidth: "1100px", mx: "auto", pb: { xs: 4, md: 8 } }}>
-      <Box sx={{ mb: { xs: 2.5, md: 4 } }}>
-        <AppBreadcrumbs
-          items={[
-            { label: "Dashboard", href: "/customer/dashboard" },
-            { label: "Bookings", href: backHref },
-            { label: "Booking Details" },
-          ]}
-        />
-        <Box
-          sx={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            flexWrap: "wrap",
-            gap: 1.5,
-            mt: 1.5,
-          }}
-        >
-          <Typography
-            variant="h4"
-            sx={{
-              fontFamily: FONTS.OUTFIT,
-              fontWeight: 800,
-              color: "#2C1810",
-              fontSize: { xs: "22px", sm: "26px", md: "30px" },
-            }}
-          >
-            Booking Details
-          </Typography>
-
-          <Button
-            variant="outlined"
-            startIcon={<ArrowBackIcon sx={{ fontSize: 16 }} />}
-            onClick={handleBackToBookings}
-            size="small"
-            sx={{
-              color: COLORS.PRIMARY,
-              borderColor: "#FFD4BC",
-              bgcolor: "#FFF0E6",
-              borderRadius: "10px",
-              fontFamily: FONTS.OUTFIT,
-              fontWeight: 700,
-              fontSize: "12.5px",
-              textTransform: "none",
-              px: 1.75,
-              py: 0.55,
-              whiteSpace: "nowrap",
-              boxShadow: "none",
-              transition: "all 0.2s ease",
-              "&:hover": {
-                bgcolor: "#FFE4D4",
-                borderColor: COLORS.PRIMARY,
-              },
-            }}
-          >
-            Back to Bookings
-          </Button>
-        </Box>
-      </Box>
+      <CustomerPageHeader
+        breadcrumbs={[
+          { label: "Dashboard", href: "/customer/dashboard" },
+          { label: "Bookings", href: backHref },
+          { label: "Booking Details" },
+        ]}
+        title="Booking Details"
+        backLabel="Back to Bookings"
+        onBack={handleBackToBookings}
+        titleSx={{ color: "#2C1810" }}
+        sx={{ mb: { xs: 2.5, md: 4 } }}
+      />
 
       <Box sx={{ display: "flex", flexDirection: "column", gap: { xs: 2.5, sm: 3, md: 4 } }}>
         <BookingDetailHero

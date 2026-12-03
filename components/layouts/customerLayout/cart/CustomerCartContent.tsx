@@ -316,14 +316,13 @@ export default function CustomerCartContent() {
   return (
     <Box
       sx={{
-        minHeight: "100vh",
         bgcolor: "#ffffff",
         color: "#2C1810",
-        pt: { xs: 3, md: 4 },
-        pb: 0,
+        pt: { xs: 0.5, md: 1 },
+        pb: { xs: 2, md: 4 },
       }}
     >
-      <Box sx={{ maxWidth: 1200, mx: "auto", px: { xs: 2, sm: 4, md: 6 } }}>
+      <Box sx={{ width: "100%" }}>
         {/* Header Section */}
         <CartHeader />
 
@@ -345,14 +344,14 @@ export default function CustomerCartContent() {
           <Paper
             elevation={0}
             sx={{
-              p: { xs: 4, sm: 8 },
+              p: { xs: 3, sm: 6 },
               bgcolor: "white",
               border: "1px solid #EADCCF",
               borderRadius: "24px",
               textAlign: "center",
               maxWidth: 600,
               mx: "auto",
-              my: 4,
+              my: { xs: 2, sm: 4 },
             }}
           >
             <Box
@@ -402,11 +401,11 @@ export default function CustomerCartContent() {
               sx={{
                 bgcolor: COLORS.PRIMARY,
                 color: "white",
-                borderRadius: "30px",
-                px: 4,
-                py: 1.5,
+                borderRadius: "12px",
+                px: 3.5,
+                py: 1.2,
                 fontWeight: 700,
-                fontSize: "15px",
+                fontSize: "14.5px",
                 textTransform: "none",
                 boxShadow: "0 6px 20px rgba(255, 98, 0, 0.3)",
                 "&:hover": { bgcolor: "#E05600" },
@@ -417,9 +416,9 @@ export default function CustomerCartContent() {
           </Paper>
         ) : (
           /* Main 2-Column Cart & Checkout View */
-          <Grid container spacing={4}>
+          <Grid container spacing={{ xs: 2.5, md: 3.5 }}>
             {/* LEFT COLUMN: Items List */}
-            <Grid size={{ xs: 12, lg: 7.5 }}>
+            <Grid size={{ xs: 12, md: 7, lg: 7.5 }}>
               <CartItemsList
                 items={items}
                 totalItemsCount={totalItemsCount}
@@ -430,14 +429,14 @@ export default function CustomerCartContent() {
             </Grid>
 
             {/* RIGHT COLUMN: Order Summary & Payment */}
-            <Grid size={{ xs: 12, lg: 4.5 }}>
+            <Grid size={{ xs: 12, md: 5, lg: 4.5 }}>
               <Box
                 sx={{
                   display: "flex",
                   flexDirection: "column",
-                  gap: 3,
-                  position: { lg: "sticky" },
-                  top: { lg: 100 },
+                  gap: { xs: 2.25, sm: 3 },
+                  position: { md: "sticky" },
+                  top: { md: 100 },
                 }}
               >
                 <CartOrderSummary

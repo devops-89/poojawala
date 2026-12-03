@@ -258,12 +258,12 @@ export default function ServiceGrid({
   return (
     <Box ref={gridTopRef}>
       {/* Header Row */}
-      <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, justifyContent: 'space-between', alignItems: { xs: 'flex-start', sm: 'center' }, gap: { xs: 0.5, sm: 2 }, mb: 3 }}>
-        <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 1.5, flexWrap: 'wrap' }}>
-          <Typography variant="h5" component="h2" sx={{ fontFamily: FONTS.OUTFIT, fontWeight: 700, color: '#1A1A1A', fontSize: { xs: '22px', sm: '26px', md: '28px' } }}>
+      <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, justifyContent: 'space-between', alignItems: { xs: 'flex-start', sm: 'center' }, gap: { xs: 0.5, sm: 2 }, mb: { xs: 2, sm: 3 } }}>
+        <Box sx={{ display: 'flex', alignItems: 'baseline', gap: { xs: 1, sm: 1.5 }, flexWrap: 'wrap' }}>
+          <Typography variant="h5" component="h2" sx={{ fontFamily: FONTS.OUTFIT, fontWeight: 700, color: '#1A1A1A', fontSize: { xs: '20px', sm: '24px', md: '28px' } }}>
             Top Services for You
           </Typography>
-          <Typography sx={{ fontFamily: FONTS.OUTFIT, fontSize: '14px', color: '#64748B', fontWeight: 500 }}>
+          <Typography sx={{ fontFamily: FONTS.OUTFIT, fontSize: { xs: '13px', sm: '14px' }, color: '#64748B', fontWeight: 500 }}>
             {totalCount || services.length} services available
           </Typography>
         </Box>
@@ -306,6 +306,11 @@ export default function ServiceGrid({
             onChange={handlePageChange}
             shape="rounded"
             sx={{
+              '& .MuiPagination-ul': {
+                justifyContent: 'center',
+                flexWrap: 'wrap',
+                rowGap: 0.75,
+              },
               '& .MuiPaginationItem-root': {
                 fontFamily: FONTS.OUTFIT,
                 fontWeight: 600,

@@ -36,7 +36,6 @@ const MobileWhyPoojawala = () => (
           component="span"
           sx={{
             color: COLORS.RED_DARK,
-            fontStyle: "italic",
             fontWeight: 700,
           }}
         >

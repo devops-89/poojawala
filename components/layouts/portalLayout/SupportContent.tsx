@@ -1,5 +1,5 @@
 "use client";
-import AppBreadcrumbs from "@/components/widgets/AppBreadcrumbs";
+import PartnerPageHeader from "./PartnerPageHeader";
 
 import React, { useEffect, useState, useCallback } from "react";
 import {
@@ -209,69 +209,50 @@ export default function SupportContent() {
         pb: { xs: 4, sm: 6 },
       }}
     >
-      {/* Breadcrumbs */}
-      <Box sx={{ mb: 1 }}>
-        <AppBreadcrumbs
-          items={[
-            {
-              label: isAstrologer ? "Astrology Bookings" : "Dashboard",
-              href: isAstrologer
-                ? "/partner/astrologybookings"
-                : "/partner/dashboard",
-            },
-            { label: "Support" },
-          ]}
-        />
-      </Box>
-
-      {/* Top Header Section: Title & Action */}
-      <Box
-        sx={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          gap: 1.5,
-          mb: { xs: 2, sm: 2.5, md: 3 },
-        }}
-      >
-        <Typography
-          variant="h4"
-          sx={{
-            fontFamily: FONTS.OUTFIT,
-            fontWeight: 800,
-            color: "#1A1A1A",
-            fontSize: { xs: "20px", sm: "24px", md: "28px" },
-            lineHeight: 1.2,
-          }}
-        >
-          Support Complaints
-        </Typography>
-
-        <Button
-          variant="contained"
-          startIcon={<AddIcon sx={{ fontSize: { xs: 17, sm: 19 } }} />}
-          onClick={() => openModal(0, undefined, fetchComplaints)}
-          sx={{
-            backgroundColor: COLORS.PRIMARY,
-            color: "#ffffff",
-            fontFamily: FONTS.OUTFIT,
-            textTransform: "none",
-            borderRadius: "10px",
-            fontWeight: 700,
-            fontSize: { xs: "12.5px", sm: "13.5px" },
-            px: { xs: 1.8, sm: 2.5 },
-            height: { xs: "36px", sm: "40px" },
-            boxShadow: "0 4px 14px rgba(255, 98, 0, 0.25)",
-            whiteSpace: "nowrap",
-            flexShrink: 0,
-            "&:hover": {
-              backgroundColor: COLORS.PRIMARY_DARK,
-            },
-          }}
-        >
-          Raise Ticket
-        </Button>
-      </Box>
+      <PartnerPageHeader
+        breadcrumbs={[
+          {
+            label: isAstrologer ? "Astrology Bookings" : "Dashboard",
+            href: isAstrologer
+              ? "/partner/astrologybookings"
+              : "/partner/dashboard",
+          },
+          { label: "Support" },
+        ]}
+        title="Support Complaints"
+        backLabel={isAstrologer ? "Back to Bookings" : "Back to Dashboard"}
+        fallbackHref={
+          isAstrologer ? "/partner/astrologybookings" : "/partner/dashboard"
+        }
+        showDesktopBackButton={false}
+        actionButton={
+          <Button
+            variant="contained"
+            startIcon={<AddIcon sx={{ fontSize: { xs: 17, sm: 19 } }} />}
+            onClick={() => openModal(0, undefined, fetchComplaints)}
+            sx={{
+              backgroundColor: COLORS.PRIMARY,
+              color: "#ffffff",
+              fontFamily: FONTS.OUTFIT,
+              textTransform: "none",
+              borderRadius: "10px",
+              fontWeight: 700,
+              fontSize: { xs: "12.5px", sm: "13.5px" },
+              px: { xs: 1.8, sm: 2.5 },
+              height: { xs: "36px", sm: "40px" },
+              boxShadow: "0 4px 14px rgba(255, 98, 0, 0.25)",
+              whiteSpace: "nowrap",
+              flexShrink: 0,
+              "&:hover": {
+                backgroundColor: COLORS.PRIMARY_DARK,
+              },
+            }}
+          >
+            Raise Ticket
+          </Button>
+        }
+        sx={{ mb: { xs: 2, sm: 2.5, md: 3 } }}
+      />
 
       {/* Status Filter Chips (Sleek horizontal scroll pills) */}
       <Box

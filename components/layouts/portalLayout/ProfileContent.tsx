@@ -2,7 +2,7 @@
 import { FONTS } from "@/utils/fonts";
 import { COLORS, USER_ROLE } from "@/utils/enums";
 import { useUserStore } from "@/stores/userStore";
-import AppBreadcrumbs from "@/components/widgets/AppBreadcrumbs";
+import PartnerPageHeader from "./PartnerPageHeader";
 
 import React from "react";
 import AccountBalanceIcon from "@mui/icons-material/AccountBalance";
@@ -36,6 +36,10 @@ import { PersonalInfoTab } from "./profile/PersonalInfoTab";
 import { ServiceAreaTab } from "./profile/ServiceAreaTab";
 import { SkillsTab } from "./profile/SkillsTab";
 import { useProfile } from "./profile/useProfile";
+import {
+  SPECIALIZATIONS,
+  GROUPED_ASTROLOGY_SPECIALIZATIONS,
+} from "./register/constants";
 
 const AVAILABLE_LANGUAGES = [
   "Hindi",
@@ -47,31 +51,6 @@ const AVAILABLE_LANGUAGES = [
   "Telugu",
   "Kannada",
   "Bengali",
-];
-const AVAILABLE_RITUALS = [
-  "Astrology",
-  "Satyanarayan Katha",
-  "Grah Pravesh",
-  "Marriage Ceremony",
-  "Vastu Shanti",
-  "Navagraha Shanti",
-  "Maha Mrityunjaya Jaap",
-  "Rudrabhishek",
-];
-
-const AVAILABLE_ASTROLOGY_SPECIALIZATIONS = [
-  "Vedic Astrology",
-  "Kundali Matching",
-  "Palmistry",
-  "Numerology",
-  "Vastu Shastra",
-  "Tarot Reading",
-  "Prashna Kundali",
-  "Face Reading",
-  "KP Astrology",
-  "Gemology",
-  "Pooja Anushthan",
-  "Karmakand",
 ];
 
 const TABS = [
@@ -172,40 +151,21 @@ export default function ProfileContent() {
 
   return (
     <Box sx={{ maxWidth: '1400px', mx: 'auto', width: '100%', px: { xs: 0, sm: 1.5, md: 2 }, pb: { xs: 4, sm: 6 }, display: "flex", flexDirection: "column", gap: { xs: 2, sm: 2.5 } }}>
-      <Box sx={{ mb: 0.5 }}>
-        <AppBreadcrumbs
-          items={[
-            {
-              label: isAstrologer ? "Astrology Bookings" : "Dashboard",
-              href: isAstrologer ? "/partner/astrologybookings" : "/partner/dashboard",
-            },
-            { label: "Profile", href: "/partner/profile" },
-            { label: "Profile & Settings" },
-          ]}
-        />
-        <Typography
-          variant="h4"
-          sx={{
-            fontFamily: FONTS.OUTFIT,
-            fontWeight: 800,
-            color: "#1A1A1A",
-            fontSize: { xs: '20px', sm: '24px', md: '28px' },
-            lineHeight: 1.2,
-            mb: 0.5,
-          }}
-        >
-          My Profile & Settings
-        </Typography>
-        <Typography
-          sx={{
-            fontFamily: FONTS.OUTFIT,
-            color: "#64748B",
-            fontSize: { xs: '13px', sm: '14px' },
-          }}
-        >
-          Manage your personal details, skills, service locations and payout accounts.
-        </Typography>
-      </Box>
+      <PartnerPageHeader
+        breadcrumbs={[
+          {
+            label: isAstrologer ? "Astrology Bookings" : "Dashboard",
+            href: isAstrologer ? "/partner/astrologybookings" : "/partner/dashboard",
+          },
+          { label: "Profile", href: "/partner/profile" },
+          { label: "Profile & Settings" },
+        ]}
+        title="My Profile & Settings"
+        subtitle="Manage your personal details, skills, service locations and payout accounts."
+        backLabel="Back to Profile"
+        backHref="/partner/profile"
+        sx={{ mb: 0.5 }}
+      />
 
       {p.isAdminCreated && p.verificationStatus !== "APPROVED" && !isRejected && (
         <Alert
@@ -303,8 +263,6 @@ export default function ProfileContent() {
               setFirstName={p.setFirstName}
               lastName={p.lastName}
               setLastName={p.setLastName}
-              username={p.username}
-              setUsername={p.setUsername}
               email={p.email}
               setEmail={p.setEmail}
               phone={p.phone}
@@ -348,7 +306,9 @@ export default function ProfileContent() {
               saving={p.saving}
               onSave={p.handleSaveProfile}
               availableLanguages={AVAILABLE_LANGUAGES}
-              availableRituals={isAstrologer ? AVAILABLE_ASTROLOGY_SPECIALIZATIONS : AVAILABLE_RITUALS}
+              availableRituals={
+                isAstrologer ? GROUPED_ASTROLOGY_SPECIALIZATIONS : SPECIALIZATIONS
+              }
               isAstrologer={isAstrologer}
               ratePerMinute={p.ratePerMinute}
               setRatePerMinute={p.setRatePerMinute}

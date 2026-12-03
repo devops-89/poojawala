@@ -325,7 +325,7 @@ export default function WebsiteServiceDetailsContent() {
     getFallbackBanner(service.slug || service.name || identifier);
 
   return (
-    <Box sx={{ bgcolor: "#FFFDF9", minHeight: "100vh", pb: { xs: 12, md: 8 }, pt: { xs: 2, md: 4 }, overflowX: "hidden" }}>
+    <Box sx={{ bgcolor: "#FFFDF9", minHeight: "100vh", pb: { xs: 6, md: 8 }, pt: { xs: 1.5, md: 3.5 }, overflowX: "hidden" }}>
       <Container maxWidth="lg">
         {/* Dedicated Website Service Hero Section */}
         <WebsiteServiceDetailsHero

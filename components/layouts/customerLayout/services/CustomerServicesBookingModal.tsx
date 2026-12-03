@@ -158,16 +158,20 @@ export default function CustomerServicesBookingModal({
     return ["Hindi"];
   }, [service?.languages]);
 
-  // Extract selected Date & Time from bookingForm.scheduledAt
+  // Extract selected Date & Time from bookingForm.scheduledAt without UTC offset shift
   const selectedDate = useMemo(() => {
     if (!bookingForm.scheduledAt) return "";
-    const m = moment(bookingForm.scheduledAt);
+    const m = bookingForm.scheduledAt.includes("T")
+      ? moment.utc(bookingForm.scheduledAt)
+      : moment(bookingForm.scheduledAt);
     return m.isValid() ? m.format("YYYY-MM-DD") : "";
   }, [bookingForm.scheduledAt]);
 
   const selectedTime = useMemo(() => {
     if (!bookingForm.scheduledAt) return "";
-    const m = moment(bookingForm.scheduledAt);
+    const m = bookingForm.scheduledAt.includes("T")
+      ? moment.utc(bookingForm.scheduledAt)
+      : moment(bookingForm.scheduledAt);
     return m.isValid() ? m.format("HH:mm") : "";
   }, [bookingForm.scheduledAt]);
 
@@ -208,10 +212,10 @@ export default function CustomerServicesBookingModal({
       }
       // If no scheduledAt set, preselect tomorrow at 10:00 AM
       if (!bookingForm.scheduledAt) {
-        const defaultSlot = moment().add(1, "day").set({ hour: 10, minute: 0, second: 0 });
+        const tomorrowDate = moment().add(1, "day").format("YYYY-MM-DD");
         setBookingForm((prev: any) => ({
           ...prev,
-          scheduledAt: defaultSlot.toISOString(),
+          scheduledAt: `${tomorrowDate}T10:00:00.000Z`,
         }));
       }
     }
@@ -220,10 +224,9 @@ export default function CustomerServicesBookingModal({
   const handleDateChange = (newDateStr: string) => {
     const timeToUse = selectedTime || "10:00";
     if (newDateStr) {
-      const combined = moment(`${newDateStr} ${timeToUse}`, "YYYY-MM-DD HH:mm");
       setBookingForm((prev: any) => ({
         ...prev,
-        scheduledAt: combined.toISOString(),
+        scheduledAt: `${newDateStr}T${timeToUse}:00.000Z`,
       }));
     } else {
       setBookingForm((prev: any) => ({
@@ -236,10 +239,9 @@ export default function CustomerServicesBookingModal({
   const handleTimeChange = (newTimeStr: string) => {
     const dateToUse = selectedDate || moment().add(1, "day").format("YYYY-MM-DD");
     if (newTimeStr) {
-      const combined = moment(`${dateToUse} ${newTimeStr}`, "YYYY-MM-DD HH:mm");
       setBookingForm((prev: any) => ({
         ...prev,
-        scheduledAt: combined.toISOString(),
+        scheduledAt: `${dateToUse}T${newTimeStr}:00.000Z`,
       }));
     }
   };

@@ -18,6 +18,8 @@ import { State, City } from "@/utils/indianLocations";
 import { FONTS } from "@/utils/fonts";
 import { COLORS } from "@/utils/enums";
 import { cleanItem } from "@/components/layouts/adminLayout/astrologers/EditAstrologerForm";
+import { getSpecializationCategory } from "@/components/layouts/portalLayout/register/constants";
+import { renderSpecializationGroup } from "@/components/layouts/portalLayout/register/components/renderSpecializationGroup";
 
 const filter = createFilterOptions<string>();
 
@@ -341,6 +343,8 @@ export const SkillsTab: React.FC<SkillsTabProps> = ({
             autoHighlight
             forcePopupIcon
             options={availableRituals}
+            groupBy={(option) => getSpecializationCategory(option, isAstrologer)}
+            renderGroup={renderSpecializationGroup}
             value={specializations || []}
             filterOptions={(options, params) => {
               const filtered = filter(options, params);

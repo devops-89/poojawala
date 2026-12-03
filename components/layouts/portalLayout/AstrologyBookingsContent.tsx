@@ -50,31 +50,19 @@ import { useSnackbarStore } from '@/stores/snackbarStore';
 import { useSocketStore } from '@/stores/socketStore';
 import { useLoaderStore } from '@/stores/loaderStore';
 import { getBookingPurohitPayoutDisplay } from '@/utils/payoutHelper';
+import { formatScheduledDate, formatScheduledTime } from '@/utils/helpers';
 import { convertImageToWebP } from '@/utils/imageHelper';
 import { FONTS } from '@/utils/fonts';
 import { COLORS } from '@/utils/enums';
 
-// Safe date-time parsers that prevent "Invalid Date"
+// Preserve user-selected wall-clock date/time matching formatScheduledDateTime across portals
 const formatScheduleDateTime = (booking: any) => {
   if (booking?.scheduledAt) {
-    try {
-      const d = new Date(booking.scheduledAt);
-      if (!isNaN(d.getTime())) {
-        const dateStr = d.toLocaleDateString('en-IN', {
-          timeZone: 'Asia/Kolkata',
-          day: 'numeric',
-          month: 'short',
-          year: 'numeric',
-        });
-        const timeStr = d.toLocaleTimeString('en-IN', {
-          timeZone: 'Asia/Kolkata',
-          hour: '2-digit',
-          minute: '2-digit',
-          hour12: true,
-        });
-        return { date: dateStr, time: timeStr, full: `${dateStr}, ${timeStr}` };
-      }
-    } catch (e) {}
+    const dateStr = formatScheduledDate(booking.scheduledAt, 'D MMM YYYY');
+    const timeStr = formatScheduledTime(booking.scheduledAt, 'hh:mm A');
+    if (dateStr !== 'N/A' && timeStr !== 'N/A') {
+      return { date: dateStr, time: timeStr, full: `${dateStr}, ${timeStr}` };
+    }
   }
   return { date: 'Flexible', time: 'N/A', full: 'Flexible' };
 };

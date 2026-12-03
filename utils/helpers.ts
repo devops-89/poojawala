@@ -159,7 +159,9 @@ export const allowOnlyAddressCharsOnKeyDown = (
 };
 
 export const sanitizeAddressInput = (val: string): string => {
-  return (val || "").replace(/[^\p{L}\p{N}\s,.-/#':()&]/gu, "");
+  return (val || "")
+    .replace(/[\u2013\u2014]/g, "-")
+    .replace(/[^\p{L}\p{N}\s,.\-/#':()&]/gu, "");
 };
 
 /**

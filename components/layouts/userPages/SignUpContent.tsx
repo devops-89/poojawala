@@ -19,6 +19,9 @@ import {
   CITY_STATE_REGEX,
   CITY_MESSAGE,
   STATE_MESSAGE,
+  sanitizeAddressInput,
+  sanitizeLettersOnly,
+  sanitizePincodeInput,
 } from "@/utils/helpers";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import { Box, Button, Container, Typography } from "@mui/material";
@@ -213,17 +216,22 @@ export default function SignUpContent() {
             const data = await res.json();
             const addressObj = data.address || {};
 
-            setFieldValue("fullAddress", data.display_name || "");
+            setFieldValue("fullAddress", sanitizeAddressInput(data.display_name || ""));
             setFieldValue(
               "city",
-              addressObj.city ||
-                addressObj.town ||
-                addressObj.village ||
-                addressObj.state_district ||
-                "",
+              sanitizeLettersOnly(
+                addressObj.city ||
+                  addressObj.town ||
+                  addressObj.village ||
+                  addressObj.state_district ||
+                  "",
+              ).slice(0, 60),
             );
-            setFieldValue("state", addressObj.state || "");
-            setFieldValue("pincode", addressObj.postcode || "");
+            setFieldValue(
+              "state",
+              sanitizeLettersOnly(addressObj.state || "").slice(0, 60),
+            );
+            setFieldValue("pincode", sanitizePincodeInput(addressObj.postcode || ""));
           }
         } catch (err) {
           console.error("Failed to reverse geocode:", err);

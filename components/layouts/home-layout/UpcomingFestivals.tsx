@@ -258,7 +258,7 @@ export default function UpcomingFestivals() {
                     sx={{
                       fontFamily: FONTS.OUTFIT,
                       fontWeight: 700,
-                      fontSize: { xs: "24px", md: "32px" },
+                      fontSize: { xs: "22px", sm: "26px", md: "28px", lg: "32px" },
                       lineHeight: "130.6%",
                       color: "#fff",
                       mb: "6px",
@@ -269,11 +269,10 @@ export default function UpcomingFestivals() {
                   <Typography
                     sx={{
                       fontFamily: FONTS.OUTFIT,
-                      fontWeight: 400,
-                      fontSize: { xs: "15px", sm: "17px", md: "20px" },
+                      fontWeight: 500,
+                      fontSize: { xs: "14px", sm: "16px", md: "17px", lg: "19px" },
                       lineHeight: "130.6%",
-                      color: "rgba(255,255,255,0.8)",
-                      fontStyle: "italic",
+                      color: "rgba(255,255,255,0.85)",
                       mb: "15px",
                     }}
                   >
@@ -300,7 +299,7 @@ export default function UpcomingFestivals() {
                     sx={{
                       fontFamily: FONTS.OUTFIT,
                       fontWeight: 400,
-                      fontSize: { xs: "13.5px", sm: "15px", md: "18px" },
+                      fontSize: { xs: "13.5px", sm: "14.5px", md: "15.5px", lg: "18px" },
                       lineHeight: "140%",
                       color: "rgba(255,255,255,0.9)",
                       mb: "16px",

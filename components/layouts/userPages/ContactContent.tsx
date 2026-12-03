@@ -56,7 +56,7 @@ const fieldSx = {
     fontFamily: FONTS.OUTFIT,
     borderRadius: '12px',
     backgroundColor: '#FFFFFF',
-    fontSize: { xs: '14px', sm: '15px' },
+    fontSize: { xs: '14px', sm: '14.5px' },
     '& fieldset': {
       borderColor: '#E2E8F0',
       borderWidth: '1.5px',
@@ -70,7 +70,7 @@ const fieldSx = {
   },
   '& .MuiInputLabel-root': {
     fontFamily: FONTS.OUTFIT,
-    fontSize: { xs: '13.5px', sm: '14.5px' },
+    fontSize: { xs: '13.5px', sm: '14px' },
     color: '#64748B',
     '&.Mui-focused': {
       color: COLORS.PRIMARY,
@@ -87,12 +87,20 @@ export default function ContactContent() {
   const { showSnackbar } = useSnackbarStore();
 
   return (
-    <Box sx={{ bgcolor: '#FFFDF9', minHeight: '100vh', position: 'relative' }}>
+    <Box
+      sx={{
+        bgcolor: '#FFFDF9',
+        minHeight: '100vh',
+        pb: { xs: 5, sm: 7, md: 8 },
+        position: 'relative',
+        overflowX: 'hidden',
+      }}
+    >
       {/* Hero Header */}
       <Box
         sx={{
-          pt: { xs: 5, sm: 6, md: 7 },
-          pb: { xs: 4, sm: 5, md: 6 },
+          pt: { xs: 3.5, sm: 5, md: 6 },
+          pb: { xs: 3.5, sm: 4.5, md: 5.5 },
           background: 'linear-gradient(135deg, #FF6200 0%, #FF9100 100%)',
           color: 'white',
           textAlign: 'center',
@@ -106,8 +114,8 @@ export default function ContactContent() {
           sx={{
             fontFamily: FONTS.OUTFIT,
             fontWeight: 800,
-            mb: { xs: 1, sm: 1.5 },
-            fontSize: { xs: '1.85rem', sm: '2.4rem', md: '3.2rem' },
+            mb: { xs: 0.75, sm: 1.25 },
+            fontSize: { xs: '1.7rem', sm: '2.3rem', md: '3rem' },
             lineHeight: 1.2,
             letterSpacing: '-0.02em',
           }}
@@ -118,12 +126,12 @@ export default function ContactContent() {
         <Typography
           sx={{
             fontFamily: FONTS.OUTFIT,
-            fontSize: { xs: '13.5px', sm: '15.5px', md: '16.5px' },
+            fontSize: { xs: '13px', sm: '15px', md: '16px' },
             fontWeight: 500,
             opacity: 0.95,
-            maxWidth: '560px',
+            maxWidth: '540px',
             mx: 'auto',
-            lineHeight: 1.6,
+            lineHeight: 1.55,
           }}
         >
           Have questions about our pooja packages, purohits, or sacred rituals? We'd love to hear from you.
@@ -135,8 +143,7 @@ export default function ContactContent() {
         maxWidth="lg"
         sx={{
           position: 'relative',
-          mt: { xs: 3.5, sm: 4, md: 5 },
-          mb: { xs: 6, sm: 8, md: 10 },
+          mt: { xs: 2.5, sm: 3.5, md: 4.5 },
           px: { xs: 2, sm: 3 },
           zIndex: 2,
         }}
@@ -144,24 +151,24 @@ export default function ContactContent() {
         <Paper
           elevation={0}
           sx={{
-            borderRadius: { xs: '20px', sm: '24px' },
+            borderRadius: { xs: '18px', sm: '24px' },
             overflow: 'hidden',
-            boxShadow: '0 20px 60px rgba(0,0,0,0.08)',
+            boxShadow: '0 16px 48px rgba(0,0,0,0.07)',
             border: '1.5px solid #F1E5D8',
             display: 'flex',
             flexDirection: { xs: 'column', md: 'row' },
             bgcolor: '#FFFFFF',
           }}
         >
-          {/* Contact Details (Left Column) */}
+          {/* Contact Details (Left Column on desktop, below form on mobile) */}
           <Box
             sx={{
-              flex: { md: 1 },
+              order: { xs: 2, md: 1 },
+              flex: { md: '0 0 38%' },
               width: { xs: '100%', md: '38%' },
               bgcolor: '#FFF7F0',
-              p: { xs: 2.8, sm: 3.5, md: 5 },
+              p: { xs: 2.25, sm: 3.5, md: 4.5 },
               borderRight: { md: '1.5px solid #F1E5D8' },
-              borderBottom: { xs: '1.5px solid #F1E5D8', md: 'none' },
               display: 'flex',
               flexDirection: 'column',
               justifyContent: 'space-between',
@@ -175,8 +182,8 @@ export default function ContactContent() {
                   fontFamily: FONTS.OUTFIT,
                   fontWeight: 800,
                   color: '#1A0B05',
-                  fontSize: { xs: '19px', sm: '22px' },
-                  mb: 1,
+                  fontSize: { xs: '18px', sm: '21px' },
+                  mb: 0.75,
                   lineHeight: 1.25,
                 }}
               >
@@ -188,18 +195,18 @@ export default function ContactContent() {
                   color: '#64748B',
                   fontSize: { xs: '13px', sm: '14px' },
                   lineHeight: 1.5,
-                  mb: { xs: 3, sm: 4 },
+                  mb: { xs: 2.25, sm: 3.5 },
                 }}
               >
                 Reach out to our devotee care team anytime for assistance with bookings and ceremonies.
               </Typography>
 
               {/* Email */}
-              <Box sx={{ display: 'flex', gap: 1.8, mb: 3, alignItems: 'flex-start' }}>
+              <Box sx={{ display: 'flex', gap: 1.5, mb: { xs: 2, sm: 2.75 }, alignItems: 'flex-start' }}>
                 <Box
                   sx={{
                     bgcolor: '#FFFFFF',
-                    p: 1.2,
+                    p: 1,
                     borderRadius: '12px',
                     color: COLORS.PRIMARY,
                     display: 'flex',
@@ -208,9 +215,9 @@ export default function ContactContent() {
                     flexShrink: 0,
                   }}
                 >
-                  <EmailIcon sx={{ fontSize: 20 }} />
+                  <EmailIcon sx={{ fontSize: 19 }} />
                 </Box>
-                <Box>
+                <Box sx={{ minWidth: 0 }}>
                   <Typography
                     sx={{
                       fontFamily: FONTS.OUTFIT,
@@ -244,11 +251,11 @@ export default function ContactContent() {
               </Box>
 
               {/* Office Address */}
-              <Box sx={{ display: 'flex', gap: 1.8, mb: 3, alignItems: 'flex-start' }}>
+              <Box sx={{ display: 'flex', gap: 1.5, mb: { xs: 2, sm: 2.75 }, alignItems: 'flex-start' }}>
                 <Box
                   sx={{
                     bgcolor: '#FFFFFF',
-                    p: 1.2,
+                    p: 1,
                     borderRadius: '12px',
                     color: COLORS.PRIMARY,
                     display: 'flex',
@@ -257,9 +264,9 @@ export default function ContactContent() {
                     flexShrink: 0,
                   }}
                 >
-                  <LocationOnIcon sx={{ fontSize: 20 }} />
+                  <LocationOnIcon sx={{ fontSize: 19 }} />
                 </Box>
-                <Box>
+                <Box sx={{ minWidth: 0 }}>
                   <Typography
                     sx={{
                       fontFamily: FONTS.OUTFIT,
@@ -288,11 +295,11 @@ export default function ContactContent() {
               </Box>
 
               {/* Working Hours */}
-              <Box sx={{ display: 'flex', gap: 1.8, mb: 3, alignItems: 'flex-start' }}>
+              <Box sx={{ display: 'flex', gap: 1.5, mb: { xs: 2, sm: 2.75 }, alignItems: 'flex-start' }}>
                 <Box
                   sx={{
                     bgcolor: '#FFFFFF',
-                    p: 1.2,
+                    p: 1,
                     borderRadius: '12px',
                     color: COLORS.PRIMARY,
                     display: 'flex',
@@ -301,9 +308,9 @@ export default function ContactContent() {
                     flexShrink: 0,
                   }}
                 >
-                  <AccessTimeIcon sx={{ fontSize: 20 }} />
+                  <AccessTimeIcon sx={{ fontSize: 19 }} />
                 </Box>
-                <Box>
+                <Box sx={{ minWidth: 0 }}>
                   <Typography
                     sx={{
                       fontFamily: FONTS.OUTFIT,
@@ -379,13 +386,15 @@ export default function ContactContent() {
             </Box>
           </Box>
 
-          {/* Contact Form (Right Column) */}
+          {/* Contact Form (Right Column on desktop, first on mobile) */}
           <Box
             sx={{
-              flex: { md: 1.6 },
+              order: { xs: 1, md: 2 },
+              flex: { md: '1 1 62%' },
               width: { xs: '100%', md: '62%' },
               bgcolor: '#FFFFFF',
-              p: { xs: 2.8, sm: 4, md: 5 },
+              p: { xs: 2.25, sm: 3.5, md: 4.5 },
+              borderBottom: { xs: '1.5px solid #F1E5D8', md: 'none' },
             }}
           >
             {success ? (
@@ -472,8 +481,8 @@ export default function ContactContent() {
                     fontFamily: FONTS.OUTFIT,
                     fontWeight: 800,
                     color: '#1A0B05',
-                    fontSize: { xs: '19px', sm: '22px' },
-                    mb: 0.6,
+                    fontSize: { xs: '18px', sm: '21px' },
+                    mb: 0.5,
                     lineHeight: 1.25,
                   }}
                 >
@@ -484,7 +493,7 @@ export default function ContactContent() {
                     fontFamily: FONTS.OUTFIT,
                     color: '#64748B',
                     fontSize: { xs: '13px', sm: '14px' },
-                    mb: { xs: 3, sm: 3.5 },
+                    mb: { xs: 2.25, sm: 3 },
                     lineHeight: 1.5,
                   }}
                 >
@@ -530,13 +539,14 @@ export default function ContactContent() {
                       }}
                     >
                       <FormikValidationSnackbar />
-                      <Grid container spacing={{ xs: 2, sm: 2.5 }}>
+                      <Grid container spacing={{ xs: 1.75, sm: 2.25 }}>
                         <Grid size={{ xs: 12, sm: 6 }}>
                           <Field name="name">
                             {({ field, meta }: any) => (
                               <TextField
                                 {...field}
                                 fullWidth
+                                size="small"
                                 label="Full Name *"
                                 variant="outlined"
                                 error={meta.touched && !!meta.error}
@@ -552,6 +562,7 @@ export default function ContactContent() {
                               <TextField
                                 {...field}
                                 fullWidth
+                                size="small"
                                 label="Email Address *"
                                 variant="outlined"
                                 type="email"
@@ -572,6 +583,7 @@ export default function ContactContent() {
                               <TextField
                                 {...field}
                                 fullWidth
+                                size="small"
                                 label="Subject *"
                                 variant="outlined"
                                 onKeyDown={allowOnlyTitleCharsOnKeyDown}
@@ -591,10 +603,11 @@ export default function ContactContent() {
                               <TextField
                                 {...field}
                                 fullWidth
+                                size="small"
                                 label="Your Message *"
                                 variant="outlined"
                                 multiline
-                                rows={4}
+                                rows={3}
                                 onKeyDown={allowOnlyDescriptionCharsOnKeyDown}
                                 onChange={(e) => {
                                   form.setFieldValue('message', sanitizeDescriptionInput(e.target.value));
@@ -614,10 +627,10 @@ export default function ContactContent() {
                         variant="contained"
                         endIcon={<SendIcon sx={{ fontSize: 17 }} />}
                         sx={{
-                          mt: { xs: 3, sm: 3.5 },
+                          mt: { xs: 2.5, sm: 3 },
                           background: 'linear-gradient(135deg, #FF6200 0%, #E64A00 100%)',
                           color: '#FFFFFF',
-                          py: { xs: 1.3, sm: 1.4 },
+                          py: { xs: 1.15, sm: 1.3 },
                           px: { xs: 3.5, sm: 5 },
                           width: { xs: '100%', sm: 'auto' },
                           borderRadius: '31px',

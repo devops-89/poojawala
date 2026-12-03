@@ -483,7 +483,7 @@ export default function SignUpStep2Address({
 
         <Grid size={{ xs: 7.5, sm: 6 }}>
           <Button
-            type="submit"
+            type="button"
             fullWidth
             disabled={isSubmitting}
             onClick={syncAndSubmit}

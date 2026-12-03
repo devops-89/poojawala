@@ -8,8 +8,7 @@ import {
   updateProfileAPI,
 } from "@/api/userControllers";
 import AddAddressModal from "@/components/widgets/AddAddressModal";
-import AppBreadcrumbs from "@/components/widgets/AppBreadcrumbs";
-import CustomerBackButton from "@/components/widgets/CustomerBackButton";
+import CustomerPageHeader from "../CustomerPageHeader";
 import { useSnackbarStore } from "@/stores/snackbarStore";
 import { useUserStore } from "@/stores/userStore";
 import { convertImageToWebP } from "@/utils/imageHelper";
@@ -358,7 +357,7 @@ function CustomerEditProfileContentInner() {
       const payload = {
         venueType: address.venueType || "HOME",
         fullAddress: sanitizeAddressInput(address.fullAddress || ""),
-        addressLabel: sanitizeAddressLabelInput(address.addressLabel || ""),
+        addressLabel: sanitizeAddressLabelInput(address.addressLabel || "Home"),
         city: sanitizeLettersOnly(address.city || ""),
         state: sanitizeLettersOnly(address.state || ""),
         pincode: sanitizePincodeInput(
@@ -375,6 +374,9 @@ function CustomerEditProfileContentInner() {
         isDefault: true,
       };
       await updateCustomerAddressAPI(address.id, payload);
+      setAddresses((prev) =>
+        prev.map((a) => ({ ...a, isDefault: a.id === address.id })),
+      );
       await fetchProfile(true);
       showSnackbar("Default address updated", "success");
     } catch (error: any) {
@@ -446,48 +448,19 @@ function CustomerEditProfileContentInner() {
 
   return (
     <Box sx={{ p: { xs: 0, sm: 1, md: 3 }, pb: { xs: 4, md: 6 }, maxWidth: 1200, mx: "auto" }}>
-      <Box sx={{ mb: { xs: 2.5, md: 4 } }}>
-        <AppBreadcrumbs
-          items={[
-            { label: "Dashboard", href: "/customer/dashboard" },
-            { label: "Profile", href: "/customer/profile" },
-            { label: "Edit Profile" },
-          ]}
-        />
-        <Box
-          sx={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: { xs: "flex-start", sm: "center" },
-            flexWrap: "wrap",
-            gap: 1.5,
-          }}
-        >
-          <Box>
-            <Typography
-              variant="h4"
-              sx={{
-                fontFamily: FONTS.OUTFIT,
-                fontWeight: 800,
-                color: "#0f172a",
-                fontSize: { xs: "22px", sm: "26px", md: "30px" },
-              }}
-            >
-              Edit Profile
-            </Typography>
-            <Typography
-              sx={{
-                color: "#64748b",
-                fontFamily: FONTS.OUTFIT,
-                fontSize: { xs: "13px", sm: "14px" },
-              }}
-            >
-              Update your personal information and addresses
-            </Typography>
-          </Box>
-          <CustomerBackButton label="Back to Profile" href="/customer/profile" />
-        </Box>
-      </Box>
+      <CustomerPageHeader
+        breadcrumbs={[
+          { label: "Dashboard", href: "/customer/dashboard" },
+          { label: "Profile", href: "/customer/profile" },
+          { label: "Edit Profile" },
+        ]}
+        title="Edit Profile"
+        subtitle="Update your personal information and addresses"
+        backLabel="Back to Profile"
+        backHref="/customer/profile"
+        titleSx={{ color: "#0f172a" }}
+        sx={{ mb: { xs: 2.5, md: 4 } }}
+      />
 
       <Grid container spacing={{ xs: 2.5, md: 4 }}>
         {/* Left Sidebar Tabs (Horizontal segmented tabs on mobile, vertical sidebar on desktop) */}
@@ -495,11 +468,13 @@ function CustomerEditProfileContentInner() {
           <Paper
             elevation={0}
             sx={{
+              p: { xs: 0.75, md: 1 },
               borderRadius: "14px",
               border: "1px solid #e2e8f0",
-              overflow: "hidden",
+              bgcolor: "#FFFFFF",
               display: "flex",
               flexDirection: { xs: "row", md: "column" },
+              gap: { xs: 0.75, md: 0.5 },
             }}
           >
             {TABS.map((tab) => {
@@ -513,22 +488,17 @@ function CustomerEditProfileContentInner() {
                     display: "flex",
                     alignItems: "center",
                     justifyContent: { xs: "center", md: "flex-start" },
-                    gap: { xs: 1, md: 2 },
-                    p: { xs: 1.5, sm: 2, md: 2.5 },
+                    gap: { xs: 0.9, md: 1.5 },
+                    px: { xs: 1.5, sm: 2, md: 2 },
+                    py: { xs: 1.15, sm: 1.35, md: 1.5 },
+                    borderRadius: "10px",
                     cursor: "pointer",
-                    borderBottom: {
-                      xs: isActive ? "3px solid #FF6200" : "1px solid transparent",
-                      md: "1px solid #e2e8f0",
-                    },
-                    borderLeft: {
-                      xs: "none",
-                      md: isActive ? "4px solid #FF6200" : "4px solid transparent",
-                    },
-                    bgcolor: isActive ? "#FFF0E6" : "white",
+                    border: isActive ? "1px solid #FFD4BC" : "1px solid transparent",
+                    bgcolor: isActive ? "#FFF4EC" : "transparent",
                     color: isActive ? COLORS.PRIMARY : "#475569",
                     transition: "all 0.2s ease",
                     "&:hover": {
-                      bgcolor: isActive ? "#FFF0E6" : "#f8fafc",
+                      bgcolor: isActive ? "#FFF4EC" : "#f8fafc",
                     },
                   }}
                 >

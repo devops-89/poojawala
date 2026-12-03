@@ -3,15 +3,17 @@ import { create } from 'zustand';
 
 interface UserState {
   profile: any | null;
+  hasFetchedFromServer: boolean;
   loading: boolean;
   error: string | null;
   fetchProfile: (force?: boolean) => Promise<any>;
   clearProfile: () => void;
-  setProfile: (data: any) => void;
+  setProfile: (data: any, fromServer?: boolean) => void;
 }
 
 export const useUserStore = create<UserState>((set, get) => ({
   profile: null,
+  hasFetchedFromServer: false,
   loading: false,
   error: null,
   fetchProfile: async (force = false) => {
@@ -20,8 +22,8 @@ export const useUserStore = create<UserState>((set, get) => ({
       const sessionUserStr = sessionStorage.getItem("user");
       if (!sessionUserStr) {
         // If session was cleared (logged out), immediately reset in-memory profile
-        if (get().profile) {
-          set({ profile: null });
+        if (get().profile || get().hasFetchedFromServer) {
+          set({ profile: null, hasFetchedFromServer: false });
         }
       } else {
         try {
@@ -34,7 +36,7 @@ export const useUserStore = create<UserState>((set, get) => ({
             ((sessionUser.id && currentProfile.id && sessionUser.id !== currentProfile.id) ||
               (sessionUser.email && currentProfile.email && sessionUser.email !== currentProfile.email))
           ) {
-            set({ profile: sessionUser });
+            set({ profile: sessionUser, hasFetchedFromServer: false });
             force = true;
           } else if (!currentProfile && sessionUser) {
             set({ profile: sessionUser });
@@ -43,7 +45,7 @@ export const useUserStore = create<UserState>((set, get) => ({
       }
     }
 
-    if (!force && get().profile) return get().profile;
+    if (!force && get().profile && get().hasFetchedFromServer) return get().profile;
     if (get().loading) {
       while (get().loading) {
         await new Promise((res) => setTimeout(res, 50));
@@ -91,7 +93,11 @@ export const useUserStore = create<UserState>((set, get) => ({
         finalProfile = localUser;
       }
 
-      set({ profile: finalProfile, loading: false });
+      set({
+        profile: finalProfile,
+        hasFetchedFromServer: Boolean(isValidFetchedUser),
+        loading: false,
+      });
       return finalProfile;
     } catch (error: any) {
       if (error?.response?.status === 401) {
@@ -102,7 +108,7 @@ export const useUserStore = create<UserState>((set, get) => ({
             sessionStorage.removeItem("activeRole");
           } catch (e) { }
         }
-        set({ profile: null, loading: false, error: "Unauthorized" });
+        set({ profile: null, hasFetchedFromServer: false, loading: false, error: "Unauthorized" });
         return null;
       }
       try {
@@ -117,17 +123,22 @@ export const useUserStore = create<UserState>((set, get) => ({
       return null;
     }
   },
-  clearProfile: () => set({ profile: null, error: null, loading: false }),
-  setProfile: (data: any) => {
+  clearProfile: () => set({ profile: null, hasFetchedFromServer: false, error: null, loading: false }),
+  setProfile: (data: any, fromServer = false) => {
     if (typeof window !== "undefined" && data) {
       try {
         sessionStorage.setItem("user", JSON.stringify(data));
+        localStorage.setItem("user", JSON.stringify(data));
         if (data.role) {
           sessionStorage.setItem("role", data.role);
           sessionStorage.setItem("activeRole", data.role);
         }
       } catch (e) { }
     }
-    set({ profile: data, loading: false });
+    set((state) => ({
+      profile: data,
+      hasFetchedFromServer: fromServer ? true : state.hasFetchedFromServer,
+      loading: false,
+    }));
   }
 }));

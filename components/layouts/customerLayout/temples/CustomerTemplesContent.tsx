@@ -17,13 +17,16 @@ import TempleHinduIcon from "@mui/icons-material/TempleHindu";
 import RestartAltIcon from "@mui/icons-material/RestartAlt";
 import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
 import { getTemplesAPI } from "@/api/templeControllers";
+import { getAllServicesAPI } from "@/api/serviceControllers";
 import { FONTS } from "@/utils/fonts";
 import { COLORS } from "@/utils/enums";
-import CustomerBackButton from "@/components/widgets/CustomerBackButton";
+import CustomerPageHeader from "../CustomerPageHeader";
 import CustomerTempleCard from "./CustomerTempleCard";
 
 export default function CustomerTemplesContent() {
   const [temples, setTemples] = useState<any[]>([]);
+  const [activeTempleIds, setActiveTempleIds] = useState<Set<string>>(new Set());
+  const [templeServicesReady, setTempleServicesReady] = useState(false);
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
@@ -34,6 +37,54 @@ export default function CustomerTemplesContent() {
   const [debouncedSearch, setDebouncedSearch] = useState("");
 
   const itemsPerPage = 6;
+
+  // Fetch active temple services once so "Book Pooja" is only shown for temples with configured services
+  useEffect(() => {
+    let isCancelled = false;
+
+    const fetchActiveTempleServices = async () => {
+      try {
+        const res = await getAllServicesAPI(
+          1,
+          500,
+          "",
+          true,
+          undefined,
+          undefined,
+          undefined,
+          undefined,
+          true
+        );
+        if (isCancelled) return;
+
+        let list: any[] = [];
+        if (Array.isArray(res)) list = res;
+        else if (Array.isArray(res?.data?.data?.data)) list = res.data.data.data;
+        else if (Array.isArray(res?.data?.data)) list = res.data.data;
+        else if (Array.isArray(res?.data)) list = res.data;
+        else if (Array.isArray(res?.services)) list = res.services;
+
+        const ids = new Set<string>();
+        list.forEach((s: any) => {
+          if (!s || s.isActive === false) return;
+          const tid = s.templeId ?? s.temple?.id;
+          if (tid !== undefined && tid !== null && String(tid).trim() !== "") {
+            ids.add(String(tid));
+          }
+        });
+        setActiveTempleIds(ids);
+      } catch (err) {
+        console.error("Failed to fetch active temple services:", err);
+      } finally {
+        if (!isCancelled) setTempleServicesReady(true);
+      }
+    };
+
+    fetchActiveTempleServices();
+    return () => {
+      isCancelled = true;
+    };
+  }, []);
 
   // Debouncing effect: updates debouncedSearch 400ms after user stops typing
   useEffect(() => {
@@ -118,44 +169,21 @@ export default function CustomerTemplesContent() {
   return (
     <Box sx={{ pb: { xs: 4, sm: 6 } }}>
       {/* Header */}
-      <Box sx={{ mb: { xs: 2.5, sm: 3.5 } }}>
-        <Box
-          sx={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            flexWrap: "wrap",
-            gap: 1.25,
-            mb: 0.75,
-          }}
-        >
-          <Typography
-            variant="h4"
-            sx={{
-              fontFamily: FONTS.OUTFIT,
-              fontWeight: 800,
-              color: "#2C1810",
-              fontSize: { xs: "1.65rem", sm: "2.1rem", md: "2.4rem" },
-              lineHeight: 1.2,
-            }}
-          >
-            Explore Sacred Temples
-          </Typography>
-
-          <CustomerBackButton />
-        </Box>
-        <Typography
-          sx={{
-            fontFamily: FONTS.OUTFIT,
-            color: "#7C6A60",
-            fontSize: { xs: "13.5px", sm: "15px" },
-            lineHeight: 1.5,
-            maxWidth: 620,
-          }}
-        >
-          Discover holy shrines, sacred pilgrimage destinations, and book authentic temple rituals.
-        </Typography>
-      </Box>
+      <CustomerPageHeader
+        title="Explore Sacred Temples"
+        subtitle="Discover holy shrines, sacred pilgrimage destinations, and book authentic temple rituals."
+        backHref="/customer/dashboard"
+        titleSx={{
+          color: "#2C1810",
+          fontSize: { xs: "1.45rem", sm: "2.1rem", md: "2.4rem" },
+        }}
+        subtitleSx={{
+          color: "#7C6A60",
+          fontSize: { xs: "13.5px", sm: "15px" },
+          maxWidth: 620,
+        }}
+        sx={{ mb: { xs: 2.5, sm: 3.5 } }}
+      />
 
       {/* Search Bar with Debouncing */}
       <Box sx={{ mb: { xs: 2.5, sm: 3.5 } }}>
@@ -377,9 +405,21 @@ export default function CustomerTemplesContent() {
         </Paper>
       ) : (
         <Grid container spacing={{ xs: 2, sm: 2.5, md: 3 }}>
-          {temples.map((temple) => (
-            <CustomerTempleCard key={temple.id} temple={temple} />
-          ))}
+          {temples.map((temple) => {
+            const hasEmbeddedServices =
+              Array.isArray(temple?.services) &&
+              temple.services.some((s: any) => s && s.isActive !== false);
+            const hasActiveServices =
+              hasEmbeddedServices ||
+              (templeServicesReady && activeTempleIds.has(String(temple.id)));
+            return (
+              <CustomerTempleCard
+                key={temple.id}
+                temple={temple}
+                hasActiveServices={hasActiveServices}
+              />
+            );
+          })}
         </Grid>
       )}
 

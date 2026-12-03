@@ -1,7 +1,5 @@
 "use client";
-import { FONTS } from "@/utils/fonts";
-import CustomerBackButton from "@/components/widgets/CustomerBackButton";
-import { Box, Typography } from "@mui/material";
+import CustomerPageHeader from "../CustomerPageHeader";
 
 interface Props {
   isOffline?: boolean;
@@ -22,43 +20,20 @@ export default function CustomerServicesHeader({ isOffline, isOnline }: Props) {
     : "Browse and book verified Vedic purohits for your sacred ceremonies.";
 
   return (
-    <Box sx={{ mb: { xs: 2.5, md: 3.5 } }}>
-      <Box
-        sx={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          flexWrap: "wrap",
-          gap: 1.25,
-          mb: 0.8,
-        }}
-      >
-        <Typography
-          variant="h4"
-          sx={{
-            fontFamily: FONTS.OUTFIT,
-            fontWeight: 800,
-            color: "#2C1810",
-            fontSize: { xs: "22px", sm: "28px", md: "32px" },
-          }}
-        >
-          {title}
-        </Typography>
-
-        <CustomerBackButton />
-      </Box>
-
-      <Typography
-        sx={{
-          fontFamily: FONTS.OUTFIT,
-          color: "#7C6A60",
-          fontSize: { xs: "13.5px", sm: "15px" },
-          lineHeight: 1.5,
-          maxWidth: "750px",
-        }}
-      >
-        {subtitle}
-      </Typography>
-    </Box>
+    <CustomerPageHeader
+      title={title}
+      subtitle={subtitle}
+      backHref="/customer/dashboard"
+      titleSx={{
+        color: "#2C1810",
+        fontSize: { xs: "22px", sm: "28px", md: "32px" },
+      }}
+      subtitleSx={{
+        color: "#7C6A60",
+        fontSize: { xs: "13.5px", sm: "15px" },
+        maxWidth: "750px",
+      }}
+      sx={{ mb: { xs: 2.5, md: 3.5 } }}
+    />
   );
 }

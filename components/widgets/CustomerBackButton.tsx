@@ -3,7 +3,7 @@
 import { COLORS } from "@/utils/enums";
 import { FONTS } from "@/utils/fonts";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
-import { Button, SxProps, Theme } from "@mui/material";
+import { Button, IconButton, SxProps, Theme } from "@mui/material";
 import NextLink from "next/link";
 import { useRouter } from "next/navigation";
 import React from "react";
@@ -15,7 +15,10 @@ interface CustomerBackButtonProps {
   sx?: SxProps<Theme>;
 }
 
-/** Consistent pill-style Back navigation button for Customer Portal pages. */
+/**
+ * Responsive Back button for Customer Portal pages:
+ * compact circular arrow on mobile (`xs`) and full pill button on tablet/desktop (`sm+`).
+ */
 export default function CustomerBackButton({
   label = "Back to Dashboard",
   href = "/customer/dashboard",
@@ -24,17 +27,20 @@ export default function CustomerBackButton({
 }: CustomerBackButtonProps) {
   const router = useRouter();
 
-  const mergedSx: SxProps<Theme> = [
+  const handleFallbackClick = onClick || (!href ? () => router.back() : undefined);
+
+  const mergedDesktopSx: SxProps<Theme> = [
     {
+      display: { xs: "none", sm: "inline-flex" },
       color: COLORS.PRIMARY,
       borderColor: "#FFD4BC",
       bgcolor: "#FFF0E6",
       borderRadius: "20px",
       fontFamily: FONTS.OUTFIT,
       fontWeight: 700,
-      fontSize: { xs: "12px", sm: "12.5px" },
+      fontSize: "12.5px",
       textTransform: "none",
-      px: { xs: 1.5, sm: 2 },
+      px: 2,
       py: 0.55,
       minHeight: "32px",
       boxShadow: "none",
@@ -49,34 +55,48 @@ export default function CustomerBackButton({
     ...(Array.isArray(sx) ? sx : sx ? [sx] : []),
   ];
 
-  const icon = <ArrowBackIcon sx={{ fontSize: "15px !important" }} />;
+  const mobileSx: SxProps<Theme> = [
+    {
+      display: { xs: "inline-flex", sm: "none" },
+      width: 32,
+      height: 32,
+      flexShrink: 0,
+      bgcolor: "#FFF4ED",
+      color: COLORS.PRIMARY,
+      border: "1px solid #FFE0CC",
+      "&:hover": {
+        bgcolor: "#FFE8D9",
+        borderColor: COLORS.PRIMARY,
+      },
+    },
+    ...(Array.isArray(sx) ? sx : sx ? [sx] : []),
+  ];
 
-  if (onClick) {
-    return (
+  return (
+    <>
+      <IconButton
+        component={!handleFallbackClick && href ? NextLink : "button"}
+        href={!handleFallbackClick && href ? href : undefined}
+        onClick={handleFallbackClick}
+        aria-label={label}
+        size="small"
+        sx={mobileSx}
+      >
+        <ArrowBackIcon sx={{ fontSize: 17 }} />
+      </IconButton>
+
       <Button
-        type="button"
-        onClick={onClick}
+        component={!handleFallbackClick && href ? NextLink : "button"}
+        href={!handleFallbackClick && href ? href : undefined}
+        onClick={handleFallbackClick}
+        type={!handleFallbackClick ? undefined : "button"}
         variant="outlined"
         size="small"
-        startIcon={icon}
-        sx={mergedSx}
+        startIcon={<ArrowBackIcon sx={{ fontSize: "15px !important" }} />}
+        sx={mergedDesktopSx}
       >
         {label}
       </Button>
-    );
-  }
-
-  return (
-    <Button
-      component={NextLink}
-      href={href || "/customer/dashboard"}
-      onClick={!href ? () => router.back() : undefined}
-      variant="outlined"
-      size="small"
-      startIcon={icon}
-      sx={mergedSx}
-    >
-      {label}
-    </Button>
+    </>
   );
 }
