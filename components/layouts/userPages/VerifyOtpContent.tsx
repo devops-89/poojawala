@@ -320,9 +320,6 @@ export default function VerifyOtpContent() {
               sessionStorage.setItem("role", role);
               sessionStorage.setItem("activeRole", role);
             }
-            if (userObj) {
-              sessionStorage.setItem("user", JSON.stringify(userObj));
-            }
           }
 
           if (userObj) {

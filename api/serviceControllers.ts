@@ -3,7 +3,10 @@ import { createSlug, sanitizeAdminSearchTerm } from "@/utils/helpers";
 
 const serviceSlugToIdMap = new Map<string, string | number>();
 
-export const registerServiceSlugMapping = (slug: string, id: string | number) => {
+export const registerServiceSlugMapping = (
+  slug: string,
+  id: string | number,
+) => {
   if (!slug || !id) return;
   const lower = String(slug).trim().toLowerCase();
   const sid = String(id).trim();
@@ -29,7 +32,9 @@ export const addServiceAPI = async (formData: FormData) => {
 
 export const addPurohitServiceAPI = async (services: any[]) => {
   try {
-    const response = await userSecuredApi.post("/service/purohit-service", { services });
+    const response = await userSecuredApi.post("/service/purohit-service", {
+      services,
+    });
     return response.data;
   } catch (error) {
     throw error;
@@ -39,25 +44,33 @@ export const addPurohitServiceAPI = async (services: any[]) => {
 export const getPurohitServicesAPI = async (
   page: number = 1,
   limit: number = 10,
-  search: string = ""
+  search: string = "",
 ) => {
   try {
     const params = new URLSearchParams();
-    params.append('page', String(page));
-    params.append('limit', String(limit));
+    params.append("page", String(page));
+    params.append("limit", String(limit));
     if (search && search.trim()) {
-      params.append('search', search.trim());
+      params.append("search", search.trim());
     }
-    const response = await userSecuredApi.get("/service/purohit-service", { params });
+    const response = await userSecuredApi.get("/service/purohit-service", {
+      params,
+    });
     return response.data;
   } catch (error) {
     throw error;
   }
 };
 
-export const updatePurohitServiceAPI = async (id: number | string, data: any) => {
+export const updatePurohitServiceAPI = async (
+  id: number | string,
+  data: any,
+) => {
   try {
-    const response = await userSecuredApi.patch(`/service/purohit-service/${id}`, data);
+    const response = await userSecuredApi.patch(
+      `/service/purohit-service/${id}`,
+      data,
+    );
     return response.data;
   } catch (error) {
     throw error;
@@ -66,7 +79,9 @@ export const updatePurohitServiceAPI = async (id: number | string, data: any) =>
 
 export const deletePurohitServiceAPI = async (id: number | string) => {
   try {
-    const response = await userSecuredApi.delete(`/service/purohit-service/${id}`);
+    const response = await userSecuredApi.delete(
+      `/service/purohit-service/${id}`,
+    );
     return response.data;
   } catch (error) {
     throw error;
@@ -87,47 +102,47 @@ export const getServicesAPI = async (
   categoryId?: string | number,
   includeTemple?: boolean,
   isOnline?: boolean,
-  isOffline?: boolean
+  isOffline?: boolean,
 ) => {
   try {
     const params = new URLSearchParams();
-    params.append('page', String(page));
-    params.append('limit', String(limit));
+    params.append("page", String(page));
+    params.append("limit", String(limit));
     if (search) {
-      params.append('search', sanitizeAdminSearchTerm(search));
+      params.append("search", sanitizeAdminSearchTerm(search));
     }
     if (commissionPercentage) {
-      params.append('commissionPercentage', commissionPercentage);
+      params.append("commissionPercentage", commissionPercentage);
     }
     if (minPrice) {
-      params.append('minPrice', minPrice);
+      params.append("minPrice", minPrice);
     }
     if (maxPrice) {
-      params.append('maxPrice', maxPrice);
+      params.append("maxPrice", maxPrice);
     }
     if (isActive !== undefined) {
-      params.append('isActive', String(isActive));
+      params.append("isActive", String(isActive));
     }
     if (isUpcomingFestival !== undefined) {
-      params.append('isUpcomingFestival', String(isUpcomingFestival));
+      params.append("isUpcomingFestival", String(isUpcomingFestival));
     }
-    if (city && city !== 'All') {
-      params.append('city', city);
+    if (city && city !== "All") {
+      params.append("city", city);
     }
-    if (templeId && templeId !== 'All') {
-      params.append('templeId', String(templeId));
+    if (templeId && templeId !== "All") {
+      params.append("templeId", String(templeId));
     }
-    if (categoryId && categoryId !== 'All') {
-      params.append('categoryId', String(categoryId));
+    if (categoryId && categoryId !== "All") {
+      params.append("categoryId", String(categoryId));
     }
     if (includeTemple !== undefined) {
-      params.append('includeTemple', String(includeTemple));
+      params.append("includeTemple", String(includeTemple));
     }
     if (isOnline !== undefined) {
-      params.append('isOnline', String(isOnline));
+      params.append("isOnline", String(isOnline));
     }
     if (isOffline !== undefined) {
-      params.append('isOffline', String(isOffline));
+      params.append("isOffline", String(isOffline));
     }
     const response = await userPublicApi.get(`/service`, { params });
     if (response?.data) {
@@ -135,10 +150,10 @@ export const getServicesAPI = async (
         response.data?.data?.data && Array.isArray(response.data.data.data)
           ? response.data.data.data
           : response.data?.data && Array.isArray(response.data.data)
-          ? response.data.data
-          : Array.isArray(response.data)
-          ? response.data
-          : [];
+            ? response.data.data
+            : Array.isArray(response.data)
+              ? response.data
+              : [];
       rawList.forEach((item: any) => {
         if (item?.id) {
           if (item?.slug) {
@@ -212,16 +227,21 @@ export const getServiceByIdAPI = async (id: string | number) => {
 
         // 1. Fetch initial listing (try limit 100 first, fallback to default)
         try {
-          const res1 = await userPublicApi.get('/service', { params: { limit: 100, page: 1 } });
+          const res1 = await userPublicApi.get("/service", {
+            params: { limit: 100, page: 1 },
+          });
           allItems = extractServicesArray(res1?.data);
-          const pagination = res1?.data?.data?.pagination || res1?.data?.pagination;
+          const pagination =
+            res1?.data?.data?.pagination || res1?.data?.pagination;
           if (pagination?.totalPages && Number(pagination.totalPages) > 1) {
             totalPages = Number(pagination.totalPages);
           }
         } catch (e1) {
-          const fallbackRes = await userPublicApi.get('/service');
+          const fallbackRes = await userPublicApi.get("/service");
           allItems = extractServicesArray(fallbackRes?.data);
-          const pagination = fallbackRes?.data?.data?.pagination || fallbackRes?.data?.pagination;
+          const pagination =
+            fallbackRes?.data?.data?.pagination ||
+            fallbackRes?.data?.pagination;
           if (pagination?.totalPages && Number(pagination.totalPages) > 1) {
             totalPages = Number(pagination.totalPages);
           }
@@ -231,33 +251,48 @@ export const getServiceByIdAPI = async (id: string | number) => {
         allItems.forEach((item: any) => {
           if (item?.id) {
             if (item?.slug) registerServiceSlugMapping(item.slug, item.id);
-            if (item?.name) registerServiceSlugMapping(createSlug(item.name), item.id);
+            if (item?.name)
+              registerServiceSlugMapping(createSlug(item.name), item.id);
           }
         });
 
         // Check if item is in first batch
-        let match = allItems.find((item: any) =>
-          String(item.slug || '').trim().toLowerCase() === targetSlug ||
-          createSlug(item.name || item.title || '').trim().toLowerCase() === targetSlug ||
-          String(item.id) === targetSlug
+        let match = allItems.find(
+          (item: any) =>
+            String(item.slug || "")
+              .trim()
+              .toLowerCase() === targetSlug ||
+            createSlug(item.name || item.title || "")
+              .trim()
+              .toLowerCase() === targetSlug ||
+            String(item.id) === targetSlug,
         );
 
         // If not found and there are more pages, fetch next pages
         if (!match && totalPages > 1) {
           for (let p = 2; p <= Math.min(totalPages, 15); p++) {
             try {
-              const nextRes = await userPublicApi.get('/service', { params: { page: p, limit: 100 } });
+              const nextRes = await userPublicApi.get("/service", {
+                params: { page: p, limit: 100 },
+              });
               const pageItems = extractServicesArray(nextRes?.data);
               pageItems.forEach((item: any) => {
                 if (item?.id) {
-                  if (item?.slug) registerServiceSlugMapping(item.slug, item.id);
-                  if (item?.name) registerServiceSlugMapping(createSlug(item.name), item.id);
+                  if (item?.slug)
+                    registerServiceSlugMapping(item.slug, item.id);
+                  if (item?.name)
+                    registerServiceSlugMapping(createSlug(item.name), item.id);
                 }
               });
-              match = pageItems.find((item: any) =>
-                String(item.slug || '').trim().toLowerCase() === targetSlug ||
-                createSlug(item.name || item.title || '').trim().toLowerCase() === targetSlug ||
-                String(item.id) === targetSlug
+              match = pageItems.find(
+                (item: any) =>
+                  String(item.slug || "")
+                    .trim()
+                    .toLowerCase() === targetSlug ||
+                  createSlug(item.name || item.title || "")
+                    .trim()
+                    .toLowerCase() === targetSlug ||
+                  String(item.id) === targetSlug,
               );
               if (match) break;
             } catch (errPage) {
@@ -271,13 +306,18 @@ export const getServiceByIdAPI = async (id: string | number) => {
           registerServiceSlugMapping(targetSlug, match.id);
         }
       } catch (err) {
-        console.warn(`[getServiceByIdAPI] Failed searching service by slug ${id}:`, err);
+        console.warn(
+          `[getServiceByIdAPI] Failed searching service by slug ${id}:`,
+          err,
+        );
       }
     }
 
     // STRICT SAFETY: NEVER call /service/:id with non-numeric string to avoid 400 Validation Error
     if (!/^\d+$/.test(String(numericId).trim())) {
-      console.warn(`[getServiceByIdAPI] Could not resolve numeric ID for slug: ${id}`);
+      console.warn(
+        `[getServiceByIdAPI] Could not resolve numeric ID for slug: ${id}`,
+      );
       return {
         success: false,
         message: "Service not found",
@@ -306,20 +346,32 @@ export const getServiceByIdAPI = async (id: string | number) => {
   }
 };
 
-export const editServiceAPI = async (id: string | number, formData: FormData) => {
+export const editServiceAPI = async (
+  id: string | number,
+  formData: FormData,
+) => {
   try {
     const numericId = resolveServiceId(id);
-    const response = await userSecuredApi.patch(`/service/${numericId}`, formData);
+    const response = await userSecuredApi.patch(
+      `/service/${numericId}`,
+      formData,
+    );
     return response.data;
   } catch (error) {
     throw error;
   }
 };
 
-export const updateServiceStatusAPI = async (id: string | number, isActive: boolean) => {
+export const updateServiceStatusAPI = async (
+  id: string | number,
+  isActive: boolean,
+) => {
   try {
     const numericId = resolveServiceId(id);
-    const response = await userSecuredApi.patch(`/service/${numericId}/status`, { isActive });
+    const response = await userSecuredApi.patch(
+      `/service/${numericId}/status`,
+      { isActive },
+    );
     return response.data;
   } catch (error) {
     throw error;
@@ -337,7 +389,7 @@ export const deleteServiceAPI = async (id: string | number) => {
 };
 export const getPurohitServiceByIdAPI = async (id: string | number) => {
   try {
-    const response = await userSecuredApi.get('/service/purohit-service/' + id);
+    const response = await userSecuredApi.get("/service/purohit-service/" + id);
     return response.data;
   } catch (error) {
     throw error;
@@ -355,7 +407,7 @@ export const getAllServicesAPI = async (
   templeId?: string | number,
   includeTemple?: boolean,
   isOnline?: boolean,
-  isOffline?: boolean
+  isOffline?: boolean,
 ) => {
   try {
     const params: Record<string, any> = {};
@@ -363,15 +415,18 @@ export const getAllServicesAPI = async (
     if (limit) params.limit = limit;
     if (search && search.trim()) params.search = search.trim();
     if (isActive !== undefined) params.isActive = isActive;
-    if (city && city !== 'All' && city !== 'All Cities') params.city = city;
-    if (state && state !== 'All' && state !== 'All States') params.state = state;
-    if (categoryId && categoryId !== 'All' && categoryId !== 'All Categories') params.categoryId = categoryId;
-    if (templeId && templeId !== 'All' && templeId !== 'All Temples') params.templeId = templeId;
+    if (city && city !== "All" && city !== "All Cities") params.city = city;
+    if (state && state !== "All" && state !== "All States")
+      params.state = state;
+    if (categoryId && categoryId !== "All" && categoryId !== "All Categories")
+      params.categoryId = categoryId;
+    if (templeId && templeId !== "All" && templeId !== "All Temples")
+      params.templeId = templeId;
     if (includeTemple !== undefined) params.includeTemple = includeTemple;
     if (isOnline !== undefined) params.isOnline = isOnline;
     if (isOffline !== undefined) params.isOffline = isOffline;
 
-    const response = await userPublicApi.get('/service', { params });
+    const response = await userPublicApi.get("/service", { params });
     if (response?.data) {
       const rawList = extractServicesArray(response.data);
       rawList.forEach((item: any) => {
@@ -396,17 +451,17 @@ export const getServiceCategoriesAPI = async (
   limit: number = 10,
   search: string = "",
   isActive?: boolean,
-  categoryType?: string
+  categoryType?: string,
 ) => {
   try {
     const params = new URLSearchParams();
-    if (page) params.append('page', String(page));
-    if (limit) params.append('limit', String(limit));
-    if (search) params.append('search', sanitizeAdminSearchTerm(search));
-    if (isActive !== undefined) params.append('isActive', String(isActive));
-    if (categoryType) params.append('categoryType', categoryType);
+    if (page) params.append("page", String(page));
+    if (limit) params.append("limit", String(limit));
+    if (search) params.append("search", sanitizeAdminSearchTerm(search));
+    if (isActive !== undefined) params.append("isActive", String(isActive));
+    if (categoryType) params.append("categoryType", categoryType);
 
-    const response = await userPublicApi.get('/service/categories', { params });
+    const response = await userPublicApi.get("/service/categories", { params });
     return response.data;
   } catch (error) {
     throw error;
@@ -424,17 +479,22 @@ export const getServiceCategoryByIdAPI = async (id: string | number) => {
 
 export const createServiceCategoryAPI = async (data: any) => {
   try {
-    const response = await userSecuredApi.post('/service/categories', data);
+    const response = await userSecuredApi.post("/service/categories", data);
     return response.data;
   } catch (error) {
     throw error;
   }
 };
 
-
-export const updateServiceCategoryAPI = async (id: string | number, data: any) => {
+export const updateServiceCategoryAPI = async (
+  id: string | number,
+  data: any,
+) => {
   try {
-    const response = await userSecuredApi.patch(`/service/categories/${id}`, data);
+    const response = await userSecuredApi.patch(
+      `/service/categories/${id}`,
+      data,
+    );
     return response.data;
   } catch (error) {
     throw error;
@@ -469,7 +529,7 @@ export interface CheckAvailabilityResponse {
 
 export const checkServiceAvailabilityAPI = async (
   serviceId: string | number,
-  payload: CheckAvailabilityPayload
+  payload: CheckAvailabilityPayload,
 ) => {
   try {
     const numericId = resolveServiceId(serviceId);
@@ -492,12 +552,13 @@ export const checkServiceAvailabilityAPI = async (
     // If backend only accepts POST for /service/:id/availability
     if (error?.response?.status === 405) {
       try {
-        const postRes = await userPublicApi.post(`/service/${serviceId}/availability`, payload);
+        const postRes = await userPublicApi.post(
+          `/service/${serviceId}/availability`,
+          payload,
+        );
         return postRes.data;
       } catch (e) {}
     }
     throw error;
   }
 };
-
-

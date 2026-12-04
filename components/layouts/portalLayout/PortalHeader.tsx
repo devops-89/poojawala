@@ -111,6 +111,7 @@ export default function PortalHeader({
         localStorage.removeItem("csrfToken");
       }
       useUserStore.getState().clearProfile();
+      useSocketStore.getState().clearNotifications();
       showSnackbar("Logout successful", "success");
       setTimeout(() => {
         window.location.href = "/sign-in";

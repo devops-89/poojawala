@@ -482,7 +482,6 @@ export default function SignInContent() {
                       }
 
                       if (userObj) {
-                        sessionStorage.setItem("user", JSON.stringify(userObj));
                         useUserStore.getState().setProfile(userObj);
                       }
 

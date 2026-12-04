@@ -1,19 +1,29 @@
 import { paymentSecuredApi } from "./config";
 import { sanitizeAdminSearchTerm } from "@/utils/helpers";
 
-export const getMyPaymentsAPI = async (page: number = 1, limit: number = 10) => {
+export const getMyPaymentsAPI = async (
+  page: number = 1,
+  limit: number = 10,
+) => {
   try {
-    const res = await paymentSecuredApi.get(`/payments/my?page=${page}&limit=${limit}`);
+    const res = await paymentSecuredApi.get(
+      `/payments/my?page=${page}&limit=${limit}`,
+    );
     return res.data;
   } catch (error: any) {
     throw error?.response?.data || error.message;
   }
 };
 
-export const getAdminPayoutsAPI = async (page: number = 1, limit: number = 10) => {
+export const getAdminPayoutsAPI = async (
+  page: number = 1,
+  limit: number = 10,
+) => {
   try {
-    const route = '/payments/admin/payouts';
-    const res = await paymentSecuredApi.get(`${route}?page=${page}&limit=${limit}`);
+    const route = "/payments/admin/payouts";
+    const res = await paymentSecuredApi.get(
+      `${route}?page=${page}&limit=${limit}`,
+    );
     return res.data;
   } catch (error: any) {
     throw error?.response?.data || error.message;
@@ -22,7 +32,7 @@ export const getAdminPayoutsAPI = async (page: number = 1, limit: number = 10) =
 
 export const getAdminFinanceStatsAPI = async () => {
   try {
-    const route = '/payments/admin/payouts/finance-stats';
+    const route = "/payments/admin/payouts/finance-stats";
     const res = await paymentSecuredApi.get(route);
     return res.data;
   } catch (error: any) {
@@ -30,7 +40,10 @@ export const getAdminFinanceStatsAPI = async () => {
   }
 };
 
-export const getPaymentLinkAPI = async (bookingId: string | number, callbackUrl: string) => {
+export const getPaymentLinkAPI = async (
+  bookingId: string | number,
+  callbackUrl: string,
+) => {
   try {
     const route = `/payments/booking/payment-link?bookingId=${bookingId}&callbackUrl=${encodeURIComponent(callbackUrl)}`;
     const res = await paymentSecuredApi.get(route);
@@ -48,9 +61,14 @@ export const settleBookingPaymentAPI = async (bookingId: string | number) => {
     } catch (err: any) {
       if (err?.response?.status === 404 || err?.response?.status === 405) {
         try {
-          res = await paymentSecuredApi.post(`/payments/bookings/${bookingId}/settle`);
+          res = await paymentSecuredApi.post(
+            `/payments/bookings/${bookingId}/settle`,
+          );
         } catch (err2: any) {
-          if (err2?.response?.status === 404 || err2?.response?.status === 405) {
+          if (
+            err2?.response?.status === 404 ||
+            err2?.response?.status === 405
+          ) {
             res = await paymentSecuredApi.get(`/bookings/${bookingId}/settle`);
           } else {
             throw err2;
@@ -68,9 +86,12 @@ export const settleBookingPaymentAPI = async (bookingId: string | number) => {
 
 export const downloadInvoiceAPI = async (bookingId: string | number) => {
   try {
-    const cleanId = String(bookingId).replace(/[^0-9]/g, '');
+    const cleanId = String(bookingId).replace(/[^0-9]/g, "");
     const idToUse = cleanId || bookingId;
-    let res = await paymentSecuredApi.get(`/payments/booking/${idToUse}/invoice`, { responseType: 'blob' });
+    let res = await paymentSecuredApi.get(
+      `/payments/booking/${idToUse}/invoice`,
+      { responseType: "blob" },
+    );
     return res.data;
   } catch (error: any) {
     throw error?.response?.data || error.message;
@@ -79,9 +100,12 @@ export const downloadInvoiceAPI = async (bookingId: string | number) => {
 
 export const downloadOrderInvoiceAPI = async (orderId: string | number) => {
   try {
-    const cleanId = String(orderId).replace(/[^0-9]/g, '');
+    const cleanId = String(orderId).replace(/[^0-9]/g, "");
     const idToUse = cleanId || orderId;
-    let res = await paymentSecuredApi.get(`/payments/order/${idToUse}/invoice`, { responseType: 'blob' });
+    let res = await paymentSecuredApi.get(
+      `/payments/order/${idToUse}/invoice`,
+      { responseType: "blob" },
+    );
     return res.data;
   } catch (error: any) {
     throw error?.response?.data || error.message;
@@ -105,8 +129,6 @@ export const payOrderPaymentAPI = async (orderId: string | number) => {
     throw error?.response?.data || error.message || error;
   }
 };
-
-
 
 export const getAllPaymentsAPI = async (
   page: number = 1,

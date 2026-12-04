@@ -11,12 +11,29 @@ import { USER_ROLE } from '@/utils/enums';
 
 const drawerWidth = 260;
 
+const parsePartnerSessionUser = (): { isAuthorized: boolean; role: string | null } => {
+  if (typeof window === 'undefined') return { isAuthorized: false, role: null };
+  const userStr = sessionStorage.getItem('user');
+  if (!userStr) return { isAuthorized: false, role: null };
+  try {
+    const userObj = JSON.parse(userStr);
+    const role = String(userObj?.role || '').toUpperCase();
+    if (role === 'PUROHIT' || role === 'ASTROLOGER') {
+      return { isAuthorized: true, role };
+    }
+    return { isAuthorized: false, role: null };
+  } catch {
+    return { isAuthorized: false, role: null };
+  }
+};
+
 export default function PortalLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [storedRole, setStoredRole] = useState<string | null>(null);
+  const [isAuthorizedSession, setIsAuthorizedSession] = useState(false);
   const { profile, fetchProfile } = useUserStore();
 
   const normalizedPath = (pathname || '').replace(/\/$/, '') || '/';
@@ -79,48 +96,60 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
     );
 
   useEffect(() => {
-    const userStr = sessionStorage.getItem('user');
-    let isAuthorized = false;
-    let userObj: any = null;
+    const checkAuth = () => {
+      const { isAuthorized, role } = parsePartnerSessionUser();
+      if (isAuthorized && role) {
+        const currentRole = role === 'ASTROLOGER' ? 'ASTROLOGER' : 'PUROHIT';
+        sessionStorage.setItem('activeRole', currentRole);
+        sessionStorage.setItem('role', currentRole);
+      }
+      setIsAuthorizedSession(isAuthorized);
 
-    if (userStr) {
-      try {
-        userObj = JSON.parse(userStr);
-        if (userObj.role === 'PUROHIT' || userObj.role === 'ASTROLOGER') {
-          isAuthorized = true;
-          const currentRole = userObj.role === 'ASTROLOGER' ? 'ASTROLOGER' : 'PUROHIT';
-          sessionStorage.setItem('activeRole', currentRole);
-          sessionStorage.setItem('role', currentRole);
+      if (isPublicRegister) {
+        if (isAuthorized) {
+          if (role === 'ASTROLOGER') {
+            router.replace('/partner/astrologybookings');
+          } else {
+            router.replace('/partner/dashboard');
+          }
         }
-      } catch (e) {}
-    }
-
-    if (isPublicRegister) {
-      if (isAuthorized) {
-        if (userObj?.role === 'ASTROLOGER') {
-          router.replace('/partner/astrologybookings');
-        } else {
-          router.replace('/partner/dashboard');
+      } else {
+        if (!isAuthorized) {
+          router.replace('/sign-in');
+        } else if (role === 'ASTROLOGER') {
+          const isAllowed = allowedAstrologerPaths.some(
+            (p) => normalizedPath === p || normalizedPath.startsWith(p + '/')
+          );
+          if (!isAllowed) {
+            router.replace('/partner/astrologybookings');
+          }
         }
       }
-    } else {
-      if (!isAuthorized) {
-        router.replace('/sign-in');
-      } else if (userObj?.role === 'ASTROLOGER') {
-        // If astrologer tries to go to any page other than astrologybookings or profile:
-        const isAllowed = allowedAstrologerPaths.some(
-          (p) => normalizedPath === p || normalizedPath.startsWith(p + '/')
-        );
-        if (!isAllowed) {
-          router.replace('/partner/astrologybookings');
-        }
+    };
+
+    checkAuth();
+
+    // Prevent browser back/forward cache (bfcache) from showing protected partner pages after logout
+    const handlePageShow = () => {
+      const { isAuthorized } = parsePartnerSessionUser();
+      setIsAuthorizedSession(isAuthorized);
+      if (!isPublicRegister && !isAuthorized) {
+        window.location.replace('/sign-in');
       }
-    }
+    };
+
+    window.addEventListener('pageshow', handlePageShow);
+    return () => window.removeEventListener('pageshow', handlePageShow);
   }, [normalizedPath, router, isAstrologer, isPublicRegister]);
 
   // Do not show sidebar on the login or registration page
   if (isPublicRegister) {
     return <Box sx={{ bgcolor: '#FFFDF9', minHeight: '100vh' }}>{children}</Box>;
+  }
+
+  // Block protected partner routes from rendering before client auth verification completes
+  if (!isAuthorizedSession) {
+    return null;
   }
 
   // If an astrologer is on a restricted Purohit page, show loader while redirecting

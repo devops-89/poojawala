@@ -5,7 +5,9 @@ export const createBookingByAdminAPI = async (data: any) => {
   try {
     const headers: Record<string, string> = {};
     attachCsrfHeaders(headers, undefined, "ADMIN");
-    const response = await userSecuredApi.post('/bookings/admin/add', data, { headers });
+    const response = await userSecuredApi.post("/bookings/admin/add", data, {
+      headers,
+    });
     return response.data;
   } catch (error) {
     throw error;
@@ -20,7 +22,11 @@ export const createAstrologyBookingByAdminAPI = async (data: {
   try {
     const headers: Record<string, string> = {};
     attachCsrfHeaders(headers, undefined, "ADMIN");
-    const response = await userSecuredApi.post('/bookings/add/astrology', data, { headers });
+    const response = await userSecuredApi.post(
+      "/bookings/add/astrology",
+      data,
+      { headers },
+    );
     return response.data;
   } catch (error) {
     throw error;
@@ -30,7 +36,7 @@ export const createAstrologyBookingByAdminAPI = async (data: {
 export const customerCreateBookingAPI = async (
   data: any,
   customCsrfToken?: string,
-  customAuthToken?: string
+  customAuthToken?: string,
 ) => {
   try {
     const headers: Record<string, string> = {};
@@ -42,12 +48,15 @@ export const customerCreateBookingAPI = async (
     const token =
       customAuthToken ||
       (typeof window !== "undefined" &&
-        (sessionStorage.getItem("accessToken") || localStorage.getItem("accessToken"))) ||
+        (sessionStorage.getItem("accessToken") ||
+          localStorage.getItem("accessToken"))) ||
       "";
     if (token) {
       headers["Authorization"] = `Bearer ${token}`;
     }
-    const response = await userSecuredApi.post('/bookings/add', data, { headers });
+    const response = await userSecuredApi.post("/bookings/add", data, {
+      headers,
+    });
     return response.data;
   } catch (error) {
     throw error;
@@ -58,7 +67,11 @@ export const customerCreateAstrologyBookingAPI = async (data: any) => {
   try {
     const headers: Record<string, string> = {};
     attachCsrfHeaders(headers, undefined, "CUSTOMER");
-    const response = await userSecuredApi.post('/bookings/add/astrology', data, { headers });
+    const response = await userSecuredApi.post(
+      "/bookings/add/astrology",
+      data,
+      { headers },
+    );
     return response.data;
   } catch (error) {
     throw error;
@@ -69,19 +82,21 @@ export const getCustomerBookingsAPI = async (
   status?: string,
   page: number = 1,
   limit: number = 10,
-  bookingType: string = 'POOJA'
+  bookingType: string = "POOJA",
 ) => {
   try {
     const params = new URLSearchParams();
-    if (status && status !== 'All Bookings') {
-      params.append('status', status.toUpperCase());
+    if (status && status !== "All Bookings") {
+      params.append("status", status.toUpperCase());
     }
-    params.append('page', page.toString());
-    params.append('limit', limit.toString());
+    params.append("page", page.toString());
+    params.append("limit", limit.toString());
     if (bookingType) {
-      params.append('bookingType', bookingType);
+      params.append("bookingType", bookingType);
     }
-    const response = await userSecuredApi.get(`/bookings/all?${params.toString()}`);
+    const response = await userSecuredApi.get(
+      `/bookings/all?${params.toString()}`,
+    );
     return response.data;
   } catch (error) {
     throw error;
@@ -102,23 +117,26 @@ export const getAllBookingsByAdminAPI = async (
   limit: number = 10,
   status?: string,
   search?: string,
-  bookingType: string = 'POOJA',
-  bookingMode?: string
+  bookingType: string = "POOJA",
+  bookingMode?: string,
 ) => {
   try {
     const params = new URLSearchParams({
       page: page.toString(),
       limit: limit.toString(),
     });
-    if (status && status !== 'All Bookings') params.append('status', status.toUpperCase());
+    if (status && status !== "All Bookings")
+      params.append("status", status.toUpperCase());
     if (search && search.trim()) {
       const cleanSearch = sanitizeAdminSearchTerm(search);
-      params.append('search', cleanSearch);
+      params.append("search", cleanSearch);
     }
-    if (bookingType) params.append('bookingType', bookingType);
-    if (bookingMode) params.append('bookingMode', bookingMode.toUpperCase());
+    if (bookingType) params.append("bookingType", bookingType);
+    if (bookingMode) params.append("bookingMode", bookingMode.toUpperCase());
 
-    const response = await userSecuredApi.get(`/bookings/all?${params.toString()}`);
+    const response = await userSecuredApi.get(
+      `/bookings/all?${params.toString()}`,
+    );
     return response.data;
   } catch (error) {
     throw error;
@@ -128,7 +146,7 @@ export const getAllBookingsByAdminAPI = async (
 export const getCompletedBookingsAPI = async (
   page: number = 1,
   limit: number = 10,
-  bookingType: string = "POOJA"
+  bookingType: string = "POOJA",
 ) => {
   try {
     const params = new URLSearchParams({
@@ -137,43 +155,64 @@ export const getCompletedBookingsAPI = async (
       status: "COMPLETED",
     });
     if (bookingType) params.append("bookingType", bookingType);
-    const response = await userSecuredApi.get(`/bookings/all?${params.toString()}`);
+    const response = await userSecuredApi.get(
+      `/bookings/all?${params.toString()}`,
+    );
     return response.data;
   } catch (error) {
     throw error;
   }
 };
 
-export const updateBookingStatusAPI = async (id: number | string, status: string) => {
+export const updateBookingStatusAPI = async (
+  id: number | string,
+  status: string,
+) => {
   try {
-    const response = await userSecuredApi.patch(`/bookings/${id}/status`, { status });
+    const response = await userSecuredApi.patch(`/bookings/${id}/status`, {
+      status,
+    });
     return response.data;
   } catch (error) {
     throw error;
   }
 };
 
-export const assignBookingAPI = async (id: number | string, purohitId: number | string) => {
+export const assignBookingAPI = async (
+  id: number | string,
+  purohitId: number | string,
+) => {
   try {
-    const response = await userSecuredApi.patch(`/bookings/${id}/assign`, { purohitId: Number(purohitId) });
+    const response = await userSecuredApi.patch(`/bookings/${id}/assign`, {
+      purohitId: Number(purohitId),
+    });
     return response.data;
   } catch (error) {
     throw error;
   }
 };
 
-export const getAvailableBookingsAPI = async (bookingType: string = "POOJA") => {
+export const getAvailableBookingsAPI = async (
+  bookingType: string = "POOJA",
+) => {
   try {
-    const response = await userSecuredApi.get(`/bookings/available?bookingType=${bookingType}`);
+    const response = await userSecuredApi.get(
+      `/bookings/available?bookingType=${bookingType}`,
+    );
     return response.data;
   } catch (error) {
     throw error;
   }
 };
 
-export const respondBookingAPI = async (id: number | string, action: 'ACCEPT' | 'DISMISS') => {
+export const respondBookingAPI = async (
+  id: number | string,
+  action: "ACCEPT" | "DISMISS",
+) => {
   try {
-    const response = await userSecuredApi.patch(`/bookings/${id}/respond`, { action });
+    const response = await userSecuredApi.patch(`/bookings/${id}/respond`, {
+      action,
+    });
     return response.data;
   } catch (error) {
     throw error;
@@ -184,7 +223,7 @@ export const getActiveBookingAPI = async (
   status?: string,
   page: number = 1,
   limit: number = 10,
-  bookingType: string = "POOJA"
+  bookingType: string = "POOJA",
 ) => {
   try {
     const params = new URLSearchParams();
@@ -204,7 +243,7 @@ export const getAstrologyBookingsAPI = async (
   page: number = 1,
   limit: number = 10,
   status?: string,
-  search?: string
+  search?: string,
 ) => {
   try {
     const params = new URLSearchParams();
@@ -217,7 +256,9 @@ export const getAstrologyBookingsAPI = async (
     if (search && search.trim()) {
       params.append("search", search.trim());
     }
-    const response = await userSecuredApi.get(`/bookings/all?${params.toString()}`);
+    const response = await userSecuredApi.get(
+      `/bookings/all?${params.toString()}`,
+    );
     return response.data;
   } catch (error) {
     throw error;
@@ -235,7 +276,9 @@ export const sendBookingStartOtpAPI = async (id: number | string) => {
 
 export const resendBookingStartOtpAPI = async (id: number | string) => {
   try {
-    const response = await userSecuredApi.post(`/bookings/${id}/resend-start-otp`);
+    const response = await userSecuredApi.post(
+      `/bookings/${id}/resend-start-otp`,
+    );
     return response.data;
   } catch (error) {
     throw error;
@@ -244,27 +287,41 @@ export const resendBookingStartOtpAPI = async (id: number | string) => {
 
 export const verifyBookingOtpAPI = async (id: number | string, otp: string) => {
   try {
-    const response = await userSecuredApi.post(`/bookings/${id}/verify-start-otp`, { otp });
+    const response = await userSecuredApi.post(
+      `/bookings/${id}/verify-start-otp`,
+      { otp },
+    );
     return response.data;
   } catch (error) {
     throw error;
   }
 };
 
-export const uploadCompletionProofAPI = async (id: number | string, data: FormData) => {
+export const uploadCompletionProofAPI = async (
+  id: number | string,
+  data: FormData,
+) => {
   try {
-    const response = await userSecuredApi.post(`/bookings/${id}/completion-proof`, data, {
-      headers: {
-        'Content-Type': 'multipart/form-data',
+    const response = await userSecuredApi.post(
+      `/bookings/${id}/completion-proof`,
+      data,
+      {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
       },
-    });
+    );
     return response.data;
   } catch (error) {
     throw error;
   }
 };
 
-export const addReviewAPI = async (bookingId: number | string, rating: number, reviewText: string) => {
+export const addReviewAPI = async (
+  bookingId: number | string,
+  rating: number,
+  reviewText: string,
+) => {
   try {
     const response = await userSecuredApi.post(`/review/${bookingId}`, {
       rating,
@@ -276,16 +333,26 @@ export const addReviewAPI = async (bookingId: number | string, rating: number, r
   }
 };
 
-export const cancelBookingAPI = async (id: number | string, reason?: string) => {
+export const cancelBookingAPI = async (
+  id: number | string,
+  reason?: string,
+) => {
   try {
-    const response = await userSecuredApi.patch(`/bookings/${id}/cancel`, { cancellationReason: reason });
+    const response = await userSecuredApi.patch(`/bookings/${id}/cancel`, {
+      cancellationReason: reason,
+    });
     return response.data;
   } catch (error) {
     throw error;
   }
 };
 
-export const rescheduleBookingAPI = async (id: number | string, scheduledAt: string, customerAddressId: number | string, reason: string) => {
+export const rescheduleBookingAPI = async (
+  id: number | string,
+  scheduledAt: string,
+  customerAddressId: number | string,
+  reason: string,
+) => {
   try {
     const response = await userSecuredApi.patch(`/bookings/${id}/reschedule`, {
       scheduledAt,
@@ -298,10 +365,14 @@ export const rescheduleBookingAPI = async (id: number | string, scheduledAt: str
   }
 };
 
-export const getPaymentsAPI = async (page: number = 1, limit: number = 10, status?: string) => {
+export const getPaymentsAPI = async (
+  page: number = 1,
+  limit: number = 10,
+  status?: string,
+) => {
   try {
     let url = `/payments/my?page=${page}&limit=${limit}`;
-    if (status && status !== 'ALL') {
+    if (status && status !== "ALL") {
       url += `&partnerPayoutStatus=${status.toUpperCase()}&purohitPayoutStatus=${status.toUpperCase()}`;
     }
     const response = await paymentSecuredApi.get(url);
@@ -313,16 +384,20 @@ export const getPaymentsAPI = async (page: number = 1, limit: number = 10, statu
 
 export const getPayoutStatsAPI = async () => {
   try {
-    const response = await userSecuredApi.get('/users/purohit/dashboard-stats');
+    const response = await userSecuredApi.get("/users/purohit/dashboard-stats");
     return response.data;
   } catch (error) {
     throw error;
   }
 };
-export const getComplaintsAPI = async (page: number = 1, limit: number = 10, status?: string) => {
+export const getComplaintsAPI = async (
+  page: number = 1,
+  limit: number = 10,
+  status?: string,
+) => {
   try {
     let url = `/complaints/all?page=${page}&limit=${limit}`;
-    if (status && status !== 'ALL') {
+    if (status && status !== "ALL") {
       url += `&status=${status.toUpperCase()}`;
     }
     const response = await userSecuredApi.get(url);
@@ -353,9 +428,9 @@ export const getComplaintByIdAPI = async (id: number | string) => {
 
 export const addComplaintAPI = async (formData: FormData) => {
   try {
-    const response = await userSecuredApi.post('/complaints/add', formData, {
+    const response = await userSecuredApi.post("/complaints/add", formData, {
       headers: {
-        'Content-Type': 'multipart/form-data',
+        "Content-Type": "multipart/form-data",
       },
     });
     return response.data;
@@ -364,13 +439,16 @@ export const addComplaintAPI = async (formData: FormData) => {
   }
 };
 
-
-
-export const initiateManualPayoutAPI = async (payload: { bookingId: number | string }) => {
+export const initiateManualPayoutAPI = async (payload: {
+  bookingId: number | string;
+}) => {
   try {
-    const response = await paymentSecuredApi.post('/payments/admin/payout/manual', {
-      bookingId: payload.bookingId,
-    });
+    const response = await paymentSecuredApi.post(
+      "/payments/admin/payout/manual",
+      {
+        bookingId: payload.bookingId,
+      },
+    );
     return response.data;
   } catch (error) {
     throw error;

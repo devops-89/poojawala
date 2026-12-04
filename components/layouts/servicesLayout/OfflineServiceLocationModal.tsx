@@ -1059,8 +1059,6 @@ export default function OfflineServiceLocationModal({
               sessionStorage.setItem("refreshToken", refreshToken);
             sessionStorage.setItem("role", role);
             sessionStorage.setItem("activeRole", role);
-            if (userObj)
-              sessionStorage.setItem("user", JSON.stringify(userObj));
           }
 
           if (userObj) {
@@ -1327,7 +1325,6 @@ export default function OfflineServiceLocationModal({
             sessionStorage.setItem("refreshToken", refreshToken);
           sessionStorage.setItem("role", role);
           sessionStorage.setItem("activeRole", role);
-          if (userObj) sessionStorage.setItem("user", JSON.stringify(userObj));
         }
 
         if (userObj) {

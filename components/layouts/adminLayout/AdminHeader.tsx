@@ -253,6 +253,7 @@ export default function AdminHeader({ onMenuClick }: AdminHeaderProps) {
         localStorage.removeItem("csrfToken");
       }
       useUserStore.getState().clearProfile();
+      useSocketStore.getState().clearNotifications();
       showSnackbar("Logout successful", "success");
       setTimeout(() => {
         window.location.replace("/admin");

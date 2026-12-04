@@ -1,5 +1,45 @@
-import { getMeAPI } from '@/api/authControllers';
-import { create } from 'zustand';
+import { getMeAPI } from "@/api/authControllers";
+import { create } from "zustand";
+
+const SESSION_USER_KEYS = [
+  "id",
+  "_id",
+  "userId",
+  "role",
+  "status",
+  "isAdminCreated",
+  "is_admin_created",
+  "isVerified",
+  "onboardingStep",
+  "firstName",
+  "lastName",
+  "name",
+  "username",
+  "email",
+  "profileImage",
+  "avatar",
+  "phone",
+  "phoneNumber",
+  "countryCode",
+  "purohitFirstName",
+  "purohitLastName",
+] as const;
+
+/**
+ * Trim full backend user payload down to minimal session/UI identity fields before persisting to Web Storage.
+ */
+export function sanitizeSessionUser<T extends Record<string, any>>(
+  rawUser: T,
+): Partial<T> {
+  if (!rawUser || typeof rawUser !== "object") return rawUser;
+  const minimal: Record<string, any> = {};
+  for (const key of SESSION_USER_KEYS) {
+    if (rawUser[key] !== undefined && rawUser[key] !== null) {
+      minimal[key] = rawUser[key];
+    }
+  }
+  return minimal as Partial<T>;
+}
 
 interface UserState {
   profile: any | null;
@@ -33,19 +73,24 @@ export const useUserStore = create<UserState>((set, get) => ({
           if (
             currentProfile &&
             sessionUser &&
-            ((sessionUser.id && currentProfile.id && sessionUser.id !== currentProfile.id) ||
-              (sessionUser.email && currentProfile.email && sessionUser.email !== currentProfile.email))
+            ((sessionUser.id &&
+              currentProfile.id &&
+              sessionUser.id !== currentProfile.id) ||
+              (sessionUser.email &&
+                currentProfile.email &&
+                sessionUser.email !== currentProfile.email))
           ) {
             set({ profile: sessionUser, hasFetchedFromServer: false });
             force = true;
           } else if (!currentProfile && sessionUser) {
             set({ profile: sessionUser });
           }
-        } catch (e) { }
+        } catch (e) {}
       }
     }
 
-    if (!force && get().profile && get().hasFetchedFromServer) return get().profile;
+    if (!force && get().profile && get().hasFetchedFromServer)
+      return get().profile;
     if (get().loading) {
       while (get().loading) {
         await new Promise((res) => setTimeout(res, 50));
@@ -59,16 +104,22 @@ export const useUserStore = create<UserState>((set, get) => ({
       const fetchedUser =
         res?.user || res?.data?.user || res?.data?.data || res?.data || res;
 
-      const sessionUserStr = typeof window !== "undefined" ? sessionStorage.getItem("user") : null;
+      const sessionUserStr =
+        typeof window !== "undefined" ? sessionStorage.getItem("user") : null;
       let localUser: any = null;
       if (sessionUserStr) {
-        try { localUser = JSON.parse(sessionUserStr); } catch (e) { }
+        try {
+          localUser = JSON.parse(sessionUserStr);
+        } catch (e) {}
       }
 
       const isValidFetchedUser =
         fetchedUser &&
         typeof fetchedUser === "object" &&
-        (fetchedUser.id || fetchedUser.email || fetchedUser.firstName || fetchedUser.name);
+        (fetchedUser.id ||
+          fetchedUser.email ||
+          fetchedUser.firstName ||
+          fetchedUser.name);
 
       let finalProfile: any = null;
       if (isValidFetchedUser) {
@@ -76,18 +127,25 @@ export const useUserStore = create<UserState>((set, get) => ({
         const isSameUser =
           !localUser ||
           (localUser.id && fetchedUser.id && localUser.id === fetchedUser.id) ||
-          (localUser.email && fetchedUser.email && localUser.email === fetchedUser.email);
+          (localUser.email &&
+            fetchedUser.email &&
+            localUser.email === fetchedUser.email);
 
-        finalProfile = isSameUser ? { ...(localUser || {}), ...fetchedUser } : fetchedUser;
+        finalProfile = isSameUser
+          ? { ...(localUser || {}), ...fetchedUser }
+          : fetchedUser;
 
         if (typeof window !== "undefined") {
           try {
-            sessionStorage.setItem("user", JSON.stringify(finalProfile));
+            sessionStorage.setItem(
+              "user",
+              JSON.stringify(sanitizeSessionUser(finalProfile)),
+            );
             if (finalProfile.role) {
               sessionStorage.setItem("role", finalProfile.role);
               sessionStorage.setItem("activeRole", finalProfile.role);
             }
-          } catch (e) { }
+          } catch (e) {}
         }
       } else if (localUser) {
         finalProfile = localUser;
@@ -106,39 +164,58 @@ export const useUserStore = create<UserState>((set, get) => ({
             sessionStorage.removeItem("user");
             sessionStorage.removeItem("role");
             sessionStorage.removeItem("activeRole");
-          } catch (e) { }
+            localStorage.removeItem("user");
+            localStorage.removeItem("role");
+            localStorage.removeItem("activeRole");
+          } catch (e) {}
         }
-        set({ profile: null, hasFetchedFromServer: false, loading: false, error: "Unauthorized" });
+        set({
+          profile: null,
+          hasFetchedFromServer: false,
+          loading: false,
+          error: "Unauthorized",
+        });
         return null;
       }
       try {
-        const userStr = typeof window !== "undefined" ? sessionStorage.getItem("user") : null;
+        const userStr =
+          typeof window !== "undefined" ? sessionStorage.getItem("user") : null;
         if (userStr) {
           const localUser = JSON.parse(userStr);
           set({ profile: localUser, loading: false });
           return localUser;
         }
-      } catch (e) { }
-      set({ error: error.message || 'Failed to fetch profile', loading: false });
+      } catch (e) {}
+      set({
+        error: error.message || "Failed to fetch profile",
+        loading: false,
+      });
       return null;
     }
   },
-  clearProfile: () => set({ profile: null, hasFetchedFromServer: false, error: null, loading: false }),
+  clearProfile: () =>
+    set({
+      profile: null,
+      hasFetchedFromServer: false,
+      error: null,
+      loading: false,
+    }),
   setProfile: (data: any, fromServer = false) => {
     if (typeof window !== "undefined" && data) {
       try {
-        sessionStorage.setItem("user", JSON.stringify(data));
-        localStorage.setItem("user", JSON.stringify(data));
+        const serializedUser = JSON.stringify(sanitizeSessionUser(data));
+        sessionStorage.setItem("user", serializedUser);
+        localStorage.setItem("user", serializedUser);
         if (data.role) {
           sessionStorage.setItem("role", data.role);
           sessionStorage.setItem("activeRole", data.role);
         }
-      } catch (e) { }
+      } catch (e) {}
     }
     set((state) => ({
       profile: data,
       hasFetchedFromServer: fromServer ? true : state.hasFetchedFromServer,
       loading: false,
     }));
-  }
+  },
 }));

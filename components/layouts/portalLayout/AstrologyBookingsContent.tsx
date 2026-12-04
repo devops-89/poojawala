@@ -48,6 +48,7 @@ import { BookingReviewModal } from './bookings/BookingReviewModal';
 import { BookingComplaintModal } from './bookings/BookingComplaintModal';
 import { useSnackbarStore } from '@/stores/snackbarStore';
 import { useSocketStore } from '@/stores/socketStore';
+import { sanitizeSessionUser } from '@/stores/userStore';
 import { useLoaderStore } from '@/stores/loaderStore';
 import { getBookingPurohitPayoutDisplay } from '@/utils/payoutHelper';
 import { formatScheduledDate, formatScheduledTime } from '@/utils/helpers';
@@ -115,7 +116,10 @@ export default function AstrologyBookingsContent() {
             try {
               const userStr = sessionStorage.getItem("user");
               const localUser = userStr ? JSON.parse(userStr) : {};
-              sessionStorage.setItem("user", JSON.stringify({ ...localUser, ...fetchedUser }));
+              sessionStorage.setItem(
+                "user",
+                JSON.stringify(sanitizeSessionUser({ ...localUser, ...fetchedUser })),
+              );
             } catch (e) {}
           }
         }

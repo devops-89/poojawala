@@ -23,10 +23,10 @@ import {
   Typography,
   CircularProgress,
 } from "@mui/material";
+import CustomerBackButton from "@/components/widgets/CustomerBackButton";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { getPurohitByIdAPI } from "@/api/userControllers";
-import { useEffect } from "react";
 import { FONTS } from "@/utils/fonts";
 import { COLORS } from "@/utils/enums";
 
@@ -115,7 +115,7 @@ export default function PurohitProfileLayout({
   }
 
   return (
-    <Box sx={{ bgcolor: "#FFFDF9", minHeight: "100vh", pb: 10 }}>
+    <Box sx={{ bgcolor: "#FFFDF9", minHeight: "100vh", pb: { xs: 6, md: 10 }, overflowX: "hidden" }}>
       {/* Hero Section */}
       <Box
         sx={{
@@ -123,19 +123,22 @@ export default function PurohitProfileLayout({
           bgcolor: "#FFF5F0",
           position: "relative",
           overflow: "hidden",
-          pt: 10,
-          pb: 8,
-          mb: 6,
+          pt: { xs: 3, sm: 5, md: 10 },
+          pb: { xs: 4, sm: 6, md: 8 },
+          mb: { xs: 3, md: 6 },
           borderBottom: "1px solid #FFE0D0",
         }}
       >
         <Container maxWidth="lg" sx={{ position: "relative", zIndex: 1 }}>
+          <Box sx={{ mb: { xs: 2, md: 3 } }}>
+            <CustomerBackButton label="Back to Services" href="/services" />
+          </Box>
           <Box
             sx={{
               display: "flex",
               flexDirection: { xs: "column", md: "row" },
               alignItems: "center",
-              gap: 4,
+              gap: { xs: 2.5, md: 4 },
             }}
           >
             {/* Avatar */}
@@ -144,22 +147,22 @@ export default function PurohitProfileLayout({
                 src={purohit.image}
                 alt={purohit.title}
                 sx={{
-                  height: { xs: "180px", md: "220px" },
-                  width: { xs: "180px", md: "220px" },
+                  height: { xs: "140px", sm: "180px", md: "220px" },
+                  width: { xs: "140px", sm: "180px", md: "220px" },
                   boxShadow: "0 8px 30px rgba(255, 98, 0, 0.2)",
-                  border: "6px solid white",
+                  border: { xs: "4px solid white", md: "6px solid white" },
                 }}
               />
             </Box>
 
             {/* Profile Info */}
-            <Box sx={{ textAlign: { xs: "center", md: "left" }, flexGrow: 1 }}>
+            <Box sx={{ textAlign: { xs: "center", md: "left" }, flexGrow: 1, minWidth: 0 }}>
               <Box
                 sx={{
                   display: "flex",
                   flexDirection: { xs: "column", md: "row" },
                   alignItems: { xs: "center", md: "center" },
-                  gap: 2,
+                  gap: { xs: 1, md: 2 },
                   mb: 1,
                 }}
               >
@@ -167,15 +170,15 @@ export default function PurohitProfileLayout({
                   <Typography
                     component="h1"
                     sx={{
-                      fontFamily: FONTS.PRIMARY,
+                      fontFamily: FONTS.OUTFIT,
                       fontWeight: 700,
-                      fontSize: { xs: "28px", md: "36px" },
+                      fontSize: { xs: "24px", sm: "28px", md: "36px" },
                       color: "#1A1A1A",
                     }}
                   >
                     {purohit.title}
                   </Typography>
-                  <VerifiedIcon sx={{ color: "#1976d2", fontSize: "28px" }} />
+                  <VerifiedIcon sx={{ color: "#1976d2", fontSize: { xs: "22px", md: "28px" } }} />
                 </Box>
                 <Chip
                   label={purohit.availability}
@@ -409,23 +412,24 @@ export default function PurohitProfileLayout({
 
       {/* Main Content */}
       <Container maxWidth="lg">
-        <Grid container spacing={4}>
+        <Grid container spacing={{ xs: 2.5, md: 4 }}>
           {/* Left Column - Details */}
           <Grid size={{ xs: 12, md: 8 }}>
             <Paper
               sx={{
-                p: 4,
+                p: { xs: 2.25, sm: 3, md: 4 },
                 borderRadius: "16px",
                 boxShadow: "0 4px 30px rgba(0,0,0,0.03)",
-                mb: 4,
+                mb: { xs: 2.5, md: 4 },
                 border: "1px solid #f0f0f0",
               }}
             >
               <Typography
                 variant="h5"
                 sx={{
-                  fontFamily: FONTS.PRIMARY,
+                  fontFamily: FONTS.OUTFIT,
                   fontWeight: 700,
+                  fontSize: { xs: "1.15rem", md: "1.5rem" },
                   color: "#1A1A1A",
                   mb: 0.5,
                 }}
@@ -438,7 +442,7 @@ export default function PurohitProfileLayout({
                 alt="Decoration"
                 sx={{
                   height: "12px",
-                  width: "180px",
+                  width: { xs: "145px", md: "180px" },
                   mb: 2,
                   display: "block",
                   opacity: 0.8,
@@ -447,7 +451,7 @@ export default function PurohitProfileLayout({
               <Typography
                 sx={{
                   fontFamily: FONTS.PRIMARY,
-                  fontSize: "16px",
+                  fontSize: { xs: "14px", sm: "15px", md: "16px" },
                   color: "#555",
                   lineHeight: 1.8,
                 }}
@@ -458,18 +462,19 @@ export default function PurohitProfileLayout({
 
             <Paper
               sx={{
-                p: 4,
+                p: { xs: 2.25, sm: 3, md: 4 },
                 borderRadius: "16px",
                 boxShadow: "0 4px 30px rgba(0,0,0,0.03)",
-                mb: 4,
+                mb: { xs: 2.5, md: 4 },
                 border: "1px solid #f0f0f0",
               }}
             >
               <Typography
                 variant="h5"
                 sx={{
-                  fontFamily: FONTS.PRIMARY,
+                  fontFamily: FONTS.OUTFIT,
                   fontWeight: 700,
+                  fontSize: { xs: "1.15rem", md: "1.5rem" },
                   color: "#1A1A1A",
                   mb: 0.5,
                 }}
@@ -482,13 +487,13 @@ export default function PurohitProfileLayout({
                 alt="Decoration"
                 sx={{
                   height: "12px",
-                  width: "230px",
+                  width: { xs: "180px", md: "230px" },
                   mb: 2.5,
                   display: "block",
                   opacity: 0.8,
                 }}
               />
-              <Box sx={{ display: "flex", flexWrap: "wrap", gap: 2 }}>
+              <Box sx={{ display: "flex", flexWrap: "wrap", gap: { xs: 1, sm: 1.5, md: 2 } }}>
                 {purohit.expertise.map((item: any, index: number) => (
                   <Chip
                     key={index}
@@ -498,8 +503,8 @@ export default function PurohitProfileLayout({
                       bgcolor: "#FFF5F0",
                       color: COLORS.PRIMARY,
                       fontWeight: 600,
-                      px: 1,
-                      py: 2,
+                      px: { xs: 0.5, md: 1 },
+                      py: { xs: 1.5, md: 2 },
                       borderRadius: "8px",
                     }}
                   />
@@ -509,18 +514,19 @@ export default function PurohitProfileLayout({
 
             <Paper
               sx={{
-                p: 4,
+                p: { xs: 2.25, sm: 3, md: 4 },
                 borderRadius: "16px",
                 boxShadow: "0 4px 30px rgba(0,0,0,0.03)",
-                mb: 4,
+                mb: { xs: 2.5, md: 4 },
                 border: "1px solid #f0f0f0",
               }}
             >
               <Typography
                 variant="h5"
                 sx={{
-                  fontFamily: FONTS.PRIMARY,
+                  fontFamily: FONTS.OUTFIT,
                   fontWeight: 700,
+                  fontSize: { xs: "1.15rem", md: "1.5rem" },
                   color: "#1A1A1A",
                   mb: 0.5,
                 }}
@@ -533,14 +539,14 @@ export default function PurohitProfileLayout({
                 alt="Decoration"
                 sx={{
                   height: "12px",
-                  width: "175px",
+                  width: { xs: "140px", md: "175px" },
                   mb: 2.5,
                   display: "block",
                   opacity: 0.8,
                 }}
               />
               {/* Dummy Review 1 */}
-              <Box sx={{ mb: 4 }}>
+              <Box sx={{ mb: { xs: 2.5, md: 4 } }}>
                 <Box
                   sx={{ display: "flex", alignItems: "center", gap: 2, mb: 1 }}
                 >
@@ -554,6 +560,7 @@ export default function PurohitProfileLayout({
                         fontSize: "15px",
                         display: "flex",
                         alignItems: "center",
+                        flexWrap: "wrap",
                         gap: 1,
                       }}
                     >
@@ -587,14 +594,15 @@ export default function PurohitProfileLayout({
                     fontFamily: FONTS.PRIMARY,
                     fontSize: "14px",
                     color: "#555",
-                    ml: 7,
+                    ml: { xs: 0, sm: 7 },
+                    mt: { xs: 1, sm: 0 },
                   }}
                 >
                   "Very knowledgeable and punctual. The pooja was conducted very
                   peacefully and properly."
                 </Typography>
               </Box>
-              <Divider sx={{ mb: 4 }} />
+              <Divider sx={{ mb: { xs: 2.5, md: 4 } }} />
               {/* Dummy Review 2 */}
               <Box>
                 <Box
@@ -610,6 +618,7 @@ export default function PurohitProfileLayout({
                         fontSize: "15px",
                         display: "flex",
                         alignItems: "center",
+                        flexWrap: "wrap",
                         gap: 1,
                       }}
                     >
@@ -643,7 +652,8 @@ export default function PurohitProfileLayout({
                     fontFamily: FONTS.PRIMARY,
                     fontSize: "14px",
                     color: "#555",
-                    ml: 7,
+                    ml: { xs: 0, sm: 7 },
+                    mt: { xs: 1, sm: 0 },
                   }}
                 >
                   "Pandit ji explained the meaning of all mantras clearly. Great
@@ -655,7 +665,7 @@ export default function PurohitProfileLayout({
             {/* Visual Gallery */}
             <Paper
               sx={{
-                p: 4,
+                p: { xs: 2.25, sm: 3, md: 4 },
                 borderRadius: "16px",
                 boxShadow: "0 4px 30px rgba(0,0,0,0.03)",
                 border: "1px solid #f0f0f0",
@@ -664,8 +674,9 @@ export default function PurohitProfileLayout({
               <Typography
                 variant="h5"
                 sx={{
-                  fontFamily: FONTS.PRIMARY,
+                  fontFamily: FONTS.OUTFIT,
                   fontWeight: 700,
+                  fontSize: { xs: "1.15rem", md: "1.5rem" },
                   color: "#1A1A1A",
                   mb: 0.5,
                 }}
@@ -678,14 +689,23 @@ export default function PurohitProfileLayout({
                 alt="Decoration"
                 sx={{
                   height: "12px",
-                  width: "235px",
+                  width: { xs: "185px", md: "235px" },
                   mb: 2.5,
                   display: "block",
                   opacity: 0.8,
                 }}
               />
               <ImageList
-                sx={{ width: "100%", height: "auto", overflow: "hidden", m: 0 }}
+                sx={{
+                  width: "100%",
+                  height: "auto",
+                  overflow: "hidden",
+                  m: 0,
+                  gridTemplateColumns: {
+                    xs: "repeat(2, 1fr) !important",
+                    sm: "repeat(3, 1fr) !important",
+                  },
+                }}
                 cols={3}
                 gap={12}
               >

@@ -1,11 +1,16 @@
-import axios, { AxiosError, AxiosInstance, AxiosResponse, InternalAxiosRequestConfig } from "axios";
+import axios, {
+  AxiosError,
+  AxiosInstance,
+  AxiosResponse,
+  InternalAxiosRequestConfig,
+} from "axios";
 import { SERVER_ENDPOINTS } from "./serverConstant";
 
 const authSecuredApi = axios.create({
   baseURL: SERVER_ENDPOINTS.AUTH_BASEURL,
   withCredentials: true,
   headers: {
-    'ngrok-skip-browser-warning': 'true',
+    "ngrok-skip-browser-warning": "true",
   },
 });
 
@@ -45,16 +50,32 @@ export const getActiveRole = (): string | null => {
   if (path.startsWith("/customer")) return "CUSTOMER";
 
   try {
-    if (sessionStorage.getItem("purohitcsrftoken") || localStorage.getItem("purohitcsrftoken") || sessionStorage.getItem("poojawala-purohit-csrf-token")) {
+    if (
+      sessionStorage.getItem("purohitcsrftoken") ||
+      localStorage.getItem("purohitcsrftoken") ||
+      sessionStorage.getItem("poojawala-purohit-csrf-token")
+    ) {
       return "PUROHIT";
     }
-    if (sessionStorage.getItem("astrologercsrftoken") || localStorage.getItem("astrologercsrftoken") || sessionStorage.getItem("poojawala-astrologer-csrf-token")) {
+    if (
+      sessionStorage.getItem("astrologercsrftoken") ||
+      localStorage.getItem("astrologercsrftoken") ||
+      sessionStorage.getItem("poojawala-astrologer-csrf-token")
+    ) {
       return "ASTROLOGER";
     }
-    if (sessionStorage.getItem("admincsrftoken") || localStorage.getItem("admincsrftoken") || sessionStorage.getItem("poojawala-admin-csrf-token")) {
+    if (
+      sessionStorage.getItem("admincsrftoken") ||
+      localStorage.getItem("admincsrftoken") ||
+      sessionStorage.getItem("poojawala-admin-csrf-token")
+    ) {
       return "ADMIN";
     }
-    if (sessionStorage.getItem("customercsrftoken") || localStorage.getItem("customercsrftoken") || sessionStorage.getItem("poojawala-customer-csrf-token")) {
+    if (
+      sessionStorage.getItem("customercsrftoken") ||
+      localStorage.getItem("customercsrftoken") ||
+      sessionStorage.getItem("poojawala-customer-csrf-token")
+    ) {
       return "CUSTOMER";
     }
   } catch (e) {}
@@ -62,7 +83,10 @@ export const getActiveRole = (): string | null => {
   return null;
 };
 
-export const syncCsrfToCookie = (token: string | null, roleHint?: string | null) => {
+export const syncCsrfToCookie = (
+  token: string | null,
+  roleHint?: string | null,
+) => {
   if (typeof document === "undefined" || !token) return;
   const role = (roleHint || getActiveRole() || "").toUpperCase();
 
@@ -149,14 +173,20 @@ export const clearCsrfTokensOnly = () => {
   } catch (e) {}
 };
 
-export const replaceCsrfToken = (token: string | null, roleHint?: string | null) => {
+export const replaceCsrfToken = (
+  token: string | null,
+  roleHint?: string | null,
+) => {
   if (typeof window === "undefined" || !token) return;
   const role = (roleHint || getActiveRole() || "").toUpperCase();
   clearCsrfTokensOnly();
   saveRoleCsrfToken(token, role);
 };
 
-export const saveRoleCsrfToken = (token: string | null, roleHint?: string | null) => {
+export const saveRoleCsrfToken = (
+  token: string | null,
+  roleHint?: string | null,
+) => {
   if (typeof window === "undefined" || !token) return;
   const role = (roleHint || getActiveRole() || "").toUpperCase();
 
@@ -233,6 +263,9 @@ export const clearRoleCsrfToken = () => {
     localStorage.removeItem("activeRole");
     localStorage.removeItem("post_login_redirect");
     localStorage.removeItem("csrfToken");
+    localStorage.removeItem("accessToken");
+    localStorage.removeItem("refreshToken");
+    localStorage.removeItem("token");
 
     // Clear any client-side auth cookies
     const authCookies = [
@@ -257,7 +290,10 @@ export const clearRoleCsrfToken = () => {
   } catch (e) {}
 };
 
-export const parseAllCookies = (): { map: Record<string, string>; lowerMap: Record<string, string> } => {
+export const parseAllCookies = (): {
+  map: Record<string, string>;
+  lowerMap: Record<string, string>;
+} => {
   const map: Record<string, string> = {};
   const lowerMap: Record<string, string> = {};
   if (typeof document !== "undefined" && document.cookie) {
@@ -477,7 +513,10 @@ if (typeof window !== "undefined") {
   } catch (e) {}
 }
 
-export const extractRoleCsrfToken = (res: any, roleHint?: string | null): string | null => {
+export const extractRoleCsrfToken = (
+  res: any,
+  roleHint?: string | null,
+): string | null => {
   const role = (roleHint || getActiveRole() || "").toUpperCase();
 
   // 1. First extract from response object/body/headers if provided
@@ -621,26 +660,33 @@ export const extractRoleCsrfToken = (res: any, roleHint?: string | null): string
     if (map["admincsrftoken"]) return map["admincsrftoken"];
     if (map["adminCsrfToken"]) return map["adminCsrfToken"];
     if (lowerMap["admincsrftoken"]) return lowerMap["admincsrftoken"];
-    if (map["poojawala-admin-csrf-token"]) return map["poojawala-admin-csrf-token"];
+    if (map["poojawala-admin-csrf-token"])
+      return map["poojawala-admin-csrf-token"];
     if (map["poojawalaAdminCsrfToken"]) return map["poojawalaAdminCsrfToken"];
   } else if (role === "PUROHIT") {
     if (map["purohitcsrftoken"]) return map["purohitcsrftoken"];
     if (map["purohitCsrfToken"]) return map["purohitCsrfToken"];
     if (lowerMap["purohitcsrftoken"]) return lowerMap["purohitcsrftoken"];
-    if (map["poojawala-purohit-csrf-token"]) return map["poojawala-purohit-csrf-token"];
-    if (map["poojawalaPurohitCsrfToken"]) return map["poojawalaPurohitCsrfToken"];
+    if (map["poojawala-purohit-csrf-token"])
+      return map["poojawala-purohit-csrf-token"];
+    if (map["poojawalaPurohitCsrfToken"])
+      return map["poojawalaPurohitCsrfToken"];
   } else if (role === "ASTROLOGER") {
     if (map["astrologercsrftoken"]) return map["astrologercsrftoken"];
     if (map["astrologerCsrfToken"]) return map["astrologerCsrfToken"];
     if (lowerMap["astrologercsrftoken"]) return lowerMap["astrologercsrftoken"];
-    if (map["poojawala-astrologer-csrf-token"]) return map["poojawala-astrologer-csrf-token"];
-    if (map["poojawalaAstrologerCsrfToken"]) return map["poojawalaAstrologerCsrfToken"];
+    if (map["poojawala-astrologer-csrf-token"])
+      return map["poojawala-astrologer-csrf-token"];
+    if (map["poojawalaAstrologerCsrfToken"])
+      return map["poojawalaAstrologerCsrfToken"];
   } else if (role === "CUSTOMER") {
     if (map["customercsrftoken"]) return map["customercsrftoken"];
     if (map["customerCsrfToken"]) return map["customerCsrfToken"];
     if (lowerMap["customercsrftoken"]) return lowerMap["customercsrftoken"];
-    if (map["poojawala-customer-csrf-token"]) return map["poojawala-customer-csrf-token"];
-    if (map["poojawalaCustomerCsrfToken"]) return map["poojawalaCustomerCsrfToken"];
+    if (map["poojawala-customer-csrf-token"])
+      return map["poojawala-customer-csrf-token"];
+    if (map["poojawalaCustomerCsrfToken"])
+      return map["poojawalaCustomerCsrfToken"];
   }
 
   return (
@@ -653,7 +699,11 @@ export const extractRoleCsrfToken = (res: any, roleHint?: string | null): string
   );
 };
 
-export const attachCsrfHeaders = (headers: any, token?: string | null, roleHint?: string | null) => {
+export const attachCsrfHeaders = (
+  headers: any,
+  token?: string | null,
+  roleHint?: string | null,
+) => {
   const role = (roleHint || getActiveRole() || "").toUpperCase();
   const activeToken = token || getCsrfToken(role);
   if (!headers || !activeToken) return;
@@ -714,7 +764,14 @@ export const attachCsrfHeaders = (headers: any, token?: string | null, roleHint?
 const attachRoleAndCsrfHeader = (config: InternalAxiosRequestConfig) => {
   const role = getActiveRole();
   if (role) {
-    const roleKeysToDelete = ["X-Role", "x-role", "role", "Role", "Poojawala-Role", "poojawala-role"];
+    const roleKeysToDelete = [
+      "X-Role",
+      "x-role",
+      "role",
+      "Role",
+      "Poojawala-Role",
+      "poojawala-role",
+    ];
     for (const k of roleKeysToDelete) {
       if (typeof config.headers.delete === "function") {
         config.headers.delete(k);
@@ -739,14 +796,14 @@ authSecuredApi.interceptors.request.use(
     attachRoleAndCsrfHeader(config);
     return config;
   },
-  (error) => Promise.reject(error)
+  (error) => Promise.reject(error),
 );
 
 const authPublicApi = axios.create({
   baseURL: SERVER_ENDPOINTS.AUTH_BASEURL,
   withCredentials: true,
   headers: {
-    'ngrok-skip-browser-warning': 'true',
+    "ngrok-skip-browser-warning": "true",
   },
 });
 
@@ -755,14 +812,14 @@ authPublicApi.interceptors.request.use(
     attachRoleAndCsrfHeader(config);
     return config;
   },
-  (error) => Promise.reject(error)
+  (error) => Promise.reject(error),
 );
 
 const userSecuredApi = axios.create({
   baseURL: SERVER_ENDPOINTS.USER_BASEURL,
   withCredentials: true,
   headers: {
-    'ngrok-skip-browser-warning': 'true',
+    "ngrok-skip-browser-warning": "true",
   },
 });
 
@@ -771,7 +828,7 @@ userSecuredApi.interceptors.request.use(
     attachRoleAndCsrfHeader(config);
     return config;
   },
-  (error) => Promise.reject(error)
+  (error) => Promise.reject(error),
 );
 
 const userPublicApi = axios.create({
@@ -779,7 +836,7 @@ const userPublicApi = axios.create({
   withCredentials: true,
   timeout: 8000,
   headers: {
-    'ngrok-skip-browser-warning': 'true',
+    "ngrok-skip-browser-warning": "true",
   },
 });
 
@@ -788,14 +845,14 @@ userPublicApi.interceptors.request.use(
     attachRoleAndCsrfHeader(config);
     return config;
   },
-  (error) => Promise.reject(error)
+  (error) => Promise.reject(error),
 );
 
 const paymentSecuredApi = axios.create({
   baseURL: SERVER_ENDPOINTS.PAYMENT_BASEURL,
   withCredentials: true,
   headers: {
-    'ngrok-skip-browser-warning': 'true',
+    "ngrok-skip-browser-warning": "true",
   },
 });
 
@@ -804,10 +861,16 @@ paymentSecuredApi.interceptors.request.use(
     attachRoleAndCsrfHeader(config);
     return config;
   },
-  (error) => Promise.reject(error)
+  (error) => Promise.reject(error),
 );
 
-export { authPublicApi, authSecuredApi, paymentSecuredApi, userPublicApi, userSecuredApi };
+export {
+  authPublicApi,
+  authSecuredApi,
+  paymentSecuredApi,
+  userPublicApi,
+  userSecuredApi,
+};
 
 let isRefreshing = false;
 
@@ -818,7 +881,10 @@ interface FailedQueueItem {
 
 let failedQueue: FailedQueueItem[] = [];
 
-const processQueue = (error: AxiosError | Error | null, token: string | null = null) => {
+const processQueue = (
+  error: AxiosError | Error | null,
+  token: string | null = null,
+) => {
   failedQueue.forEach((prom) => {
     if (error) {
       prom.reject(error);
@@ -844,7 +910,9 @@ const setupResponseInterceptor = (instance: AxiosInstance) => {
       return response;
     },
     async (error: AxiosError) => {
-      const originalRequest = error.config as InternalAxiosRequestConfig & { _retry?: boolean };
+      const originalRequest = error.config as InternalAxiosRequestConfig & {
+        _retry?: boolean;
+      };
 
       if (!originalRequest) return Promise.reject(error);
 
@@ -863,7 +931,12 @@ const setupResponseInterceptor = (instance: AxiosInstance) => {
             failedQueue.push({ resolve, reject });
           })
             .then((token) => {
-              if (originalRequest.method && ["POST", "PUT", "PATCH", "DELETE"].includes(originalRequest.method.toUpperCase())) {
+              if (
+                originalRequest.method &&
+                ["POST", "PUT", "PATCH", "DELETE"].includes(
+                  originalRequest.method.toUpperCase(),
+                )
+              ) {
                 const currentRole = getActiveRole();
                 attachCsrfHeaders(originalRequest.headers, token, currentRole);
               }
@@ -887,7 +960,11 @@ const setupResponseInterceptor = (instance: AxiosInstance) => {
           if (oldCsrfToken) {
             attachCsrfHeaders(refreshHeaders, oldCsrfToken, currentRole);
           }
-          const response = await authPublicApi.post("auth/refresh-token", {}, { headers: refreshHeaders });
+          const response = await authPublicApi.post(
+            "auth/refresh-token",
+            {},
+            { headers: refreshHeaders },
+          );
           const resBody = response.data;
           const userData = resBody?.user || resBody?.data?.user;
           const activeRole = userData?.role || currentRole;
@@ -919,13 +996,52 @@ const setupResponseInterceptor = (instance: AxiosInstance) => {
           }
 
           if (userData) {
-            sessionStorage.setItem("user", JSON.stringify(userData));
+            const minimalSessionUser = {
+              ...(userData.id !== undefined ? { id: userData.id } : {}),
+              ...(userData._id !== undefined ? { _id: userData._id } : {}),
+              ...(userData.userId !== undefined
+                ? { userId: userData.userId }
+                : {}),
+              ...(userData.role !== undefined ? { role: userData.role } : {}),
+              ...(userData.status !== undefined
+                ? { status: userData.status }
+                : {}),
+              ...(userData.firstName !== undefined
+                ? { firstName: userData.firstName }
+                : {}),
+              ...(userData.lastName !== undefined
+                ? { lastName: userData.lastName }
+                : {}),
+              ...(userData.name !== undefined ? { name: userData.name } : {}),
+              ...(userData.username !== undefined
+                ? { username: userData.username }
+                : {}),
+              ...(userData.email !== undefined
+                ? { email: userData.email }
+                : {}),
+              ...(userData.profileImage !== undefined
+                ? { profileImage: userData.profileImage }
+                : {}),
+              ...(userData.avatar !== undefined
+                ? { avatar: userData.avatar }
+                : {}),
+            };
+            sessionStorage.setItem("user", JSON.stringify(minimalSessionUser));
           }
 
           processQueue(null, newCsrfToken);
 
-          if (originalRequest.method && ["POST", "PUT", "PATCH", "DELETE"].includes(originalRequest.method.toUpperCase())) {
-            attachCsrfHeaders(originalRequest.headers, newCsrfToken, activeRole);
+          if (
+            originalRequest.method &&
+            ["POST", "PUT", "PATCH", "DELETE"].includes(
+              originalRequest.method.toUpperCase(),
+            )
+          ) {
+            attachCsrfHeaders(
+              originalRequest.headers,
+              newCsrfToken,
+              activeRole,
+            );
           }
 
           return instance(originalRequest);
@@ -935,7 +1051,8 @@ const setupResponseInterceptor = (instance: AxiosInstance) => {
           if (typeof window !== "undefined") {
             const rawPath = window.location.pathname;
             const path = rawPath.replace(/\/$/, "") || "/";
-            const isPublicPartner = path === "/partner" || path === "/partner/register";
+            const isPublicPartner =
+              path === "/partner" || path === "/partner/register";
             const isPublicAdmin = path === "/admin";
             const isProtected =
               (path.startsWith("/admin") && !isPublicAdmin) ||
@@ -943,7 +1060,9 @@ const setupResponseInterceptor = (instance: AxiosInstance) => {
               path.startsWith("/customer");
             if (isProtected) {
               clearRoleCsrfToken();
-              window.location.href = path.startsWith("/admin") ? "/admin" : "/sign-in";
+              window.location.href = path.startsWith("/admin")
+                ? "/admin"
+                : "/sign-in";
             }
           }
           return Promise.reject(typedError);
@@ -952,7 +1071,7 @@ const setupResponseInterceptor = (instance: AxiosInstance) => {
         }
       }
       return Promise.reject(error);
-    }
+    },
   );
 };
 

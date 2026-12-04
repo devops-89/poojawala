@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import CalendarTodayOutlinedIcon from "@mui/icons-material/CalendarTodayOutlined";
-import { IconButton, InputAdornment, Popover, TextField } from "@mui/material";
+import { IconButton, InputAdornment, Popover, SxProps, TextField, Theme } from "@mui/material";
 import { DateCalendar } from "@mui/x-date-pickers/DateCalendar";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { AdapterMoment } from "@mui/x-date-pickers/AdapterMoment";
@@ -15,7 +15,7 @@ interface ManualDateFieldProps {
   value: string; // YYYY-MM-DD or ""
   onChange: (nextIsoDate: string) => void;
   maxDate?: string; // YYYY-MM-DD
-  sx?: any;
+  sx?: SxProps<Theme>;
 }
 
 const formatIsoToDisplay = (isoDate: string): string => {
@@ -41,48 +41,58 @@ export default function ManualDateField({
   maxDate,
   sx,
 }: ManualDateFieldProps) {
-  const [inputValue, setInputValue] = useState<string>(() => formatIsoToDisplay(value));
-  const [errorMsg, setErrorMsg] = useState<string>("");
+  // Tie draft text/error to the last synced prop value so external prop updates reset cleanly without an effect.
+  const [draftState, setDraftState] = useState<{
+    syncedValue: string;
+    text: string;
+    error: string;
+  }>(() => ({
+    syncedValue: value,
+    text: formatIsoToDisplay(value),
+    error: "",
+  }));
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
 
-  useEffect(() => {
-    const formatted = formatIsoToDisplay(value);
-    setInputValue((prev) => {
-      if (!value && prev && errorMsg) return prev;
-      return formatted;
-    });
-    if (value) {
-      setErrorMsg("");
-    }
-  }, [value, errorMsg]);
+  const isSynced = draftState.syncedValue === value;
+  const inputValue = isSynced ? draftState.text : formatIsoToDisplay(value);
+  const errorMsg = isSynced ? draftState.error : "";
 
   const maxMoment = maxDate ? moment(maxDate, "YYYY-MM-DD", true) : undefined;
 
   const validateAndSync = (nextText: string) => {
     if (!nextText.trim()) {
-      setErrorMsg("");
+      setDraftState({ syncedValue: "", text: nextText, error: "" });
       onChange("");
       return;
     }
 
     if (nextText.length < 10) {
-      setErrorMsg("");
+      setDraftState({ syncedValue: value, text: nextText, error: "" });
       return;
     }
 
     const parsed = moment(nextText, "DD/MM/YYYY", true);
     if (!parsed.isValid()) {
-      setErrorMsg("Enter a valid date in DD/MM/YYYY format");
+      setDraftState({
+        syncedValue: value,
+        text: nextText,
+        error: "Enter a valid date in DD/MM/YYYY format",
+      });
       return;
     }
 
     if (maxMoment?.isValid() && parsed.isAfter(maxMoment, "day")) {
-      setErrorMsg(`Date cannot be after ${maxMoment.format("DD/MM/YYYY")}`);
+      setDraftState({
+        syncedValue: value,
+        text: nextText,
+        error: `Date cannot be after ${maxMoment.format("DD/MM/YYYY")}`,
+      });
       return;
     }
 
-    setErrorMsg("");
-    onChange(parsed.format("YYYY-MM-DD"));
+    const nextIso = parsed.format("YYYY-MM-DD");
+    setDraftState({ syncedValue: nextIso, text: nextText, error: "" });
+    onChange(nextIso);
   };
 
   const handleTextChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -93,26 +103,33 @@ export default function ManualDateField({
         ? raw.replace(/\/$/, "")
         : autoFormatDateDigits(raw);
 
-    setInputValue(nextFormatted);
     validateAndSync(nextFormatted);
   };
 
   const handleBlur = () => {
     if (!inputValue.trim()) {
-      setErrorMsg("");
+      setDraftState({ syncedValue: "", text: "", error: "" });
       onChange("");
       return;
     }
     if (inputValue.length < 10) {
-      setErrorMsg("Enter complete date in DD/MM/YYYY format");
+      setDraftState({
+        syncedValue: value,
+        text: inputValue,
+        error: "Enter complete date in DD/MM/YYYY format",
+      });
     }
   };
 
   const handleCalendarChange = (newValue: moment.Moment | null) => {
     if (newValue && newValue.isValid()) {
-      setErrorMsg("");
-      setInputValue(newValue.format("DD/MM/YYYY"));
-      onChange(newValue.format("YYYY-MM-DD"));
+      const nextIso = newValue.format("YYYY-MM-DD");
+      setDraftState({
+        syncedValue: nextIso,
+        text: newValue.format("DD/MM/YYYY"),
+        error: "",
+      });
+      onChange(nextIso);
       setAnchorEl(null);
     }
   };

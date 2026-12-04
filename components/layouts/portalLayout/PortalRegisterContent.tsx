@@ -343,8 +343,6 @@ export default function PortalRegisterContent() {
             }
 
             if (userObj) {
-              sessionStorage.setItem("user", JSON.stringify(userObj));
-              localStorage.setItem("user", JSON.stringify(userObj));
               useUserStore.getState().setProfile(userObj, fetchedFullProfile);
             } else {
               useUserStore.getState().clearProfile();
