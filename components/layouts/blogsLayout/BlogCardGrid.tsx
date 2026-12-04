@@ -1,16 +1,20 @@
 "use client";
 
+import AccessTimeIcon from "@mui/icons-material/AccessTime";
+import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import {
   Box,
   Card,
   CardActionArea,
+  Chip,
   CircularProgress,
   Container,
   Grid,
+  Pagination,
   Typography,
 } from "@mui/material";
 import NextLink from "next/link";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { getAllBlogsAPI } from "@/api/blogControllers";
 import { mergeWithStaticBlogs } from "@/utils/staticBlogs";
 import { FONTS } from "@/utils/fonts";
@@ -66,15 +70,24 @@ interface BlogCardGridProps {
   blogs?: any[];
   loading?: boolean;
   hasFeatured?: boolean;
+  page?: number;
+  totalPages?: number;
+  onPageChange?: (nextPage: number) => void;
 }
 
 export default function BlogCardGrid({
   blogs: propsBlogs,
   loading: propsLoading,
   hasFeatured = false,
+  page: externalPage,
+  totalPages: externalTotalPages,
+  onPageChange: externalOnPageChange,
 }: BlogCardGridProps) {
   const [fetchedBlogs, setFetchedBlogs] = useState<any[]>([]);
   const [internalLoading, setInternalLoading] = useState(true);
+  const [internalPage, setInternalPage] = useState(1);
+  const gridTopRef = useRef<HTMLDivElement>(null);
+  const itemsPerPage = 6;
 
   useEffect(() => {
     if (propsBlogs !== undefined) return;
@@ -109,8 +122,42 @@ export default function BlogCardGrid({
     return null;
   }
 
+  const isServerPaginated =
+    externalPage !== undefined && externalOnPageChange !== undefined;
+  const totalPages = isServerPaginated
+    ? Math.max(1, externalTotalPages || 1)
+    : Math.max(1, Math.ceil(displayBlogs.length / itemsPerPage));
+  const activePage = isServerPaginated
+    ? externalPage
+    : Math.min(internalPage, totalPages);
+  const paginatedBlogs = isServerPaginated
+    ? displayBlogs
+    : displayBlogs.slice(
+        (activePage - 1) * itemsPerPage,
+        activePage * itemsPerPage,
+      );
+
+  const handlePageChange = (
+    _event: React.ChangeEvent<unknown>,
+    value: number,
+  ) => {
+    if (isServerPaginated) {
+      externalOnPageChange(value);
+    } else {
+      setInternalPage(value);
+    }
+    if (gridTopRef.current) {
+      const y =
+        gridTopRef.current.getBoundingClientRect().top + window.scrollY - 110;
+      window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+    }
+  };
+
+  const desktopCols = paginatedBlogs.length <= 2 ? 6 : 4;
+  const imageHeight = paginatedBlogs.length <= 2 ? 250 : 215;
+
   return (
-    <Container maxWidth="lg" sx={{ py: 4 }}>
+    <Container ref={gridTopRef} maxWidth="lg" sx={{ py: { xs: 3, md: 4.5 } }}>
       {/* Loading State */}
       {isLoading ? (
         <Box sx={{ display: "flex", justifyContent: "center", py: 10 }}>
@@ -131,7 +178,7 @@ export default function BlogCardGrid({
           <Typography
             variant="h5"
             sx={{
-              fontFamily: FONTS.PRIMARY,
+              fontFamily: FONTS.OUTFIT,
               fontWeight: 700,
               color: "#2D2926",
               mb: 1,
@@ -141,13 +188,15 @@ export default function BlogCardGrid({
           </Typography>
         </Box>
       ) : (
-        /* REPEATING GRID PATTERN: 2 TOP (Wide Left + Vertical Right) -> 3 BOTTOM (3 Column Grid) */
-        <Grid container spacing={3.5}>
-          {displayBlogs.map((blog, idx) => {
-            const positionInCycle = idx % 5;
-            const isWideSplitCard = positionInCycle === 0;
-            const isVerticalTopCard = positionInCycle === 1;
-
+        <Grid
+          container
+          spacing={{ xs: 2.5, md: 3.5 }}
+          sx={{
+            alignItems: "stretch",
+            justifyContent: displayBlogs.length === 1 ? "center" : "flex-start",
+          }}
+        >
+          {paginatedBlogs.map((blog, idx) => {
             const categoryTag = getCategoryTag(blog);
             const author = getAuthorName(blog);
             const title = getBlogTitle(blog);
@@ -160,210 +209,32 @@ export default function BlogCardGrid({
               blog.downloadUrl ||
               "/images/home/hero/heroSectionHome.webp";
 
-            // 1. WIDE SPLIT CARD (Left half image, right half content) - Grid size 8
-            if (isWideSplitCard) {
-              return (
-                <Grid key={blog.id || idx} size={{ xs: 12, md: 8 }}>
-                  <Card
-                    elevation={0}
-                    sx={{
-                      height: "100%",
-                      borderRadius: "16px",
-                      bgcolor: "white",
-                      border: "1px solid #EFEAE0",
-                      display: "flex",
-                      flexDirection: { xs: "column", md: "row" },
-                      overflow: "hidden",
-                      boxShadow: "0 4px 16px rgba(0,0,0,0.03)",
-                      transition: "all 0.3s ease",
-                      "&:hover": {
-                        transform: "translateY(-5px)",
-                        boxShadow: "0 12px 28px rgba(0,0,0,0.08)",
-                        borderColor: "#FFE0CC",
-                        "& .blog-image": {
-                          transform: "scale(1.04)",
-                        },
-                      },
-                    }}
-                  >
-                    <CardActionArea
-                      component={NextLink}
-                      href={`/blogs/${blog.id}`}
-                      sx={{
-                        height: "100%",
-                        display: "flex",
-                        flexDirection: { xs: "column", md: "row" },
-                        alignItems: "stretch",
-                        justifyContent: "space-between",
-                        p: 0,
-                      }}
-                    >
-                      {/* Left Image (50% on desktop) */}
-                      <Box
-                        sx={{
-                          width: { xs: "100%", md: "48%" },
-                          minHeight: { xs: 240, md: "100%" },
-                          overflow: "hidden",
-                          position: "relative",
-                          bgcolor: "#F8FAF2",
-                        }}
-                      >
-                        <Box
-                          component="img"
-                          className="blog-image"
-                          src={cover}
-                          alt={title}
-                          sx={{
-                            width: "100%",
-                            height: "100%",
-                            objectFit: "cover",
-                            position: { md: "absolute" },
-                            top: 0,
-                            left: 0,
-                            transition: "transform 0.4s ease",
-                          }}
-                        />
-                      </Box>
-
-                      {/* Right Content (52% on desktop) */}
-                      <Box
-                        sx={{
-                          width: { xs: "100%", md: "52%" },
-                          p: { xs: 3, md: 3.5 },
-                          display: "flex",
-                          flexDirection: "column",
-                          justifyContent: "space-between",
-                        }}
-                      >
-                        <Box>
-                          {/* Category Tag */}
-                          <Typography
-                            sx={{
-                              fontFamily: FONTS.PRIMARY,
-                              fontWeight: 800,
-                              fontSize: "0.75rem",
-                              letterSpacing: "0.1em",
-                              color: COLORS.PRIMARY,
-                              mb: 1.5,
-                              textTransform: "uppercase",
-                            }}
-                          >
-                            {categoryTag}
-                          </Typography>
-
-                          {/* Title */}
-                          <Typography
-                            variant="h5"
-                            sx={{
-                              fontFamily: FONTS.PRIMARY,
-                              fontWeight: 700,
-                              fontSize: { xs: "1.35rem", md: "1.6rem" },
-                              lineHeight: 1.35,
-                              color: COLORS.SLATE_DARK,
-                              mb: 1.75,
-                              display: "-webkit-box",
-                              WebkitLineClamp: 3,
-                              WebkitBoxOrient: "vertical",
-                              overflow: "hidden",
-                            }}
-                          >
-                            {title}
-                          </Typography>
-
-                          {/* Content Snippet */}
-                          <Typography
-                            sx={{
-                              fontFamily: FONTS.PRIMARY,
-                              fontSize: "0.92rem",
-                              color: COLORS.SLATE_MUTED,
-                              lineHeight: 1.7,
-                              display: "-webkit-box",
-                              WebkitLineClamp: 3,
-                              WebkitBoxOrient: "vertical",
-                              overflow: "hidden",
-                            }}
-                          >
-                            {snippet}
-                          </Typography>
-                        </Box>
-
-                        {/* Footer Metadata */}
-                        <Box
-                          sx={{
-                            borderTop: "1px solid #F1F5F9",
-                            pt: 2,
-                            mt: 3,
-                            display: "flex",
-                            justifyContent: "space-between",
-                            alignItems: "center",
-                          }}
-                        >
-                          <Box>
-                            <Typography
-                              sx={{
-                                fontFamily: FONTS.PRIMARY,
-                                fontWeight: 700,
-                                fontSize: "0.85rem",
-                                color: "#1E293B",
-                              }}
-                            >
-                              {author}
-                            </Typography>
-                            <Typography
-                              sx={{
-                                fontFamily: FONTS.PRIMARY,
-                                fontSize: "0.75rem",
-                                color: "#94A3B8",
-                              }}
-                            >
-                              {dateText}
-                            </Typography>
-                          </Box>
-
-                          <Box
-                            sx={{
-                              border: "1px solid #E2E8F0",
-                              px: 1.25,
-                              py: 0.4,
-                              borderRadius: "6px",
-                              fontSize: "0.75rem",
-                              fontWeight: 600,
-                              fontFamily: FONTS.PRIMARY,
-                              color: "#64748B",
-                              bgcolor: "#F8FAFC",
-                            }}
-                          >
-                            {readTime} min
-                          </Box>
-                        </Box>
-                      </Box>
-                    </CardActionArea>
-                  </Card>
-                </Grid>
-              );
-            }
-
-            // 2. VERTICAL CARDS (Grid size 4 for top right card and 3 bottom cards)
             return (
-              <Grid key={blog.id || idx} size={{ xs: 12, sm: isVerticalTopCard ? 12 : 6, md: 4 }}>
+              <Grid
+                key={blog.id || idx}
+                size={{ xs: 12, sm: 6, md: desktopCols }}
+              >
                 <Card
                   elevation={0}
                   sx={{
                     height: "100%",
-                    borderRadius: "16px",
+                    borderRadius: "18px",
                     bgcolor: "white",
                     border: "1px solid #EFEAE0",
                     display: "flex",
                     flexDirection: "column",
                     overflow: "hidden",
-                    boxShadow: "0 4px 16px rgba(0,0,0,0.03)",
-                    transition: "all 0.3s ease",
+                    boxShadow: "0 4px 16px rgba(44, 24, 16, 0.04)",
+                    transition: "all 0.25s ease",
                     "&:hover": {
-                      transform: "translateY(-5px)",
-                      boxShadow: "0 12px 28px rgba(0,0,0,0.08)",
-                      borderColor: "#FFE0CC",
+                      transform: "translateY(-4px)",
+                      boxShadow: "0 14px 30px rgba(44, 24, 16, 0.09)",
+                      borderColor: "#FFD6BA",
                       "& .blog-image": {
                         transform: "scale(1.04)",
+                      },
+                      "& .blog-read-more": {
+                        gap: 0.75,
                       },
                     },
                   }}
@@ -380,12 +251,12 @@ export default function BlogCardGrid({
                       p: 0,
                     }}
                   >
-                    <Box>
-                      {/* Image Header */}
+                    <Box sx={{ width: "100%" }}>
+                      {/* Cover Image Header */}
                       <Box
                         sx={{
                           width: "100%",
-                          height: 200,
+                          height: imageHeight,
                           overflow: "hidden",
                           position: "relative",
                           bgcolor: "#F8FAF2",
@@ -400,38 +271,60 @@ export default function BlogCardGrid({
                             width: "100%",
                             height: "100%",
                             objectFit: "cover",
+                            display: "block",
                             transition: "transform 0.4s ease",
+                          }}
+                        />
+                        <Chip
+                          icon={
+                            <AccessTimeIcon
+                              sx={{ fontSize: "13px !important", color: "#475569 !important" }}
+                            />
+                          }
+                          label={`${readTime} min read`}
+                          size="small"
+                          sx={{
+                            position: "absolute",
+                            top: 12,
+                            right: 12,
+                            height: 24,
+                            bgcolor: "rgba(255, 253, 249, 0.94)",
+                            backdropFilter: "blur(6px)",
+                            color: "#334155",
+                            fontFamily: FONTS.OUTFIT,
+                            fontWeight: 700,
+                            fontSize: "0.72rem",
+                            borderRadius: "20px",
+                            boxShadow: "0 2px 8px rgba(0, 0, 0, 0.12)",
                           }}
                         />
                       </Box>
 
-                      {/* Content Area */}
+                      {/* Card Body */}
                       <Box sx={{ p: { xs: 2.5, sm: 3 } }}>
-                        {/* Category Tag */}
                         <Typography
                           sx={{
-                            fontFamily: FONTS.PRIMARY,
+                            fontFamily: FONTS.OUTFIT,
                             fontWeight: 800,
-                            fontSize: "0.75rem",
-                            letterSpacing: "0.1em",
+                            fontSize: "0.72rem",
+                            letterSpacing: "0.09em",
                             color: COLORS.PRIMARY,
-                            mb: 1.25,
+                            mb: 1,
                             textTransform: "uppercase",
                           }}
                         >
                           {categoryTag}
                         </Typography>
 
-                        {/* Title */}
                         <Typography
                           variant="h5"
                           sx={{
-                            fontFamily: FONTS.PRIMARY,
+                            fontFamily: FONTS.OUTFIT,
                             fontWeight: 700,
-                            fontSize: "1.25rem",
+                            fontSize: { xs: "1.12rem", sm: "1.2rem" },
                             lineHeight: 1.35,
                             color: COLORS.SLATE_DARK,
-                            mb: 1.5,
+                            mb: 1.25,
                             display: "-webkit-box",
                             WebkitLineClamp: 2,
                             WebkitBoxOrient: "vertical",
@@ -441,11 +334,10 @@ export default function BlogCardGrid({
                           {title}
                         </Typography>
 
-                        {/* Excerpt Content Snippet */}
                         <Typography
                           sx={{
                             fontFamily: FONTS.PRIMARY,
-                            fontSize: "0.9rem",
+                            fontSize: "0.88rem",
                             color: COLORS.SLATE_MUTED,
                             lineHeight: 1.65,
                             display: "-webkit-box",
@@ -459,24 +351,35 @@ export default function BlogCardGrid({
                       </Box>
                     </Box>
 
-                    {/* Bottom Metadata Footer */}
-                    <Box sx={{ px: { xs: 2.5, sm: 3 }, pb: 3, pt: 0 }}>
+                    {/* Footer Metadata + Read More Affordance */}
+                    <Box
+                      sx={{
+                        width: "100%",
+                        px: { xs: 2.5, sm: 3 },
+                        pb: { xs: 2.25, sm: 2.5 },
+                        pt: 0,
+                      }}
+                    >
                       <Box
                         sx={{
                           borderTop: "1px solid #F1F5F9",
-                          pt: 2,
+                          pt: 1.75,
                           display: "flex",
                           justifyContent: "space-between",
                           alignItems: "center",
+                          gap: 1.5,
                         }}
                       >
-                        <Box>
+                        <Box sx={{ minWidth: 0 }}>
                           <Typography
                             sx={{
-                              fontFamily: FONTS.PRIMARY,
+                              fontFamily: FONTS.OUTFIT,
                               fontWeight: 700,
-                              fontSize: "0.85rem",
+                              fontSize: "0.82rem",
                               color: "#1E293B",
+                              whiteSpace: "nowrap",
+                              overflow: "hidden",
+                              textOverflow: "ellipsis",
                             }}
                           >
                             {author}
@@ -484,7 +387,7 @@ export default function BlogCardGrid({
                           <Typography
                             sx={{
                               fontFamily: FONTS.PRIMARY,
-                              fontSize: "0.75rem",
+                              fontSize: "0.74rem",
                               color: "#94A3B8",
                             }}
                           >
@@ -493,19 +396,22 @@ export default function BlogCardGrid({
                         </Box>
 
                         <Box
+                          className="blog-read-more"
                           sx={{
-                            border: "1px solid #E2E8F0",
-                            px: 1.25,
-                            py: 0.4,
-                            borderRadius: "6px",
-                            fontSize: "0.75rem",
-                            fontWeight: 600,
-                            fontFamily: FONTS.PRIMARY,
-                            color: "#64748B",
-                            bgcolor: "#F8FAFC",
+                            display: "inline-flex",
+                            alignItems: "center",
+                            gap: 0.5,
+                            color: COLORS.PRIMARY,
+                            fontFamily: FONTS.OUTFIT,
+                            fontWeight: 700,
+                            fontSize: "0.8rem",
+                            whiteSpace: "nowrap",
+                            flexShrink: 0,
+                            transition: "gap 0.2s ease",
                           }}
                         >
-                          {readTime} min
+                          Read More
+                          <ArrowForwardIcon sx={{ fontSize: 15 }} />
                         </Box>
                       </Box>
                     </Box>
@@ -515,6 +421,30 @@ export default function BlogCardGrid({
             );
           })}
         </Grid>
+      )}
+
+      {/* Pagination */}
+      {!isLoading && displayBlogs.length > 0 && (
+        <Box sx={{ display: "flex", justifyContent: "center", mt: 5 }}>
+          <Pagination
+            count={totalPages}
+            page={activePage}
+            onChange={handlePageChange}
+            shape="rounded"
+            sx={{
+              "& .MuiPaginationItem-root": {
+                fontFamily: FONTS.OUTFIT,
+                fontWeight: 600,
+                borderRadius: "8px",
+                "&.Mui-selected": {
+                  bgcolor: COLORS.PRIMARY,
+                  color: "white",
+                  "&:hover": { bgcolor: COLORS.PRIMARY_DARK },
+                },
+              },
+            }}
+          />
+        </Box>
       )}
     </Container>
   );

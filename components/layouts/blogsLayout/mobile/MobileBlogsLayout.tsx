@@ -7,13 +7,14 @@ import {
   Box,
   IconButton,
   InputAdornment,
+  Pagination,
   Paper,
   Skeleton,
   Stack,
   TextField,
   Typography,
 } from '@mui/material';
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 
 import ListingBackButton from '@/components/widgets/ListingBackButton';
 import { COLORS } from '@/utils/enums';
@@ -30,6 +31,12 @@ interface MobileBlogsLayoutProps {
   featuredBlog: any;
   otherBlogs: any[];
   loading: boolean;
+  page?: number;
+  totalPages?: number;
+  totalCount?: number;
+  onPageChange?: (nextPage: number) => void;
+  searchQuery?: string;
+  onSearchChange?: (value: string) => void;
 }
 
 const SKELETON_ITEMS = [1, 2, 3, 4];
@@ -38,13 +45,26 @@ const MobileBlogsLayout = ({
   featuredBlog,
   otherBlogs,
   loading,
+  page: externalPage,
+  totalPages: externalTotalPages,
+  totalCount,
+  onPageChange,
+  searchQuery: externalSearchQuery,
+  onSearchChange,
 }: MobileBlogsLayoutProps) => {
-  const [searchQuery, setSearchQuery] = useState('');
+  const [internalSearchQuery, setInternalSearchQuery] = useState('');
+  const [internalPage, setInternalPage] = useState(1);
+  const listTopRef = useRef<HTMLDivElement>(null);
+  const itemsPerPage = 6;
 
+  const isControlled =
+    externalPage !== undefined && onPageChange !== undefined;
+  const searchQuery =
+    externalSearchQuery !== undefined ? externalSearchQuery : internalSearchQuery;
   const trimmedQuery = searchQuery.trim().toLowerCase();
 
   const matchesSearch = (blog: any) => {
-    if (!trimmedQuery) return true;
+    if (onSearchChange || !trimmedQuery) return true;
     const title = getBlogTitle(blog).toLowerCase();
     const cat = getBlogCategoryTag(blog).toLowerCase();
     const author = getBlogAuthorName(blog).toLowerCase();
@@ -65,7 +85,42 @@ const MobileBlogsLayout = ({
     [otherBlogs, trimmedQuery],
   );
 
-  const totalMatches = (filteredFeatured ? 1 : 0) + filteredOther.length;
+  const totalMatches =
+    isControlled && totalCount !== undefined
+      ? totalCount
+      : (filteredFeatured ? 1 : 0) + filteredOther.length;
+  const totalPages = isControlled
+    ? Math.max(1, externalTotalPages || 1)
+    : Math.max(1, Math.ceil(filteredOther.length / itemsPerPage));
+  const activePage = isControlled
+    ? externalPage
+    : Math.min(internalPage, totalPages);
+  const paginatedOther = useMemo(
+    () =>
+      isControlled
+        ? filteredOther
+        : filteredOther.slice(
+            (activePage - 1) * itemsPerPage,
+            activePage * itemsPerPage,
+          ),
+    [isControlled, filteredOther, activePage],
+  );
+
+  const handlePageChange = (
+    _event: React.ChangeEvent<unknown>,
+    value: number,
+  ) => {
+    if (isControlled) {
+      onPageChange(value);
+    } else {
+      setInternalPage(value);
+    }
+    if (listTopRef.current) {
+      const y =
+        listTopRef.current.getBoundingClientRect().top + window.scrollY - 20;
+      window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+    }
+  };
 
   return (
     <Box
@@ -93,7 +148,15 @@ const MobileBlogsLayout = ({
             fullWidth
             size="small"
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onChange={(e) => {
+              const next = e.target.value;
+              if (onSearchChange) {
+                onSearchChange(next);
+              } else {
+                setInternalSearchQuery(next);
+                setInternalPage(1);
+              }
+            }}
             placeholder="Search pooja vidhis, muhurat guides..."
             slotProps={{
               input: {
@@ -107,7 +170,14 @@ const MobileBlogsLayout = ({
                     <IconButton
                       size="small"
                       aria-label="Clear search"
-                      onClick={() => setSearchQuery('')}
+                      onClick={() => {
+                        if (onSearchChange) {
+                          onSearchChange('');
+                        } else {
+                          setInternalSearchQuery('');
+                          setInternalPage(1);
+                        }
+                      }}
                     >
                       <CloseIcon
                         sx={{ fontSize: 18, color: COLORS.TEXT_MUTED }}
@@ -226,7 +296,7 @@ const MobileBlogsLayout = ({
             </Typography>
           </Paper>
         ) : (
-          <Box>
+          <Box ref={listTopRef}>
             {/* Section Title */}
             <Box
               sx={{
@@ -264,10 +334,34 @@ const MobileBlogsLayout = ({
             )}
 
             <Stack spacing={1.5}>
-              {filteredOther.map((blog, idx) => (
+              {paginatedOther.map((blog, idx) => (
                 <MobileBlogCard key={blog.id || idx} blog={blog} />
               ))}
             </Stack>
+
+            {filteredOther.length > 0 && (
+              <Box sx={{ display: 'flex', justifyContent: 'center', mt: 3 }}>
+                <Pagination
+                  count={totalPages}
+                  page={activePage}
+                  onChange={handlePageChange}
+                  shape="rounded"
+                  size="small"
+                  sx={{
+                    '& .MuiPaginationItem-root': {
+                      fontFamily: FONTS.OUTFIT,
+                      fontWeight: 600,
+                      borderRadius: '8px',
+                      '&.Mui-selected': {
+                        bgcolor: COLORS.PRIMARY,
+                        color: 'white',
+                        '&:hover': { bgcolor: COLORS.PRIMARY_DARK },
+                      },
+                    },
+                  }}
+                />
+              </Box>
+            )}
           </Box>
         )}
       </Box>
