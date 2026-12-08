@@ -1,6 +1,8 @@
 "use client";
 import { COLORS } from "@/utils/enums";
-import type { Map as MapboxMap, Marker as MapboxMarker } from "mapbox-gl";
+import { MAP_TILE_CONFIG } from "@/utils/mapConfig";
+import "leaflet/dist/leaflet.css";
+import type { Map as LeafletMap, Marker as LeafletMarker } from "leaflet";
 import { useEffect, useRef, useState } from "react";
 import { AddressFormData, StatusMessage } from "@/utils/types";
 import { PINCODE_REGEX, isValidIndianPincodeFormat, sanitizeAddressInput, sanitizeAddressLabelInput, sanitizeLettersOnly, sanitizePincodeInput } from "@/utils/helpers";
@@ -53,31 +55,24 @@ export function useAddressGeocoding(open: boolean, initialData?: any | null) {
   });
 
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
-  const mapInstanceRef = useRef<MapboxMap | null>(null);
-  const markerRef = useRef<MapboxMarker | null>(null);
-  const mapboxglRef = useRef<any>(null);
+  const mapInstanceRef = useRef<LeafletMap | null>(null);
+  const markerRef = useRef<LeafletMarker | null>(null);
+  const leafletRef = useRef<typeof import("leaflet") | null>(null);
+  const resizeObserverRef = useRef<ResizeObserver | null>(null);
   const exactRef = useRef<boolean>(false);
   const addressDebounceRef = useRef<any>(null);
   const lastSearchedQueryRef = useRef<string>("");
   const pincodeLookupSeqRef = useRef<number>(0);
-
-  useEffect(() => {
-    if (
-      typeof document !== "undefined" &&
-      !document.getElementById("mapbox-css-cdn")
-    ) {
-      const link = document.createElement("link");
-      link.id = "mapbox-css-cdn";
-      link.rel = "stylesheet";
-      link.href = "https://api.mapbox.com/mapbox-gl-js/v3.1.0/mapbox-gl.css";
-      document.head.appendChild(link);
-    }
-  }, []);
+  const geoSearchSeqRef = useRef<number>(0);
 
   const initialId = initialData?.id ?? null;
 
   useEffect(() => {
     if (!open) {
+      if (resizeObserverRef.current) {
+        resizeObserverRef.current.disconnect();
+        resizeObserverRef.current = null;
+      }
       if (mapInstanceRef.current) {
         mapInstanceRef.current.remove();
         mapInstanceRef.current = null;
@@ -150,95 +145,117 @@ export function useAddressGeocoding(open: boolean, initialData?: any | null) {
   const initMap = async () => {
     if (!mapContainerRef.current) return;
     try {
-    if (mapInstanceRef.current) {
-      mapInstanceRef.current.remove();
-      mapInstanceRef.current = null;
-      markerRef.current = null;
-    }
+      if (resizeObserverRef.current) {
+        resizeObserverRef.current.disconnect();
+        resizeObserverRef.current = null;
+      }
+      if (mapInstanceRef.current) {
+        mapInstanceRef.current.remove();
+        mapInstanceRef.current = null;
+        markerRef.current = null;
+      }
 
-    const mapboxglModule = await import("mapbox-gl");
-    const mapboxgl = mapboxglModule.default || mapboxglModule;
-    mapboxglRef.current = mapboxgl;
+      const leafletModule = await import("leaflet");
+      const L = (leafletModule.default || leafletModule) as typeof import("leaflet");
+      leafletRef.current = L;
 
-    const token = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
-    mapboxgl.accessToken = token;
+      const defaultLat =
+        initialData?.latitude && Number(initialData.latitude) !== 0
+          ? Number(initialData.latitude)
+          : 22.9734;
+      const defaultLng =
+        initialData?.longitude && Number(initialData.longitude) !== 0
+          ? Number(initialData.longitude)
+          : 78.6569;
 
-    const defaultLat =
-      initialData?.latitude && Number(initialData.latitude) !== 0
-        ? Number(initialData.latitude)
-        : 22.9734;
-    const defaultLng =
-      initialData?.longitude && Number(initialData.longitude) !== 0
-        ? Number(initialData.longitude)
-        : 78.6569;
+      const initialZoom =
+        initialData?.latitude && Number(initialData.latitude) !== 0 ? 15 : 4;
 
-    const initialZoom =
-      initialData?.latitude && Number(initialData.latitude) !== 0 ? 15 : 4;
+      const map = L.map(mapContainerRef.current, {
+        center: [defaultLat, defaultLng],
+        zoom: initialZoom,
+        zoomControl: false,
+        dragging: true,
+        touchZoom: true,
+        tapTolerance: 15,
+      });
 
-    const map = new mapboxgl.Map({
-      container: mapContainerRef.current,
-      style: "mapbox://styles/mapbox/streets-v12",
-      center: [defaultLng, defaultLat],
-      zoom: initialZoom,
-    });
+      L.tileLayer(MAP_TILE_CONFIG.url, {
+        attribution: MAP_TILE_CONFIG.attribution,
+        maxZoom: MAP_TILE_CONFIG.maxZoom,
+        referrerPolicy: MAP_TILE_CONFIG.referrerPolicy,
+      } as any).addTo(map);
 
-    map.addControl(new mapboxgl.NavigationControl(), "top-right");
+      L.control.zoom({ position: "topright" }).addTo(map);
 
-    mapInstanceRef.current = map;
+      mapInstanceRef.current = map;
 
-    map.on("load", () => {
+      // Ensure tiles render cleanly inside responsive/mobile modals after transitions
+      setTimeout(() => map.invalidateSize(), 150);
+      setTimeout(() => map.invalidateSize(), 400);
+      if (typeof ResizeObserver !== "undefined" && mapContainerRef.current) {
+        const ro = new ResizeObserver(() => {
+          mapInstanceRef.current?.invalidateSize();
+        });
+        ro.observe(mapContainerRef.current);
+        resizeObserverRef.current = ro;
+      }
+
       if (initialData?.latitude && Number(initialData.latitude) !== 0) {
         placeMarkerOnMap(defaultLat, defaultLng, initialZoom);
       }
-    });
 
-    map.on("click", (e) => {
-      exactRef.current = true;
-      const { lat, lng } = e.lngLat;
-      setAddressData((prev) => ({
-        ...prev,
-        latitude: lat.toFixed(6),
-        longitude: lng.toFixed(6),
-      }));
-      placeMarkerOnMap(lat, lng);
-      reverseGeocode(lat, lng);
-    });
+      map.on("click", (e) => {
+        exactRef.current = true;
+        const { lat, lng } = e.latlng;
+        setAddressData((prev) => ({
+          ...prev,
+          latitude: lat.toFixed(6),
+          longitude: lng.toFixed(6),
+        }));
+        placeMarkerOnMap(lat, lng);
+        reverseGeocode(lat, lng);
+      });
     } catch (_err) {}
   };
 
   const placeMarkerOnMap = (lat: number, lng: number, zoom?: number) => {
-    if (!mapInstanceRef.current) return;
-
-    const mapboxgl = mapboxglRef.current;
-    if (!mapboxgl) return;
+    const map = mapInstanceRef.current;
+    const L = leafletRef.current;
+    if (!map || !L) return;
 
     if (!markerRef.current) {
-      const marker = new mapboxgl.Marker({
+      const pinIcon = L.divIcon({
+        className: "poojawala-leaflet-pin",
+        html: `<div style="width:28px;height:28px;border-radius:50% 50% 50% 0;background:${COLORS.PRIMARY};transform:rotate(-45deg);border:3px solid #ffffff;box-shadow:0 3px 10px rgba(0,0,0,0.32);display:flex;align-items:center;justify-content:center;"><div style="width:8px;height:8px;border-radius:50%;background:#ffffff;transform:rotate(45deg);"></div></div>`,
+        iconSize: [28, 28],
+        iconAnchor: [14, 28],
+      });
+
+      const marker = L.marker([lat, lng], {
         draggable: true,
-        color: COLORS.PRIMARY,
-      })
-        .setLngLat([lng, lat])
-        .addTo(mapInstanceRef.current);
+        icon: pinIcon,
+      }).addTo(map);
 
       marker.on("dragend", () => {
-        const lngLat = marker.getLngLat();
+        const latLng = marker.getLatLng();
         exactRef.current = true;
         setAddressData((prev) => ({
           ...prev,
-          latitude: lngLat.lat.toFixed(6),
-          longitude: lngLat.lng.toFixed(6),
+          latitude: latLng.lat.toFixed(6),
+          longitude: latLng.lng.toFixed(6),
         }));
-        reverseGeocode(lngLat.lat, lngLat.lng);
+        reverseGeocode(latLng.lat, latLng.lng);
       });
       markerRef.current = marker;
     } else {
-      markerRef.current.setLngLat([lng, lat]);
+      markerRef.current.setLatLng([lat, lng]);
     }
 
     if (zoom) {
-      mapInstanceRef.current.flyTo({ center: [lng, lat], zoom });
+      map.setView([lat, lng], zoom, { animate: true });
     } else {
-      mapInstanceRef.current.panTo([lng, lat]);
+      map.panTo([lat, lng], { animate: true });
     }
   };
 
@@ -326,7 +343,7 @@ export function useAddressGeocoding(open: boolean, initialData?: any | null) {
               : "Getting location timed out. Try again.";
         setStatusMessage({ text: msg, type: "error" });
       },
-      { enableHighAccuracy: true, timeout: 15000 },
+      { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 },
     );
   };
 
@@ -358,28 +375,40 @@ export function useAddressGeocoding(open: boolean, initialData?: any | null) {
       return;
     }
 
+    const searchSeq = ++geoSearchSeqRef.current;
     setIsSearchingGeo(true);
     setStatusMessage({ text: "Finding location...", type: "info" });
 
     try {
       const token = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
+      const isAddressDriven = typeof overrideAddress === "string";
       const searchQueries: string[] = [];
       if (address) {
-        searchQueries.push(
-          [address, city, state, validPin ? pin : ""]
-            .filter(Boolean)
-            .join(", "),
-        );
-        if (city || state) {
-          searchQueries.push([address, city, state].filter(Boolean).join(", "));
-        }
-        searchQueries.push(address);
-        const words = address.split(/\s+/);
-        if (words.length > 2) {
-          const partialAddress = words.slice(1).join(" ");
+        if (isAddressDriven) {
+          // Active field is Full Address: search the newly entered text first without stale city/state/pincode
+          searchQueries.push(`${address}, India`);
+          searchQueries.push(address);
+          const words = address.split(/\s+/);
+          if (words.length > 2) {
+            searchQueries.push(`${words.slice(1).join(" ")}, India`);
+          }
+        } else {
           searchQueries.push(
-            [partialAddress, city, state].filter(Boolean).join(", "),
+            [address, city, state, validPin ? pin : ""]
+              .filter(Boolean)
+              .join(", "),
           );
+          if (city || state) {
+            searchQueries.push([address, city, state].filter(Boolean).join(", "));
+          }
+          searchQueries.push(address);
+          const words = address.split(/\s+/);
+          if (words.length > 2) {
+            const partialAddress = words.slice(1).join(" ");
+            searchQueries.push(
+              [partialAddress, city, state].filter(Boolean).join(", "),
+            );
+          }
         }
       }
 
@@ -396,46 +425,84 @@ export function useAddressGeocoding(open: boolean, initialData?: any | null) {
 
       let lat: number | null = null;
       let lon: number | null = null;
+      let matchedCity = "";
+      let matchedState = "";
+      let matchedPincode = "";
 
-      // Primary Search: Mapbox Geocoding API
+      // Primary Search: Nominatim OpenStreetMap (no token needed, pick highest-importance/city match)
+      const PREFERRED_TYPES = new Set([
+        "city",
+        "town",
+        "municipality",
+        "administrative",
+        "suburb",
+        "neighbourhood",
+        "quarter",
+      ]);
+
       for (const q of searchQueries) {
         try {
-          const mbUrl = `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(
+          const nomUrl = `https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=5&countrycodes=in&q=${encodeURIComponent(
             q,
-          )}.json?access_token=${token}&country=IN&limit=1`;
-          const res = await fetch(mbUrl);
+          )}`;
+          const res = await fetch(nomUrl);
+          if (searchSeq !== geoSearchSeqRef.current) return;
           if (res.ok) {
             const data = await res.json();
-            if (data?.features?.length > 0) {
-              const feat = data.features[0];
-              lon = feat.center[0];
-              lat = feat.center[1];
+            if (searchSeq !== geoSearchSeqRef.current) return;
+            if (Array.isArray(data) && data.length > 0) {
+              const sorted = [...data].sort((a: any, b: any) => {
+                const aType = String(a?.addresstype || a?.type || "").toLowerCase();
+                const bType = String(b?.addresstype || b?.type || "").toLowerCase();
+                const aPref = PREFERRED_TYPES.has(aType) ? 1 : 0;
+                const bPref = PREFERRED_TYPES.has(bType) ? 1 : 0;
+                if (aPref !== bPref) return bPref - aPref;
+                return Number(b?.importance || 0) - Number(a?.importance || 0);
+              });
+              const best = sorted[0];
+              lat = parseFloat(best.lat);
+              lon = parseFloat(best.lon);
+              const a = best.address || {};
+              matchedCity = sanitizeLettersOnly(
+                a.city ||
+                  a.town ||
+                  a.village ||
+                  a.city_district ||
+                  a.suburb ||
+                  a.county ||
+                  a.state_district ||
+                  a.district ||
+                  "",
+              ).slice(0, 60);
+              matchedState = sanitizeLettersOnly(a.state || "").slice(0, 60);
+              matchedPincode = sanitizePincodeInput(a.postcode || "");
               break;
             }
           }
         } catch (e) {
-          console.error("Mapbox search error:", e);
+          console.error("Nominatim search error:", e);
         }
       }
 
-      // Secondary Fallback Search: Nominatim OpenStreetMap
-      if (lat === null || lon === null) {
+      // Secondary Fallback Search: Mapbox Geocoding API (when token configured)
+      if ((lat === null || lon === null) && token) {
         for (const q of searchQueries) {
           try {
-            const nomUrl = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=in&q=${encodeURIComponent(
+            const mbUrl = `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(
               q,
-            )}`;
-            const res = await fetch(nomUrl);
+            )}.json?access_token=${token}&country=IN&limit=1`;
+            const res = await fetch(mbUrl);
             if (res.ok) {
               const data = await res.json();
-              if (Array.isArray(data) && data.length > 0) {
-                lat = parseFloat(data[0].lat);
-                lon = parseFloat(data[0].lon);
+              if (data?.features?.length > 0) {
+                const feat = data.features[0];
+                lon = feat.center[0];
+                lat = feat.center[1];
                 break;
               }
             }
           } catch (e) {
-            console.error("Nominatim fallback error:", e);
+            console.error("Mapbox fallback error:", e);
           }
         }
       }
@@ -457,16 +524,16 @@ export function useAddressGeocoding(open: boolean, initialData?: any | null) {
               const po = postData[0].PostOffice[0];
               const fallbackCity = po.District || po.Block || po.Circle || "";
               const fallbackState = po.State || "";
-              const geoRes = await fetch(
-                `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(
-                  [fallbackCity, fallbackState].filter(Boolean).join(", "),
-                )}.json?access_token=${token}&country=IN&limit=1`,
+              const nomRes = await fetch(
+                `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=in&q=${encodeURIComponent(
+                  [fallbackCity, fallbackState, "India"].filter(Boolean).join(", "),
+                )}`,
               );
-              if (geoRes.ok) {
-                const geoData = await geoRes.json();
-                if (geoData?.features?.length > 0) {
-                  lon = geoData.features[0].center[0];
-                  lat = geoData.features[0].center[1];
+              if (nomRes.ok) {
+                const nomData = await nomRes.json();
+                if (Array.isArray(nomData) && nomData.length > 0) {
+                  lat = parseFloat(nomData[0].lat);
+                  lon = parseFloat(nomData[0].lon);
                 }
               }
             }
@@ -488,13 +555,56 @@ export function useAddressGeocoding(open: boolean, initialData?: any | null) {
         return;
       }
 
+      // If forward search missed city, state, or pincode (e.g. broad city query like "delhi"),
+      // reverse-geocode the exact resolved pin coordinate at zoom=18 to populate all fields.
+      if (!matchedCity || !matchedState || !matchedPincode) {
+        try {
+          const revRes = await fetch(
+            `https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=18&lat=${lat}&lon=${lon}`,
+          );
+          if (searchSeq !== geoSearchSeqRef.current) return;
+          if (revRes.ok) {
+            const revData = await revRes.json();
+            const ra = revData?.address || {};
+            if (!matchedCity) {
+              matchedCity = sanitizeLettersOnly(
+                ra.city ||
+                  ra.town ||
+                  ra.village ||
+                  ra.city_district ||
+                  ra.suburb ||
+                  ra.county ||
+                  ra.state_district ||
+                  ra.district ||
+                  ra.state ||
+                  "",
+              ).slice(0, 60);
+            }
+            if (!matchedState) {
+              matchedState = sanitizeLettersOnly(ra.state || "").slice(0, 60);
+            }
+            if (!matchedPincode) {
+              matchedPincode = sanitizePincodeInput(ra.postcode || "");
+            }
+          }
+        } catch (revErr) {
+          console.error("Geo fallback reverse lookup error:", revErr);
+        }
+      }
+
       setAddressData((prev) => ({
         ...prev,
+        city: isAddressDriven ? matchedCity || "" : matchedCity || prev.city,
+        state: isAddressDriven ? matchedState || "" : matchedState || prev.state,
+        pincode: isAddressDriven
+          ? matchedPincode || ""
+          : matchedPincode || prev.pincode,
         latitude: lat!.toFixed(6),
         longitude: lon!.toFixed(6),
       }));
 
-      placeMarkerOnMap(lat, lon, 15);
+      lastSearchedQueryRef.current = address || city || pin;
+      placeMarkerOnMap(lat, lon, 14);
       setStatusMessage({
         text: "Map pin updated for your address location!",
         type: "success",
@@ -654,7 +764,7 @@ export function useAddressGeocoding(open: boolean, initialData?: any | null) {
       // Valid Indian Pincode!
       setPincodeError("");
 
-      // 5. Fetch coordinates from Mapbox Geocoding API
+      // 5. Fetch coordinates from Nominatim (primary) with optional Mapbox fallback
       const query = [fetchedArea, fetchedCity, fetchedState, pin, "India"]
         .filter(Boolean)
         .join(", ");
@@ -664,35 +774,33 @@ export function useAddressGeocoding(open: boolean, initialData?: any | null) {
       let foundCoords = false;
 
       try {
-        const mbUrl = `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(
+        const nomUrl = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=in&q=${encodeURIComponent(
           query,
-        )}.json?access_token=${token}&country=IN&limit=1`;
-        const res = await fetch(mbUrl);
+        )}`;
+        const res = await fetch(nomUrl);
         if (lookupSeq !== pincodeLookupSeqRef.current) return;
         if (res.ok) {
           const data = await res.json();
           if (lookupSeq !== pincodeLookupSeqRef.current) return;
-          if (data?.features?.length > 0) {
-            const feat = data.features[0];
-            lon = feat.center[0];
-            lat = feat.center[1];
+          if (Array.isArray(data) && data.length > 0) {
+            lat = parseFloat(data[0].lat);
+            lon = parseFloat(data[0].lon);
             foundCoords = true;
-            if (feat.place_name) {
-              fetchedPlaceName = stripTrailingIndia(feat.place_name);
+            if (!fetchedPlaceName && data[0].display_name) {
+              fetchedPlaceName = stripTrailingIndia(data[0].display_name);
             }
           }
         }
       } catch (e) {
-        console.error("Mapbox pincode geocode error:", e);
+        console.error("Nominatim pincode geocode error:", e);
       }
 
-      // 6. Fallback to Nominatim if Mapbox coords not found
       if (!foundCoords) {
         try {
-          const nomUrl = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=in&q=${encodeURIComponent(
+          const nomPinUrl = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=in&q=${encodeURIComponent(
             `${pin}, India`,
           )}`;
-          const res = await fetch(nomUrl);
+          const res = await fetch(nomPinUrl);
           if (lookupSeq !== pincodeLookupSeqRef.current) return;
           if (res.ok) {
             const data = await res.json();
@@ -708,6 +816,31 @@ export function useAddressGeocoding(open: boolean, initialData?: any | null) {
           }
         } catch (e) {
           console.error("Nominatim pincode fallback error:", e);
+        }
+      }
+
+      if (!foundCoords && token) {
+        try {
+          const mbUrl = `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(
+            query,
+          )}.json?access_token=${token}&country=IN&limit=1`;
+          const res = await fetch(mbUrl);
+          if (lookupSeq !== pincodeLookupSeqRef.current) return;
+          if (res.ok) {
+            const data = await res.json();
+            if (lookupSeq !== pincodeLookupSeqRef.current) return;
+            if (data?.features?.length > 0) {
+              const feat = data.features[0];
+              lon = feat.center[0];
+              lat = feat.center[1];
+              foundCoords = true;
+              if (feat.place_name) {
+                fetchedPlaceName = stripTrailingIndia(feat.place_name);
+              }
+            }
+          }
+        } catch (e) {
+          console.error("Mapbox pincode fallback error:", e);
         }
       }
 
@@ -779,10 +912,31 @@ export function useAddressGeocoding(open: boolean, initialData?: any | null) {
   const handleAddressInputChange = (val: string) => {
     const cleanVal = sanitizeAddressInput(val);
     setAddressData((prev) => ({ ...prev, fullAddress: cleanVal }));
+
+    if (addressDebounceRef.current) {
+      clearTimeout(addressDebounceRef.current);
+      addressDebounceRef.current = null;
+    }
+
+    const trimmed = cleanVal.trim();
+    if (!trimmed) {
+      lastSearchedQueryRef.current = "";
+    } else if (trimmed.length >= 3) {
+      addressDebounceRef.current = setTimeout(() => {
+        geoFromFields(undefined, false, trimmed);
+      }, 1100);
+    }
   };
 
   const handleAddressInputBlur = () => {
-    // When user enters full address manually, coordinates remain based on pincode or current location
+    if (addressDebounceRef.current) {
+      clearTimeout(addressDebounceRef.current);
+      addressDebounceRef.current = null;
+    }
+    const trimmed = (addressData.fullAddress || "").trim();
+    if (trimmed.length >= 3 && lastSearchedQueryRef.current !== trimmed) {
+      geoFromFields(undefined, false, trimmed);
+    }
   };
 
   const resetForm = () => {
@@ -807,7 +961,7 @@ export function useAddressGeocoding(open: boolean, initialData?: any | null) {
       markerRef.current = null;
     }
     if (mapInstanceRef.current) {
-      mapInstanceRef.current.flyTo({ center: [78.6569, 22.9734], zoom: 4 });
+      mapInstanceRef.current.setView([22.9734, 78.6569], 4, { animate: true });
     }
   };
 
