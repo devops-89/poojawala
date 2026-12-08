@@ -42,7 +42,7 @@ import Visibility from "@mui/icons-material/Visibility";
 import VisibilityOff from "@mui/icons-material/VisibilityOff";
 import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
 import LockResetIcon from "@mui/icons-material/LockReset";
-import { State, City } from "@/utils/indianLocations";
+import { LocationRecord, getUsersLocationsAPI } from "@/api/userControllers";
 import { COLORS, RASHI_OPTIONS } from "@/utils/enums";
 import { FONTS } from "@/utils/fonts";
 import {
@@ -550,6 +550,8 @@ export interface IOfflinePoojaService {
   isAvailable: boolean; // Availability status in chosen location
   image: string;
   duration: string;
+  plans?: any;
+  tokenPercentage?: number;
 }
 
 const STATIC_OFFLINE_SERVICES: IOfflinePoojaService[] = [
@@ -1374,26 +1376,91 @@ export default function OfflineServiceLocationModal({
     }
   }, [profile]);
 
-  // Indian States & Cities
-  const indianStates = useMemo(() => State.getStatesOfCountry("IN") || [], []);
-  const selectedStateObj = useMemo(() => {
-    return indianStates.find(
-      (s) => s.name.toLowerCase() === selectedState.toLowerCase(),
-    );
-  }, [selectedState, indianStates]);
+  // Indian States & Cities via /users/locations API
+  const [statesList, setStatesList] = useState<LocationRecord[]>([]);
+  const [citiesList, setCitiesList] = useState<LocationRecord[]>([]);
+  const [stateInput, setStateInput] = useState("");
+  const [cityInput, setCityInput] = useState("");
+  const [loadingStates, setLoadingStates] = useState(false);
+  const [loadingCities, setLoadingCities] = useState(false);
 
-  const stateCities = useMemo(() => {
-    if (!selectedStateObj) return [];
-    return City.getCitiesOfState("IN", selectedStateObj.isoCode) || [];
-  }, [selectedStateObj]);
+  useEffect(() => {
+    if (!open) return;
+    let active = true;
+    const trimmedState = stateInput.trim();
+    const timer = setTimeout(() => {
+      setLoadingStates(true);
+      getUsersLocationsAPI({
+        country: "India",
+        ...(trimmedState ? { state: trimmedState } : {}),
+      })
+        .then((res) => {
+          if (!active) return;
+          const indiaStates = res.states.filter(
+            (s) => !s.countryCode || s.countryCode.toUpperCase() === "IN",
+          );
+          setStatesList(indiaStates.length > 0 ? indiaStates : res.states);
+        })
+        .catch((err) => {
+          console.error("Failed to fetch location states:", err);
+        })
+        .finally(() => {
+          if (active) setLoadingStates(false);
+        });
+    }, trimmedState ? 300 : 0);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [open, stateInput]);
+
+  useEffect(() => {
+    if (!open || !selectedState) {
+      setCitiesList([]);
+      return;
+    }
+    let active = true;
+    const trimmedCity = cityInput.trim();
+    const timer = setTimeout(() => {
+      setLoadingCities(true);
+      getUsersLocationsAPI({
+        country: "India",
+        state: selectedState,
+        ...(trimmedCity ? { city: trimmedCity } : {}),
+      })
+        .then((res) => {
+          if (!active) return;
+          const indiaCities = res.cities.filter(
+            (c) => !c.countryCode || c.countryCode.toUpperCase() === "IN",
+          );
+          setCitiesList(indiaCities.length > 0 ? indiaCities : res.cities);
+        })
+        .catch((err) => {
+          console.error("Failed to fetch location cities:", err);
+        })
+        .finally(() => {
+          if (active) setLoadingCities(false);
+        });
+    }, trimmedCity ? 300 : 0);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [open, selectedState, cityInput]);
 
   const stateOptions = useMemo(
-    () => indianStates.map((s) => s.name),
-    [indianStates],
+    () =>
+      Array.from(new Set(statesList.map((s) => s.name).filter(Boolean))).sort(
+        (a, b) => a.localeCompare(b),
+      ),
+    [statesList],
   );
   const cityOptions = useMemo(
-    () => stateCities.map((c) => c.name),
-    [stateCities],
+    () =>
+      Array.from(new Set(citiesList.map((c) => c.name).filter(Boolean))).sort(
+        (a, b) => a.localeCompare(b),
+      ),
+    [citiesList],
   );
 
   const effectiveCity = selectedCity;
@@ -1417,8 +1484,12 @@ export default function OfflineServiceLocationModal({
         name: service.name || "Custom Pooja",
         hindiName: service.hindiName || "वैदिक पूजा",
         category: "Selected Pooja",
-        basicPrice: Number(service?.plans?.basic?.price || 5100),
-        standardPrice: Number(service?.plans?.standard?.price || 11000),
+        basicPrice: Number(
+          service?.plans?.basic?.price || service?.minPrice || 0,
+        ),
+        standardPrice: Number(
+          service?.plans?.standard?.price || service?.maxPrice || 0,
+        ),
         description:
           service.shortDescription ||
           service.description ||
@@ -1531,17 +1602,20 @@ export default function OfflineServiceLocationModal({
               "Selected Pooja Service",
             hindiName: prev?.hindiName || service?.hindiName || "वैदिक पूजा",
             basicPrice: Number(
-              prev?.basicPrice ||
-                service?.plans?.basic?.price ||
+              service?.plans?.basic?.price ||
+                prev?.basicPrice ||
                 service?.minPrice ||
-                3500,
+                0,
             ),
             standardPrice: Number(
-              prev?.standardPrice ||
-                service?.plans?.standard?.price ||
+              service?.plans?.standard?.price ||
+                prev?.standardPrice ||
                 service?.maxPrice ||
-                6500,
+                0,
             ),
+            plans: service?.plans || prev?.plans,
+            tokenPercentage:
+              service?.tokenPercentage ?? prev?.tokenPercentage,
             isAvailable: true,
             city: cityVal,
             state: stateVal,
@@ -1624,17 +1698,20 @@ export default function OfflineServiceLocationModal({
               "Selected Pooja Service",
             hindiName: prev?.hindiName || service?.hindiName || "वैदिक पूजा",
             basicPrice: Number(
-              prev?.basicPrice ||
-                service?.plans?.basic?.price ||
+              service?.plans?.basic?.price ||
+                prev?.basicPrice ||
                 service?.minPrice ||
-                3500,
+                0,
             ),
             standardPrice: Number(
-              prev?.standardPrice ||
-                service?.plans?.standard?.price ||
+              service?.plans?.standard?.price ||
+                prev?.standardPrice ||
                 service?.maxPrice ||
-                6500,
+                0,
             ),
+            plans: service?.plans || prev?.plans,
+            tokenPercentage:
+              service?.tokenPercentage ?? prev?.tokenPercentage,
             isAvailable: true,
             city: cityVal,
             state: stateVal,
@@ -1699,7 +1776,20 @@ export default function OfflineServiceLocationModal({
             s.name.toLowerCase().includes((service.name || "").toLowerCase()),
         );
         if (found) {
-          setSelectedService(found);
+          setSelectedService({
+            ...found,
+            id: service.slug || service.id || found.id,
+            name: service.name || service.title || found.name,
+            hindiName: service.hindiName || found.hindiName,
+            basicPrice: Number(
+              service?.plans?.basic?.price || service?.minPrice || 0,
+            ),
+            standardPrice: Number(
+              service?.plans?.standard?.price || service?.maxPrice || 0,
+            ),
+            plans: service?.plans,
+            tokenPercentage: service?.tokenPercentage,
+          });
         } else {
           // Construct service object from current service props
           setSelectedService({
@@ -1708,11 +1798,13 @@ export default function OfflineServiceLocationModal({
             hindiName: service.hindiName || "वैदिक पूजा",
             category: "Offline Services",
             basicPrice: Number(
-              service?.plans?.basic?.price || service?.minPrice || 5100,
+              service?.plans?.basic?.price || service?.minPrice || 0,
             ),
             standardPrice: Number(
-              service?.plans?.standard?.price || service?.maxPrice || 11000,
+              service?.plans?.standard?.price || service?.maxPrice || 0,
             ),
+            plans: service?.plans,
+            tokenPercentage: service?.tokenPercentage,
             description:
               service.description ||
               "Authentic Vedic pooja ceremony performed by verified Purohits.",
@@ -2318,12 +2410,26 @@ export default function OfflineServiceLocationModal({
                 <Autocomplete
                   openOnFocus
                   autoHighlight
+                  loading={loadingStates}
+                  loadingText="Loading states..."
+                  noOptionsText="No states found"
                   options={stateOptions}
                   value={selectedState || null}
+                  inputValue={stateInput}
+                  onInputChange={(_, newInputValue, reason) => {
+                    if (
+                      reason === "input" ||
+                      reason === "clear" ||
+                      reason === "reset"
+                    ) {
+                      setStateInput(newInputValue);
+                    }
+                  }}
                   onChange={(_, newValue) => {
                     const newState = newValue || "";
                     setSelectedState(newState);
                     setSelectedCity("");
+                    setCityInput("");
                     if (typeof window !== "undefined") {
                       if (newState) {
                         sessionStorage.setItem("user_selected_state", newState);
@@ -2365,11 +2471,16 @@ export default function OfflineServiceLocationModal({
               <Grid size={{ xs: 12, sm: 6 }}>
                 <Autocomplete
                   openOnFocus
-                  freeSolo
                   autoHighlight
                   disabled={!selectedState}
+                  loading={loadingCities}
+                  loadingText="Loading cities..."
+                  noOptionsText={
+                    selectedState ? "No cities found" : "Select state first"
+                  }
                   options={cityOptions}
-                  value={selectedCity || ""}
+                  value={selectedCity || null}
+                  inputValue={cityInput}
                   onChange={(_, newValue) => {
                     const newCity = newValue || "";
                     setSelectedCity(newCity);
@@ -2384,14 +2495,15 @@ export default function OfflineServiceLocationModal({
                     }
                   }}
                   onInputChange={(_, newInputValue, reason) => {
-                    if (reason === "input" || reason === "clear") {
-                      const newCity = newInputValue || "";
-                      setSelectedCity(newCity);
-                      if (typeof window !== "undefined") {
-                        if (newCity) {
-                          sessionStorage.setItem("user_selected_city", newCity);
-                          localStorage.setItem("user_selected_city", newCity);
-                        } else {
+                    if (
+                      reason === "input" ||
+                      reason === "clear" ||
+                      reason === "reset"
+                    ) {
+                      setCityInput(newInputValue);
+                      if (reason === "clear") {
+                        setSelectedCity("");
+                        if (typeof window !== "undefined") {
                           sessionStorage.removeItem("user_selected_city");
                           localStorage.removeItem("user_selected_city");
                         }
@@ -3648,10 +3760,9 @@ export default function OfflineServiceLocationModal({
                           color: COLORS.PRIMARY,
                         }}
                       >
-                        ₹
-                        {(selectedService.basicPrice || 5100).toLocaleString(
-                          "en-IN",
-                        )}
+                        {selectedService.basicPrice > 0
+                          ? `₹${selectedService.basicPrice.toLocaleString("en-IN")}`
+                          : "--"}
                       </Typography>
                     </Box>
                   </Grid>
@@ -3703,10 +3814,9 @@ export default function OfflineServiceLocationModal({
                           color: COLORS.PRIMARY,
                         }}
                       >
-                        ₹
-                        {(
-                          selectedService.standardPrice || 11000
-                        ).toLocaleString("en-IN")}
+                        {selectedService.standardPrice > 0
+                          ? `₹${selectedService.standardPrice.toLocaleString("en-IN")}`
+                          : "--"}
                       </Typography>
                     </Box>
                   </Grid>
@@ -3872,81 +3982,123 @@ export default function OfflineServiceLocationModal({
                     Payment Preference (भुगतान का प्रकार):
                   </Typography>
 
-                  <RadioGroup
-                    row
-                    value={paymentOption}
-                    onChange={(e) => setPaymentOption(e.target.value as any)}
-                  >
-                    <FormControlLabel
-                      value="TOKEN"
-                      control={
-                        <Radio
-                          sx={{
-                            color: COLORS.PRIMARY,
-                            "&.Mui-checked": { color: COLORS.PRIMARY },
-                          }}
-                        />
-                      }
-                      label={
-                        <Box>
-                          <Typography
-                            sx={{
-                              fontFamily: FONTS.PRIMARY,
-                              fontWeight: 700,
-                              fontSize: "13.5px",
-                            }}
-                          >
-                            Pay Advance Token Amount (₹1,000)
-                          </Typography>
-                          <Typography
-                            sx={{
-                              fontFamily: FONTS.PRIMARY,
-                              fontSize: "11px",
-                              color: "#7A685D",
-                            }}
-                          >
-                            Pay ₹1,000 to block Pandit, pay remaining balance
-                            after pooja completion.
-                          </Typography>
-                        </Box>
-                      }
-                      sx={{ mb: { xs: 1, sm: 0 }, mr: 3 }}
-                    />
+                  {(() => {
+                    const activePlanPrice =
+                      selectedPlan === "basic"
+                        ? Number(
+                            selectedService.basicPrice ||
+                              service?.plans?.basic?.price ||
+                              0,
+                          )
+                        : Number(
+                            selectedService.standardPrice ||
+                              service?.plans?.standard?.price ||
+                              0,
+                          );
+                    const planObj =
+                      service?.plans?.[selectedPlan] ||
+                      selectedService?.plans?.[selectedPlan];
+                    const tokenPct = Number(
+                      service?.tokenPercentage ||
+                        selectedService?.tokenPercentage ||
+                        (activePlanPrice > 0 && planObj?.tokenAmount
+                          ? Math.round(
+                              (Number(planObj.tokenAmount) / activePlanPrice) *
+                                100,
+                            )
+                          : 40),
+                    );
+                    const exactTokenAmount =
+                      planObj?.tokenAmount && Number(planObj.tokenAmount) > 0
+                        ? Number(planObj.tokenAmount)
+                        : Math.round((activePlanPrice * tokenPct) / 100);
+                    const remainingAmount = Math.max(
+                      0,
+                      activePlanPrice - exactTokenAmount,
+                    );
 
-                    <FormControlLabel
-                      value="FULL"
-                      control={
-                        <Radio
-                          sx={{
-                            color: COLORS.PRIMARY,
-                            "&.Mui-checked": { color: COLORS.PRIMARY },
-                          }}
+                    return (
+                      <RadioGroup
+                        row
+                        value={paymentOption}
+                        onChange={(e) => setPaymentOption(e.target.value as any)}
+                      >
+                        <FormControlLabel
+                          value="TOKEN"
+                          control={
+                            <Radio
+                              sx={{
+                                color: COLORS.PRIMARY,
+                                "&.Mui-checked": { color: COLORS.PRIMARY },
+                              }}
+                            />
+                          }
+                          label={
+                            <Box>
+                              <Typography
+                                sx={{
+                                  fontFamily: FONTS.PRIMARY,
+                                  fontWeight: 700,
+                                  fontSize: "13.5px",
+                                }}
+                              >
+                                Pay Advance Token Amount (₹
+                                {exactTokenAmount.toLocaleString("en-IN")})
+                              </Typography>
+                              <Typography
+                                sx={{
+                                  fontFamily: FONTS.PRIMARY,
+                                  fontSize: "11px",
+                                  color: "#7A685D",
+                                }}
+                              >
+                                Pay ₹{exactTokenAmount.toLocaleString("en-IN")}{" "}
+                                ({tokenPct}%) to block Pandit, pay remaining ₹
+                                {remainingAmount.toLocaleString("en-IN")} after
+                                pooja completion.
+                              </Typography>
+                            </Box>
+                          }
+                          sx={{ mb: { xs: 1, sm: 0 }, mr: 3 }}
                         />
-                      }
-                      label={
-                        <Box>
-                          <Typography
-                            sx={{
-                              fontFamily: FONTS.PRIMARY,
-                              fontWeight: 700,
-                              fontSize: "13.5px",
-                            }}
-                          >
-                            Full Payment (पूर्ण भुगतान)
-                          </Typography>
-                          <Typography
-                            sx={{
-                              fontFamily: FONTS.PRIMARY,
-                              fontSize: "11px",
-                              color: "#7A685D",
-                            }}
-                          >
-                            Pay full package amount securely.
-                          </Typography>
-                        </Box>
-                      }
-                    />
-                  </RadioGroup>
+
+                        <FormControlLabel
+                          value="FULL"
+                          control={
+                            <Radio
+                              sx={{
+                                color: COLORS.PRIMARY,
+                                "&.Mui-checked": { color: COLORS.PRIMARY },
+                              }}
+                            />
+                          }
+                          label={
+                            <Box>
+                              <Typography
+                                sx={{
+                                  fontFamily: FONTS.PRIMARY,
+                                  fontWeight: 700,
+                                  fontSize: "13.5px",
+                                }}
+                              >
+                                Full Payment (₹
+                                {activePlanPrice.toLocaleString("en-IN")})
+                              </Typography>
+                              <Typography
+                                sx={{
+                                  fontFamily: FONTS.PRIMARY,
+                                  fontSize: "11px",
+                                  color: "#7A685D",
+                                }}
+                              >
+                                Pay full package amount securely.
+                              </Typography>
+                            </Box>
+                          }
+                        />
+                      </RadioGroup>
+                    );
+                  })()}
                 </Box>
               </Grid>
             </Grid>
@@ -3979,7 +4131,7 @@ export default function OfflineServiceLocationModal({
                   width: { xs: "100%", sm: "auto" },
                 }}
               >
-                {service ? "← Back to Location" : "← Back to Services"}
+                {service ? "Back to Location" : "Back to Services"}
               </Button>
 
               <Button
@@ -4066,23 +4218,51 @@ export default function OfflineServiceLocationModal({
                 {selectedService?.hindiName &&
                   `(${selectedService?.hindiName})`}
               </Typography>
-              <Typography
+              <Box
                 sx={{
-                  fontFamily: FONTS.OUTFIT,
-                  fontSize: "12px",
-                  color: "#6E5B50",
                   mt: 0.3,
                   display: "flex",
                   alignItems: "center",
-                  gap: 0.4,
+                  flexWrap: "wrap",
+                  gap: 0.6,
                 }}
               >
-                <LocationOnIcon sx={{ fontSize: 14, color: COLORS.PRIMARY }} />{" "}
-                Requested Location:{" "}
-                <strong>
-                  {effectiveCity}, {selectedState}
-                </strong>
-              </Typography>
+                <Typography
+                  sx={{
+                    fontFamily: FONTS.OUTFIT,
+                    fontSize: "12px",
+                    color: "#6E5B50",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 0.4,
+                  }}
+                >
+                  <LocationOnIcon sx={{ fontSize: 14, color: COLORS.PRIMARY }} />{" "}
+                  Requested Location:{" "}
+                  <strong>
+                    {effectiveCity}, {selectedState}
+                  </strong>
+                </Typography>
+                <Button
+                  size="small"
+                  onClick={() => setStep("LOCATION")}
+                  sx={{
+                    minWidth: "auto",
+                    px: 1,
+                    py: 0.1,
+                    fontSize: "11.5px",
+                    fontWeight: 700,
+                    fontFamily: FONTS.OUTFIT,
+                    textTransform: "none",
+                    color: COLORS.PRIMARY,
+                    bgcolor: "#FFF4EB",
+                    borderRadius: "6px",
+                    "&:hover": { bgcolor: "#FFE7D6" },
+                  }}
+                >
+                  Change
+                </Button>
+              </Box>
             </Box>
 
             <Grid container spacing={2.25}>

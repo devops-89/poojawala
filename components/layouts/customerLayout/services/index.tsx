@@ -2,6 +2,13 @@
 import { COLORS } from "@/utils/enums";
 import { FONTS } from "@/utils/fonts";
 import { extractServiceLanguages } from "@/utils/serviceDetailsUtils";
+import {
+  DUPLICATE_BOOKING_ERROR,
+  ExistingBookingItem,
+  fetchCustomerExistingBookings,
+  getBookedSlotKeysForService,
+  getScheduledSlotKey,
+} from "@/utils/bookingSlotGuard";
 import { customerCreateBookingAPI } from "@/api/bookingControllers";
 import { getAllServicesAPI } from "@/api/serviceControllers";
 import { getCustomerAddressesAPI } from "@/api/userControllers";
@@ -43,6 +50,9 @@ export const ServicesPage = () => {
   const [bookingModalOpen, setBookingModalOpen] = useState(false);
   const [selectedServiceId, setSelectedServiceId] = useState<number | null>(
     null,
+  );
+  const [existingBookings, setExistingBookings] = useState<ExistingBookingItem[]>(
+    [],
   );
   const [submittingBooking, setSubmittingBooking] = useState(false);
   const [bookingForm, setBookingForm] = useState<{
@@ -194,6 +204,11 @@ export const ServicesPage = () => {
     }
   }, [isOnline]);
 
+  const bookedSlotKeys = useMemo(
+    () => getBookedSlotKeysForService(existingBookings, selectedServiceId),
+    [existingBookings, selectedServiceId],
+  );
+
   const handleOpenBooking = (serviceId: number) => {
     setSelectedServiceId(serviceId);
     const targetService = filteredServices.find((s) => s.id === serviceId);
@@ -203,6 +218,7 @@ export const ServicesPage = () => {
       bookingMode: defaultMode,
     }));
     setBookingModalOpen(true);
+    fetchCustomerExistingBookings().then((list) => setExistingBookings(list));
   };
 
   const handleCloseBooking = () => {
@@ -253,6 +269,28 @@ export const ServicesPage = () => {
     }
     setSubmittingBooking(true);
     try {
+      const targetSlotKey = getScheduledSlotKey(bookingForm.scheduledAt);
+      if (targetSlotKey && bookedSlotKeys.has(targetSlotKey)) {
+        showSnackbar(DUPLICATE_BOOKING_ERROR, "error");
+        setSubmittingBooking(false);
+        return;
+      }
+
+      const latestBookings = await fetchCustomerExistingBookings();
+      if (latestBookings.length > 0) {
+        setExistingBookings(latestBookings);
+        if (
+          targetSlotKey &&
+          getBookedSlotKeysForService(latestBookings, selectedServiceId).has(
+            targetSlotKey,
+          )
+        ) {
+          showSnackbar(DUPLICATE_BOOKING_ERROR, "error");
+          setSubmittingBooking(false);
+          return;
+        }
+      }
+
       let customerAddressId = null;
       let defaultAddr: any = null;
       const currentProfile = useUserStore.getState().profile;
@@ -601,6 +639,7 @@ export const ServicesPage = () => {
         onSubmit={handleBookNowSubmit}
         submitting={submittingBooking}
         service={filteredServices.find((s) => s.id === selectedServiceId)}
+        bookedSlotKeys={bookedSlotKeys}
       />
     </Box>
   );

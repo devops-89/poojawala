@@ -9,6 +9,13 @@ import { useSnackbarStore } from "@/stores/snackbarStore";
 import { useUserStore } from "@/stores/userStore";
 import { customerCreateBookingAPI } from "@/api/bookingControllers";
 import { getCustomerAddressesAPI } from "@/api/userControllers";
+import {
+  DUPLICATE_BOOKING_ERROR,
+  ExistingBookingItem,
+  buildServiceSlotKey,
+  fetchCustomerExistingBookings,
+  getBookedSlotKeysForService,
+} from "@/utils/bookingSlotGuard";
 import { checkCityMatch, ALL_INDIAN_LANGUAGES, extractServiceLanguages } from "@/utils/serviceDetailsUtils";
 
 interface UseServiceBookingProps {
@@ -317,6 +324,31 @@ export function useServiceBooking({ serviceId, service }: UseServiceBookingProps
 
     setSubmitting(true);
     try {
+      const targetSlotKey = buildServiceSlotKey(
+        values.scheduledDate,
+        values.scheduledTime,
+      );
+      if (bookedSlotKeys.has(targetSlotKey)) {
+        showSnackbar(DUPLICATE_BOOKING_ERROR, "error");
+        setSubmitting(false);
+        return;
+      }
+
+      // Re-fetch right before submit so bookings created in admin/another tab are caught.
+      const latestBookings = await fetchCustomerExistingBookings();
+      if (latestBookings.length > 0) {
+        setExistingBookings(latestBookings);
+        if (
+          getBookedSlotKeysForService(latestBookings, serviceId).has(
+            targetSlotKey,
+          )
+        ) {
+          showSnackbar(DUPLICATE_BOOKING_ERROR, "error");
+          setSubmitting(false);
+          return;
+        }
+      }
+
       const timeFormatted =
         values.scheduledTime.length === 5
           ? `${values.scheduledTime}:00`
@@ -476,6 +508,22 @@ export function useServiceBooking({ serviceId, service }: UseServiceBookingProps
     }
   }, [showSnackbar]);
 
+  const [existingBookings, setExistingBookings] = useState<ExistingBookingItem[]>([]);
+  useEffect(() => {
+    let active = true;
+    fetchCustomerExistingBookings().then((list) => {
+      if (active) setExistingBookings(list);
+    });
+    return () => {
+      active = false;
+    };
+  }, [serviceId]);
+
+  const bookedSlotKeys = useMemo(
+    () => getBookedSlotKeysForService(existingBookings, serviceId),
+    [existingBookings, serviceId],
+  );
+
   const [currentTimeTick, setCurrentTimeTick] = useState(() => Date.now());
   useEffect(() => {
     const timer = setInterval(() => {
@@ -485,7 +533,12 @@ export function useServiceBooking({ serviceId, service }: UseServiceBookingProps
   }, []);
 
   const timeOptions = useMemo(() => {
-    const options: { value: string; label: string; disabled: boolean }[] = [];
+    const options: {
+      value: string;
+      label: string;
+      disabled: boolean;
+      disabledReason?: "passed" | "booked";
+    }[] = [];
     const isToday = bookingForm.scheduledDate === todayStr;
     const now = new Date();
     const currentHour = now.getHours();
@@ -505,12 +558,24 @@ export function useServiceBooking({ serviceId, service }: UseServiceBookingProps
         const slotTotalMinutes = h * 60 + m;
         const isPastOrTooSoon =
           isToday && slotTotalMinutes < currentTotalMinutes + MIN_ADVANCE_MINUTES;
+        const isAlreadyBooked =
+          Boolean(bookingForm.scheduledDate) &&
+          bookedSlotKeys.has(buildServiceSlotKey(bookingForm.scheduledDate, timeVal));
 
-        options.push({ value: timeVal, label, disabled: isPastOrTooSoon });
+        options.push({
+          value: timeVal,
+          label,
+          disabled: isPastOrTooSoon || isAlreadyBooked,
+          disabledReason: isAlreadyBooked
+            ? "booked"
+            : isPastOrTooSoon
+              ? "passed"
+              : undefined,
+        });
       }
     }
     return options;
-  }, [bookingForm.scheduledDate, todayStr, currentTimeTick]);
+  }, [bookingForm.scheduledDate, todayStr, currentTimeTick, bookedSlotKeys]);
 
   const isAllSlotsPassedToday = useMemo(() => {
     if (bookingForm.scheduledDate !== todayStr) return false;

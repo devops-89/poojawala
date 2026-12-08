@@ -4,10 +4,11 @@ import { FONTS } from "@/utils/fonts";
 import { COLORS } from "@/utils/enums";
 import { useUserStore } from "@/stores/userStore";
 import { formatServicePriceRange } from "@/utils/helpers";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import CloseIcon from "@mui/icons-material/Close";
 import LocationOnIcon from "@mui/icons-material/LocationOn";
 import { extractServiceLanguages } from "@/utils/serviceDetailsUtils";
+import { buildServiceSlotKey } from "@/utils/bookingSlotGuard";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { AdapterMoment } from "@mui/x-date-pickers/AdapterMoment";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
@@ -44,6 +45,7 @@ interface CustomerServicesBookingModalProps {
   onSubmit: () => void;
   submitting: boolean;
   service?: any;
+  bookedSlotKeys?: Set<string>;
 }
 
 const normalizeCity = (cityName: string): string => {
@@ -104,6 +106,7 @@ export default function CustomerServicesBookingModal({
   onSubmit,
   submitting,
   service,
+  bookedSlotKeys,
 }: CustomerServicesBookingModalProps) {
   const profile = useUserStore((state) => state.profile);
 
@@ -177,7 +180,12 @@ export default function CustomerServicesBookingModal({
 
   // Generate 30-min time slots from 07:00 AM to 08:00 PM
   const timeSlots = useMemo(() => {
-    const slots: { value: string; label: string; disabled: boolean }[] = [];
+    const slots: {
+      value: string;
+      label: string;
+      disabled: boolean;
+      disabledReason?: "passed" | "booked";
+    }[] = [];
     const now = moment();
     const todayStr = now.format("YYYY-MM-DD");
     const isToday = selectedDate === todayStr;
@@ -192,38 +200,49 @@ export default function CustomerServicesBookingModal({
 
         const slotMoment = moment(`${selectedDate || todayStr} ${timeVal}`, "YYYY-MM-DD HH:mm");
         const isPastOrTooSoon = isToday && slotMoment.isBefore(now.clone().add(2, "hours"));
+        const isAlreadyBooked =
+          Boolean(selectedDate) &&
+          Boolean(bookedSlotKeys?.has(buildServiceSlotKey(selectedDate, timeVal)));
 
-        slots.push({ value: timeVal, label, disabled: isPastOrTooSoon });
+        slots.push({
+          value: timeVal,
+          label,
+          disabled: isPastOrTooSoon || isAlreadyBooked,
+          disabledReason: isAlreadyBooked
+            ? "booked"
+            : isPastOrTooSoon
+              ? "passed"
+              : undefined,
+        });
       }
     }
     return slots;
-  }, [selectedDate]);
+  }, [selectedDate, bookedSlotKeys]);
+
+  const [pendingTime, setPendingTime] = useState("10:00");
+  const [dateError, setDateError] = useState("");
 
   useEffect(() => {
-    if (open) {
-      if (availableLanguages.length > 0) {
-        if (!bookingForm.language || !availableLanguages.includes(bookingForm.language)) {
-          const defaultLang = availableLanguages.includes("Hindi") ? "Hindi" : availableLanguages[0];
-          setBookingForm((prev: any) => ({ ...prev, language: defaultLang }));
-        }
-      }
-      if (!bookingForm.paymentOption) {
-        setBookingForm((prev: any) => ({ ...prev, paymentOption: "TOKEN" }));
-      }
-      // If no scheduledAt set, preselect tomorrow at 10:00 AM
-      if (!bookingForm.scheduledAt) {
-        const tomorrowDate = moment().add(1, "day").format("YYYY-MM-DD");
-        setBookingForm((prev: any) => ({
-          ...prev,
-          scheduledAt: `${tomorrowDate}T10:00:00.000Z`,
-        }));
+    if (!open) {
+      setDateError("");
+      setPendingTime("10:00");
+      return;
+    }
+    if (availableLanguages.length > 0) {
+      if (!bookingForm.language || !availableLanguages.includes(bookingForm.language)) {
+        const defaultLang = availableLanguages.includes("Hindi") ? "Hindi" : availableLanguages[0];
+        setBookingForm((prev: any) => ({ ...prev, language: defaultLang }));
       }
     }
-  }, [open, availableLanguages, bookingForm.language, bookingForm.paymentOption, bookingForm.scheduledAt, setBookingForm]);
+    if (!bookingForm.paymentOption) {
+      setBookingForm((prev: any) => ({ ...prev, paymentOption: "TOKEN" }));
+    }
+  }, [open, availableLanguages, bookingForm.language, bookingForm.paymentOption, setBookingForm]);
 
   const handleDateChange = (newDateStr: string) => {
-    const timeToUse = selectedTime || "10:00";
     if (newDateStr) {
+      setDateError("");
+      const timeToUse = selectedTime || pendingTime || "10:00";
       setBookingForm((prev: any) => ({
         ...prev,
         scheduledAt: `${newDateStr}T${timeToUse}:00.000Z`,
@@ -237,13 +256,23 @@ export default function CustomerServicesBookingModal({
   };
 
   const handleTimeChange = (newTimeStr: string) => {
-    const dateToUse = selectedDate || moment().add(1, "day").format("YYYY-MM-DD");
-    if (newTimeStr) {
+    if (!newTimeStr) return;
+    setPendingTime(newTimeStr);
+    if (selectedDate) {
       setBookingForm((prev: any) => ({
         ...prev,
-        scheduledAt: `${dateToUse}T${newTimeStr}:00.000Z`,
+        scheduledAt: `${selectedDate}T${newTimeStr}:00.000Z`,
       }));
     }
+  };
+
+  const handleConfirmClick = () => {
+    if (!selectedDate) {
+      setDateError("Please select a booking date");
+      return;
+    }
+    setDateError("");
+    onSubmit();
   };
 
   const serviceTitle =
@@ -457,6 +486,8 @@ export default function CustomerServicesBookingModal({
                   textField: {
                     fullWidth: true,
                     size: "small",
+                    error: Boolean(dateError),
+                    helperText: dateError || undefined,
                     sx: {
                       "& .MuiOutlinedInput-root, & .MuiPickersOutlinedInput-root": {
                         fontFamily: FONTS.OUTFIT,
@@ -560,7 +591,7 @@ export default function CustomerServicesBookingModal({
               <Select
                 labelId="booking-modal-time-label"
                 label="Preferred Time *"
-                value={selectedTime || (timeSlots.find((t) => !t.disabled)?.value || "10:00")}
+                value={selectedTime || pendingTime}
                 onChange={(e) => handleTimeChange(e.target.value)}
                 sx={{
                   fontFamily: FONTS.OUTFIT,
@@ -602,7 +633,12 @@ export default function CustomerServicesBookingModal({
                       color: slot.disabled ? "#CBD5E1" : "#2C1810",
                     }}
                   >
-                    {slot.label} {slot.disabled ? "(Passed)" : ""}
+                    {slot.label}{" "}
+                    {slot.disabledReason === "booked"
+                      ? "(Already Booked)"
+                      : slot.disabled
+                        ? "(Passed)"
+                        : ""}
                   </MenuItem>
                 ))}
               </Select>
@@ -910,7 +946,7 @@ export default function CustomerServicesBookingModal({
                 </Button>
                 <Button
                   variant="contained"
-                  onClick={onSubmit}
+                  onClick={handleConfirmClick}
                   disabled={submitting}
                   sx={{
                     ...actionBtnBaseSx,

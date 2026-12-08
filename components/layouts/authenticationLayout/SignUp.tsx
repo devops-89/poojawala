@@ -95,19 +95,25 @@ const RegisterUser = () => {
 
   const handleChangePhoneNumber = (value: string, info: MuiTelInputInfo) => {
     setPhone(value);
-    const isValid = matchIsValidTel(value);
+    const digits = (info?.nationalNumber || "").replace(/\D/g, "");
+    const callingCode =
+      info?.countryCallingCode || (value.trim().startsWith("+91") ? "91" : "91");
+    const isIndian = callingCode === "91";
+    const isValid = isIndian
+      ? /^[6-9]\d{9}$/.test(digits)
+      : matchIsValidTel(value);
+
+    formik.setFieldValue("phoneNumber", digits, false);
+    formik.setFieldValue("countryCode", callingCode, false);
+
     if (isValid) {
-      formik.setFieldValue("phoneNumber", info?.nationalNumber || "");
-      formik.setFieldValue("countryCode", info?.countryCallingCode || "");
-      formik.setFieldError("phoneNumber","")
+      formik.setFieldError("phoneNumber", undefined);
     } else {
-      formik.setFieldValue("phoneNumber", "", false);
-      formik.setFieldValue("countryCode", "", false);
       formik.setFieldError(
         "phoneNumber",
-        info?.nationalNumber
+        digits
           ? "Please Enter Valid Phone Number"
-          : "Please Enter Phone Number"
+          : "Please Enter Phone Number",
       );
     }
   };
@@ -121,9 +127,13 @@ const RegisterUser = () => {
     const isValidDate = newDate && moment(newDate).isValid();
 
     if (isValidDate) {
-      formik.setFieldValue("dob", moment(newDate).format("DD-MMM-YYYY"));
+      const formatted = moment(newDate).format("DD-MMM-YYYY");
+      formik.setFieldValue("dob", formatted, true);
+      if (moment(newDate).startOf("day").isAfter(moment().startOf("day"))) {
+        formik.setFieldTouched("dob", true, false);
+      }
     } else {
-      formik.setFieldValue("dob", "");
+      formik.setFieldValue("dob", "", true);
     }
   };
 
@@ -207,13 +217,7 @@ const RegisterUser = () => {
                 name="phoneNumber"
                 defaultCountry="IN"
                 onChange={handleChangePhoneNumber}
-                onBlur={() =>
-                  formik.setFieldTouched(
-                    "phoneNumber",
-                    true,
-                    !formik.errors.phoneNumber,
-                  )
-                }
+                onBlur={() => formik.setFieldTouched("phoneNumber", true, true)}
                 value={phone}
                 error={Boolean(
                   formik.touched.phoneNumber && formik.errors.phoneNumber,

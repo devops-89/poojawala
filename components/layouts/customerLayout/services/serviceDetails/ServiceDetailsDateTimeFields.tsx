@@ -19,7 +19,12 @@ interface ServiceDetailsDateTimeFieldsProps {
   scheduledDate: string;
   scheduledTime: string;
   todayStr: string;
-  timeOptions: { value: string; label: string; disabled: boolean }[];
+  timeOptions: {
+    value: string;
+    label: string;
+    disabled: boolean;
+    disabledReason?: "passed" | "booked";
+  }[];
   isAllSlotsPassedToday: boolean;
   onDateChange: (date: string) => void;
   onTimeChange: (time: string) => void;
@@ -177,7 +182,12 @@ export default function ServiceDetailsDateTimeFields({
                   color: opt.disabled ? "#BDBDBD" : "inherit",
                 }}
               >
-                {opt.label} {opt.disabled ? "(Passed)" : ""}
+                {opt.label}{" "}
+                {opt.disabledReason === "booked"
+                  ? "(Already Booked)"
+                  : opt.disabled
+                    ? "(Passed)"
+                    : ""}
               </MenuItem>
             ))}
           </Select>

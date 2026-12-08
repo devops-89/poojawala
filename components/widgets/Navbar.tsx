@@ -1,5 +1,6 @@
 "use client";
 import CloseIcon from "@mui/icons-material/Close";
+import LocationOnOutlinedIcon from "@mui/icons-material/LocationOnOutlined";
 import MenuIcon from "@mui/icons-material/Menu";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import LogoutIcon from "@mui/icons-material/Logout";
@@ -21,10 +22,12 @@ import {
   List,
   ListItem,
   ListItemButton,
+  Tooltip,
   Typography,
 } from "@mui/material";
 import NextLink from "next/link";
 import Image from "next/image";
+import dynamic from "next/dynamic";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { useUserStore } from "@/stores/userStore";
@@ -34,8 +37,14 @@ import { useSnackbarStore } from "@/stores/snackbarStore";
 import { logoutAPI } from "@/api/authControllers";
 import { clearRoleCsrfToken } from "@/api/config";
 import { isCustomerLoggedIn } from "@/utils/helpers";
+import { getSavedWelcomeLocation } from "@/utils/welcomeLocationStorage";
 import { FONTS } from "@/utils/fonts";
 import { COLORS } from "@/utils/enums";
+
+const WelcomeLocationModal = dynamic(
+  () => import("@/components/widgets/WelcomeLocationModal"),
+  { ssr: false },
+);
 
 function NavbarContent() {
   const router = useRouter();
@@ -47,6 +56,22 @@ function NavbarContent() {
   const { profile } = useUserStore();
   const { showSnackbar } = useSnackbarStore();
   const [isCustomer, setIsCustomer] = useState(false);
+  const [savedLocation, setSavedLocation] = useState<{ state: string; city: string }>({
+    state: "",
+    city: "",
+  });
+  const [locationModalOpen, setLocationModalOpen] = useState(false);
+
+  useEffect(() => {
+    setSavedLocation(getSavedWelcomeLocation());
+    const handleLocationUpdated = () => {
+      setSavedLocation(getSavedWelcomeLocation());
+    };
+    window.addEventListener("location-updated", handleLocationUpdated);
+    return () => {
+      window.removeEventListener("location-updated", handleLocationUpdated);
+    };
+  }, []);
 
   useEffect(() => {
     const role = (profile?.role || "").toUpperCase();
@@ -177,9 +202,10 @@ function NavbarContent() {
                   sx={{
                     color: isActive ? COLORS.PRIMARY : "#475569",
                     fontWeight: isActive ? 700 : 500,
-                    fontSize: "14.5px",
+                    fontSize: "14px",
                     fontFamily: FONTS.OUTFIT,
-                    px: 1.6,
+                    whiteSpace: "nowrap",
+                    px: { md: 1, lg: 1.35 },
                     py: 0.7,
                     borderRadius: "20px",
                     bgcolor: isActive ? "#FFF3EB" : "transparent",
@@ -197,7 +223,35 @@ function NavbarContent() {
           </Box>
 
           {/* Desktop Buttons + Mobile Hamburger */}
-          <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
+          <Box sx={{ display: "flex", alignItems: "center", gap: 1, flexShrink: 0 }}>
+            <Tooltip
+              arrow
+              title={
+                savedLocation.city && savedLocation.state
+                  ? `${savedLocation.city}, ${savedLocation.state} (Change Location)`
+                  : "Select City & State"
+              }
+            >
+              <IconButton
+                aria-label="Change City & State"
+                onClick={() => setLocationModalOpen(true)}
+                size="small"
+                sx={{
+                  display: { xs: "none", md: "inline-flex" },
+                  width: 36,
+                  height: 36,
+                  color: COLORS.PRIMARY,
+                  bgcolor: "#FFF8F2",
+                  border: "1px solid #EFE6D5",
+                  "&:hover": {
+                    bgcolor: "#FFF0E6",
+                    borderColor: "#FFD4BC",
+                  },
+                }}
+              >
+                <LocationOnOutlinedIcon sx={{ fontSize: 19 }} />
+              </IconButton>
+            </Tooltip>
             {isCustomer ? (
               <>
                 <Button
@@ -262,8 +316,9 @@ function NavbarContent() {
                     color: COLORS.PRIMARY,
                     borderRadius: "30px",
                     textTransform: "none",
+                    whiteSpace: "nowrap",
                     fontWeight: 600,
-                    px: 2.2,
+                    px: 2,
                     py: 0.8,
                     fontSize: "13.5px",
                     fontFamily: FONTS.OUTFIT,
@@ -288,8 +343,9 @@ function NavbarContent() {
                     color: "white",
                     borderRadius: "30px",
                     textTransform: "none",
+                    whiteSpace: "nowrap",
                     fontWeight: 700,
-                    px: 3,
+                    px: 2.6,
                     py: 0.85,
                     fontSize: "14px",
                     fontFamily: FONTS.OUTFIT,
@@ -417,6 +473,39 @@ function NavbarContent() {
             flexDirection: "column",
           }}
         >
+          {/* Change Location Pill in Mobile Drawer */}
+          <Button
+            fullWidth
+            variant="outlined"
+            startIcon={<LocationOnOutlinedIcon sx={{ fontSize: 18, color: COLORS.PRIMARY }} />}
+            onClick={() => {
+              handleDrawerToggle();
+              setLocationModalOpen(true);
+            }}
+            sx={{
+              mb: 1.5,
+              justifyContent: "flex-start",
+              borderColor: "#EFE6D5",
+              bgcolor: "#FFF8F2",
+              color: "#2C1810",
+              borderRadius: "12px",
+              textTransform: "none",
+              fontFamily: FONTS.OUTFIT,
+              fontWeight: 600,
+              fontSize: "13.5px",
+              py: 0.9,
+              px: 1.5,
+              "&:hover": {
+                borderColor: COLORS.PRIMARY,
+                bgcolor: "#FFF0E6",
+              },
+            }}
+          >
+            {savedLocation.city && savedLocation.state
+              ? `${savedLocation.city}, ${savedLocation.state} (Change)`
+              : "Select City & State"}
+          </Button>
+
           {/* Drawer Nav Links */}
           <List disablePadding sx={{ mb: 1 }}>
             {navLinks.map((link) => {
@@ -594,6 +683,13 @@ function NavbarContent() {
           </Box>
         </Box>
       </Drawer>
+
+      {locationModalOpen && (
+        <WelcomeLocationModal
+          forceOpen={locationModalOpen}
+          onRequestClose={() => setLocationModalOpen(false)}
+        />
+      )}
     </>
   );
 }

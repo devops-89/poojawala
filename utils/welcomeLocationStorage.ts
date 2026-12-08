@@ -43,9 +43,36 @@ export const hasUserCompletedWelcomeLocation = (): boolean => {
   }
 };
 
+export const getSavedWelcomeLocation = (): {
+  state: string;
+  city: string;
+  country: string;
+} => {
+  if (typeof window === "undefined") return { state: "", city: "", country: "" };
+
+  try {
+    const state =
+      localStorage.getItem("user_selected_state") ||
+      sessionStorage.getItem("user_selected_state") ||
+      "";
+    const city =
+      localStorage.getItem("user_selected_city") ||
+      sessionStorage.getItem("user_selected_city") ||
+      "";
+    const country =
+      localStorage.getItem("user_selected_country") ||
+      sessionStorage.getItem("user_selected_country") ||
+      "";
+    return { state, city, country };
+  } catch {
+    return { state: "", city: "", country: "" };
+  }
+};
+
 export const saveWelcomeLocationSelection = (
   state: string,
   city: string,
+  country?: string,
 ): void => {
   if (typeof window === "undefined") return;
 
@@ -56,9 +83,21 @@ export const saveWelcomeLocationSelection = (
     localStorage.setItem("user_selected_city", city);
     sessionStorage.setItem("user_selected_state", state);
     sessionStorage.setItem("user_selected_city", city);
+    if (country) {
+      localStorage.setItem("user_selected_country", country);
+      sessionStorage.setItem("user_selected_country", country);
+    }
+    window.dispatchEvent(
+      new CustomEvent("location-updated", { detail: { state, city, country } }),
+    );
   } catch (e) {
     console.error("Failed to save welcome location selection:", e);
   }
+};
+
+export const openWelcomeLocationModal = (): void => {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(new CustomEvent("open-welcome-location-modal"));
 };
 
 export const isAnyUserAuthenticated = (): boolean => {
