@@ -351,11 +351,14 @@ export function useAddressGeocoding(open: boolean, initialData?: any | null) {
     overridePin?: string,
     force = false,
     overrideAddress?: string,
+    overrideCity?: string,
   ) => {
     const pin = (
       typeof overridePin === "string" ? overridePin : addressData.pincode || ""
     ).trim();
-    const city = (addressData.city || "").trim();
+    const city = (
+      typeof overrideCity === "string" ? overrideCity : addressData.city || ""
+    ).trim();
     const state = (addressData.state || "").trim();
     const address = (
       typeof overrideAddress === "string"
@@ -382,8 +385,12 @@ export function useAddressGeocoding(open: boolean, initialData?: any | null) {
     try {
       const token = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
       const isAddressDriven = typeof overrideAddress === "string";
+      const isCityDriven = typeof overrideCity === "string";
       const searchQueries: string[] = [];
-      if (address) {
+      if (isCityDriven && city) {
+        searchQueries.push(`${city}, India`);
+        searchQueries.push(city);
+      } else if (address) {
         if (isAddressDriven) {
           // Active field is Full Address: search the newly entered text first without stale city/state/pincode
           searchQueries.push(`${address}, India`);
@@ -412,14 +419,14 @@ export function useAddressGeocoding(open: boolean, initialData?: any | null) {
         }
       }
 
-      if (validPin) {
+      if (validPin && !isCityDriven) {
         searchQueries.push(
           [pin, city, state, "India"].filter(Boolean).join(", "),
         );
         searchQueries.push(pin);
       }
 
-      if (city) {
+      if (city && !isCityDriven) {
         searchQueries.push([city, state, "India"].filter(Boolean).join(", "));
       }
 
@@ -428,6 +435,7 @@ export function useAddressGeocoding(open: boolean, initialData?: any | null) {
       let matchedCity = "";
       let matchedState = "";
       let matchedPincode = "";
+      let matchedFullAddress = "";
 
       // Primary Search: Nominatim OpenStreetMap (no token needed, pick highest-importance/city match)
       const PREFERRED_TYPES = new Set([
@@ -476,6 +484,11 @@ export function useAddressGeocoding(open: boolean, initialData?: any | null) {
               ).slice(0, 60);
               matchedState = sanitizeLettersOnly(a.state || "").slice(0, 60);
               matchedPincode = sanitizePincodeInput(a.postcode || "");
+              if (best.display_name) {
+                matchedFullAddress = sanitizeAddressInput(
+                  stripTrailingIndia(best.display_name),
+                );
+              }
               break;
             }
           }
@@ -555,9 +568,14 @@ export function useAddressGeocoding(open: boolean, initialData?: any | null) {
         return;
       }
 
-      // If forward search missed city, state, or pincode (e.g. broad city query like "delhi"),
+      // If forward search missed city, state, pincode, or fullAddress (e.g. broad city query),
       // reverse-geocode the exact resolved pin coordinate at zoom=18 to populate all fields.
-      if (!matchedCity || !matchedState || !matchedPincode) {
+      if (
+        !matchedCity ||
+        !matchedState ||
+        !matchedPincode ||
+        (isCityDriven && !matchedFullAddress)
+      ) {
         try {
           const revRes = await fetch(
             `https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=18&lat=${lat}&lon=${lon}`,
@@ -586,6 +604,11 @@ export function useAddressGeocoding(open: boolean, initialData?: any | null) {
             if (!matchedPincode) {
               matchedPincode = sanitizePincodeInput(ra.postcode || "");
             }
+            if (!matchedFullAddress && revData?.display_name) {
+              matchedFullAddress = sanitizeAddressInput(
+                stripTrailingIndia(revData.display_name),
+              );
+            }
           }
         } catch (revErr) {
           console.error("Geo fallback reverse lookup error:", revErr);
@@ -594,16 +617,29 @@ export function useAddressGeocoding(open: boolean, initialData?: any | null) {
 
       setAddressData((prev) => ({
         ...prev,
-        city: isAddressDriven ? matchedCity || "" : matchedCity || prev.city,
-        state: isAddressDriven ? matchedState || "" : matchedState || prev.state,
-        pincode: isAddressDriven
-          ? matchedPincode || ""
-          : matchedPincode || prev.pincode,
+        fullAddress: isCityDriven
+          ? matchedFullAddress || prev.fullAddress
+          : prev.fullAddress,
+        city: isCityDriven
+          ? prev.city
+          : isAddressDriven
+            ? matchedCity || ""
+            : matchedCity || prev.city,
+        state:
+          isAddressDriven || isCityDriven
+            ? matchedState || ""
+            : matchedState || prev.state,
+        pincode:
+          isAddressDriven || isCityDriven
+            ? matchedPincode || ""
+            : matchedPincode || prev.pincode,
         latitude: lat!.toFixed(6),
         longitude: lon!.toFixed(6),
       }));
 
-      lastSearchedQueryRef.current = address || city || pin;
+      lastSearchedQueryRef.current = isCityDriven
+        ? city
+        : address || city || pin;
       placeMarkerOnMap(lat, lon, 14);
       setStatusMessage({
         text: "Map pin updated for your address location!",
@@ -939,6 +975,36 @@ export function useAddressGeocoding(open: boolean, initialData?: any | null) {
     }
   };
 
+  const handleCityInputChange = (val: string) => {
+    const cleanVal = sanitizeLettersOnly(val).slice(0, 60);
+    setAddressData((prev) => ({ ...prev, city: cleanVal }));
+
+    if (addressDebounceRef.current) {
+      clearTimeout(addressDebounceRef.current);
+      addressDebounceRef.current = null;
+    }
+
+    const trimmed = cleanVal.trim();
+    if (!trimmed) {
+      lastSearchedQueryRef.current = "";
+    } else if (trimmed.length >= 3) {
+      addressDebounceRef.current = setTimeout(() => {
+        geoFromFields(undefined, false, undefined, trimmed);
+      }, 1100);
+    }
+  };
+
+  const handleCityInputBlur = () => {
+    if (addressDebounceRef.current) {
+      clearTimeout(addressDebounceRef.current);
+      addressDebounceRef.current = null;
+    }
+    const trimmed = (addressData.city || "").trim();
+    if (trimmed.length >= 3 && lastSearchedQueryRef.current !== trimmed) {
+      geoFromFields(undefined, false, undefined, trimmed);
+    }
+  };
+
   const resetForm = () => {
     setAddressData({
       venueType: "HOME",
@@ -977,6 +1043,8 @@ export function useAddressGeocoding(open: boolean, initialData?: any | null) {
     handlePincodeChange,
     handleAddressInputChange,
     handleAddressInputBlur,
+    handleCityInputChange,
+    handleCityInputBlur,
     resetForm,
     pincodeError,
   };

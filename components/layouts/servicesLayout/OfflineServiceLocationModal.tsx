@@ -5,6 +5,7 @@ import {
   Autocomplete,
   Box,
   Button,
+  Checkbox,
   Dialog,
   DialogContent,
   DialogTitle,
@@ -42,6 +43,8 @@ import Visibility from "@mui/icons-material/Visibility";
 import VisibilityOff from "@mui/icons-material/VisibilityOff";
 import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
 import LockResetIcon from "@mui/icons-material/LockReset";
+import AddIcon from "@mui/icons-material/Add";
+import AddAddressModal from "@/components/widgets/AddAddressModal";
 import { LocationRecord, getUsersLocationsAPI } from "@/api/userControllers";
 import { COLORS, RASHI_OPTIONS } from "@/utils/enums";
 import { FONTS } from "@/utils/fonts";
@@ -757,6 +760,7 @@ interface OfflineServiceLocationModalProps {
   onClose: () => void;
   service?: any;
   initialPlan?: string;
+  initialFeatureIds?: number[];
 }
 
 export default function OfflineServiceLocationModal({
@@ -764,6 +768,7 @@ export default function OfflineServiceLocationModal({
   onClose,
   service,
   initialPlan = "standard",
+  initialFeatureIds = [],
 }: OfflineServiceLocationModalProps) {
   const router = useRouter();
   const showSnackbar = useSnackbarStore((state) => state.showSnackbar);
@@ -793,6 +798,46 @@ export default function OfflineServiceLocationModal({
   const [selectedPlan, setSelectedPlan] = useState<"basic" | "standard">(
     "standard",
   );
+  const [selectedFeatureIds, setSelectedFeatureIds] = useState<number[]>([]);
+
+  const getPlanPriceAddons = (planKey: "basic" | "standard") => {
+    const planObj =
+      service?.plans?.[planKey] || selectedService?.plans?.[planKey];
+    const rawFeatures =
+      planObj?.features ||
+      (service?.serviceFeatures
+        ? service.serviceFeatures.filter(
+            (sf: any) => sf.plan === planKey.toUpperCase(),
+          )
+        : selectedService?.serviceFeatures
+          ? selectedService.serviceFeatures.filter(
+              (sf: any) => sf.plan === planKey.toUpperCase(),
+            )
+          : null);
+    if (!Array.isArray(rawFeatures)) return [];
+    return rawFeatures
+      .filter(
+        (f: any) =>
+          f && f.isActive !== false && f.type === "PRICE" && f.id != null,
+      )
+      .map((f: any) => ({
+        id: Number(f.id),
+        title: String(f.title || f.name || f.key || "").trim(),
+        price: Number(f.value || 0),
+      }))
+      .filter((f) => f.title && !isNaN(f.id));
+  };
+
+  const getPlanAddonTotal = (planKey: "basic" | "standard") =>
+    getPlanPriceAddons(planKey)
+      .filter((a) => selectedFeatureIds.includes(a.id))
+      .reduce((sum, a) => sum + a.price, 0);
+
+  const toggleFeatureId = (id: number) => {
+    setSelectedFeatureIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
+    );
+  };
 
   // User Registration State (for guest users booking available service - matches Image 1)
   const [regData, setRegData] = useState({
@@ -851,6 +896,8 @@ export default function OfflineServiceLocationModal({
   const [registeredAddressId, setRegisteredAddressId] = useState<number | null>(
     null,
   );
+  const [savedAddresses, setSavedAddresses] = useState<any[]>([]);
+  const [addAddressModalOpen, setAddAddressModalOpen] = useState(false);
 
   const fifteenYearsAgo = useMemo(() => {
     const d = new Date();
@@ -1127,10 +1174,16 @@ export default function OfflineServiceLocationModal({
 
             const defaultDate = new Date();
             defaultDate.setDate(defaultDate.getDate() + 3);
-            defaultDate.setHours(10, 0, 0, 0);
+            const y = defaultDate.getFullYear();
+            const m = String(defaultDate.getMonth() + 1).padStart(2, "0");
+            const d = String(defaultDate.getDate()).padStart(2, "0");
             const bookingSchedule = poojaDate
-              ? new Date(poojaDate).toISOString()
-              : defaultDate.toISOString();
+              ? `${poojaDate}T10:00:00.000Z`
+              : `${y}-${m}-${d}T10:00:00.000Z`;
+
+            const activePlanAddonIds = getPlanPriceAddons(selectedPlan)
+              .filter((a) => selectedFeatureIds.includes(a.id))
+              .map((a) => a.id);
 
             const bookingPayload: any = {
               serviceId: numServiceId,
@@ -1140,14 +1193,12 @@ export default function OfflineServiceLocationModal({
                 : registeredAddressId
                   ? Number(registeredAddressId)
                   : undefined,
-              specialInstructions:
-                specialInstructions || "Bring all puja materials",
               plan: (selectedPlan || "BASIC").toUpperCase(),
               paymentOption: paymentOption || "TOKEN",
               bookingMode: "OFFLINE",
-              customFields: {
-                language: "Hindi",
-              },
+              ...(activePlanAddonIds.length > 0
+                ? { featureIds: activePlanAddonIds }
+                : {}),
             };
 
             const bookingRes = await customerCreateBookingAPI(
@@ -1361,7 +1412,7 @@ export default function OfflineServiceLocationModal({
     }
   };
 
-  // Prefill user details if logged in
+  // Prefill user details & saved addresses if logged in
   useEffect(() => {
     if (profile) {
       const fullName =
@@ -1373,8 +1424,78 @@ export default function OfflineServiceLocationModal({
       if (profile.phone || profile.phoneNumber) {
         setCustomerPhone(profile.phone || profile.phoneNumber || "");
       }
+      const profileAddrs =
+        profile?.addresses || profile?.data?.addresses || [];
+      if (Array.isArray(profileAddrs) && profileAddrs.length > 0) {
+        setSavedAddresses(profileAddrs);
+      }
     }
   }, [profile]);
+
+  useEffect(() => {
+    if (!open || !profile) return;
+    let active = true;
+    getCustomerAddressesAPI()
+      .then((res) => {
+        if (!active) return;
+        const list = res?.data?.data || res?.data || res || [];
+        if (Array.isArray(list) && list.length > 0) {
+          setSavedAddresses(list);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [open, profile, step]);
+
+  // Auto-select matching city address (or default/first) only when no valid selection exists yet
+  useEffect(() => {
+    if (savedAddresses.length === 0) return;
+
+    const currentStillValid = registeredAddressId
+      ? savedAddresses.find(
+          (a: any) => Number(a.id) === Number(registeredAddressId),
+        )
+      : null;
+    if (currentStillValid) return;
+
+    const normalizeAlias = (c: string) =>
+      c
+        .toLowerCase()
+        .trim()
+        .replace(/\bbengaluru\b/g, "bangalore")
+        .replace(/\bgurugram\b/g, "gurgaon")
+        .replace(/\bmumbai\b/g, "bombay")
+        .replace(/\bkolkata\b/g, "calcutta")
+        .replace(/\bchennai\b/g, "madras")
+        .replace(/\bpune\b/g, "poona");
+
+    const cityLower = normalizeAlias(selectedCity || "");
+    const cityMatch = cityLower
+      ? savedAddresses.find((a: any) => {
+          const addrCity = normalizeAlias(String(a?.city || ""));
+          const addrFull = normalizeAlias(String(a?.fullAddress || ""));
+          return (
+            (Boolean(addrCity) &&
+              (addrCity.includes(cityLower) || cityLower.includes(addrCity))) ||
+            addrFull.includes(cityLower)
+          );
+        })
+      : null;
+
+    const chosen =
+      cityMatch ||
+      savedAddresses.find((a: any) => a?.isDefault) ||
+      savedAddresses[0];
+
+    if (chosen) {
+      setRegisteredAddressId(Number(chosen.id));
+      if (chosen.fullAddress) {
+        setAddressDetails(chosen.fullAddress);
+      }
+    }
+  }, [savedAddresses, selectedCity, registeredAddressId]);
 
   // Indian States & Cities via /users/locations API
   const [statesList, setStatesList] = useState<LocationRecord[]>([]);
@@ -1743,6 +1864,9 @@ export default function OfflineServiceLocationModal({
   useEffect(() => {
     if (open) {
       setSelectedPlan(initialPlan === "basic" ? "basic" : "standard");
+      setSelectedFeatureIds(
+        Array.isArray(initialFeatureIds) ? initialFeatureIds : [],
+      );
       setSubmitting(false);
       setServiceSearch("");
       setSelectedCategory("ALL");
@@ -1836,7 +1960,7 @@ export default function OfflineServiceLocationModal({
         setStep("LOCATION");
       }
     }
-  }, [open, service, initialPlan]);
+  }, [open, service, initialPlan, initialFeatureIds]);
 
   // Handle Service Selection
   const handleSelectServiceCard = (item: IOfflinePoojaService) => {
@@ -1985,10 +2109,16 @@ export default function OfflineServiceLocationModal({
 
       const defaultDate = new Date();
       defaultDate.setDate(defaultDate.getDate() + 3);
-      defaultDate.setHours(10, 0, 0, 0);
+      const y = defaultDate.getFullYear();
+      const m = String(defaultDate.getMonth() + 1).padStart(2, "0");
+      const d = String(defaultDate.getDate()).padStart(2, "0");
       const bookingSchedule = poojaDate
-        ? new Date(poojaDate).toISOString()
-        : defaultDate.toISOString();
+        ? `${poojaDate}T10:00:00.000Z`
+        : `${y}-${m}-${d}T10:00:00.000Z`;
+
+      const activePlanAddonIds = getPlanPriceAddons(selectedPlan)
+        .filter((a) => selectedFeatureIds.includes(a.id))
+        .map((a) => a.id);
 
       const bookingPayload: any = {
         serviceId: numServiceId,
@@ -1996,13 +2126,12 @@ export default function OfflineServiceLocationModal({
         customerAddressId: targetAddressId
           ? Number(targetAddressId)
           : undefined,
-        specialInstructions: specialInstructions || "Bring all puja materials",
         plan: (selectedPlan || "BASIC").toUpperCase(),
         paymentOption: paymentOption || "TOKEN",
         bookingMode: "OFFLINE",
-        customFields: {
-          language: "Hindi",
-        },
+        ...(activePlanAddonIds.length > 0
+          ? { featureIds: activePlanAddonIds }
+          : {}),
       };
 
       const bookingRes = await customerCreateBookingAPI(bookingPayload);
@@ -2107,6 +2236,7 @@ export default function OfflineServiceLocationModal({
   };
 
   return (
+    <>
     <Dialog
       open={open}
       onClose={submitting ? undefined : onClose}
@@ -3761,7 +3891,10 @@ export default function OfflineServiceLocationModal({
                         }}
                       >
                         {selectedService.basicPrice > 0
-                          ? `₹${selectedService.basicPrice.toLocaleString("en-IN")}`
+                          ? `₹${(
+                              Number(selectedService.basicPrice) +
+                              getPlanAddonTotal("basic")
+                            ).toLocaleString("en-IN")}`
                           : "--"}
                       </Typography>
                     </Box>
@@ -3815,12 +3948,81 @@ export default function OfflineServiceLocationModal({
                         }}
                       >
                         {selectedService.standardPrice > 0
-                          ? `₹${selectedService.standardPrice.toLocaleString("en-IN")}`
+                          ? `₹${(
+                              Number(selectedService.standardPrice) +
+                              getPlanAddonTotal("standard")
+                            ).toLocaleString("en-IN")}`
                           : "--"}
                       </Typography>
                     </Box>
                   </Grid>
                 </Grid>
+
+                {(() => {
+                  const activeAddons = getPlanPriceAddons(selectedPlan);
+                  if (activeAddons.length === 0) return null;
+                  return (
+                    <Box sx={{ mt: 1.5 }}>
+                      <Typography
+                        sx={{
+                          fontFamily: FONTS.PRIMARY,
+                          fontWeight: 700,
+                          fontSize: "12px",
+                          color: "#7A685D",
+                          mb: 0.75,
+                        }}
+                      >
+                        Optional Add-ons ({selectedPlan === "basic" ? "Basic" : "Standard"}):
+                      </Typography>
+                      <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
+                        {activeAddons.map((addon) => {
+                          const isChecked = selectedFeatureIds.includes(addon.id);
+                          return (
+                            <Box
+                              key={addon.id}
+                              onClick={() => toggleFeatureId(addon.id)}
+                              sx={{
+                                display: "flex",
+                                alignItems: "center",
+                                gap: 0.75,
+                                px: 1.25,
+                                py: 0.5,
+                                borderRadius: "10px",
+                                border: isChecked
+                                  ? `1.5px solid ${COLORS.PRIMARY}`
+                                  : "1px solid #D8C7B8",
+                                bgcolor: isChecked ? "#FFF8F0" : "#FFFFFF",
+                                cursor: "pointer",
+                              }}
+                            >
+                              <Checkbox
+                                size="small"
+                                checked={isChecked}
+                                onChange={() => toggleFeatureId(addon.id)}
+                                onClick={(e) => e.stopPropagation()}
+                                sx={{
+                                  p: 0,
+                                  color: "#C4B1A0",
+                                  "&.Mui-checked": { color: COLORS.PRIMARY },
+                                }}
+                              />
+                              <Typography
+                                sx={{
+                                  fontFamily: FONTS.PRIMARY,
+                                  fontSize: "12.5px",
+                                  fontWeight: isChecked ? 700 : 500,
+                                  color: "#1A0B05",
+                                }}
+                              >
+                                {addon.title} (+₹{addon.price.toLocaleString("en-IN")})
+                              </Typography>
+                            </Box>
+                          );
+                        })}
+                      </Box>
+                    </Box>
+                  );
+                })()}
               </Box>
             </Box>
 
@@ -3937,27 +4139,206 @@ export default function OfflineServiceLocationModal({
               </Grid>
 
               <Grid size={{ xs: 12 }}>
-                <TextField
-                  fullWidth
-                  size="small"
-                  required
-                  label={`Complete Address in ${effectiveCity} / घर का पता`}
-                  placeholder="House/Flat No., Building, Street, Landmark"
-                  value={addressDetails}
-                  onChange={(e) => setAddressDetails(e.target.value)}
-                  slotProps={{
-                    input: {
-                      startAdornment: (
-                        <InputAdornment position="start">
-                          <HomeIcon
-                            sx={{ color: COLORS.PRIMARY, fontSize: 18 }}
-                          />
-                        </InputAdornment>
-                      ),
-                    },
-                  }}
-                  sx={compactFieldSx}
-                />
+                {savedAddresses.length > 0 ? (
+                  (() => {
+                    const selectedAddrObj = savedAddresses.find(
+                      (a: any) => Number(a.id) === Number(registeredAddressId),
+                    );
+                    const selectedAddrCity = String(
+                      selectedAddrObj?.city || "",
+                    ).trim();
+                    const normalizeCityAlias = (c: string) =>
+                      c
+                        .toLowerCase()
+                        .trim()
+                        .replace(/\bbengaluru\b/g, "bangalore")
+                        .replace(/\bgurugram\b/g, "gurgaon")
+                        .replace(/\bmumbai\b/g, "bombay")
+                        .replace(/\bkolkata\b/g, "calcutta")
+                        .replace(/\bchennai\b/g, "madras")
+                        .replace(/\bpune\b/g, "poona");
+                    const normSelected = normalizeCityAlias(selectedAddrCity);
+                    const normEffective = normalizeCityAlias(effectiveCity);
+                    const normFull = normalizeCityAlias(
+                      String(selectedAddrObj?.fullAddress || ""),
+                    );
+                    const isCityMismatch =
+                      Boolean(normEffective) &&
+                      Boolean(normSelected) &&
+                      !normSelected.includes(normEffective) &&
+                      !normEffective.includes(normSelected) &&
+                      !normFull.includes(normEffective);
+
+                    return (
+                      <Box>
+                        <FormControl fullWidth size="small" required>
+                          <InputLabel
+                            id="checkout-saved-address-label"
+                            sx={{
+                              fontFamily: FONTS.PRIMARY,
+                              fontWeight: 600,
+                              color: "#7C6A60",
+                            }}
+                          >
+                            Select Address in {effectiveCity} / घर का पता *
+                          </InputLabel>
+                          <Select
+                            labelId="checkout-saved-address-label"
+                            label={`Select Address in ${effectiveCity} / घर का पता *`}
+                            value={
+                              registeredAddressId
+                                ? String(registeredAddressId)
+                                : ""
+                            }
+                            onChange={(e) => {
+                              const val = e.target.value;
+                              if (val === "__ADD_NEW__") {
+                                setAddAddressModalOpen(true);
+                                return;
+                              }
+                              const matched = savedAddresses.find(
+                                (a: any) => String(a.id) === String(val),
+                              );
+                              if (matched) {
+                                setRegisteredAddressId(Number(matched.id));
+                                setAddressDetails(matched.fullAddress || "");
+                              }
+                            }}
+                            MenuProps={{
+                              slotProps: {
+                                paper: {
+                                  sx: {
+                                    maxHeight: 280,
+                                    borderRadius: "12px",
+                                    zIndex: 1500,
+                                  },
+                                },
+                              },
+                            }}
+                            sx={{
+                              borderRadius: "12px",
+                              bgcolor: "#FFFFFF",
+                              fontFamily: FONTS.PRIMARY,
+                              fontSize: "13.5px",
+                            }}
+                          >
+                            {savedAddresses.map((addr: any) => (
+                              <MenuItem
+                                key={addr.id}
+                                value={String(addr.id)}
+                                sx={{
+                                  fontFamily: FONTS.PRIMARY,
+                                  whiteSpace: "normal",
+                                  py: 1,
+                                }}
+                              >
+                                <Box
+                                  sx={{
+                                    display: "flex",
+                                    alignItems: "flex-start",
+                                    gap: 1,
+                                    width: "100%",
+                                  }}
+                                >
+                                  <HomeIcon
+                                    sx={{
+                                      color: COLORS.PRIMARY,
+                                      fontSize: 18,
+                                      mt: 0.2,
+                                      flexShrink: 0,
+                                    }}
+                                  />
+                                  <Box sx={{ minWidth: 0 }}>
+                                    <Typography
+                                      sx={{
+                                        fontFamily: FONTS.PRIMARY,
+                                        fontWeight: 700,
+                                        fontSize: "13px",
+                                        color: "#1A0B05",
+                                      }}
+                                    >
+                                      {addr.addressLabel ||
+                                        addr.venueType ||
+                                        "Address"}{" "}
+                                      {addr.city ? `• ${addr.city}` : ""}
+                                      {addr.isDefault ? " (Default)" : ""}
+                                    </Typography>
+                                    <Typography
+                                      sx={{
+                                        fontFamily: FONTS.PRIMARY,
+                                        fontSize: "12px",
+                                        color: "#6E5B50",
+                                      }}
+                                    >
+                                      {[
+                                        addr.fullAddress,
+                                        addr.city,
+                                        addr.state,
+                                        addr.pincode,
+                                      ]
+                                        .filter(Boolean)
+                                        .join(", ")}
+                                    </Typography>
+                                  </Box>
+                                </Box>
+                              </MenuItem>
+                            ))}
+                            <MenuItem
+                              value="__ADD_NEW__"
+                              sx={{
+                                fontFamily: FONTS.OUTFIT,
+                                fontWeight: 700,
+                                color: COLORS.PRIMARY,
+                                borderTop: "1px solid #F1E5D8",
+                                py: 1.2,
+                              }}
+                            >
+                              <AddIcon sx={{ fontSize: 18, mr: 0.75 }} />
+                              Add New Address
+                            </MenuItem>
+                          </Select>
+                        </FormControl>
+                        {isCityMismatch && (
+                          <Typography
+                            sx={{
+                              mt: 0.6,
+                              fontFamily: FONTS.OUTFIT,
+                              fontSize: "11.5px",
+                              color: "#D97706",
+                              fontWeight: 600,
+                            }}
+                          >
+                            Selected address is in {selectedAddrCity}. Please
+                            select or add an address in {effectiveCity} for this
+                            booking.
+                          </Typography>
+                        )}
+                      </Box>
+                    );
+                  })()
+                ) : (
+                  <TextField
+                    fullWidth
+                    size="small"
+                    required
+                    label={`Complete Address in ${effectiveCity} / घर का पता`}
+                    placeholder="House/Flat No., Building, Street, Landmark"
+                    value={addressDetails}
+                    onChange={(e) => setAddressDetails(e.target.value)}
+                    slotProps={{
+                      input: {
+                        startAdornment: (
+                          <InputAdornment position="start">
+                            <HomeIcon
+                              sx={{ color: COLORS.PRIMARY, fontSize: 18 }}
+                            />
+                          </InputAdornment>
+                        ),
+                      },
+                    }}
+                    sx={compactFieldSx}
+                  />
+                )}
               </Grid>
 
               {/* Payment Mode Selection */}
@@ -3983,7 +4364,7 @@ export default function OfflineServiceLocationModal({
                   </Typography>
 
                   {(() => {
-                    const activePlanPrice =
+                    const basePlanPrice =
                       selectedPlan === "basic"
                         ? Number(
                             selectedService.basicPrice ||
@@ -3995,23 +4376,31 @@ export default function OfflineServiceLocationModal({
                               service?.plans?.standard?.price ||
                               0,
                           );
+                    const activeAddonTotal = getPlanAddonTotal(selectedPlan);
+                    const activePlanPrice = basePlanPrice + activeAddonTotal;
                     const planObj =
                       service?.plans?.[selectedPlan] ||
                       selectedService?.plans?.[selectedPlan];
                     const tokenPct = Number(
                       service?.tokenPercentage ||
                         selectedService?.tokenPercentage ||
-                        (activePlanPrice > 0 && planObj?.tokenAmount
+                        (basePlanPrice > 0 && planObj?.tokenAmount
                           ? Math.round(
-                              (Number(planObj.tokenAmount) / activePlanPrice) *
+                              (Number(planObj.tokenAmount) / basePlanPrice) *
                                 100,
                             )
                           : 40),
                     );
+                    const baseTokenPct =
+                      basePlanPrice > 0 && planObj?.tokenAmount && Number(planObj.tokenAmount) > 0
+                        ? Number(planObj.tokenAmount) / basePlanPrice
+                        : tokenPct / 100;
                     const exactTokenAmount =
-                      planObj?.tokenAmount && Number(planObj.tokenAmount) > 0
+                      activeAddonTotal === 0 &&
+                      planObj?.tokenAmount &&
+                      Number(planObj.tokenAmount) > 0
                         ? Number(planObj.tokenAmount)
-                        : Math.round((activePlanPrice * tokenPct) / 100);
+                        : Math.round(activePlanPrice * baseTokenPct);
                     const remainingAmount = Math.max(
                       0,
                       activePlanPrice - exactTokenAmount,
@@ -4664,5 +5053,25 @@ export default function OfflineServiceLocationModal({
         )}
       </DialogContent>
     </Dialog>
+
+    <AddAddressModal
+      open={addAddressModalOpen}
+      onClose={() => setAddAddressModalOpen(false)}
+      onSuccess={(newAddr: any) => {
+        const created = newAddr?.data || newAddr;
+        if (created) {
+          setSavedAddresses((prev) => [created, ...prev]);
+          if (created.id) {
+            setRegisteredAddressId(Number(created.id));
+          }
+          if (created.fullAddress) {
+            setAddressDetails(created.fullAddress);
+          }
+        }
+        useUserStore.getState().fetchProfile(true);
+        setAddAddressModalOpen(false);
+      }}
+    />
+    </>
   );
 }

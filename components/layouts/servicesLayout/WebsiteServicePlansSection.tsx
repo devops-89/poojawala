@@ -3,7 +3,7 @@
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import CheckIcon from "@mui/icons-material/Check";
 import CalendarMonthIcon from "@mui/icons-material/CalendarMonth";
-import { Box, Button, Chip, Grid, Paper, Typography } from "@mui/material";
+import { Box, Button, Checkbox, Chip, Grid, Paper, Typography } from "@mui/material";
 import { useRouter } from "next/navigation";
 import React, { useState } from "react";
 import { FONTS } from "@/utils/fonts";
@@ -20,6 +20,7 @@ export default function WebsiteServicePlansSection({
 }: WebsiteServicePlansSectionProps) {
   const router = useRouter();
   const [selectedPlan, setSelectedPlan] = useState<string>("standard");
+  const [selectedFeatureIds, setSelectedFeatureIds] = useState<number[]>([]);
   const [locationModalOpen, setLocationModalOpen] = useState<boolean>(false);
   const [bookingPlanName, setBookingPlanName] = useState<string>("standard");
 
@@ -125,6 +126,151 @@ export default function WebsiteServicePlansSection({
   const basicFeatures = getDynamicPlanFeatures(basicPlan, "basic");
   const standardFeatures = getDynamicPlanFeatures(standardPlan, "standard");
 
+  const getPlanPriceAddons = (plan: any, planKey: string) => {
+    const rawFeatures =
+      plan?.features ||
+      (service?.serviceFeatures
+        ? service.serviceFeatures.filter(
+            (sf: any) => sf.plan === planKey.toUpperCase(),
+          )
+        : null);
+    if (!Array.isArray(rawFeatures)) return [];
+    return rawFeatures
+      .filter(
+        (f: any) =>
+          f &&
+          f.isActive !== false &&
+          f.type === "PRICE" &&
+          f.id != null,
+      )
+      .map((f: any) => ({
+        id: Number(f.id),
+        title: normalizePoojaText(formatKeyName(f.title || f.name || f.key || "")),
+        price: Number(f.value || 0),
+      }))
+      .filter((f) => f.title && !isNaN(f.id));
+  };
+
+  const basicAddons = getPlanPriceAddons(basicPlan, "basic");
+  const standardAddons = getPlanPriceAddons(standardPlan, "standard");
+
+  const toggleFeatureId = (
+    id: number,
+    planKey: string,
+    e?: React.MouseEvent | React.ChangeEvent,
+  ) => {
+    if (e && "stopPropagation" in e) e.stopPropagation();
+    setSelectedPlan(planKey);
+    setSelectedFeatureIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
+    );
+  };
+
+  const basicAddonTotal = basicAddons
+    .filter((a) => selectedFeatureIds.includes(a.id))
+    .reduce((sum, a) => sum + a.price, 0);
+  const standardAddonTotal = standardAddons
+    .filter((a) => selectedFeatureIds.includes(a.id))
+    .reduce((sum, a) => sum + a.price, 0);
+
+  const basicTotalPrice = Number(basicPlan?.price || 0) + basicAddonTotal;
+  const standardTotalPrice = Number(standardPlan?.price || 0) + standardAddonTotal;
+
+  const renderPlanAddons = (
+    addons: { id: number; title: string; price: number }[],
+    planKey: string,
+  ) => {
+    if (addons.length === 0) return null;
+    return (
+      <Box
+        onClick={(e) => e.stopPropagation()}
+        sx={{
+          mt: 2,
+          pt: 1.75,
+          borderTop: "1px dashed #EADCCF",
+        }}
+      >
+        <Typography
+          sx={{
+            fontFamily: FONTS.OUTFIT,
+            fontSize: "11.5px",
+            fontWeight: 700,
+            color: "#8C7A6B",
+            textTransform: "uppercase",
+            letterSpacing: "0.7px",
+            mb: 1,
+          }}
+        >
+          Optional Add-ons
+        </Typography>
+        <Box sx={{ display: "flex", flexDirection: "column", gap: 0.75 }}>
+          {addons.map((addon) => {
+            const isChecked = selectedFeatureIds.includes(addon.id);
+            return (
+              <Box
+                key={addon.id}
+                onClick={(e) => toggleFeatureId(addon.id, planKey, e)}
+                sx={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: 1,
+                  px: 1.25,
+                  py: 0.75,
+                  borderRadius: "10px",
+                  border: isChecked
+                    ? `1px solid ${COLORS.PRIMARY}`
+                    : "1px solid #EFE4D8",
+                  bgcolor: isChecked ? "#FFF8F2" : "#FDFBF8",
+                  cursor: "pointer",
+                  transition: "all 0.2s ease",
+                  "&:hover": {
+                    borderColor: COLORS.PRIMARY,
+                  },
+                }}
+              >
+                <Box sx={{ display: "flex", alignItems: "center", gap: 0.75, minWidth: 0 }}>
+                  <Checkbox
+                    size="small"
+                    checked={isChecked}
+                    onChange={(e) => toggleFeatureId(addon.id, planKey, e)}
+                    onClick={(e) => e.stopPropagation()}
+                    sx={{
+                      p: 0.25,
+                      color: "#C4B1A0",
+                      "&.Mui-checked": { color: COLORS.PRIMARY },
+                    }}
+                  />
+                  <Typography
+                    sx={{
+                      fontFamily: FONTS.OUTFIT,
+                      fontSize: { xs: "13px", sm: "14px" },
+                      fontWeight: isChecked ? 700 : 500,
+                      color: "#3D2B22",
+                    }}
+                  >
+                    {addon.title}
+                  </Typography>
+                </Box>
+                <Typography
+                  sx={{
+                    fontFamily: FONTS.OUTFIT,
+                    fontSize: { xs: "13px", sm: "14px" },
+                    fontWeight: 700,
+                    color: COLORS.PRIMARY,
+                    flexShrink: 0,
+                  }}
+                >
+                  +₹{addon.price.toLocaleString("en-IN")}
+                </Typography>
+              </Box>
+            );
+          })}
+        </Box>
+      </Box>
+    );
+  };
+
   const handleBookPlan = (planName: string, e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
     setBookingPlanName(planName || "standard");
@@ -224,14 +370,15 @@ export default function WebsiteServicePlansSection({
                     my: 0.3,
                   }}
                 >
-                  ₹{Number(basicPlan?.price || service?.minPrice || 0).toLocaleString("en-IN")}
+                  ₹{(Number(basicPlan?.price || service?.minPrice || 0) + basicAddonTotal).toLocaleString("en-IN")}
                 </Typography>
               </Box>
             </Box>
 
             {/* Feature Points Grid */}
-            {basicFeatures.length > 0 && (
+            {(basicFeatures.length > 0 || basicAddons.length > 0) && (
               <Box sx={{ pt: 3 }}>
+                {basicFeatures.length > 0 && (
                 <Box
                   sx={{
                     display: "grid",
@@ -270,6 +417,8 @@ export default function WebsiteServicePlansSection({
                     </Box>
                   ))}
                 </Box>
+                )}
+                {renderPlanAddons(basicAddons, "basic")}
               </Box>
             )}
 
@@ -458,7 +607,7 @@ export default function WebsiteServicePlansSection({
                           lineHeight: 1.1,
                         }}
                       >
-                        ₹{Number(basicPlan.price || 0).toLocaleString("en-IN")}
+                        ₹{basicTotalPrice.toLocaleString("en-IN")}
                       </Typography>
                     </Box>
 
@@ -495,6 +644,7 @@ export default function WebsiteServicePlansSection({
                           </Box>
                         ))}
                       </Box>
+                      {renderPlanAddons(basicAddons, "basic")}
                     </Box>
                   </Box>
 
@@ -636,7 +786,7 @@ export default function WebsiteServicePlansSection({
                           lineHeight: 1.1,
                         }}
                       >
-                        ₹{Number(standardPlan.price || 0).toLocaleString("en-IN")}
+                        ₹{standardTotalPrice.toLocaleString("en-IN")}
                       </Typography>
                     </Box>
 
@@ -673,6 +823,7 @@ export default function WebsiteServicePlansSection({
                           </Box>
                         ))}
                       </Box>
+                      {renderPlanAddons(standardAddons, "standard")}
                     </Box>
                   </Box>
 
@@ -720,6 +871,7 @@ export default function WebsiteServicePlansSection({
         onClose={() => setLocationModalOpen(false)}
         service={service}
         initialPlan={bookingPlanName}
+        initialFeatureIds={selectedFeatureIds}
       />
 
       {/* MOBILE STICKY BOTTOM ACTION BAR (Matching Prototype) */}
@@ -761,10 +913,9 @@ export default function WebsiteServicePlansSection({
                 }}
               >
                 ₹
-                {Number(
-                  selectedPlan === "standard" && standardPlan?.price
-                    ? standardPlan.price
-                    : basicPlan?.price || service?.minPrice || 0
+                {(selectedPlan === "standard" && standardPlan?.price
+                  ? standardTotalPrice
+                  : Number(basicPlan?.price || service?.minPrice || 0) + basicAddonTotal
                 ).toLocaleString("en-IN")}
               </Typography>
               <Box
