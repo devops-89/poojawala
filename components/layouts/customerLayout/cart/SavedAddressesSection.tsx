@@ -3,7 +3,16 @@ import { FONTS } from "@/utils/fonts";
 import { COLORS } from "@/utils/enums";
 import AddIcon from "@mui/icons-material/Add";
 import DeleteOutlinedIcon from "@mui/icons-material/DeleteOutlined";
-import { Box, Button, Grid, IconButton, Paper, Skeleton, Tooltip, Typography } from "@mui/material";
+import {
+  Box,
+  Button,
+  Grid,
+  IconButton,
+  Paper,
+  Skeleton,
+  Tooltip,
+  Typography,
+} from "@mui/material";
 import { CustomerAddress } from "./CustomerCartContent";
 
 interface SavedAddressesSectionProps {
@@ -245,7 +254,9 @@ export default function SavedAddressesSection({
                       mt: 2,
                     }}
                   >
-                    <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
+                    <Box
+                      sx={{ display: "flex", alignItems: "center", gap: 1.5 }}
+                    >
                       {isSelected ? (
                         <Box
                           sx={{

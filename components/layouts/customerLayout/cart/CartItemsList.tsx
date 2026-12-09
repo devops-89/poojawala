@@ -110,7 +110,13 @@ export default function CartItemsList({
       </Box>
 
       {/* Items Array */}
-      <Box sx={{ display: "flex", flexDirection: "column", gap: { xs: 1.75, sm: 2.25 } }}>
+      <Box
+        sx={{
+          display: "flex",
+          flexDirection: "column",
+          gap: { xs: 1.75, sm: 2.25 },
+        }}
+      >
         {items.map((item) => {
           const itemTotal = item.price * item.quantity;
           const unitLabel = (() => {
@@ -119,7 +125,11 @@ export default function CartItemsList({
             let qtyVal = item.unitQuantity || item.packQuantity;
             if (!qtyVal) {
               const upperUnit = pUnit.toUpperCase();
-              if (upperUnit === "GRAM" || upperUnit === "GM" || upperUnit === "G") {
+              if (
+                upperUnit === "GRAM" ||
+                upperUnit === "GM" ||
+                upperUnit === "G"
+              ) {
                 qtyVal = 500;
               } else {
                 qtyVal = 1;
@@ -130,7 +140,13 @@ export default function CartItemsList({
           })();
 
           const quantityControls = (
-            <Box sx={{ display: "flex", alignItems: "center", gap: { xs: 1, sm: 1.5 } }}>
+            <Box
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                gap: { xs: 1, sm: 1.5 },
+              }}
+            >
               <Box
                 sx={{
                   display: "inline-flex",
@@ -145,7 +161,11 @@ export default function CartItemsList({
                 <IconButton
                   size="small"
                   onClick={() => onQuantityChange(item.id, item.quantity - 1)}
-                  sx={{ p: 0.35, color: "#64534A", "&:hover": { bgcolor: "#EADCCF" } }}
+                  sx={{
+                    p: 0.35,
+                    color: "#64534A",
+                    "&:hover": { bgcolor: "#EADCCF" },
+                  }}
                 >
                   <RemoveIcon sx={{ fontSize: 15 }} />
                 </IconButton>
@@ -167,7 +187,11 @@ export default function CartItemsList({
                 <IconButton
                   size="small"
                   onClick={() => onQuantityChange(item.id, item.quantity + 1)}
-                  sx={{ p: 0.35, color: COLORS.PRIMARY, "&:hover": { bgcolor: "#FFF0E6" } }}
+                  sx={{
+                    p: 0.35,
+                    color: COLORS.PRIMARY,
+                    "&:hover": { bgcolor: "#FFF0E6" },
+                  }}
                 >
                   <AddIcon sx={{ fontSize: 15 }} />
                 </IconButton>
@@ -175,7 +199,9 @@ export default function CartItemsList({
 
               <IconButton
                 size="small"
-                onClick={() => onRemoveItem(item.id, item.title || item.name || "item")}
+                onClick={() =>
+                  onRemoveItem(item.id, item.title || item.name || "item")
+                }
                 sx={{
                   color: "#8C7A70",
                   p: { xs: 0.65, sm: 0.8 },
@@ -237,7 +263,15 @@ export default function CartItemsList({
               }}
             >
               {/* Top Row on Mobile / Left+Center on Desktop */}
-              <Box sx={{ display: "flex", alignItems: "center", gap: { xs: 1.5, sm: 2.5 }, flex: 1, minWidth: 0 }}>
+              <Box
+                sx={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: { xs: 1.5, sm: 2.5 },
+                  flex: 1,
+                  minWidth: 0,
+                }}
+              >
                 {/* Image Thumbnail */}
                 <Box
                   sx={{
@@ -292,7 +326,12 @@ export default function CartItemsList({
                 </Box>
               </Box>
 
-              <Box sx={{ display: { xs: "none", sm: "block" }, alignSelf: "flex-start" }}>
+              <Box
+                sx={{
+                  display: { xs: "none", sm: "block" },
+                  alignSelf: "flex-start",
+                }}
+              >
                 {priceBlock}
               </Box>
 

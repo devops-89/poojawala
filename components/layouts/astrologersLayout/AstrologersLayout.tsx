@@ -1,16 +1,16 @@
-'use client';
-import { LISTING_HERO_CONTAINER_SX } from '@/components/widgets/heroStyles';
-import { Box, Container, Grid, Typography, useMediaQuery } from '@mui/material';
-import React, { useEffect } from 'react';
-import AstrologerGrid from './AstrologerGrid';
-import MobileAstrologersLayout from './mobile/MobileAstrologersLayout';
-import { FONTS } from '@/utils/fonts';
+"use client";
+import { LISTING_HERO_CONTAINER_SX } from "@/components/widgets/heroStyles";
+import { Box, Container, Grid, Typography, useMediaQuery } from "@mui/material";
+import React, { useEffect } from "react";
+import AstrologerGrid from "./AstrologerGrid";
+import MobileAstrologersLayout from "./mobile/MobileAstrologersLayout";
+import { FONTS } from "@/utils/fonts";
 
 export default function AstrologersLayout() {
-  const isMobile = useMediaQuery('(max-width:600px)');
+  const isMobile = useMediaQuery("(max-width:600px)");
 
   useEffect(() => {
-    if (typeof window !== 'undefined' && !window.location.hash) {
+    if (typeof window !== "undefined" && !window.location.hash) {
       window.scrollTo(0, 0);
     }
   }, []);
@@ -22,10 +22,10 @@ export default function AstrologersLayout() {
   return (
     <Box
       sx={{
-        bgcolor: '#FFFDF9',
-        minHeight: '100vh',
+        bgcolor: "#FFFDF9",
+        minHeight: "100vh",
         pb: 10,
-        position: 'relative',
+        position: "relative",
       }}
     >
       {/* Hero Section */}
@@ -33,9 +33,9 @@ export default function AstrologersLayout() {
         sx={{
           ...LISTING_HERO_CONTAINER_SX,
           backgroundImage: {
-            xs: 'linear-gradient(180deg, rgba(12, 6, 2, 0.78) 0%, rgba(12, 6, 2, 0.52) 60%, rgba(12, 6, 2, 0.18) 100%), url(/images/home/hero/heroSectionHome-mobile.webp)',
-            sm: 'linear-gradient(90deg, rgba(12, 6, 2, 0.82) 0%, rgba(12, 6, 2, 0.55) 55%, rgba(12, 6, 2, 0.12) 80%, transparent 100%), url(/images/home/hero/heroSectionHome.webp)',
-            md: 'linear-gradient(90deg, rgba(12, 6, 2, 0.84) 0%, rgba(12, 6, 2, 0.55) 42%, rgba(12, 6, 2, 0.15) 68%, transparent 85%), url(/images/home/hero/heroSectionHome.webp)',
+            xs: "linear-gradient(180deg, rgba(12, 6, 2, 0.78) 0%, rgba(12, 6, 2, 0.52) 60%, rgba(12, 6, 2, 0.18) 100%), url(/images/home/hero/heroSectionHome-mobile.webp)",
+            sm: "linear-gradient(90deg, rgba(12, 6, 2, 0.82) 0%, rgba(12, 6, 2, 0.55) 55%, rgba(12, 6, 2, 0.12) 80%, transparent 100%), url(/images/home/hero/heroSectionHome.webp)",
+            md: "linear-gradient(90deg, rgba(12, 6, 2, 0.84) 0%, rgba(12, 6, 2, 0.55) 42%, rgba(12, 6, 2, 0.15) 68%, transparent 85%), url(/images/home/hero/heroSectionHome.webp)",
           },
         }}
       >
@@ -43,36 +43,46 @@ export default function AstrologersLayout() {
           maxWidth="lg"
           sx={{
             flexGrow: 1,
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'center',
-            position: 'relative',
+            display: "flex",
+            flexDirection: "column",
+            justifyContent: "center",
+            position: "relative",
             zIndex: 1,
           }}
         >
           {/* Hero Content */}
-          <Box sx={{ maxWidth: { xs: '100%', md: '620px' }, mt: 'auto', mb: 'auto', position: 'relative', zIndex: 2 }}>
+          <Box
+            sx={{
+              maxWidth: { xs: "100%", md: "620px" },
+              mt: "auto",
+              mb: "auto",
+              position: "relative",
+              zIndex: 2,
+            }}
+          >
             <Typography
               component="h1"
               sx={{
                 fontFamily: FONTS.OUTFIT,
                 fontWeight: 800,
-                color: '#FFFFFF',
+                color: "#FFFFFF",
                 mb: { xs: 1.5, md: 2.5 },
-                fontSize: { xs: '1.85rem', sm: '2.4rem', md: '48px' },
+                fontSize: { xs: "1.85rem", sm: "2.4rem", md: "48px" },
                 lineHeight: { xs: 1.2, md: 1.22 },
-                letterSpacing: '-0.03em',
-                textShadow: '0 2px 10px rgba(0, 0, 0, 0.85), 0 4px 20px rgba(0, 0, 0, 0.7)',
+                letterSpacing: "-0.03em",
+                textShadow:
+                  "0 2px 10px rgba(0, 0, 0, 0.85), 0 4px 20px rgba(0, 0, 0, 0.7)",
               }}
             >
-              Explore Our{' '}
+              Explore Our{" "}
               <Box
                 component="span"
                 sx={{
-                  display: { xs: 'inline', sm: 'block' },
+                  display: { xs: "inline", sm: "block" },
                   fontWeight: 800,
-                  color: '#FFB300',
-                  textShadow: '0 2px 10px rgba(0, 0, 0, 0.9), 0 0 25px rgba(255, 179, 0, 0.5)',
+                  color: "#FFB300",
+                  textShadow:
+                    "0 2px 10px rgba(0, 0, 0, 0.9), 0 0 25px rgba(255, 179, 0, 0.5)",
                 }}
               >
                 Verified Astrologers
@@ -82,23 +92,25 @@ export default function AstrologersLayout() {
               variant="body1"
               sx={{
                 fontFamily: FONTS.OUTFIT,
-                color: '#F1F5F9',
+                color: "#F1F5F9",
                 fontWeight: 500,
-                fontSize: { xs: '14px', sm: '15px', md: '16px' },
+                fontSize: { xs: "14px", sm: "15px", md: "16px" },
                 lineHeight: 1.6,
-                maxWidth: '520px',
-                letterSpacing: '0em',
-                textShadow: '0 1px 4px rgba(0, 0, 0, 0.9)',
+                maxWidth: "520px",
+                letterSpacing: "0em",
+                textShadow: "0 1px 4px rgba(0, 0, 0, 0.9)",
               }}
             >
-              Connect and consult certified Vedic astrologers for Kundali matching, horoscope analysis, vastu consultation, and personal life guidance.
+              Connect and consult certified Vedic astrologers for Kundali
+              matching, horoscope analysis, vastu consultation, and personal
+              life guidance.
             </Typography>
           </Box>
         </Container>
       </Box>
 
       {/* Main Content Area */}
-      <Container maxWidth="lg" sx={{ position: 'relative', zIndex: 1 }}>
+      <Container maxWidth="lg" sx={{ position: "relative", zIndex: 1 }}>
         <Grid container spacing={4}>
           <Grid size={{ xs: 12 }}>
             <AstrologerGrid />

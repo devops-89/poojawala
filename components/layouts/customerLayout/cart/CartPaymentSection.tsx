@@ -94,10 +94,25 @@ export default function CartPaymentSection({
               />
             }
             label={
-              <Box sx={{ display: "flex", alignItems: "center", gap: 1.25, width: "100%" }}>
+              <Box
+                sx={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 1.25,
+                  width: "100%",
+                }}
+              >
                 <PaymentIcon sx={{ color: COLORS.PRIMARY, flexShrink: 0 }} />
                 <Box sx={{ flex: 1, minWidth: 0 }}>
-                  <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 1, flexWrap: "wrap" }}>
+                  <Box
+                    sx={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      gap: 1,
+                      flexWrap: "wrap",
+                    }}
+                  >
                     <Typography
                       sx={{
                         fontFamily: FONTS.PRIMARY,
@@ -134,11 +149,13 @@ export default function CartPaymentSection({
                 </Box>
               </Box>
             }
-            sx={{ m: 0, width: "100%", "& .MuiFormControlLabel-label": { width: "100%" } }}
+            sx={{
+              m: 0,
+              width: "100%",
+              "& .MuiFormControlLabel-label": { width: "100%" },
+            }}
           />
         </Paper>
-
-
       </RadioGroup>
 
       {/* Primary Action Button */}

@@ -63,9 +63,8 @@ export default function CustomerCartContent() {
   );
   const [addressLoading, setAddressLoading] = useState(true);
   const [addressModalOpen, setAddressModalOpen] = useState(false);
-  const [addressToDelete, setAddressToDelete] = useState<CustomerAddress | null>(
-    null,
-  );
+  const [addressToDelete, setAddressToDelete] =
+    useState<CustomerAddress | null>(null);
   const [isDeletingAddress, setIsDeletingAddress] = useState(false);
 
   // Confirmation Modal state
@@ -132,7 +131,9 @@ export default function CustomerCartContent() {
           (a) => String(a.id) === String(selectedAddressId),
         );
         const defaultAddr =
-          existingSelection || formatted.find((a) => a.isDefault) || formatted[0];
+          existingSelection ||
+          formatted.find((a) => a.isDefault) ||
+          formatted[0];
         setSelectedAddressId(defaultAddr ? defaultAddr.id : "");
       } else {
         setAddresses([]);
@@ -178,7 +179,10 @@ export default function CustomerCartContent() {
   const totalItemsCount = getTotalItems();
   const finalTotal = rawSubtotal;
 
-  const handleQuantityChange = async (itemId: string | number, newQty: number) => {
+  const handleQuantityChange = async (
+    itemId: string | number,
+    newQty: number,
+  ) => {
     if (newQty <= 0) {
       const targetItem = items.find((i) => String(i.id) === String(itemId));
       setConfirmModal({
@@ -257,8 +261,7 @@ export default function CustomerCartContent() {
       );
       setAddresses(remaining);
       if (String(selectedAddressId) === String(addressToDelete.id)) {
-        const nextDefault =
-          remaining.find((a) => a.isDefault) || remaining[0];
+        const nextDefault = remaining.find((a) => a.isDefault) || remaining[0];
         setSelectedAddressId(nextDefault ? nextDefault.id : "");
       }
       showSnackbar("Address deleted successfully", "success");
@@ -290,23 +293,31 @@ export default function CustomerCartContent() {
     setIsSubmittingOrder(true);
     try {
       const res = await checkoutCartAPI(selectedAddressId);
-      
+
       const checkoutData = res?.data?.data || res?.data || res;
       const paymentUrl = checkoutData?.paymentUrl;
 
       if (paymentUrl) {
-        showSnackbar("Checkout initiated! Redirecting to payment...", "success");
+        showSnackbar(
+          "Checkout initiated! Redirecting to payment...",
+          "success",
+        );
         window.location.href = paymentUrl;
       } else {
-        showSnackbar(res?.message || "Checkout initiated successfully", "success");
+        showSnackbar(
+          res?.message || "Checkout initiated successfully",
+          "success",
+        );
         clearCart();
         setOrderSuccessOpen(true);
       }
     } catch (err: any) {
       console.error("Cart checkout failed:", err);
       showSnackbar(
-        err?.response?.data?.message || err?.message || "Failed to initiate checkout. Please try again.",
-        "error"
+        err?.response?.data?.message ||
+          err?.message ||
+          "Failed to initiate checkout. Please try again.",
+        "error",
       );
     } finally {
       setIsSubmittingOrder(false);
