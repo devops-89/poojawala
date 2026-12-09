@@ -878,6 +878,7 @@ export default function OfflineServiceLocationModal({
   const [customerPhone, setCustomerPhone] = useState<string>("");
   const [customerEmail, setCustomerEmail] = useState<string>("");
   const [poojaDate, setPoojaDate] = useState<string>("");
+  const [poojaDateError, setPoojaDateError] = useState<string>("");
   const [poojaTime, setPoojaTime] = useState<string>("09:00 AM");
   const [addressDetails, setAddressDetails] = useState<string>("");
   const [specialInstructions, setSpecialInstructions] = useState<string>("");
@@ -1867,6 +1868,7 @@ export default function OfflineServiceLocationModal({
       setSelectedFeatureIds(
         Array.isArray(initialFeatureIds) ? initialFeatureIds : [],
       );
+      setPoojaDateError("");
       setSubmitting(false);
       setServiceSearch("");
       setSelectedCategory("ALL");
@@ -1998,6 +2000,12 @@ export default function OfflineServiceLocationModal({
       showSnackbar("Please enter a valid email address", "warning");
       return;
     }
+    if (!poojaDate.trim()) {
+      setPoojaDateError("Please select a preferred pooja date");
+      showSnackbar("Please select a preferred pooja date", "warning");
+      return;
+    }
+    setPoojaDateError("");
 
     try {
       setSubmitting(true);
@@ -2079,6 +2087,12 @@ export default function OfflineServiceLocationModal({
       showSnackbar("Please enter a valid email address", "warning");
       return;
     }
+    if (!poojaDate.trim()) {
+      setPoojaDateError("Please select a preferred pooja date");
+      showSnackbar("Please select a preferred pooja date", "warning");
+      return;
+    }
+    setPoojaDateError("");
     if (!addressDetails.trim()) {
       showSnackbar("Please enter your delivery / venue address", "warning");
       return;
@@ -4125,11 +4139,17 @@ export default function OfflineServiceLocationModal({
               <Grid size={{ xs: 12, sm: 6 }}>
                 <TextField
                   fullWidth
+                  required
                   size="small"
                   type="date"
                   label="Preferred Pooja Date / तारीख"
                   value={poojaDate}
-                  onChange={(e) => setPoojaDate(e.target.value)}
+                  onChange={(e) => {
+                    setPoojaDate(e.target.value);
+                    if (e.target.value) setPoojaDateError("");
+                  }}
+                  error={Boolean(poojaDateError)}
+                  helperText={poojaDateError || undefined}
                   slotProps={{
                     inputLabel: { shrink: true },
                     htmlInput: { min: new Date().toISOString().split("T")[0] },
@@ -4742,11 +4762,17 @@ export default function OfflineServiceLocationModal({
               <Grid size={{ xs: 12, sm: 6 }}>
                 <TextField
                   fullWidth
+                  required
                   size="small"
                   type="date"
-                  label="Preferred Date / इच्छित तिथि (Optional)"
+                  label="Preferred Pooja Date / इच्छित तिथि"
                   value={poojaDate}
-                  onChange={(e) => setPoojaDate(e.target.value)}
+                  onChange={(e) => {
+                    setPoojaDate(e.target.value);
+                    if (e.target.value) setPoojaDateError("");
+                  }}
+                  error={Boolean(poojaDateError)}
+                  helperText={poojaDateError || undefined}
                   slotProps={{
                     inputLabel: { shrink: true },
                     htmlInput: { min: new Date().toISOString().split("T")[0] },

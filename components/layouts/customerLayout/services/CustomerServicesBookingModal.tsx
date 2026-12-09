@@ -237,7 +237,10 @@ export default function CustomerServicesBookingModal({
     if (!bookingForm.paymentOption) {
       setBookingForm((prev: any) => ({ ...prev, paymentOption: "TOKEN" }));
     }
-  }, [open, availableLanguages, bookingForm.language, bookingForm.paymentOption, setBookingForm]);
+    if (!bookingForm.plan) {
+      setBookingForm((prev: any) => ({ ...prev, plan: "BASIC" }));
+    }
+  }, [open, availableLanguages, bookingForm.language, bookingForm.paymentOption, bookingForm.plan, setBookingForm]);
 
   const handleDateChange = (newDateStr: string) => {
     if (newDateStr) {
@@ -289,7 +292,23 @@ export default function CustomerServicesBookingModal({
     service?.image ||
     "/images/home/poojaPackages/satyanarayan.webp";
 
-  const priceDisplay = formatServicePriceRange(service);
+  const basicPlan = service?.plans?.basic || null;
+  const standardPlan = service?.plans?.standard || null;
+  const basicPrice = Number(basicPlan?.price || service?.minPrice || 0);
+  const standardPrice = Number(
+    standardPlan?.price ||
+      (service?.maxPrice && Number(service.maxPrice) > basicPrice
+        ? service.maxPrice
+        : 0),
+  );
+  const hasMultiplePlans = !service?.isOnline && standardPrice > 0;
+  const selectedPlan = (bookingForm.plan || "BASIC").toUpperCase() === "STANDARD" && hasMultiplePlans ? "STANDARD" : "BASIC";
+  const activePlanPrice = selectedPlan === "STANDARD" ? standardPrice : basicPrice;
+
+  const priceDisplay =
+    activePlanPrice > 0
+      ? `₹${activePlanPrice.toLocaleString("en-IN")}`
+      : formatServicePriceRange(service);
 
   return (
     <Modal open={open} onClose={onClose} disableEnforceFocus>
@@ -716,6 +735,136 @@ export default function CustomerServicesBookingModal({
               </Select>
             </FormControl>
           </Grid>
+
+          {/* Package / Plan Selection (Basic vs Standard) */}
+          {hasMultiplePlans && (
+            <Grid size={{ xs: 12 }}>
+              <Typography
+                sx={{
+                  fontFamily: FONTS.OUTFIT,
+                  fontWeight: 700,
+                  fontSize: "12.5px",
+                  color: "#2C1810",
+                  mb: 0.75,
+                }}
+              >
+                Select Package
+              </Typography>
+              <Grid container spacing={1.25}>
+                <Grid size={{ xs: 6 }}>
+                  <Box
+                    onClick={() => setBookingForm({ ...bookingForm, plan: "BASIC" })}
+                    sx={{
+                      height: "100%",
+                      p: 1.2,
+                      borderRadius: "12px",
+                      border: "1.5px solid",
+                      borderColor: selectedPlan === "BASIC" ? COLORS.PRIMARY : "#EFE6D5",
+                      bgcolor: selectedPlan === "BASIC" ? "#FFF8F5" : "#FFFFFF",
+                      cursor: "pointer",
+                      transition: "all 0.2s ease",
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: 0.25,
+                      "&:hover": {
+                        borderColor: selectedPlan === "BASIC" ? COLORS.PRIMARY : "#FFD4BC",
+                        bgcolor: "#FFF8F5",
+                      },
+                    }}
+                  >
+                    <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                      <Typography
+                        sx={{
+                          fontFamily: FONTS.OUTFIT,
+                          fontWeight: 700,
+                          fontSize: { xs: "12px", sm: "13px" },
+                          color: selectedPlan === "BASIC" ? COLORS.PRIMARY : "#2C1810",
+                        }}
+                      >
+                        Basic Plan
+                      </Typography>
+                      <Radio
+                        checked={selectedPlan === "BASIC"}
+                        value="BASIC"
+                        size="small"
+                        sx={{
+                          p: 0,
+                          color: "#CBD5E1",
+                          "&.Mui-checked": { color: COLORS.PRIMARY },
+                        }}
+                      />
+                    </Box>
+                    <Typography
+                      sx={{
+                        fontFamily: FONTS.OUTFIT,
+                        fontWeight: 800,
+                        fontSize: "13px",
+                        color: "#2C1810",
+                      }}
+                    >
+                      {basicPrice > 0 ? `₹${basicPrice.toLocaleString("en-IN")}` : "--"}
+                    </Typography>
+                  </Box>
+                </Grid>
+
+                <Grid size={{ xs: 6 }}>
+                  <Box
+                    onClick={() => setBookingForm({ ...bookingForm, plan: "STANDARD" })}
+                    sx={{
+                      height: "100%",
+                      p: 1.2,
+                      borderRadius: "12px",
+                      border: "1.5px solid",
+                      borderColor: selectedPlan === "STANDARD" ? COLORS.PRIMARY : "#EFE6D5",
+                      bgcolor: selectedPlan === "STANDARD" ? "#FFF8F5" : "#FFFFFF",
+                      cursor: "pointer",
+                      transition: "all 0.2s ease",
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: 0.25,
+                      "&:hover": {
+                        borderColor: selectedPlan === "STANDARD" ? COLORS.PRIMARY : "#FFD4BC",
+                        bgcolor: "#FFF8F5",
+                      },
+                    }}
+                  >
+                    <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                      <Typography
+                        sx={{
+                          fontFamily: FONTS.OUTFIT,
+                          fontWeight: 700,
+                          fontSize: { xs: "12px", sm: "13px" },
+                          color: selectedPlan === "STANDARD" ? COLORS.PRIMARY : "#2C1810",
+                        }}
+                      >
+                        Standard Plan
+                      </Typography>
+                      <Radio
+                        checked={selectedPlan === "STANDARD"}
+                        value="STANDARD"
+                        size="small"
+                        sx={{
+                          p: 0,
+                          color: "#CBD5E1",
+                          "&.Mui-checked": { color: COLORS.PRIMARY },
+                        }}
+                      />
+                    </Box>
+                    <Typography
+                      sx={{
+                        fontFamily: FONTS.OUTFIT,
+                        fontWeight: 800,
+                        fontSize: "13px",
+                        color: "#2C1810",
+                      }}
+                    >
+                      ₹{standardPrice.toLocaleString("en-IN")}
+                    </Typography>
+                  </Box>
+                </Grid>
+              </Grid>
+            </Grid>
+          )}
 
           {/* Interactive Payment Option Cards */}
           <Grid size={{ xs: 12 }}>

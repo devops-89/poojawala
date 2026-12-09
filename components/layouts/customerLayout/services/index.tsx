@@ -61,12 +61,14 @@ export const ServicesPage = () => {
     bookingMode: string;
     paymentOption: string;
     language: string;
+    plan: string;
   }>({
     scheduledAt: "",
     specialInstructions: "",
     bookingMode: "OFFLINE",
     paymentOption: "",
     language: "Hindi",
+    plan: "BASIC",
   });
 
   useEffect(() => {
@@ -216,6 +218,7 @@ export const ServicesPage = () => {
     setBookingForm((prev) => ({
       ...prev,
       bookingMode: defaultMode,
+      plan: "BASIC",
     }));
     setBookingModalOpen(true);
     fetchCustomerExistingBookings().then((list) => setExistingBookings(list));
@@ -230,6 +233,7 @@ export const ServicesPage = () => {
       bookingMode: "ONLINE",
       paymentOption: "",
       language: "Hindi",
+      plan: "BASIC",
     });
   };
 
@@ -320,7 +324,7 @@ export const ServicesPage = () => {
         scheduledAt: bookingForm.scheduledAt,
         customerAddressId: customerAddressId ? Number(customerAddressId) : null,
         specialInstructions: bookingForm.specialInstructions || "",
-        plan: "BASIC",
+        plan: (bookingForm.plan || "BASIC").toUpperCase(),
         paymentOption: bookingForm.paymentOption,
         bookingMode: finalBookingMode,
         customFields: {

@@ -152,7 +152,17 @@ const RegisterUser = () => {
             justifyContent: "flex-end",
           }}
         >
-          <IconButton sx={{ border: "1px solid " + COLORS.PRIMARY }}>
+          <IconButton
+            aria-label="Close registration form"
+            onClick={() => {
+              if (typeof window !== "undefined" && window.history.length > 1) {
+                router.back();
+              } else {
+                router.push("/");
+              }
+            }}
+            sx={{ border: "1px solid " + COLORS.PRIMARY }}
+          >
             <Close />
           </IconButton>
         </Box>
