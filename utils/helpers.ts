@@ -277,14 +277,17 @@ export interface AddressValidationErrors {
   state?: string;
 }
 
-export const validateAddressPayload = (data: {
-  pincode?: string;
-  addressLabel?: string;
-  fullAddress?: string;
-  streetName?: string;
-  city?: string;
-  state?: string;
-}): { isValid: boolean; errors: AddressValidationErrors; firstError?: string } => {
+export const validateAddressPayload = (
+  data: {
+    pincode?: string;
+    addressLabel?: string;
+    fullAddress?: string;
+    streetName?: string;
+    city?: string;
+    state?: string;
+  },
+  options?: { requireStreetName?: boolean },
+): { isValid: boolean; errors: AddressValidationErrors; firstError?: string } => {
   const errors: AddressValidationErrors = {};
   const pin = (data.pincode || "").trim();
   const label = (data.addressLabel || "").trim();
@@ -314,8 +317,10 @@ export const validateAddressPayload = (data: {
     errors.fullAddress = ADDRESS_STRICT_MESSAGE;
   }
 
-  // Street Name validation (if provided)
-  if (street) {
+  // Street Name validation
+  if (options?.requireStreetName && !street) {
+    errors.streetName = "Street Name / Area / Landmark is required";
+  } else if (street) {
     if (!ADDRESS_STRICT_REGEX.test(street) || !/[\p{L}\p{N}]/u.test(street)) {
       errors.streetName =
         "Street Name / Area can only contain letters, numbers, spaces, and standard punctuation (, . - / # ' : () &)";

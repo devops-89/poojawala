@@ -569,14 +569,17 @@ export const AddressModal: React.FC<AddressModalProps> = ({
             ).trim();
 
             // Validate all address fields with strict regexes
-            const validation = validateAddressPayload({
-              pincode: addressData.pincode,
-              addressLabel: addressData.addressLabel,
-              fullAddress: constructedAddress,
-              streetName: currentStreetName,
-              city: addressData.city,
-              state: addressData.state,
-            });
+            const validation = validateAddressPayload(
+              {
+                pincode: addressData.pincode,
+                addressLabel: addressData.addressLabel,
+                fullAddress: constructedAddress,
+                streetName: currentStreetName,
+                city: addressData.city,
+                state: addressData.state,
+              },
+              { requireStreetName: true },
+            );
 
             if (!validation.isValid) {
               setErrors(validation.errors);

@@ -451,20 +451,19 @@ export function useProfile() {
   const handleSaveAddress = async (overrideData?: any) => {
     const targetData = overrideData || addressForm;
 
-    const finalStreetName =
-      targetData.streetName?.trim() ||
-      targetData.addressLabel?.trim() ||
-      targetData.fullAddress?.split(",")[0]?.trim() ||
-      "Main Area";
+    const finalStreetName = (targetData.streetName || "").trim();
 
-    const validation = validateAddressPayload({
-      pincode: targetData.pincode,
-      addressLabel: targetData.addressLabel,
-      fullAddress: targetData.fullAddress,
-      streetName: finalStreetName,
-      city: targetData.city,
-      state: targetData.state,
-    });
+    const validation = validateAddressPayload(
+      {
+        pincode: targetData.pincode,
+        addressLabel: targetData.addressLabel,
+        fullAddress: targetData.fullAddress,
+        streetName: finalStreetName,
+        city: targetData.city,
+        state: targetData.state,
+      },
+      { requireStreetName: true },
+    );
 
     if (!validation.isValid) {
       showSnackbar(validation.firstError || "Please check address fields", "error");
