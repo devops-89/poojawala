@@ -845,6 +845,13 @@ export default function AstrologyBookingsContent() {
               rawData.description;
 
             const clientPhone = rawData.customer?.phone || rawData.customerPhone || rawData.phone;
+            const clientCountryCode =
+              String(rawData.customer?.countryCode || "91").replace(/^\+/, "").trim() || "91";
+            const clientTelHref = clientPhone
+              ? String(clientPhone).trim().startsWith("+")
+                ? String(clientPhone).trim()
+                : `+${clientCountryCode}${String(clientPhone).trim()}`
+              : "";
             const clientEmail = rawData.customer?.email || rawData.customerEmail || rawData.email;
 
             return (
@@ -936,7 +943,7 @@ export default function AstrologyBookingsContent() {
                         {clientPhone && (
                           <Box
                             component="a"
-                            href={`tel:${clientPhone}`}
+                            href={`tel:${clientTelHref}`}
                             sx={{
                               display: 'inline-flex',
                               alignItems: 'center',
@@ -950,7 +957,7 @@ export default function AstrologyBookingsContent() {
                             }}
                           >
                             <PhoneIcon sx={{ fontSize: 13 }} />
-                            +91 {clientPhone}
+                            +{clientCountryCode} {clientPhone}
                           </Box>
                         )}
 
@@ -1100,7 +1107,7 @@ export default function AstrologyBookingsContent() {
                       <Button
                         variant="outlined"
                         size="small"
-                        href={`tel:${clientPhone}`}
+                        href={`tel:${clientTelHref}`}
                         startIcon={<PhoneIcon sx={{ fontSize: 14 }} />}
                         sx={{
                           flex: { xs: '1 1 auto', sm: 'none' },
