@@ -39,7 +39,8 @@ export const ServicesPage = () => {
   const [selectedCity, setSelectedCity] = useState<string>("");
   const [selectedState, setSelectedState] = useState<string>("");
   const [selectedCategoryId, setSelectedCategoryId] = useState<string>("");
-  const [selectedCategoryName, setSelectedCategoryName] = useState<string>("All Categories");
+  const [selectedCategoryName, setSelectedCategoryName] =
+    useState<string>("All Categories");
   const [userDefaultCity, setUserDefaultCity] = useState<string>("");
   const [userDefaultState, setUserDefaultState] = useState<string>("");
   const [isInitialized, setIsInitialized] = useState<boolean>(false);
@@ -51,9 +52,9 @@ export const ServicesPage = () => {
   const [selectedServiceId, setSelectedServiceId] = useState<number | null>(
     null,
   );
-  const [existingBookings, setExistingBookings] = useState<ExistingBookingItem[]>(
-    [],
-  );
+  const [existingBookings, setExistingBookings] = useState<
+    ExistingBookingItem[]
+  >([]);
   const [submittingBooking, setSubmittingBooking] = useState(false);
   const [bookingForm, setBookingForm] = useState<{
     scheduledAt: string;
@@ -62,6 +63,8 @@ export const ServicesPage = () => {
     paymentOption: string;
     language: string;
     plan: string;
+    featureIds: number[];
+    customerAddressId: string | number;
   }>({
     scheduledAt: "",
     specialInstructions: "",
@@ -69,6 +72,8 @@ export const ServicesPage = () => {
     paymentOption: "",
     language: "Hindi",
     plan: "BASIC",
+    featureIds: [],
+    customerAddressId: "",
   });
 
   useEffect(() => {
@@ -97,7 +102,15 @@ export const ServicesPage = () => {
     const urlCategory = searchParams.get("category");
     const urlPage = searchParams.get("page");
 
-    if (urlTempleId || urlState || urlCity || urlSearch || urlCategoryId || urlCategory || urlPage) {
+    if (
+      urlTempleId ||
+      urlState ||
+      urlCity ||
+      urlSearch ||
+      urlCategoryId ||
+      urlCategory ||
+      urlPage
+    ) {
       if (urlTempleId && !urlState && !urlCity) {
         setSelectedState("All");
         setSelectedCity("All");
@@ -118,7 +131,8 @@ export const ServicesPage = () => {
         if (!resObj) return [];
         if (Array.isArray(resObj)) return resObj;
         if (Array.isArray(resObj?.data?.data)) return resObj.data.data;
-        if (Array.isArray(resObj?.data?.addresses)) return resObj.data.addresses;
+        if (Array.isArray(resObj?.data?.addresses))
+          return resObj.data.addresses;
         if (Array.isArray(resObj?.data)) return resObj.data;
         if (Array.isArray(resObj?.addresses)) return resObj.addresses;
         return [];
@@ -126,16 +140,17 @@ export const ServicesPage = () => {
 
       const findDefaultAddress = (list: any[]) => {
         if (!Array.isArray(list) || list.length === 0) return null;
-        const found = list.find((a: any) =>
-          a?.isDefault === true ||
-          a?.isdefault === true ||
-          a?.is_default === true ||
-          String(a?.isDefault).toLowerCase() === 'true' ||
-          String(a?.isdefault).toLowerCase() === 'true' ||
-          String(a?.is_default).toLowerCase() === 'true' ||
-          a?.isDefault === 1 ||
-          a?.isdefault === 1 ||
-          a?.is_default === 1
+        const found = list.find(
+          (a: any) =>
+            a?.isDefault === true ||
+            a?.isdefault === true ||
+            a?.is_default === true ||
+            String(a?.isDefault).toLowerCase() === "true" ||
+            String(a?.isdefault).toLowerCase() === "true" ||
+            String(a?.is_default).toLowerCase() === "true" ||
+            a?.isDefault === 1 ||
+            a?.isdefault === 1 ||
+            a?.is_default === 1,
         );
         return found || list[0];
       };
@@ -153,7 +168,9 @@ export const ServicesPage = () => {
         if (!isMounted) return;
         const currentProfile = profileRes || useUserStore.getState().profile;
         const userObj = currentProfile?.data || currentProfile;
-        addresses = extractAddressList(currentProfile).concat(extractAddressList(userObj));
+        addresses = extractAddressList(currentProfile).concat(
+          extractAddressList(userObj),
+        );
       }
 
       const defaultAddr = findDefaultAddress(addresses);
@@ -219,6 +236,8 @@ export const ServicesPage = () => {
       ...prev,
       bookingMode: defaultMode,
       plan: "BASIC",
+      featureIds: [],
+      customerAddressId: "",
     }));
     setBookingModalOpen(true);
     fetchCustomerExistingBookings().then((list) => setExistingBookings(list));
@@ -234,6 +253,8 @@ export const ServicesPage = () => {
       paymentOption: "",
       language: "Hindi",
       plan: "BASIC",
+      featureIds: [],
+      customerAddressId: "",
     });
   };
 
@@ -246,20 +267,32 @@ export const ServicesPage = () => {
     const scheduledTimeMs = new Date(localTimeStr).getTime();
     const nowMs = Date.now();
     if (scheduledTimeMs <= nowMs) {
-      showSnackbar("The selected time slot has already passed. Please select a future time slot.", "error");
+      showSnackbar(
+        "The selected time slot has already passed. Please select a future time slot.",
+        "error",
+      );
       return;
     }
     if (scheduledTimeMs < nowMs + 2 * 60 * 60 * 1000) {
-      showSnackbar("Pooja bookings require at least 2 hours advance booking. Please choose a future time slot.", "error");
+      showSnackbar(
+        "Pooja bookings require at least 2 hours advance booking. Please choose a future time slot.",
+        "error",
+      );
       return;
     }
 
-    const targetService = filteredServices.find((s) => s.id === selectedServiceId);
+    const targetService = filteredServices.find(
+      (s) => s.id === selectedServiceId,
+    );
     const serviceLangs = extractServiceLanguages(targetService?.languages);
-    if (serviceLangs.length > 0 && bookingForm.language && !serviceLangs.includes(bookingForm.language)) {
+    if (
+      serviceLangs.length > 0 &&
+      bookingForm.language &&
+      !serviceLangs.includes(bookingForm.language)
+    ) {
       showSnackbar(
         `Selected language "${bookingForm.language}" is not available for this service. Please select from: ${serviceLangs.join(", ")}`,
-        "error"
+        "error",
       );
       return;
     }
@@ -267,7 +300,7 @@ export const ServicesPage = () => {
     if (!bookingForm.paymentOption) {
       showSnackbar(
         "Please select a payment option (Token Amount or Full Payment)",
-        "error"
+        "error",
       );
       return;
     }
@@ -295,19 +328,22 @@ export const ServicesPage = () => {
         }
       }
 
-      let customerAddressId = null;
-      let defaultAddr: any = null;
-      const currentProfile = useUserStore.getState().profile;
-      const userObj = currentProfile?.data || currentProfile;
-      const addresses = userObj?.addresses || profile?.addresses;
-      if (addresses && addresses.length > 0) {
-        defaultAddr =
-          addresses.find((a: any) => a.isDefault === true) ||
-          addresses[0];
-        customerAddressId = defaultAddr.id;
+      let customerAddressId: any = bookingForm.customerAddressId || null;
+      if (!customerAddressId) {
+        let defaultAddr: any = null;
+        const currentProfile = useUserStore.getState().profile;
+        const userObj = currentProfile?.data || currentProfile;
+        const addresses = userObj?.addresses || profile?.addresses;
+        if (addresses && addresses.length > 0) {
+          defaultAddr =
+            addresses.find((a: any) => a.isDefault === true) || addresses[0];
+          customerAddressId = defaultAddr.id;
+        }
       }
 
-      const targetService = filteredServices.find((s) => s.id === selectedServiceId);
+      const targetService = filteredServices.find(
+        (s) => s.id === selectedServiceId,
+      );
       const finalBookingMode = targetService?.isOnline ? "ONLINE" : "OFFLINE";
 
       if (!customerAddressId && finalBookingMode === "OFFLINE") {
@@ -319,7 +355,7 @@ export const ServicesPage = () => {
         return;
       }
 
-      const payload = {
+      const payload: any = {
         serviceId: Number(selectedServiceId),
         scheduledAt: bookingForm.scheduledAt,
         customerAddressId: customerAddressId ? Number(customerAddressId) : null,
@@ -327,6 +363,10 @@ export const ServicesPage = () => {
         plan: (bookingForm.plan || "BASIC").toUpperCase(),
         paymentOption: bookingForm.paymentOption,
         bookingMode: finalBookingMode,
+        ...(Array.isArray(bookingForm.featureIds) &&
+        bookingForm.featureIds.length > 0
+          ? { featureIds: bookingForm.featureIds.map(Number) }
+          : {}),
         customFields: {
           language: bookingForm.language || "Hindi",
         },
@@ -350,7 +390,8 @@ export const ServicesPage = () => {
         if (
           paymentUrl &&
           typeof paymentUrl === "string" &&
-          (paymentUrl.startsWith("http://") || paymentUrl.startsWith("https://"))
+          (paymentUrl.startsWith("http://") ||
+            paymentUrl.startsWith("https://"))
         ) {
           if (typeof window !== "undefined") {
             sessionStorage.setItem("booking_payment_pending", "true");
@@ -420,7 +461,6 @@ export const ServicesPage = () => {
     setPage(1);
   }, []);
 
-
   useEffect(() => {
     if (!isInitialized) return;
 
@@ -428,11 +468,23 @@ export const ServicesPage = () => {
       setLoading(true);
       try {
         const cityParam =
-          !isOnline && selectedCity && selectedCity !== "All" && selectedCity !== "All Cities" ? selectedCity : undefined;
+          !isOnline &&
+          selectedCity &&
+          selectedCity !== "All" &&
+          selectedCity !== "All Cities"
+            ? selectedCity
+            : undefined;
         const stateParam =
-          !isOnline && selectedState && selectedState !== "All" && selectedState !== "All States" ? selectedState : undefined;
+          !isOnline &&
+          selectedState &&
+          selectedState !== "All" &&
+          selectedState !== "All States"
+            ? selectedState
+            : undefined;
         const catIdParam =
-          selectedCategoryId && selectedCategoryId !== "All" && selectedCategoryId !== "All Categories"
+          selectedCategoryId &&
+          selectedCategoryId !== "All" &&
+          selectedCategoryId !== "All Categories"
             ? selectedCategoryId
             : undefined;
 
@@ -447,7 +499,7 @@ export const ServicesPage = () => {
           urlTempleId || undefined,
           Boolean(urlTempleId),
           isOnline ? true : undefined,
-          isOffline ? true : undefined
+          isOffline ? true : undefined,
         );
         let rawList: any[] = [];
         if (res.success) {
@@ -498,20 +550,30 @@ export const ServicesPage = () => {
       }
     };
     fetchServices();
-  }, [page, debouncedSearch, selectedCity, selectedState, selectedCategoryId, urlTempleId, isInitialized, isOffline, isOnline]);
+  }, [
+    page,
+    debouncedSearch,
+    selectedCity,
+    selectedState,
+    selectedCategoryId,
+    urlTempleId,
+    isInitialized,
+    isOffline,
+    isOnline,
+  ]);
 
   // All Indian States from country-state-city
   const indianStates = useMemo(() => State.getStatesOfCountry("IN") || [], []);
   const stateOptions = useMemo(
     () => indianStates.map((s) => s.name).sort((a, b) => a.localeCompare(b)),
-    [indianStates]
+    [indianStates],
   );
 
   // Selected State object
   const selectedStateObj = useMemo(() => {
     if (!selectedState || selectedState === "All") return null;
     return indianStates.find(
-      (s) => s.name.toLowerCase().trim() === selectedState.toLowerCase().trim()
+      (s) => s.name.toLowerCase().trim() === selectedState.toLowerCase().trim(),
     );
   }, [selectedState, indianStates]);
 

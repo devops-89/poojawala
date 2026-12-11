@@ -518,8 +518,8 @@ export default function AdminBookingsContent() {
     {
       id: "amount",
       label: "AMOUNT",
-      width: "10%",
-      minWidth: 105,
+      width: "11%",
+      minWidth: 125,
       render: (booking) => {
         const refundAmt = Number(
           booking.totalRefund ??
@@ -538,10 +538,9 @@ export default function AdminBookingsContent() {
           <Box
             sx={{
               display: "flex",
-              flexDirection: "row",
-              alignItems: "center",
-              gap: 0.75,
-              flexWrap: "wrap",
+              flexDirection: "column",
+              alignItems: "flex-start",
+              gap: 0.4,
             }}
           >
             <Typography
@@ -790,18 +789,55 @@ export default function AdminBookingsContent() {
               flexWrap: "wrap",
             }}
           >
-            <Typography
-              sx={{
-                fontFamily: FONTS.OUTFIT,
-                fontWeight: 800,
-                fontSize: "14px",
-                color: "#0F172A",
-              }}
-            >
-              {booking.finalAmount
-                ? `₹${Math.round(Number(booking.finalAmount)).toLocaleString("en-IN")}`
-                : "-"}
-            </Typography>
+            {(() => {
+              const mobileAmount = Number(booking.priceBreakDown?.finalAmount ?? 0);
+              const mobileRefundAmt = Number(
+                booking.totalRefund ??
+                  booking.totalrefund ??
+                  booking.totalRefundedAmount ??
+                  booking.refundedAmount ??
+                  0,
+              );
+              const isMobileRefunded =
+                String(booking.paymentStatus || "").toUpperCase() === "REFUNDED" ||
+                mobileRefundAmt > 0;
+              return (
+                <>
+                  <Typography
+                    sx={{
+                      fontFamily: FONTS.OUTFIT,
+                      fontWeight: 800,
+                      fontSize: "14px",
+                      color: "#0F172A",
+                    }}
+                  >
+                    {mobileAmount > 0
+                      ? `₹${Math.round(mobileAmount).toLocaleString("en-IN")}`
+                      : "-"}
+                  </Typography>
+                  {isMobileRefunded && (
+                    <Chip
+                      label={
+                        mobileRefundAmt > 0
+                          ? `REFUNDED ₹${Math.round(mobileRefundAmt).toLocaleString("en-IN")}`
+                          : "REFUNDED"
+                      }
+                      size="small"
+                      sx={{
+                        height: 20,
+                        fontSize: "10px",
+                        fontWeight: 700,
+                        fontFamily: FONTS.OUTFIT,
+                        bgcolor: "#EDE9FE",
+                        color: "#6D28D9",
+                        border: "1px solid #DDD6FE",
+                        "& .MuiChip-label": { px: 0.8 },
+                      }}
+                    />
+                  )}
+                </>
+              );
+            })()}
             <AdminStatusSelect value={booking.status} readOnly size="small" />
             {booking.partnerPayoutStatus && (
               <AdminStatusSelect

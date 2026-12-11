@@ -5,6 +5,7 @@ import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { AdapterMoment } from "@mui/x-date-pickers/AdapterMoment";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import moment from "moment";
+import { extractServiceLanguages } from "@/utils/serviceDetailsUtils";
 import {
   Autocomplete,
   Box,
@@ -883,7 +884,35 @@ export default function OfflineServiceLocationModal({
   const [customerEmail, setCustomerEmail] = useState<string>("");
   const [poojaDate, setPoojaDate] = useState<string>("");
   const [poojaDateError, setPoojaDateError] = useState<string>("");
-  const [poojaTime, setPoojaTime] = useState<string>("09:00 AM");
+  const [poojaTime, setPoojaTime] = useState<string>("10:00");
+  const [poojaLanguage, setPoojaLanguage] = useState<string>("Hindi");
+
+  const availableLanguages = useMemo(() => {
+    const langs = extractServiceLanguages(selectedService || service);
+    return langs.length > 0 ? langs : ["Hindi", "Sanskrit"];
+  }, [selectedService, service]);
+
+  const timeSlots = useMemo(() => {
+    const slots: { value: string; label: string; disabled: boolean }[] = [];
+    const now = new Date();
+    const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    const isToday = poojaDate === todayStr;
+    const minAllowedMs = now.getTime() + 2 * 60 * 60 * 1000;
+
+    for (let h = 6; h <= 21; h++) {
+      const val = `${String(h).padStart(2, "0")}:00`;
+      const hour12 = h % 12 === 0 ? 12 : h % 12;
+      const ampm = h < 12 ? "AM" : "PM";
+      const label = `${String(hour12).padStart(2, "0")}:00 ${ampm}`;
+      let disabled = false;
+      if (isToday) {
+        const slotDate = new Date(`${todayStr}T${val}:00`);
+        if (slotDate.getTime() < minAllowedMs) disabled = true;
+      }
+      slots.push({ value: val, label, disabled });
+    }
+    return slots;
+  }, [poojaDate]);
   const [addressDetails, setAddressDetails] = useState<string>("");
   const [specialInstructions, setSpecialInstructions] = useState<string>("");
   const [paymentOption, setPaymentOption] = useState<"TOKEN" | "FULL">("TOKEN");
@@ -1183,8 +1212,8 @@ export default function OfflineServiceLocationModal({
             const m = String(defaultDate.getMonth() + 1).padStart(2, "0");
             const d = String(defaultDate.getDate()).padStart(2, "0");
             const bookingSchedule = poojaDate
-              ? `${poojaDate}T10:00:00.000Z`
-              : `${y}-${m}-${d}T10:00:00.000Z`;
+              ? `${poojaDate}T${poojaTime || "10:00"}:00.000Z`
+              : `${y}-${m}-${d}T${poojaTime || "10:00"}:00.000Z`;
 
             const activePlanAddonIds = getPlanPriceAddons(selectedPlan)
               .filter((a) => selectedFeatureIds.includes(a.id))
@@ -1197,14 +1226,21 @@ export default function OfflineServiceLocationModal({
             const bookingPayload: any = {
               serviceId: numServiceId,
               scheduledAt: bookingSchedule,
-              customerAddressId: newAddressId
-                ? Number(newAddressId)
-                : registeredAddressId
-                  ? Number(registeredAddressId)
-                  : undefined,
+              ...(isOnlineOnlyService
+                ? {}
+                : {
+                    customerAddressId: newAddressId
+                      ? Number(newAddressId)
+                      : registeredAddressId
+                        ? Number(registeredAddressId)
+                        : undefined,
+                  }),
               plan: (selectedPlan || "BASIC").toUpperCase(),
               paymentOption: paymentOption || "TOKEN",
               bookingMode: isOnlineOnlyService ? "ONLINE" : "OFFLINE",
+              customFields: {
+                language: poojaLanguage || availableLanguages[0] || "Hindi",
+              },
               ...(activePlanAddonIds.length > 0
                 ? { featureIds: activePlanAddonIds }
                 : {}),
@@ -1883,6 +1919,11 @@ export default function OfflineServiceLocationModal({
         Array.isArray(initialFeatureIds) ? initialFeatureIds : [],
       );
       setPoojaDateError("");
+      setPoojaTime("10:00");
+      const initLangs = extractServiceLanguages(service);
+      setPoojaLanguage(
+        initLangs.includes("Hindi") ? "Hindi" : initLangs[0] || "Hindi",
+      );
       setSubmitting(false);
       setServiceSearch("");
       setSelectedCategory("ALL");
@@ -1969,8 +2010,15 @@ export default function OfflineServiceLocationModal({
         }
       }
 
-      // If State and City are already selected in storage, bypass the LOCATION popup!
-      if (storedCity && storedState && service) {
+      // If online-only service, skip LOCATION step completely!
+      if (isOnlineOnly && service) {
+        if (useUserStore.getState().profile) {
+          setStep("AVAILABLE_CHECKOUT");
+        } else {
+          setStep("REGISTER_PERSONAL");
+        }
+      } else if (storedCity && storedState && service) {
+        // If State and City are already selected in storage, bypass the LOCATION popup!
         handleProceedToServices(storedCity, storedState);
       } else {
         setStep("LOCATION");
@@ -2107,13 +2155,19 @@ export default function OfflineServiceLocationModal({
       return;
     }
     setPoojaDateError("");
-    if (!registeredAddressId && !addressDetails.trim()) {
-      showSnackbar("Please select or add an address for this booking", "warning");
-      return;
-    }
-    if (savedAddresses.length === 0 && !registeredAddressId) {
-      showSnackbar("Please add an address from the dropdown before confirming", "warning");
-      return;
+    const isOnlineOnlyCheckout =
+      Boolean(selectedService?.isOnline ?? service?.isOnline) &&
+      !Boolean(selectedService?.isOffline ?? service?.isOffline);
+
+    if (!isOnlineOnlyCheckout) {
+      if (!registeredAddressId && !addressDetails.trim()) {
+        showSnackbar("Please select or add an address for this booking", "warning");
+        return;
+      }
+      if (savedAddresses.length === 0 && !registeredAddressId) {
+        showSnackbar("Please add an address from the dropdown before confirming", "warning");
+        return;
+      }
     }
 
     try {
@@ -2145,8 +2199,8 @@ export default function OfflineServiceLocationModal({
       const m = String(defaultDate.getMonth() + 1).padStart(2, "0");
       const d = String(defaultDate.getDate()).padStart(2, "0");
       const bookingSchedule = poojaDate
-        ? `${poojaDate}T10:00:00.000Z`
-        : `${y}-${m}-${d}T10:00:00.000Z`;
+        ? `${poojaDate}T${poojaTime || "10:00"}:00.000Z`
+        : `${y}-${m}-${d}T${poojaTime || "10:00"}:00.000Z`;
 
       const activePlanAddonIds = getPlanPriceAddons(selectedPlan)
         .filter((a) => selectedFeatureIds.includes(a.id))
@@ -2159,12 +2213,19 @@ export default function OfflineServiceLocationModal({
       const bookingPayload: any = {
         serviceId: numServiceId,
         scheduledAt: bookingSchedule,
-        customerAddressId: targetAddressId
-          ? Number(targetAddressId)
-          : undefined,
+        ...(isOnlineOnlyService
+          ? {}
+          : {
+              customerAddressId: targetAddressId
+                ? Number(targetAddressId)
+                : undefined,
+            }),
         plan: (selectedPlan || "BASIC").toUpperCase(),
         paymentOption: paymentOption || "TOKEN",
         bookingMode: isOnlineOnlyService ? "ONLINE" : "OFFLINE",
+        customFields: {
+          language: poojaLanguage || availableLanguages[0] || "Hindi",
+        },
         ...(activePlanAddonIds.length > 0
           ? { featureIds: activePlanAddonIds }
           : {}),
@@ -3833,35 +3894,45 @@ export default function OfflineServiceLocationModal({
                     {selectedService.hindiName &&
                       `(${selectedService.hindiName})`}
                   </Typography>
-                  <Typography
-                    sx={{
-                      fontFamily: FONTS.OUTFIT,
-                      fontSize: "12.5px",
-                      color: "#6E5B50",
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 0.4,
-                    }}
-                  >
-                    <LocationOnIcon
-                      sx={{ fontSize: 14, color: COLORS.PRIMARY }}
-                    />{" "}
-                    Location: {effectiveCity}, {selectedState}
-                  </Typography>
+                  {!(
+                    Boolean(selectedService?.isOnline ?? service?.isOnline) &&
+                    !Boolean(selectedService?.isOffline ?? service?.isOffline)
+                  ) && (
+                    <Typography
+                      sx={{
+                        fontFamily: FONTS.OUTFIT,
+                        fontSize: "12.5px",
+                        color: "#6E5B50",
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 0.4,
+                      }}
+                    >
+                      <LocationOnIcon
+                        sx={{ fontSize: 14, color: COLORS.PRIMARY }}
+                      />{" "}
+                      Location: {effectiveCity}, {selectedState}
+                    </Typography>
+                  )}
                 </Box>
 
-                <Button
-                  size="small"
-                  onClick={() => setStep(service ? "LOCATION" : "SERVICES")}
-                  sx={{
-                    color: COLORS.PRIMARY,
-                    fontFamily: FONTS.PRIMARY,
-                    fontWeight: 700,
-                    textTransform: "none",
-                  }}
-                >
-                  {service ? "Change Location" : "Change Service"}
-                </Button>
+                {!(
+                  Boolean(selectedService?.isOnline ?? service?.isOnline) &&
+                  !Boolean(selectedService?.isOffline ?? service?.isOffline)
+                ) && (
+                  <Button
+                    size="small"
+                    onClick={() => setStep(service ? "LOCATION" : "SERVICES")}
+                    sx={{
+                      color: COLORS.PRIMARY,
+                      fontFamily: FONTS.PRIMARY,
+                      fontWeight: 700,
+                      textTransform: "none",
+                    }}
+                  >
+                    {service ? "Change Location" : "Change Service"}
+                  </Button>
+                )}
               </Box>
 
               {/* Plan Toggle: Basic vs Standard */}
@@ -4206,6 +4277,74 @@ export default function OfflineServiceLocationModal({
                 </LocalizationProvider>
               </Grid>
 
+              <Grid size={{ xs: 12, sm: 6 }}>
+                <FormControl fullWidth size="small" required sx={compactFieldSx}>
+                  <InputLabel id="checkout-pooja-time-label">
+                    Preferred Time / समय
+                  </InputLabel>
+                  <Select
+                    labelId="checkout-pooja-time-label"
+                    label="Preferred Time / समय"
+                    value={poojaTime}
+                    onChange={(e) => setPoojaTime(e.target.value)}
+                    MenuProps={{
+                      slotProps: {
+                        paper: { sx: { maxHeight: 240, borderRadius: "12px", zIndex: 1600 } },
+                      },
+                    }}
+                  >
+                    {timeSlots.map((slot) => (
+                      <MenuItem
+                        key={slot.value}
+                        value={slot.value}
+                        disabled={slot.disabled}
+                        sx={{ fontFamily: FONTS.PRIMARY, fontSize: "13.5px" }}
+                      >
+                        {slot.label}
+                        {slot.disabled ? " (Passed)" : ""}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
+              </Grid>
+
+              <Grid size={{ xs: 12, sm: 6 }}>
+                <FormControl fullWidth size="small" sx={compactFieldSx}>
+                  <InputLabel id="checkout-pooja-language-label">
+                    Pooja Language / पूजा भाषा
+                  </InputLabel>
+                  <Select
+                    labelId="checkout-pooja-language-label"
+                    label="Pooja Language / पूजा भाषा"
+                    value={
+                      availableLanguages.includes(poojaLanguage)
+                        ? poojaLanguage
+                        : availableLanguages[0] || "Hindi"
+                    }
+                    onChange={(e) => setPoojaLanguage(e.target.value)}
+                    MenuProps={{
+                      slotProps: {
+                        paper: { sx: { maxHeight: 240, borderRadius: "12px", zIndex: 1600 } },
+                      },
+                    }}
+                  >
+                    {availableLanguages.map((lang) => (
+                      <MenuItem
+                        key={lang}
+                        value={lang}
+                        sx={{ fontFamily: FONTS.PRIMARY, fontSize: "13.5px" }}
+                      >
+                        {lang}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
+              </Grid>
+
+              {!(
+                Boolean(selectedService?.isOnline ?? service?.isOnline) &&
+                !Boolean(selectedService?.isOffline ?? service?.isOffline)
+              ) && (
               <Grid size={{ xs: 12 }}>
                 {(() => {
                     const selectedAddrObj = savedAddresses.find(
@@ -4402,6 +4541,7 @@ export default function OfflineServiceLocationModal({
                     );
                   })()}
               </Grid>
+              )}
 
               {/* Payment Mode Selection */}
               <Grid size={{ xs: 12 }}>

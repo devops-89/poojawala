@@ -5,8 +5,12 @@ import { COLORS } from "@/utils/enums";
 import { useUserStore } from "@/stores/userStore";
 import { formatServicePriceRange } from "@/utils/helpers";
 import { useEffect, useMemo, useState } from "react";
+import AddIcon from "@mui/icons-material/Add";
 import CloseIcon from "@mui/icons-material/Close";
+import HomeIcon from "@mui/icons-material/Home";
 import LocationOnIcon from "@mui/icons-material/LocationOn";
+import { getCustomerAddressesAPI } from "@/api/userControllers";
+import AddAddressModal from "@/components/widgets/AddAddressModal";
 import { extractServiceLanguages } from "@/utils/serviceDetailsUtils";
 import { buildServiceSlotKey } from "@/utils/bookingSlotGuard";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
@@ -16,6 +20,7 @@ import moment from "moment";
 import {
   Box,
   Button,
+  Checkbox,
   Chip,
   CircularProgress,
   FormControl,
@@ -40,6 +45,8 @@ interface CustomerServicesBookingModalProps {
     paymentOption: string;
     language: string;
     plan?: string;
+    featureIds?: number[];
+    customerAddressId?: string | number;
   };
   setBookingForm: (form: any) => void;
   onSubmit: () => void;
@@ -315,6 +322,39 @@ export default function CustomerServicesBookingModal({
     service?.image ||
     "/images/home/poojaPackages/satyanarayan.webp";
 
+  const [savedAddresses, setSavedAddresses] = useState<any[]>([]);
+  const [addAddressModalOpen, setAddAddressModalOpen] = useState(false);
+
+  const loadSavedAddresses = async (preferredId?: number | string) => {
+    try {
+      const addrRes = await getCustomerAddressesAPI();
+      const addrList = addrRes?.data?.data || addrRes?.data || addrRes || [];
+      if (Array.isArray(addrList)) {
+        setSavedAddresses(addrList);
+        if (preferredId) {
+          setBookingForm((prev: any) => ({
+            ...prev,
+            customerAddressId: Number(preferredId),
+          }));
+        } else if (addrList.length > 0) {
+          const def = addrList.find((a: any) => a.isDefault) || addrList[0];
+          setBookingForm((prev: any) => ({
+            ...prev,
+            customerAddressId: prev.customerAddressId || def.id,
+          }));
+        }
+      }
+    } catch (err) {
+      console.error("Failed to fetch customer addresses:", err);
+    }
+  };
+
+  useEffect(() => {
+    if (open && !service?.isOnline) {
+      loadSavedAddresses();
+    }
+  }, [open, service?.isOnline]);
+
   const basicPlan = service?.plans?.basic || null;
   const standardPlan = service?.plans?.standard || null;
   const basicPrice = Number(basicPlan?.price || service?.minPrice || 0);
@@ -330,8 +370,71 @@ export default function CustomerServicesBookingModal({
     hasMultiplePlans
       ? "STANDARD"
       : "BASIC";
-  const activePlanPrice =
+
+  const getPlanPriceAddons = (planKey: "BASIC" | "STANDARD") => {
+    const planObj = planKey === "STANDARD" ? standardPlan : basicPlan;
+    const rawFeatures =
+      planObj?.features ||
+      (Array.isArray(service?.serviceFeatures)
+        ? service.serviceFeatures.filter(
+            (sf: any) => String(sf.plan || "").toUpperCase() === planKey,
+          )
+        : null);
+    if (!Array.isArray(rawFeatures)) return [];
+    return rawFeatures
+      .filter(
+        (f: any) =>
+          f && f.isActive !== false && f.type === "PRICE" && f.id != null,
+      )
+      .map((f: any) => ({
+        id: Number(f.id),
+        title: String(f.title || f.name || f.key || "").trim(),
+        price: Number(f.value || 0),
+      }))
+      .filter((f) => f.title && !isNaN(f.id));
+  };
+
+  const selectedFeatureIds = Array.isArray(bookingForm.featureIds)
+    ? bookingForm.featureIds
+    : [];
+
+  const getAddonTotal = (planKey: "BASIC" | "STANDARD") =>
+    getPlanPriceAddons(planKey)
+      .filter((a) => selectedFeatureIds.includes(a.id))
+      .reduce((sum, a) => sum + a.price, 0);
+
+  const activeAddons = getPlanPriceAddons(selectedPlan);
+  const activeAddonTotal = getAddonTotal(selectedPlan);
+  const basePlanPrice =
     selectedPlan === "STANDARD" ? standardPrice : basicPrice;
+  const activePlanPrice = basePlanPrice + activeAddonTotal;
+
+  const activePlanObj = selectedPlan === "STANDARD" ? standardPlan : basicPlan;
+  const tokenPct = Number(
+    service?.tokenPercentage ||
+      (basePlanPrice > 0 && activePlanObj?.tokenAmount
+        ? Math.round((Number(activePlanObj.tokenAmount) / basePlanPrice) * 100)
+        : 40),
+  );
+  const baseTokenRatio =
+    basePlanPrice > 0 &&
+    activePlanObj?.tokenAmount &&
+    Number(activePlanObj.tokenAmount) > 0
+      ? Number(activePlanObj.tokenAmount) / basePlanPrice
+      : tokenPct / 100;
+  const exactTokenAmount =
+    activeAddonTotal === 0 &&
+    activePlanObj?.tokenAmount &&
+    Number(activePlanObj.tokenAmount) > 0
+      ? Number(activePlanObj.tokenAmount)
+      : Math.round(activePlanPrice * baseTokenRatio);
+
+  const toggleFeatureId = (id: number) => {
+    const next = selectedFeatureIds.includes(id)
+      ? selectedFeatureIds.filter((item) => item !== id)
+      : [...selectedFeatureIds, id];
+    setBookingForm({ ...bookingForm, featureIds: next });
+  };
 
   const priceDisplay =
     activePlanPrice > 0
@@ -339,6 +442,7 @@ export default function CustomerServicesBookingModal({
       : formatServicePriceRange(service);
 
   return (
+    <>
     <Modal open={open} onClose={onClose} disableEnforceFocus>
       <Box
         sx={{
@@ -871,7 +975,7 @@ export default function CustomerServicesBookingModal({
                       }}
                     >
                       {basicPrice > 0
-                        ? `₹${basicPrice.toLocaleString("en-IN")}`
+                        ? `₹${(basicPrice + getAddonTotal("BASIC")).toLocaleString("en-IN")}`
                         : "--"}
                     </Typography>
                   </Box>
@@ -946,11 +1050,164 @@ export default function CustomerServicesBookingModal({
                         color: "#2C1810",
                       }}
                     >
-                      ₹{standardPrice.toLocaleString("en-IN")}
+                      ₹{(standardPrice + getAddonTotal("STANDARD")).toLocaleString("en-IN")}
                     </Typography>
                   </Box>
                 </Grid>
               </Grid>
+            </Grid>
+          )}
+
+          {/* Optional Add-ons (PRICE features) */}
+          {activeAddons.length > 0 && (
+            <Grid size={{ xs: 12 }}>
+              <Typography
+                sx={{
+                  fontFamily: FONTS.OUTFIT,
+                  fontWeight: 700,
+                  fontSize: "12.5px",
+                  color: "#2C1810",
+                  mb: 0.75,
+                }}
+              >
+                Optional Add-ons
+              </Typography>
+              <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.85 }}>
+                {activeAddons.map((addon) => {
+                  const isChecked = selectedFeatureIds.includes(addon.id);
+                  return (
+                    <Box
+                      key={addon.id}
+                      onClick={() => toggleFeatureId(addon.id)}
+                      sx={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 0.75,
+                        px: 1.2,
+                        py: 0.55,
+                        borderRadius: "10px",
+                        border: isChecked
+                          ? `1.5px solid ${COLORS.PRIMARY}`
+                          : "1px solid #EFE6D5",
+                        bgcolor: isChecked ? "#FFF8F5" : "#FFFFFF",
+                        cursor: "pointer",
+                      }}
+                    >
+                      <Checkbox
+                        size="small"
+                        checked={isChecked}
+                        onChange={() => toggleFeatureId(addon.id)}
+                        onClick={(e) => e.stopPropagation()}
+                        sx={{
+                          p: 0,
+                          color: "#CBD5E1",
+                          "&.Mui-checked": { color: COLORS.PRIMARY },
+                        }}
+                      />
+                      <Typography
+                        sx={{
+                          fontFamily: FONTS.OUTFIT,
+                          fontSize: "12.5px",
+                          fontWeight: isChecked ? 700 : 500,
+                          color: "#2C1810",
+                        }}
+                      >
+                        {addon.title} (+₹{addon.price.toLocaleString("en-IN")})
+                      </Typography>
+                    </Box>
+                  );
+                })}
+              </Box>
+            </Grid>
+          )}
+
+          {/* Saved Address Selector (Offline Services only) */}
+          {!service?.isOnline && (
+            <Grid size={{ xs: 12 }}>
+              <FormControl fullWidth size="small">
+                <InputLabel
+                  id="customer-modal-address-label"
+                  sx={{ fontFamily: FONTS.OUTFIT, fontWeight: 600, color: "#7C6A60", fontSize: "13px" }}
+                >
+                  Select Venue Address
+                </InputLabel>
+                <Select
+                  labelId="customer-modal-address-label"
+                  label="Select Venue Address"
+                  value={
+                    bookingForm.customerAddressId &&
+                    savedAddresses.some(
+                      (a: any) =>
+                        String(a.id) === String(bookingForm.customerAddressId),
+                    )
+                      ? String(bookingForm.customerAddressId)
+                      : ""
+                  }
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    if (val === "__ADD_NEW__") {
+                      setAddAddressModalOpen(true);
+                      return;
+                    }
+                    setBookingForm({
+                      ...bookingForm,
+                      customerAddressId: Number(val),
+                    });
+                  }}
+                  MenuProps={{
+                    disableScrollLock: true,
+                    slotProps: {
+                      paper: {
+                        sx: {
+                          maxHeight: 240,
+                          borderRadius: "14px",
+                          border: "1px solid #EFE6D5",
+                          zIndex: 1500,
+                        },
+                      },
+                    },
+                  }}
+                  sx={{
+                    fontFamily: FONTS.OUTFIT,
+                    fontSize: "13px",
+                    color: "#2C1810",
+                  }}
+                >
+                  {savedAddresses.map((addr: any) => (
+                    <MenuItem
+                      key={addr.id}
+                      value={String(addr.id)}
+                      sx={{ fontFamily: FONTS.OUTFIT, whiteSpace: "normal", py: 0.9 }}
+                    >
+                      <Box sx={{ display: "flex", alignItems: "flex-start", gap: 0.9 }}>
+                        <HomeIcon sx={{ color: COLORS.PRIMARY, fontSize: 17, mt: 0.2, flexShrink: 0 }} />
+                        <Box>
+                          <Typography sx={{ fontFamily: FONTS.OUTFIT, fontWeight: 700, fontSize: "12.5px", color: "#2C1810" }}>
+                            {addr.addressLabel || addr.venueType || "Address"}
+                            {addr.city ? ` • ${addr.city}` : ""}
+                            {addr.isDefault ? " (Default)" : ""}
+                          </Typography>
+                          <Typography sx={{ fontFamily: FONTS.OUTFIT, fontSize: "11.5px", color: "#7C6A60" }}>
+                            {[addr.fullAddress, addr.city, addr.state, addr.pincode].filter(Boolean).join(", ")}
+                          </Typography>
+                        </Box>
+                      </Box>
+                    </MenuItem>
+                  ))}
+                  <MenuItem
+                    value="__ADD_NEW__"
+                    sx={{
+                      fontFamily: FONTS.OUTFIT,
+                      fontWeight: 700,
+                      color: COLORS.PRIMARY,
+                      borderTop: "1px solid #EFE6D5",
+                    }}
+                  >
+                    <AddIcon sx={{ fontSize: 17, mr: 0.75 }} />
+                    Add New Address
+                  </MenuItem>
+                </Select>
+              </FormControl>
             </Grid>
           )}
 
@@ -1018,7 +1275,7 @@ export default function CustomerServicesBookingModal({
                             : "#2C1810",
                       }}
                     >
-                      Token Amount
+                      Token Amount{exactTokenAmount > 0 ? ` (₹${exactTokenAmount.toLocaleString("en-IN")})` : ""}
                     </Typography>
                     <Radio
                       checked={bookingForm.paymentOption === "TOKEN"}
@@ -1094,7 +1351,7 @@ export default function CustomerServicesBookingModal({
                             : "#2C1810",
                       }}
                     >
-                      Full Payment
+                      Full Payment{activePlanPrice > 0 ? ` (₹${activePlanPrice.toLocaleString("en-IN")})` : ""}
                     </Typography>
                     <Radio
                       checked={bookingForm.paymentOption === "FULL"}
@@ -1261,5 +1518,16 @@ export default function CustomerServicesBookingModal({
         </Box>
       </Box>
     </Modal>
+
+    <AddAddressModal
+      open={addAddressModalOpen}
+      onClose={() => setAddAddressModalOpen(false)}
+      onSuccess={(newAddr?: any) => {
+        setAddAddressModalOpen(false);
+        loadSavedAddresses(newAddr?.id);
+        useUserStore.getState().fetchProfile(true);
+      }}
+    />
+    </>
   );
 }
