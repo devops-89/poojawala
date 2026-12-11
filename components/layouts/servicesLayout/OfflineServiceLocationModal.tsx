@@ -1872,7 +1872,13 @@ export default function OfflineServiceLocationModal({
   // skip the Location popup completely and proceed directly with booking!
   useEffect(() => {
     if (open) {
-      setSelectedPlan(initialPlan === "basic" ? "basic" : "standard");
+      const isOnlineOnly =
+        Boolean(service?.isOnline) && !Boolean(service?.isOffline);
+      const hasStandardPlan =
+        !isOnlineOnly && Number(service?.plans?.standard?.price || 0) > 0;
+      setSelectedPlan(
+        hasStandardPlan && initialPlan !== "basic" ? "standard" : "basic",
+      );
       setSelectedFeatureIds(
         Array.isArray(initialFeatureIds) ? initialFeatureIds : [],
       );
@@ -3872,8 +3878,15 @@ export default function OfflineServiceLocationModal({
                   Choose Your Package (पैकेज चुनें):
                 </Typography>
 
+                {(() => {
+                  const isOnlinePkg =
+                    Boolean(selectedService?.isOnline ?? service?.isOnline) &&
+                    !Boolean(selectedService?.isOffline ?? service?.isOffline);
+                  const showStandardPlan =
+                    !isOnlinePkg && Number(selectedService?.standardPrice || 0) > 0;
+                  return (
                 <Grid container spacing={2}>
-                  <Grid size={{ xs: 12, sm: 6 }}>
+                  <Grid size={{ xs: 12, sm: showStandardPlan ? 6 : 12 }}>
                     <Box
                       onClick={() => setSelectedPlan("basic")}
                       sx={{
@@ -3900,7 +3913,7 @@ export default function OfflineServiceLocationModal({
                             color: "#1A0B05",
                           }}
                         >
-                          Basic Plan
+                          {isOnlinePkg ? "Online Pooja Package" : "Basic Plan"}
                         </Typography>
                         <Typography
                           sx={{
@@ -3909,7 +3922,9 @@ export default function OfflineServiceLocationModal({
                             color: "#7A685D",
                           }}
                         >
-                          1 Verified Vedic Pandit
+                          {isOnlinePkg
+                            ? "Live Streamed Vedic Pooja"
+                            : "1 Verified Vedic Pandit"}
                         </Typography>
                       </Box>
                       <Typography
@@ -3930,6 +3945,7 @@ export default function OfflineServiceLocationModal({
                     </Box>
                   </Grid>
 
+                  {showStandardPlan && (
                   <Grid size={{ xs: 12, sm: 6 }}>
                     <Box
                       onClick={() => setSelectedPlan("standard")}
@@ -3986,9 +4002,15 @@ export default function OfflineServiceLocationModal({
                       </Typography>
                     </Box>
                   </Grid>
+                  )}
                 </Grid>
+                  );
+                })()}
 
                 {(() => {
+                  const isOnlinePkg =
+                    Boolean(selectedService?.isOnline ?? service?.isOnline) &&
+                    !Boolean(selectedService?.isOffline ?? service?.isOffline);
                   const activeAddons = getPlanPriceAddons(selectedPlan);
                   if (activeAddons.length === 0) return null;
                   return (
@@ -4002,7 +4024,9 @@ export default function OfflineServiceLocationModal({
                           mb: 0.75,
                         }}
                       >
-                        Optional Add-ons ({selectedPlan === "basic" ? "Basic" : "Standard"}):
+                        {isOnlinePkg
+                          ? "Optional Add-ons:"
+                          : `Optional Add-ons (${selectedPlan === "basic" ? "Basic" : "Standard"}):`}
                       </Typography>
                       <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
                         {activeAddons.map((addon) => {
