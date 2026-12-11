@@ -1190,6 +1190,10 @@ export default function OfflineServiceLocationModal({
               .filter((a) => selectedFeatureIds.includes(a.id))
               .map((a) => a.id);
 
+            const isOnlineOnlyService =
+              Boolean(selectedService?.isOnline ?? service?.isOnline) &&
+              !Boolean(selectedService?.isOffline ?? service?.isOffline);
+
             const bookingPayload: any = {
               serviceId: numServiceId,
               scheduledAt: bookingSchedule,
@@ -1200,7 +1204,7 @@ export default function OfflineServiceLocationModal({
                   : undefined,
               plan: (selectedPlan || "BASIC").toUpperCase(),
               paymentOption: paymentOption || "TOKEN",
-              bookingMode: "OFFLINE",
+              bookingMode: isOnlineOnlyService ? "ONLINE" : "OFFLINE",
               ...(activePlanAddonIds.length > 0
                 ? { featureIds: activePlanAddonIds }
                 : {}),
@@ -2142,6 +2146,10 @@ export default function OfflineServiceLocationModal({
         .filter((a) => selectedFeatureIds.includes(a.id))
         .map((a) => a.id);
 
+      const isOnlineOnlyService =
+        Boolean(selectedService?.isOnline ?? service?.isOnline) &&
+        !Boolean(selectedService?.isOffline ?? service?.isOffline);
+
       const bookingPayload: any = {
         serviceId: numServiceId,
         scheduledAt: bookingSchedule,
@@ -2150,7 +2158,7 @@ export default function OfflineServiceLocationModal({
           : undefined,
         plan: (selectedPlan || "BASIC").toUpperCase(),
         paymentOption: paymentOption || "TOKEN",
-        bookingMode: "OFFLINE",
+        bookingMode: isOnlineOnlyService ? "ONLINE" : "OFFLINE",
         ...(activePlanAddonIds.length > 0
           ? { featureIds: activePlanAddonIds }
           : {}),
@@ -4147,7 +4155,7 @@ export default function OfflineServiceLocationModal({
               <Grid size={{ xs: 12, sm: 6 }}>
                 <LocalizationProvider dateAdapter={AdapterMoment}>
                   <DatePicker
-                    label="Preferred Pooja Date / तारीख *"
+                    label="Preferred Pooja Date / तारीख"
                     disablePast
                     format="DD-MM-YYYY"
                     value={poojaDate ? moment(poojaDate, "YYYY-MM-DD") : null}
@@ -4216,11 +4224,11 @@ export default function OfflineServiceLocationModal({
                               color: "#7C6A60",
                             }}
                           >
-                            Select Address in {effectiveCity} / घर का पता *
+                            Select Address in {effectiveCity} / घर का पता
                           </InputLabel>
                           <Select
                             labelId="checkout-saved-address-label"
-                            label={`Select Address in ${effectiveCity} / घर का पता *`}
+                            label={`Select Address in ${effectiveCity} / घर का पता`}
                             value={
                               registeredAddressId &&
                               savedAddresses.some(
@@ -4772,7 +4780,7 @@ export default function OfflineServiceLocationModal({
               <Grid size={{ xs: 12, sm: 6 }}>
                 <LocalizationProvider dateAdapter={AdapterMoment}>
                   <DatePicker
-                    label="Preferred Pooja Date / इच्छित तिथि *"
+                    label="Preferred Pooja Date / इच्छित तिथि"
                     disablePast
                     format="DD-MM-YYYY"
                     value={poojaDate ? moment(poojaDate, "YYYY-MM-DD") : null}
