@@ -514,46 +514,41 @@ export default function AdminBookingsContent() {
     },
     {
       id: "status",
-      label: "STATUS",
-      width: "12%",
+      label: "BOOKING STATUS",
+      width: "11%",
       minWidth: 120,
+      render: (booking) =>
+        booking.status === "PENDING" ? (
+          <AdminStatusSelect
+            value={booking.status}
+            size="small"
+            options={[
+              { value: "PENDING", label: "Pending" },
+              { value: "CANCELLED", label: "Cancel Booking" },
+            ]}
+            onChange={(newStatus) =>
+              setConfirmStatusChange({ id: booking.id, status: newStatus })
+            }
+          />
+        ) : (
+          <AdminStatusSelect value={booking.status} readOnly size="small" />
+        ),
+    },
+    {
+      id: "partnerPayoutStatus",
+      label: "PARTNER PAYOUT",
+      width: "11%",
+      minWidth: 115,
       render: (booking) => {
         const payoutStatus = String(booking.partnerPayoutStatus || "").toUpperCase();
-        const isPayoutPaid = payoutStatus === "PAID";
-        return (
-          <Box sx={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 0.6 }}>
-            {booking.status === "PENDING" ? (
-              <AdminStatusSelect
-                value={booking.status}
-                size="small"
-                options={[
-                  { value: "PENDING", label: "Pending" },
-                  { value: "CANCELLED", label: "Cancel Booking" },
-                ]}
-                onChange={(newStatus) =>
-                  setConfirmStatusChange({ id: booking.id, status: newStatus })
-                }
-              />
-            ) : (
-              <AdminStatusSelect value={booking.status} readOnly size="small" />
-            )}
-            {payoutStatus && (
-              <Chip
-                label={payoutStatus}
-                size="small"
-                sx={{
-                  height: 20,
-                  fontSize: "10.5px",
-                  fontWeight: 700,
-                  fontFamily: FONTS.OUTFIT,
-                  bgcolor: isPayoutPaid ? "#DCFCE7" : "#FEF3C7",
-                  color: isPayoutPaid ? "#15803D" : "#B45309",
-                  border: isPayoutPaid ? "1px solid #86EFAC" : "1px solid #FDE68A",
-                }}
-              />
-            )}
-          </Box>
-        );
+        if (!payoutStatus) {
+          return (
+            <Typography sx={{ fontSize: "13px", color: "#94a3b8", fontFamily: FONTS.OUTFIT }}>
+              -
+            </Typography>
+          );
+        }
+        return <AdminStatusSelect value={payoutStatus} readOnly size="small" />;
       },
     },
     {
@@ -676,27 +671,10 @@ export default function AdminBookingsContent() {
             </Typography>
             <AdminStatusSelect value={booking.status} readOnly size="small" />
             {booking.partnerPayoutStatus && (
-              <Chip
-                label={String(booking.partnerPayoutStatus).toUpperCase()}
+              <AdminStatusSelect
+                value={String(booking.partnerPayoutStatus).toUpperCase()}
+                readOnly
                 size="small"
-                sx={{
-                  height: 20,
-                  fontSize: "10.5px",
-                  fontWeight: 700,
-                  fontFamily: FONTS.OUTFIT,
-                  bgcolor:
-                    String(booking.partnerPayoutStatus).toUpperCase() === "PAID"
-                      ? "#DCFCE7"
-                      : "#FEF3C7",
-                  color:
-                    String(booking.partnerPayoutStatus).toUpperCase() === "PAID"
-                      ? "#15803D"
-                      : "#B45309",
-                  border:
-                    String(booking.partnerPayoutStatus).toUpperCase() === "PAID"
-                      ? "1px solid #86EFAC"
-                      : "1px solid #FDE68A",
-                }}
               />
             )}
           </Box>
