@@ -5,13 +5,7 @@ import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import CalendarTodayIcon from "@mui/icons-material/CalendarToday";
 import PersonOutlinedIcon from "@mui/icons-material/PersonOutlined";
 import StarIcon from "@mui/icons-material/Star";
-import {
-  Box,
-  Button,
-  Container,
-  Grid,
-  Typography,
-} from "@mui/material";
+import { Box, Button, Container, Grid, Typography } from "@mui/material";
 import NextLink from "next/link";
 import React from "react";
 import { FONTS } from "@/utils/fonts";
@@ -21,20 +15,28 @@ interface FeaturedBlogSectionProps {
   blog: any;
 }
 
-export default function FeaturedBlogSection({ blog }: FeaturedBlogSectionProps) {
+export default function FeaturedBlogSection({
+  blog,
+}: FeaturedBlogSectionProps) {
   if (!blog) return null;
 
-  const title = blog.title || blog.heading || blog.name || "Featured Sacred Article";
-  const rawText = blog.excerpt || blog.content || blog.body || blog.description || "";
-  const text = rawText.replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
+  const title =
+    blog.title || blog.heading || blog.name || "Featured Sacred Article";
+  const rawText =
+    blog.excerpt || blog.content || blog.body || blog.description || "";
+  const text = rawText
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
   const snippet = text.length > 280 ? text.slice(0, 280) + "..." : text;
 
   const categoryTag = (
     typeof blog.category === "string"
       ? blog.category
       : typeof blog.category === "object" && blog.category
-      ? blog.category.name || blog.category.title
-      : blog.categoryName || "RITUALS & TRADITIONS"
+        ? blog.category.name || blog.category.title
+        : blog.categoryName || "RITUALS & TRADITIONS"
   ).toUpperCase();
 
   const authorName =
@@ -42,18 +44,22 @@ export default function FeaturedBlogSection({ blog }: FeaturedBlogSectionProps) 
     (typeof blog.author === "string"
       ? blog.author
       : typeof blog.author === "object" && blog.author
-      ? `${blog.author.firstName || ""} ${blog.author.lastName || ""}`.trim() ||
-        blog.author.username ||
-        blog.author.name
-      : "Pandit Ji");
+        ? `${blog.author.firstName || ""} ${blog.author.lastName || ""}`.trim() ||
+          blog.author.username ||
+          blog.author.name
+        : "Pandit Ji");
 
-  const formattedDate = blog.publishedAt || blog.createdAt
-    ? new Date(blog.publishedAt || blog.createdAt).toLocaleDateString("en-US", {
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-      })
-    : "October 2026";
+  const formattedDate =
+    blog.publishedAt || blog.createdAt
+      ? new Date(blog.publishedAt || blog.createdAt).toLocaleDateString(
+          "en-US",
+          {
+            year: "numeric",
+            month: "long",
+            day: "numeric",
+          },
+        )
+      : "October 2026";
 
   const readTime = blog.readTime || 5;
   const cover =
@@ -97,7 +103,11 @@ export default function FeaturedBlogSection({ blog }: FeaturedBlogSectionProps) 
         </Box>
 
         {/* Main Featured Content Grid (Matches attached user screenshot) */}
-        <Grid container spacing={{ xs: 3, md: 6 }} sx={{ alignItems: "center" }}>
+        <Grid
+          container
+          spacing={{ xs: 3, md: 6 }}
+          sx={{ alignItems: "center" }}
+        >
           {/* Left Column: Image Box */}
           <Grid size={{ xs: 12, md: 6 }}>
             <Box

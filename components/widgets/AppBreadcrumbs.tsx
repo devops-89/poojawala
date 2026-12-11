@@ -19,11 +19,7 @@ export default function AppBreadcrumbs({ items, sx }: AppBreadcrumbsProps) {
 
   return (
     <Breadcrumbs
-      separator={
-        <NavigateNextIcon
-          sx={{ fontSize: 16, color: "#94a3b8" }}
-        />
-      }
+      separator={<NavigateNextIcon sx={{ fontSize: 16, color: "#94a3b8" }} />}
       aria-label="breadcrumb"
       sx={{
         mb: { xs: 0.5, sm: 1 },

@@ -30,9 +30,12 @@ interface WebsiteBlogDetailsContentProps {
   blogId?: string | number;
 }
 
-export default function WebsiteBlogDetailsContent({ blogId }: WebsiteBlogDetailsContentProps = {}) {
+export default function WebsiteBlogDetailsContent({
+  blogId,
+}: WebsiteBlogDetailsContentProps = {}) {
   const params = useParams();
-  const effectiveId = blogId || (params?.id as string) || (params?.slug as string);
+  const effectiveId =
+    blogId || (params?.id as string) || (params?.slug as string);
   const { showSnackbar } = useSnackbarStore();
   const [loading, setLoading] = useState(true);
   const [blog, setBlog] = useState<any>(null);
@@ -95,7 +98,10 @@ export default function WebsiteBlogDetailsContent({ blogId }: WebsiteBlogDetails
 
   if (!blog) {
     return (
-      <Container maxWidth="md" sx={{ py: { xs: 6, md: 10 }, textAlign: "center" }}>
+      <Container
+        maxWidth="md"
+        sx={{ py: { xs: 6, md: 10 }, textAlign: "center" }}
+      >
         <Typography
           variant="h5"
           sx={{
@@ -131,7 +137,8 @@ export default function WebsiteBlogDetailsContent({ blogId }: WebsiteBlogDetails
     );
   }
 
-  const titleText = blog.title || blog.heading || blog.name || "Untitled Article";
+  const titleText =
+    blog.title || blog.heading || blog.name || "Untitled Article";
   const contentText = blog.content || blog.body || blog.description || "";
   const coverImg =
     blog.coverImage ||
@@ -144,8 +151,8 @@ export default function WebsiteBlogDetailsContent({ blogId }: WebsiteBlogDetails
     typeof blog.category === "string"
       ? blog.category
       : typeof blog.category === "object" && blog.category
-      ? blog.category.name || blog.category.title
-      : blog.categoryName || "Pooja & Rituals"
+        ? blog.category.name || blog.category.title
+        : blog.categoryName || "Pooja & Rituals"
   ).toUpperCase();
 
   const authorName =
@@ -153,20 +160,24 @@ export default function WebsiteBlogDetailsContent({ blogId }: WebsiteBlogDetails
     (typeof blog.author === "string"
       ? blog.author
       : typeof blog.author === "object" && blog.author
-      ? `${blog.author.firstName || ""} ${blog.author.lastName || ""}`.trim() ||
-        blog.author.username ||
-        blog.author.name
-      : "Editorial Team");
+        ? `${blog.author.firstName || ""} ${blog.author.lastName || ""}`.trim() ||
+          blog.author.username ||
+          blog.author.name
+        : "Editorial Team");
 
   const sectionsList = Array.isArray(blog.sections) ? blog.sections : [];
 
-  const formattedDate = blog.publishedAt || blog.createdAt
-    ? new Date(blog.publishedAt || blog.createdAt).toLocaleDateString("en-US", {
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-      })
-    : "October 5, 2026";
+  const formattedDate =
+    blog.publishedAt || blog.createdAt
+      ? new Date(blog.publishedAt || blog.createdAt).toLocaleDateString(
+          "en-US",
+          {
+            year: "numeric",
+            month: "long",
+            day: "numeric",
+          },
+        )
+      : "October 5, 2026";
 
   const readTime = blog.readTime || 4;
 
@@ -236,11 +247,21 @@ export default function WebsiteBlogDetailsContent({ blogId }: WebsiteBlogDetails
         >
           {/* Left Column: Text & Author Info */}
           <Grid size={{ xs: 12, md: 6.5 }}>
-            <Box sx={{ display: "flex", flexDirection: "column", gap: { xs: 1.5, sm: 2 } }}>
+            <Box
+              sx={{
+                display: "flex",
+                flexDirection: "column",
+                gap: { xs: 1.5, sm: 2 },
+              }}
+            >
               {/* Category Pill Tag (tablet/desktop) */}
               <Box sx={{ display: { xs: "none", sm: "block" } }}>
                 <Chip
-                  icon={<CategoryOutlinedIcon sx={{ fontSize: 16, color: "#FF6200 !important" }} />}
+                  icon={
+                    <CategoryOutlinedIcon
+                      sx={{ fontSize: 16, color: "#FF6200 !important" }}
+                    />
+                  }
                   label={categoryName}
                   sx={{
                     fontWeight: 800,
@@ -271,10 +292,18 @@ export default function WebsiteBlogDetailsContent({ blogId }: WebsiteBlogDetails
                 {renderHighlightedTitle(titleText)}
               </Typography>
 
-              <Divider sx={{ my: { xs: 0.75, sm: 1.5 }, borderColor: "#E5DEC9" }} />
+              <Divider
+                sx={{ my: { xs: 0.75, sm: 1.5 }, borderColor: "#E5DEC9" }}
+              />
 
               {/* Author Meta Box at Bottom Left */}
-              <Box sx={{ display: "flex", alignItems: "center", gap: { xs: 1.5, sm: 2 } }}>
+              <Box
+                sx={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: { xs: 1.5, sm: 2 },
+                }}
+              >
                 <Avatar
                   sx={{
                     width: { xs: 44, sm: 52 },
@@ -442,7 +471,10 @@ export default function WebsiteBlogDetailsContent({ blogId }: WebsiteBlogDetails
                 color: "#FF6200 !important",
                 textDecoration: "none",
                 fontWeight: 700,
-                "&:hover": { color: "#E65800 !important", textDecoration: "none" },
+                "&:hover": {
+                  color: "#E65800 !important",
+                  textDecoration: "none",
+                },
                 "& strong, & b": {
                   color: "#FF6200 !important",
                 },
@@ -470,12 +502,21 @@ export default function WebsiteBlogDetailsContent({ blogId }: WebsiteBlogDetails
 
         {/* SECTIONS LIST (With #FF6200 Section Titles) */}
         {sectionsList.length > 0 && (
-          <Box sx={{ display: "flex", flexDirection: "column", gap: { xs: 3, md: 4 } }}>
+          <Box
+            sx={{
+              display: "flex",
+              flexDirection: "column",
+              gap: { xs: 3, md: 4 },
+            }}
+          >
             {sectionsList.map((sec: any, idx: number) => {
               const secTitle = sec.title || sec.heading || `Section ${idx + 1}`;
               const secDesc = sec.description || sec.content || sec.body || "";
               return (
-                <Box key={idx} sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
+                <Box
+                  key={idx}
+                  sx={{ display: "flex", flexDirection: "column", gap: 1 }}
+                >
                   <Typography
                     variant="h4"
                     sx={{
@@ -488,7 +529,10 @@ export default function WebsiteBlogDetailsContent({ blogId }: WebsiteBlogDetails
                       "& a": {
                         color: "#FF6200 !important",
                         textDecoration: "none",
-                        "&:hover": { color: "#E65800 !important", textDecoration: "none" },
+                        "&:hover": {
+                          color: "#E65800 !important",
+                          textDecoration: "none",
+                        },
                       },
                     }}
                     dangerouslySetInnerHTML={{ __html: secTitle }}
@@ -531,7 +575,10 @@ export default function WebsiteBlogDetailsContent({ blogId }: WebsiteBlogDetails
                         color: "#FF6200 !important",
                         textDecoration: "none",
                         fontWeight: 700,
-                        "&:hover": { color: "#E65800 !important", textDecoration: "none" },
+                        "&:hover": {
+                          color: "#E65800 !important",
+                          textDecoration: "none",
+                        },
                         "& strong, & b": { color: "#FF6200 !important" },
                       },
                       "& a strong, & a b": { color: "#FF6200 !important" },

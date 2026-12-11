@@ -44,10 +44,12 @@ type BlogItem = {
 
 const extractPaginationMeta = (res: unknown, itemCount: number) => {
   const payload = (res ?? {}) as BlogsApiResponse;
-  const pag = payload.pagination || payload.data?.pagination || payload.meta || {};
+  const pag =
+    payload.pagination || payload.data?.pagination || payload.meta || {};
   const total =
-    Number(pag.total ?? pag.totalCount ?? payload.total ?? payload.data?.total) ||
-    itemCount;
+    Number(
+      pag.total ?? pag.totalCount ?? payload.total ?? payload.data?.total,
+    ) || itemCount;
   const totalPages =
     Number(pag.totalPages ?? pag.pageCount ?? pag.lastPage) ||
     Math.max(1, Math.ceil(total / BLOGS_PER_PAGE));
@@ -89,9 +91,7 @@ export default function BlogsLayout() {
         setLoading(true);
         // Fetch one extra record on page 1 so extracting a Featured post still fills 6 grid cards.
         const requestLimit =
-          page === 1 && !debouncedSearch
-            ? BLOGS_PER_PAGE + 1
-            : BLOGS_PER_PAGE;
+          page === 1 && !debouncedSearch ? BLOGS_PER_PAGE + 1 : BLOGS_PER_PAGE;
 
         const res = await getAllBlogsAPI(
           page,
@@ -121,9 +121,7 @@ export default function BlogsLayout() {
             : null;
 
           const nonFeatured = nextFeatured
-            ? activeBlogs.filter(
-                (b) => getBlogKey(b) !== featuredIdRef.current,
-              )
+            ? activeBlogs.filter((b) => getBlogKey(b) !== featuredIdRef.current)
             : activeBlogs;
           currentPageItems = nonFeatured.slice(0, BLOGS_PER_PAGE);
 
@@ -284,7 +282,15 @@ export default function BlogsLayout() {
           }}
         >
           {/* Content */}
-          <Box sx={{ maxWidth: { xs: "100%", md: "620px" }, mt: "auto", mb: "auto", position: "relative", zIndex: 2 }}>
+          <Box
+            sx={{
+              maxWidth: { xs: "100%", md: "620px" },
+              mt: "auto",
+              mb: "auto",
+              position: "relative",
+              zIndex: 2,
+            }}
+          >
             <Typography
               component="h1"
               sx={{
@@ -295,7 +301,8 @@ export default function BlogsLayout() {
                 fontSize: { xs: "1.85rem", sm: "2.4rem", md: "48px" },
                 lineHeight: { xs: 1.2, md: 1.22 },
                 letterSpacing: "-0.03em",
-                textShadow: "0 2px 10px rgba(0, 0, 0, 0.85), 0 4px 20px rgba(0, 0, 0, 0.7)",
+                textShadow:
+                  "0 2px 10px rgba(0, 0, 0, 0.85), 0 4px 20px rgba(0, 0, 0, 0.7)",
               }}
             >
               Explore Our Articles &{" "}
@@ -305,7 +312,8 @@ export default function BlogsLayout() {
                   display: { xs: "inline", sm: "block" },
                   fontWeight: 800,
                   color: "#FFB300",
-                  textShadow: "0 2px 10px rgba(0, 0, 0, 0.9), 0 0 25px rgba(255, 179, 0, 0.5)",
+                  textShadow:
+                    "0 2px 10px rgba(0, 0, 0, 0.9), 0 0 25px rgba(255, 179, 0, 0.5)",
                 }}
               >
                 Vedic Wisdom
@@ -324,7 +332,9 @@ export default function BlogsLayout() {
                 textShadow: "0 1px 4px rgba(0, 0, 0, 0.9)",
               }}
             >
-              Discover step-by-step Pooja Vidhis, festival guides, mantra meanings, and sacred insights written by verified Vedic Pandits and Acharyas.
+              Discover step-by-step Pooja Vidhis, festival guides, mantra
+              meanings, and sacred insights written by verified Vedic Pandits
+              and Acharyas.
             </Typography>
           </Box>
         </Container>

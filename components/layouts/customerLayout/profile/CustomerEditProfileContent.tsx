@@ -447,7 +447,14 @@ function CustomerEditProfileContentInner() {
   };
 
   return (
-    <Box sx={{ p: { xs: 0, sm: 1, md: 3 }, pb: { xs: 4, md: 6 }, maxWidth: 1200, mx: "auto" }}>
+    <Box
+      sx={{
+        p: { xs: 0, sm: 1, md: 3 },
+        pb: { xs: 4, md: 6 },
+        maxWidth: 1200,
+        mx: "auto",
+      }}
+    >
       <CustomerPageHeader
         breadcrumbs={[
           { label: "Dashboard", href: "/customer/dashboard" },
@@ -493,7 +500,9 @@ function CustomerEditProfileContentInner() {
                     py: { xs: 1.15, sm: 1.35, md: 1.5 },
                     borderRadius: "10px",
                     cursor: "pointer",
-                    border: isActive ? "1px solid #FFD4BC" : "1px solid transparent",
+                    border: isActive
+                      ? "1px solid #FFD4BC"
+                      : "1px solid transparent",
                     bgcolor: isActive ? "#FFF4EC" : "transparent",
                     color: isActive ? COLORS.PRIMARY : "#475569",
                     transition: "all 0.2s ease",

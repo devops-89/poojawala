@@ -337,6 +337,7 @@ export const verifyOtpAPI = async (payload: {
 export const registerPurohitAPI = async (formData: FormData) => {
   try {
     const response = await userPublicApi.post("/users/register", formData, {
+      timeout: 40000,
       headers: {
         "Content-Type": "multipart/form-data",
       },

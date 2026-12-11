@@ -24,7 +24,8 @@ const getCategoryTag = (blog: any) => {
   const cat = blog.category || blog.categoryName;
   if (!cat) return "RITUALS";
   if (typeof cat === "string") return cat.toUpperCase();
-  if (typeof cat === "object") return (cat.name || cat.title || "RITUALS").toUpperCase();
+  if (typeof cat === "object")
+    return (cat.name || cat.title || "RITUALS").toUpperCase();
   return "RITUALS";
 };
 
@@ -34,7 +35,8 @@ const getAuthorName = (blog: any) => {
   if (!authorData) return "Pandit Ji";
   if (typeof authorData === "string") return authorData;
   if (typeof authorData === "object") {
-    const name = `${authorData.firstName || ""} ${authorData.lastName || ""}`.trim();
+    const name =
+      `${authorData.firstName || ""} ${authorData.lastName || ""}`.trim();
     if (name) return name;
     if (authorData.username) return authorData.username;
     if (authorData.name) return authorData.name;
@@ -47,9 +49,15 @@ const getBlogTitle = (blog: any) => {
 };
 
 const getBlogContentSnippet = (blog: any) => {
-  const rawText = blog.excerpt || blog.content || blog.body || blog.description || "";
-  if (!rawText) return "Explore sacred insights, Vedic procedures, and authentic Samagri guidelines for your pooja.";
-  const text = rawText.replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
+  const rawText =
+    blog.excerpt || blog.content || blog.body || blog.description || "";
+  if (!rawText)
+    return "Explore sacred insights, Vedic procedures, and authentic Samagri guidelines for your pooja.";
+  const text = rawText
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
   return text.length > 140 ? text.slice(0, 140) + "..." : text;
 };
 
@@ -278,7 +286,10 @@ export default function BlogCardGrid({
                         <Chip
                           icon={
                             <AccessTimeIcon
-                              sx={{ fontSize: "13px !important", color: "#475569 !important" }}
+                              sx={{
+                                fontSize: "13px !important",
+                                color: "#475569 !important",
+                              }}
                             />
                           }
                           label={`${readTime} min read`}
