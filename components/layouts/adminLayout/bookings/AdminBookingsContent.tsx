@@ -539,7 +539,7 @@ export default function AdminBookingsContent() {
             )}
             {payoutStatus && (
               <Chip
-                label={`Payout: ${payoutStatus}`}
+                label={payoutStatus}
                 size="small"
                 sx={{
                   height: 20,
@@ -677,7 +677,7 @@ export default function AdminBookingsContent() {
             <AdminStatusSelect value={booking.status} readOnly size="small" />
             {booking.partnerPayoutStatus && (
               <Chip
-                label={`Payout: ${String(booking.partnerPayoutStatus).toUpperCase()}`}
+                label={String(booking.partnerPayoutStatus).toUpperCase()}
                 size="small"
                 sx={{
                   height: 20,
