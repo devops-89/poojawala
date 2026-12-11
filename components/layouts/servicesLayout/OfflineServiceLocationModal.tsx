@@ -2093,8 +2093,12 @@ export default function OfflineServiceLocationModal({
       return;
     }
     setPoojaDateError("");
-    if (!addressDetails.trim()) {
-      showSnackbar("Please enter your delivery / venue address", "warning");
+    if (!registeredAddressId && !addressDetails.trim()) {
+      showSnackbar("Please select or add an address for this booking", "warning");
+      return;
+    }
+    if (savedAddresses.length === 0 && !registeredAddressId) {
+      showSnackbar("Please add an address from the dropdown before confirming", "warning");
       return;
     }
 
@@ -4159,8 +4163,7 @@ export default function OfflineServiceLocationModal({
               </Grid>
 
               <Grid size={{ xs: 12 }}>
-                {savedAddresses.length > 0 ? (
-                  (() => {
+                {(() => {
                     const selectedAddrObj = savedAddresses.find(
                       (a: any) => Number(a.id) === Number(registeredAddressId),
                     );
@@ -4183,6 +4186,7 @@ export default function OfflineServiceLocationModal({
                       String(selectedAddrObj?.fullAddress || ""),
                     );
                     const isCityMismatch =
+                      Boolean(selectedAddrObj) &&
                       Boolean(normEffective) &&
                       Boolean(normSelected) &&
                       !normSelected.includes(normEffective) &&
@@ -4206,7 +4210,11 @@ export default function OfflineServiceLocationModal({
                             labelId="checkout-saved-address-label"
                             label={`Select Address in ${effectiveCity} / घर का पता *`}
                             value={
-                              registeredAddressId
+                              registeredAddressId &&
+                              savedAddresses.some(
+                                (a: any) =>
+                                  Number(a.id) === Number(registeredAddressId),
+                              )
                                 ? String(registeredAddressId)
                                 : ""
                             }
@@ -4333,32 +4341,22 @@ export default function OfflineServiceLocationModal({
                             booking.
                           </Typography>
                         )}
+                        {savedAddresses.length === 0 && (
+                          <Typography
+                            sx={{
+                              mt: 0.6,
+                              fontFamily: FONTS.OUTFIT,
+                              fontSize: "11.5px",
+                              color: "#D97706",
+                              fontWeight: 600,
+                            }}
+                          >
+                            No saved addresses yet. Click &quot;Add New Address&quot; from the dropdown to add your {effectiveCity} address.
+                          </Typography>
+                        )}
                       </Box>
                     );
-                  })()
-                ) : (
-                  <TextField
-                    fullWidth
-                    size="small"
-                    required
-                    label={`Complete Address in ${effectiveCity} / घर का पता`}
-                    placeholder="House/Flat No., Building, Street, Landmark"
-                    value={addressDetails}
-                    onChange={(e) => setAddressDetails(e.target.value)}
-                    slotProps={{
-                      input: {
-                        startAdornment: (
-                          <InputAdornment position="start">
-                            <HomeIcon
-                              sx={{ color: COLORS.PRIMARY, fontSize: 18 }}
-                            />
-                          </InputAdornment>
-                        ),
-                      },
-                    }}
-                    sx={compactFieldSx}
-                  />
-                )}
+                  })()}
               </Grid>
 
               {/* Payment Mode Selection */}
