@@ -45,6 +45,69 @@ interface SignUpFormValues {
   password: string;
 }
 
+const signUpFieldSx = {
+  "& .MuiInputLabel-root": {
+    fontFamily: FONTS.OUTFIT_ONLY,
+    fontSize: { xs: "13.5px", sm: "14.5px" },
+    fontWeight: 500,
+    color: "#6B7280",
+    "&.Mui-focused": {
+      color: COLORS.PRIMARY,
+    },
+  },
+  "& .MuiOutlinedInput-root": {
+    fontFamily: FONTS.OUTFIT_ONLY,
+    fontSize: { xs: "14px", sm: "15px" },
+    borderRadius: "12px",
+    minHeight: { xs: "46px", sm: "50px" },
+    backgroundColor: "#FFFFFF",
+    transition: "all 0.2s ease-in-out",
+    "& .MuiOutlinedInput-input": {
+      fontFamily: FONTS.OUTFIT_ONLY,
+      fontSize: { xs: "14px", sm: "15px" },
+      py: { xs: "11px", sm: "13px" },
+    },
+    "&:has(input:-webkit-autofill)": {
+      backgroundColor: "#FFFFFF !important",
+    },
+    "& fieldset": {
+      borderColor: "rgba(220, 200, 185, 0.75)",
+      borderWidth: "1.2px",
+    },
+    "&:hover fieldset": {
+      borderColor: COLORS.PRIMARY,
+    },
+    "&.Mui-focused": {
+      backgroundColor: "#FFFFFF",
+      boxShadow: "0 0 0 4px rgba(255, 98, 0, 0.12)",
+      "& fieldset": {
+        borderColor: COLORS.PRIMARY,
+        borderWidth: "1.5px",
+      },
+    },
+    "&.Mui-error": {
+      backgroundColor: "#FFF8F7",
+      "& fieldset": {
+        borderColor: "#E53E3E",
+      },
+    },
+    "& input:-webkit-autofill, & input:-webkit-autofill:hover, & input:-webkit-autofill:focus, & input:-webkit-autofill:active":
+      {
+        WebkitBoxShadow: "0 0 0 1000px #FFFFFF inset !important",
+        WebkitTextFillColor: "#181411 !important",
+        caretColor: "#181411",
+        borderRadius: "12px !important",
+        transition: "background-color 50000s ease-in-out 0s",
+      },
+  },
+  "& .MuiFormHelperText-root": {
+    fontFamily: FONTS.OUTFIT_ONLY,
+    fontSize: "12px",
+    marginLeft: "4px",
+    marginTop: "4px",
+  },
+};
+
 const RegisterUser = () => {
   const lists = [
     {
@@ -168,16 +231,18 @@ const RegisterUser = () => {
         </Box>
         <Typography
           sx={{
-            fontSize: 18,
-            fontFamily: FONTS.PRIMARY,
-            fontWeight: 600,
-            mb: 3,
+            fontSize: { xs: "22px", sm: "24px" },
+            fontFamily: FONTS.OUTFIT_ONLY,
+            fontWeight: 800,
+            color: "#1F1A17",
+            letterSpacing: "-0.4px",
+            mb: 2.5,
           }}
         >
           Create an Account
         </Typography>
         <form onSubmit={formik.handleSubmit}>
-          <Grid container spacing={3}>
+          <Grid container spacing={2.25}>
             <Grid size={6}>
               <TextField
                 label="First Name*"
@@ -191,6 +256,7 @@ const RegisterUser = () => {
                 error={Boolean(
                   formik.touched.firstName && formik.errors.firstName,
                 )}
+                sx={signUpFieldSx}
               />
             </Grid>
             <Grid size={6}>
@@ -206,6 +272,7 @@ const RegisterUser = () => {
                 error={Boolean(
                   formik.touched.lastName && formik.errors.lastName,
                 )}
+                sx={signUpFieldSx}
               />
             </Grid>
             <Grid size={6}>
@@ -219,10 +286,12 @@ const RegisterUser = () => {
                 onBlur={formik.handleBlur}
                 helperText={formik.touched.email && formik.errors.email}
                 error={Boolean(formik.touched.email && formik.errors.email)}
+                sx={signUpFieldSx}
               />
             </Grid>
             <Grid size={6}>
               <MuiTelInput
+                fullWidth
                 label="Phone Number*"
                 name="phoneNumber"
                 defaultCountry="IN"
@@ -235,6 +304,7 @@ const RegisterUser = () => {
                 helperText={
                   formik.touched.phoneNumber && formik.errors.phoneNumber
                 }
+                sx={signUpFieldSx}
               />
             </Grid>
             <Grid size={6}>
@@ -247,10 +317,12 @@ const RegisterUser = () => {
                   format="DD-MM-YYYY"
                   slotProps={{
                     textField: {
+                      fullWidth: true,
                       name: "dob",
                       onBlur: () => formik.setFieldTouched("dob", true),
                       error: Boolean(formik.touched.dob && formik.errors.dob),
                       helperText: formik.touched.dob && formik.errors.dob,
+                      sx: signUpFieldSx,
                     },
                   }}
                 />
@@ -270,6 +342,7 @@ const RegisterUser = () => {
                   formik.touched.password && formik.errors.password,
                 )}
                 helperText={formik.touched.password && formik.errors.password}
+                sx={signUpFieldSx}
                 slotProps={{
                   input: {
                     endAdornment: (
@@ -295,8 +368,16 @@ const RegisterUser = () => {
                 sx={{
                   backgroundColor: COLORS.PRIMARY,
                   color: COLORS.WHITE,
-                  p: 1,
-                  fontSize: 18,
+                  py: 1.35,
+                  borderRadius: "12px",
+                  fontFamily: FONTS.OUTFIT_ONLY,
+                  fontWeight: 700,
+                  fontSize: { xs: "15px", sm: "16px" },
+                  textTransform: "none",
+                  boxShadow: "0 4px 14px rgba(255, 98, 0, 0.25)",
+                  "&:hover": {
+                    backgroundColor: COLORS.PRIMARY_DARK,
+                  },
                 }}
                 fullWidth
                 type="submit"
@@ -311,17 +392,20 @@ const RegisterUser = () => {
 
               <Typography
                 sx={{
-                  fontFamily: FONTS.PRIMARY,
-                  color: COLORS.BLACK,
+                  fontFamily: FONTS.OUTFIT_ONLY,
+                  fontSize: { xs: "13px", sm: "14px" },
+                  color: "#6B7280",
                   mt: 2,
-                  textAlign: "right",
+                  textAlign: "center",
                 }}
               >
                 Already Have an Account?
                 <Typography
                   component="span"
                   sx={{
-                    fontFamily: FONTS.PRIMARY,
+                    fontFamily: FONTS.OUTFIT_ONLY,
+                    fontSize: { xs: "13px", sm: "14px" },
+                    fontWeight: 700,
                     color: COLORS.PRIMARY,
                     cursor: "pointer",
                   }}

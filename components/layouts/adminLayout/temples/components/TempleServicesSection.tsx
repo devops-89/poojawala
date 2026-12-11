@@ -369,10 +369,22 @@ export default function TempleServicesSection({
                   ? [...(service.plans.basic.features || [])]
                   : [...(service.plans.standard?.features || [])];
 
-              currentFeatures[fIndex] = {
-                ...currentFeatures[fIndex],
+              const prevFeat = currentFeatures[fIndex] || {};
+              const nextFeat: TempleServicePlanFeature = {
+                ...prevFeat,
                 [key]: val,
               };
+              if (key === "type") {
+                if (val === "PRICE") {
+                  const rawVal = String(prevFeat.value ?? "").trim().toLowerCase();
+                  if (!rawVal || rawVal === "true" || rawVal === "false") {
+                    nextFeat.value = "";
+                  }
+                } else if (val === "NORMAL") {
+                  nextFeat.value = "true";
+                }
+              }
+              currentFeatures[fIndex] = nextFeat;
 
               onUpdateService(index, {
                 ...service,
@@ -461,8 +473,22 @@ export default function TempleServicesSection({
                       <TextField
                         size="small"
                         placeholder="₹ Value"
-                        value={feat.value || ""}
-                        onChange={(e) => updateFeature(planType, fIdx, "value", e.target.value)}
+                        value={
+                          feat.value === "true" || feat.value === "false"
+                            ? ""
+                            : feat.value || ""
+                        }
+                        onChange={(e) =>
+                          updateFeature(
+                            planType,
+                            fIdx,
+                            "value",
+                            e.target.value.replace(/[^\d.]/g, ""),
+                          )
+                        }
+                        slotProps={{
+                          htmlInput: { inputMode: "decimal" },
+                        }}
                         sx={{ width: { xs: 100, sm: 95 }, ...inputSx }}
                       />
                     )}
