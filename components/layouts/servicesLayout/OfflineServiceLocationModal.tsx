@@ -1,6 +1,10 @@
 "use client";
 
 import React, { useState, useMemo, useEffect } from "react";
+import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
+import { AdapterMoment } from "@mui/x-date-pickers/AdapterMoment";
+import { DatePicker } from "@mui/x-date-pickers/DatePicker";
+import moment from "moment";
 import {
   Autocomplete,
   Box,
@@ -4141,25 +4145,33 @@ export default function OfflineServiceLocationModal({
               </Grid>
 
               <Grid size={{ xs: 12, sm: 6 }}>
-                <TextField
-                  fullWidth
-                  required
-                  size="small"
-                  type="date"
-                  label="Preferred Pooja Date / तारीख"
-                  value={poojaDate}
-                  onChange={(e) => {
-                    setPoojaDate(e.target.value);
-                    if (e.target.value) setPoojaDateError("");
-                  }}
-                  error={Boolean(poojaDateError)}
-                  helperText={poojaDateError || undefined}
-                  slotProps={{
-                    inputLabel: { shrink: true },
-                    htmlInput: { min: new Date().toISOString().split("T")[0] },
-                  }}
-                  sx={compactFieldSx}
-                />
+                <LocalizationProvider dateAdapter={AdapterMoment}>
+                  <DatePicker
+                    label="Preferred Pooja Date / तारीख *"
+                    disablePast
+                    format="DD-MM-YYYY"
+                    value={poojaDate ? moment(poojaDate, "YYYY-MM-DD") : null}
+                    onChange={(newVal) => {
+                      const formatted =
+                        newVal && moment(newVal).isValid()
+                          ? moment(newVal).format("YYYY-MM-DD")
+                          : "";
+                      setPoojaDate(formatted);
+                      if (formatted) setPoojaDateError("");
+                    }}
+                    slotProps={{
+                      popper: { sx: { zIndex: 1600 } },
+                      textField: {
+                        fullWidth: true,
+                        required: true,
+                        size: "small",
+                        error: Boolean(poojaDateError),
+                        helperText: poojaDateError || undefined,
+                        sx: compactFieldSx,
+                      },
+                    }}
+                  />
+                </LocalizationProvider>
               </Grid>
 
               <Grid size={{ xs: 12 }}>
@@ -4758,25 +4770,33 @@ export default function OfflineServiceLocationModal({
               </Grid>
 
               <Grid size={{ xs: 12, sm: 6 }}>
-                <TextField
-                  fullWidth
-                  required
-                  size="small"
-                  type="date"
-                  label="Preferred Pooja Date / इच्छित तिथि"
-                  value={poojaDate}
-                  onChange={(e) => {
-                    setPoojaDate(e.target.value);
-                    if (e.target.value) setPoojaDateError("");
-                  }}
-                  error={Boolean(poojaDateError)}
-                  helperText={poojaDateError || undefined}
-                  slotProps={{
-                    inputLabel: { shrink: true },
-                    htmlInput: { min: new Date().toISOString().split("T")[0] },
-                  }}
-                  sx={compactFieldSx}
-                />
+                <LocalizationProvider dateAdapter={AdapterMoment}>
+                  <DatePicker
+                    label="Preferred Pooja Date / इच्छित तिथि *"
+                    disablePast
+                    format="DD-MM-YYYY"
+                    value={poojaDate ? moment(poojaDate, "YYYY-MM-DD") : null}
+                    onChange={(newVal) => {
+                      const formatted =
+                        newVal && moment(newVal).isValid()
+                          ? moment(newVal).format("YYYY-MM-DD")
+                          : "";
+                      setPoojaDate(formatted);
+                      if (formatted) setPoojaDateError("");
+                    }}
+                    slotProps={{
+                      popper: { sx: { zIndex: 1600 } },
+                      textField: {
+                        fullWidth: true,
+                        required: true,
+                        size: "small",
+                        error: Boolean(poojaDateError),
+                        helperText: poojaDateError || undefined,
+                        sx: compactFieldSx,
+                      },
+                    }}
+                  />
+                </LocalizationProvider>
               </Grid>
 
               <Grid size={{ xs: 12, sm: 6 }}>
