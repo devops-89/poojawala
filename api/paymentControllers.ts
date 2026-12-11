@@ -155,3 +155,20 @@ export const getAllPaymentsAPI = async (
     throw error?.response?.data || error.message || error;
   }
 };
+
+export const refundBookingAPI = async (
+  bookingId: number | string,
+  reason?: string,
+) => {
+  try {
+    const res = await paymentSecuredApi.post(
+      `/payments/booking/${bookingId}/refund`,
+      {
+        reason: reason?.trim() || "Booking cancelled by admin",
+      },
+    );
+    return res.data;
+  } catch (error: any) {
+    throw error?.response?.data || error.message || error;
+  }
+};

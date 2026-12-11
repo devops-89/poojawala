@@ -10,6 +10,7 @@ import {
 import BookingCustomerCard from "@/components/layouts/adminLayout/bookings/BookingCustomerCard";
 import BookingPaymentMatrix from "@/components/layouts/adminLayout/bookings/BookingPaymentMatrix";
 import BookingPurohitCard from "@/components/layouts/adminLayout/bookings/BookingPurohitCard";
+import BookingRefundDialog from "@/components/layouts/adminLayout/bookings/BookingRefundDialog";
 import BookingServiceCard from "@/components/layouts/adminLayout/bookings/BookingServiceCard";
 import AdminDetailsHeader from "@/components/layouts/adminLayout/common/AdminDetailsHeader";
 import AdminStatusSelect from "@/components/layouts/adminLayout/common/AdminStatusSelect";
@@ -30,6 +31,7 @@ export default function AdminBookingDetailsContent() {
   const [booking, setBooking] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [isPaying, setIsPaying] = useState(false);
+  const [refundModalOpen, setRefundModalOpen] = useState(false);
 
   useEffect(() => {
     const fetchBookingDetails = async () => {
@@ -231,9 +233,31 @@ export default function AdminBookingDetailsContent() {
             booking={booking}
             isPaying={isPaying}
             onInitiatePayout={handleInitiatePayout}
+            onOpenRefundModal={() => setRefundModalOpen(true)}
           />
         </Grid>
       </Grid>
+
+      <BookingRefundDialog
+        open={refundModalOpen}
+        booking={booking}
+        onClose={() => setRefundModalOpen(false)}
+        onSuccess={(refundData) => {
+          setBooking((prev: any) =>
+            prev
+              ? {
+                  ...prev,
+                  paymentStatus:
+                    refundData?.bookingPaymentStatus || "REFUNDED",
+                  totalRefund:
+                    refundData?.totalRefundedAmount ??
+                    prev.totalRefund ??
+                    prev.paidAmount,
+                }
+              : prev,
+          );
+        }}
+      />
     </Box>
   );
 }

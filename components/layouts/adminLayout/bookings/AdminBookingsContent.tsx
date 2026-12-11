@@ -15,10 +15,12 @@ import AdminDataTable, {
 } from "@/components/layouts/adminLayout/common/AdminDataTable";
 import AdminPageHeader from "@/components/layouts/adminLayout/common/AdminPageHeader";
 import AdminStatusSelect from "@/components/layouts/adminLayout/common/AdminStatusSelect";
+import BookingRefundDialog from "@/components/layouts/adminLayout/bookings/BookingRefundDialog";
 import ConfirmStatusDialog from "@/components/widgets/ConfirmStatusDialog";
 import { useSnackbarStore } from "@/stores/snackbarStore";
 import AddIcon from "@mui/icons-material/Add";
 import PersonAddIcon from "@mui/icons-material/PersonAdd";
+import ReplayIcon from "@mui/icons-material/Replay";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import AccessTimeIcon from "@mui/icons-material/AccessTime";
@@ -80,7 +82,9 @@ export default function AdminBookingsContent() {
 
   const modeFromUrl = searchParams.get("mode")?.toUpperCase();
   const [bookingMode, setBookingMode] = useState<"OFFLINE" | "ONLINE">(
-    modeFromUrl === "ONLINE" || modeFromUrl === "OFFLINE" ? modeFromUrl : "OFFLINE"
+    modeFromUrl === "ONLINE" || modeFromUrl === "OFFLINE"
+      ? modeFromUrl
+      : "OFFLINE",
   );
 
   // Sync booking mode if URL search param changes
@@ -97,7 +101,7 @@ export default function AdminBookingsContent() {
 
   const handleBookingModeChange = (
     _event: React.SyntheticEvent,
-    newMode: "OFFLINE" | "ONLINE"
+    newMode: "OFFLINE" | "ONLINE",
   ) => {
     if (newMode && newMode !== bookingMode) {
       setBookingMode(newMode);
@@ -114,7 +118,9 @@ export default function AdminBookingsContent() {
     }
   }, [statusFromUrl]);
 
-  const [assignTarget, setAssignTarget] = useState<string | number | null>(null);
+  const [assignTarget, setAssignTarget] = useState<string | number | null>(
+    null,
+  );
   const [selectedPurohit, setSelectedPurohit] = useState<string | number>("");
 
   const [page, setPage] = useState(initialPagination.page);
@@ -124,7 +130,7 @@ export default function AdminBookingsContent() {
     syncTablePagination(
       "admin_bookings_state",
       { page, rowsPerPage, status: statusFilter },
-      { defaultStatus: "All Bookings", defaultLimit: 10 }
+      { defaultStatus: "All Bookings", defaultLimit: 10 },
     );
   }, [statusFilter, page, rowsPerPage]);
 
@@ -138,6 +144,7 @@ export default function AdminBookingsContent() {
   const [purohitsList, setPurohitsList] = useState<any[]>([]);
   const [isFetchingPurohits, setIsFetchingPurohits] = useState(false);
   const [assignTargetBooking, setAssignTargetBooking] = useState<any>(null);
+  const [refundTargetBooking, setRefundTargetBooking] = useState<any>(null);
   const { showSnackbar } = useSnackbarStore();
   const refreshTrigger = useSocketStore((state) => state.refreshTrigger);
 
@@ -157,9 +164,7 @@ export default function AdminBookingsContent() {
     const isOffline = !isOnline;
 
     const serviceId =
-      targetBooking?.serviceId ||
-      targetBooking?.service?.id ||
-      undefined;
+      targetBooking?.serviceId || targetBooking?.service?.id || undefined;
 
     try {
       const res = await getPurohitsAPI(
@@ -171,14 +176,14 @@ export default function AdminBookingsContent() {
         undefined,
         serviceId,
         isOnline ? true : undefined,
-        isOffline ? true : undefined
+        isOffline ? true : undefined,
       );
       if (res.success) {
         let list = Array.isArray(res.data?.data)
           ? res.data.data
           : Array.isArray(res.data)
-          ? res.data
-          : [];
+            ? res.data
+            : [];
 
         if (isOnline) {
           list = list.filter((p: any) => {
@@ -221,7 +226,7 @@ export default function AdminBookingsContent() {
         statusFilter,
         cleanedSearch,
         "POOJA",
-        bookingMode
+        bookingMode,
       );
       if (res.success) {
         let list = res.data.bookings || [];
@@ -234,14 +239,18 @@ export default function AdminBookingsContent() {
             const formattedId = `b-${idStr}`.toLowerCase();
             const custName = String(
               b.customer?.name ||
-              b.customerName ||
-              (b.user ? `${b.user.firstName || ""} ${b.user.lastName || ""}` : "") ||
-              ""
+                b.customerName ||
+                (b.user
+                  ? `${b.user.firstName || ""} ${b.user.lastName || ""}`
+                  : "") ||
+                "",
             ).toLowerCase();
             const phone = String(
-              b.customer?.phone || b.customerPhone || b.user?.phone || ""
+              b.customer?.phone || b.customerPhone || b.user?.phone || "",
             );
-            const serviceName = String(b.service?.name || b.serviceName || "").toLowerCase();
+            const serviceName = String(
+              b.service?.name || b.serviceName || "",
+            ).toLowerCase();
             return (
               idStr.includes(q) ||
               formattedId.includes(q) ||
@@ -264,7 +273,7 @@ export default function AdminBookingsContent() {
     } catch (error: any) {
       showSnackbar(
         error.response?.data?.message || "Error fetching bookings",
-        "error"
+        "error",
       );
     } finally {
       setIsLoading(false);
@@ -273,7 +282,14 @@ export default function AdminBookingsContent() {
 
   useEffect(() => {
     fetchBookings();
-  }, [page, rowsPerPage, statusFilter, searchValue, bookingMode, refreshTrigger]);
+  }, [
+    page,
+    rowsPerPage,
+    statusFilter,
+    searchValue,
+    bookingMode,
+    refreshTrigger,
+  ]);
 
   const confirmUpdateStatus = async () => {
     if (!confirmStatusChange) return;
@@ -281,7 +297,7 @@ export default function AdminBookingsContent() {
       setIsLoading(true);
       const res = await updateBookingStatusAPI(
         confirmStatusChange.id,
-        confirmStatusChange.status
+        confirmStatusChange.status,
       );
       if (res.success) {
         showSnackbar("Booking status updated successfully", "success");
@@ -293,7 +309,7 @@ export default function AdminBookingsContent() {
     } catch (error: any) {
       showSnackbar(
         error.response?.data?.message || "Error updating status",
-        "error"
+        "error",
       );
     } finally {
       setIsLoading(false);
@@ -322,7 +338,7 @@ export default function AdminBookingsContent() {
     } catch (error: any) {
       showSnackbar(
         error.response?.data?.message || "Error assigning purohit",
-        "error"
+        "error",
       );
     } finally {
       setIsLoading(false);
@@ -364,7 +380,11 @@ export default function AdminBookingsContent() {
             : null) ||
           booking.customerName ||
           "Unknown";
-        const customerPhone = booking.customer?.phone || booking.user?.phone || booking.customerPhone || "-";
+        const customerPhone =
+          booking.customer?.phone ||
+          booking.user?.phone ||
+          booking.customerPhone ||
+          "-";
         return (
           <Box>
             <Typography
@@ -431,7 +451,8 @@ export default function AdminBookingsContent() {
             : null) ||
           booking.purohit?.name ||
           "Unassigned";
-        const technicianPhone = booking.purohit?.user?.phone || booking.purohit?.phone || "-";
+        const technicianPhone =
+          booking.purohit?.user?.phone || booking.purohit?.phone || "-";
 
         if (technicianName === "Unassigned") {
           return (
@@ -489,28 +510,75 @@ export default function AdminBookingsContent() {
           {booking.scheduledAt
             ? formatScheduledDateTime(booking.scheduledAt)
             : booking.createdAt
-            ? new Date(booking.createdAt).toLocaleDateString()
-            : "-"}
+              ? new Date(booking.createdAt).toLocaleDateString()
+              : "-"}
         </Typography>
       ),
     },
     {
       id: "amount",
       label: "AMOUNT",
-      width: "9%",
-      minWidth: 90,
-      render: (booking) => (
-        <Typography
-          sx={{
-            fontWeight: 700,
-            color: "#1e293b",
-            fontFamily: FONTS.OUTFIT,
-            fontSize: "13.5px",
-          }}
-        >
-          {booking.finalAmount ? `₹${Math.round(Number(booking.finalAmount)).toLocaleString("en-IN")}` : "-"}
-        </Typography>
-      ),
+      width: "10%",
+      minWidth: 105,
+      render: (booking) => {
+        const refundAmt = Number(
+          booking.totalRefund ??
+            booking.totalrefund ??
+            booking.totalRefundedAmount ??
+            booking.refundedAmount ??
+            0,
+        );
+        const isRefunded =
+          String(booking.paymentStatus || "").toUpperCase() === "REFUNDED" ||
+          refundAmt > 0;
+
+        const displayAmount = Number(booking.priceBreakDown?.finalAmount ?? 0);
+
+        return (
+          <Box
+            sx={{
+              display: "flex",
+              flexDirection: "row",
+              alignItems: "center",
+              gap: 0.75,
+              flexWrap: "wrap",
+            }}
+          >
+            <Typography
+              sx={{
+                fontWeight: 700,
+                color: "#1e293b",
+                fontFamily: FONTS.OUTFIT,
+                fontSize: "13.5px",
+              }}
+            >
+              {displayAmount > 0
+                ? `₹${Math.round(displayAmount).toLocaleString("en-IN")}`
+                : "-"}
+            </Typography>
+            {isRefunded && (
+              <Chip
+                label={
+                  refundAmt > 0
+                    ? `REFUNDED ₹${Math.round(refundAmt).toLocaleString("en-IN")}`
+                    : "REFUNDED"
+                }
+                size="small"
+                sx={{
+                  height: 20,
+                  fontSize: "10px",
+                  fontWeight: 700,
+                  fontFamily: FONTS.OUTFIT,
+                  bgcolor: "#EDE9FE",
+                  color: "#6D28D9",
+                  border: "1px solid #DDD6FE",
+                  "& .MuiChip-label": { px: 0.8 },
+                }}
+              />
+            )}
+          </Box>
+        );
+      },
     },
     {
       id: "status",
@@ -540,10 +608,18 @@ export default function AdminBookingsContent() {
       width: "11%",
       minWidth: 115,
       render: (booking) => {
-        const payoutStatus = String(booking.partnerPayoutStatus || "").toUpperCase();
+        const payoutStatus = String(
+          booking.partnerPayoutStatus || "",
+        ).toUpperCase();
         if (!payoutStatus) {
           return (
-            <Typography sx={{ fontSize: "13px", color: "#94a3b8", fontFamily: FONTS.OUTFIT }}>
+            <Typography
+              sx={{
+                fontSize: "13px",
+                color: "#94a3b8",
+                fontFamily: FONTS.OUTFIT,
+              }}
+            >
               -
             </Typography>
           );
@@ -563,6 +639,21 @@ export default function AdminBookingsContent() {
           : "Unassigned";
         const canAssign =
           technicianName === "Unassigned" && booking.status === "PENDING";
+        const paymentStatusUpper = String(
+          booking.paymentStatus || "",
+        ).toUpperCase();
+        const hasPaidAmount =
+          Number(booking.paidAmount || 0) > 0 ||
+          paymentStatusUpper === "PAID" ||
+          paymentStatusUpper === "PARTIAL" ||
+          (Array.isArray(booking.payments) &&
+            booking.payments.some(
+              (p: any) => String(p?.status || "").toUpperCase() === "PAID",
+            ));
+        const canRefund =
+          String(booking.status || "").toUpperCase() === "CANCELLED" &&
+          hasPaidAmount &&
+          paymentStatusUpper !== "REFUNDED";
 
         return (
           <Box sx={{ display: "flex", justifyContent: "center" }}>
@@ -578,6 +669,12 @@ export default function AdminBookingsContent() {
                   icon: <PersonAddIcon fontSize="small" />,
                   onClick: () => handleOpenAssignModal(booking.id),
                   color: "#2563eb",
+                },
+                canRefund && {
+                  label: "Initiate Refund",
+                  icon: <ReplayIcon fontSize="small" />,
+                  onClick: () => setRefundTargetBooking(booking),
+                  color: "#ea580c",
                 },
               ]}
             />
@@ -598,7 +695,11 @@ export default function AdminBookingsContent() {
         : null) ||
       booking.customerName ||
       "Unknown";
-    const customerPhone = booking.customer?.phone || booking.user?.phone || booking.customerPhone || "-";
+    const customerPhone =
+      booking.customer?.phone ||
+      booking.user?.phone ||
+      booking.customerPhone ||
+      "-";
 
     const technicianName =
       (booking.purohit?.user?.firstName
@@ -609,7 +710,8 @@ export default function AdminBookingsContent() {
         : null) ||
       booking.purohit?.name ||
       "Unassigned";
-    const technicianPhone = booking.purohit?.user?.phone || booking.purohit?.phone || "-";
+    const technicianPhone =
+      booking.purohit?.user?.phone || booking.purohit?.phone || "-";
 
     const serviceName =
       booking.service?.name ||
@@ -645,9 +747,24 @@ export default function AdminBookingsContent() {
         }}
       >
         {/* Top Header: ID + Mode chip + Amount + Status */}
-        <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 1 }}>
+        <Box
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            flexWrap: "wrap",
+            gap: 1,
+          }}
+        >
           <Box sx={{ display: "flex", alignItems: "center", gap: 0.8 }}>
-            <Typography sx={{ fontFamily: FONTS.OUTFIT, fontWeight: 800, fontSize: "14px", color: COLORS.PRIMARY }}>
+            <Typography
+              sx={{
+                fontFamily: FONTS.OUTFIT,
+                fontWeight: 800,
+                fontSize: "14px",
+                color: COLORS.PRIMARY,
+              }}
+            >
               B-{booking.id}
             </Typography>
             <Chip
@@ -665,9 +782,25 @@ export default function AdminBookingsContent() {
             />
           </Box>
 
-          <Box sx={{ display: "flex", alignItems: "center", gap: 1, flexWrap: "wrap" }}>
-            <Typography sx={{ fontFamily: FONTS.OUTFIT, fontWeight: 800, fontSize: "14px", color: "#0F172A" }}>
-              {booking.finalAmount ? `₹${Math.round(Number(booking.finalAmount)).toLocaleString("en-IN")}` : "-"}
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              gap: 1,
+              flexWrap: "wrap",
+            }}
+          >
+            <Typography
+              sx={{
+                fontFamily: FONTS.OUTFIT,
+                fontWeight: 800,
+                fontSize: "14px",
+                color: "#0F172A",
+              }}
+            >
+              {booking.finalAmount
+                ? `₹${Math.round(Number(booking.finalAmount)).toLocaleString("en-IN")}`
+                : "-"}
             </Typography>
             <AdminStatusSelect value={booking.status} readOnly size="small" />
             {booking.partnerPayoutStatus && (
@@ -681,30 +814,94 @@ export default function AdminBookingsContent() {
         </Box>
 
         {/* Service Name */}
-        <Typography sx={{ fontFamily: FONTS.OUTFIT, fontWeight: 700, fontSize: "15px", color: "#0F172A", lineHeight: 1.25 }}>
+        <Typography
+          sx={{
+            fontFamily: FONTS.OUTFIT,
+            fontWeight: 700,
+            fontSize: "15px",
+            color: "#0F172A",
+            lineHeight: 1.25,
+          }}
+        >
           {serviceName}
         </Typography>
 
         {/* Customer & Purohit Section */}
-        <Box sx={{ bgcolor: "#FAF8F5", p: 1.2, borderRadius: "10px", border: "1px solid #F0ECE4", display: "flex", flexDirection: "column", gap: 0.6 }}>
-          <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: "12px" }}>
-            <Typography sx={{ fontFamily: FONTS.PRIMARY, fontSize: "12px", color: "#64748B" }}>
-              Customer: <strong style={{ color: "#1E293B" }}>{customerName}</strong>
+        <Box
+          sx={{
+            bgcolor: "#FAF8F5",
+            p: 1.2,
+            borderRadius: "10px",
+            border: "1px solid #F0ECE4",
+            display: "flex",
+            flexDirection: "column",
+            gap: 0.6,
+          }}
+        >
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              fontSize: "12px",
+            }}
+          >
+            <Typography
+              sx={{
+                fontFamily: FONTS.PRIMARY,
+                fontSize: "12px",
+                color: "#64748B",
+              }}
+            >
+              Customer:{" "}
+              <strong style={{ color: "#1E293B" }}>{customerName}</strong>
             </Typography>
-            <Typography sx={{ fontFamily: FONTS.OUTFIT, fontSize: "11.5px", color: "#8C7A70" }}>
+            <Typography
+              sx={{
+                fontFamily: FONTS.OUTFIT,
+                fontSize: "11.5px",
+                color: "#8C7A70",
+              }}
+            >
               {customerPhone}
             </Typography>
           </Box>
 
-          <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: "12px" }}>
-            <Typography sx={{ fontFamily: FONTS.PRIMARY, fontSize: "12px", color: "#64748B" }}>
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              fontSize: "12px",
+            }}
+          >
+            <Typography
+              sx={{
+                fontFamily: FONTS.PRIMARY,
+                fontSize: "12px",
+                color: "#64748B",
+              }}
+            >
               Purohit:{" "}
-              <strong style={{ color: technicianName === "Unassigned" ? "#ED6C02" : "#1E293B", fontStyle: technicianName === "Unassigned" ? "italic" : "normal" }}>
+              <strong
+                style={{
+                  color:
+                    technicianName === "Unassigned" ? "#ED6C02" : "#1E293B",
+                  fontStyle:
+                    technicianName === "Unassigned" ? "italic" : "normal",
+                }}
+              >
                 {technicianName}
               </strong>
             </Typography>
             {technicianName !== "Unassigned" ? (
-              <Typography sx={{ fontFamily: FONTS.OUTFIT, fontSize: "11.5px", color: "#8C7A70" }}>
+              <Typography
+                sx={{
+                  fontFamily: FONTS.OUTFIT,
+                  fontSize: "11.5px",
+                  color: "#8C7A70",
+                }}
+              >
                 {technicianPhone}
               </Typography>
             ) : canAssign ? (
@@ -735,19 +932,39 @@ export default function AdminBookingsContent() {
         </Box>
 
         {/* Footer: Date & Details action */}
-        <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", pt: 0.2 }}>
+        <Box
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            pt: 0.2,
+          }}
+        >
           <Box sx={{ display: "flex", alignItems: "center", gap: 0.6 }}>
             <AccessTimeIcon sx={{ fontSize: 13, color: "#94A3B8" }} />
-            <Typography sx={{ fontFamily: FONTS.OUTFIT, fontSize: "12px", color: "#64748B" }}>
+            <Typography
+              sx={{
+                fontFamily: FONTS.OUTFIT,
+                fontSize: "12px",
+                color: "#64748B",
+              }}
+            >
               {booking.scheduledAt
                 ? formatScheduledDateTime(booking.scheduledAt)
                 : booking.createdAt
-                ? new Date(booking.createdAt).toLocaleDateString()
-                : "-"}
+                  ? new Date(booking.createdAt).toLocaleDateString()
+                  : "-"}
             </Typography>
           </Box>
           <Box sx={{ display: "flex", alignItems: "center", gap: 0.4 }}>
-            <Typography sx={{ fontFamily: FONTS.OUTFIT, fontSize: "12px", fontWeight: 700, color: COLORS.PRIMARY }}>
+            <Typography
+              sx={{
+                fontFamily: FONTS.OUTFIT,
+                fontSize: "12px",
+                fontWeight: 700,
+                color: COLORS.PRIMARY,
+              }}
+            >
               View Details
             </Typography>
             <ArrowForwardIcon sx={{ fontSize: 14, color: COLORS.PRIMARY }} />
@@ -951,23 +1168,19 @@ export default function AdminBookingsContent() {
               }
               getOptionLabel={(option: any) => {
                 if (!option) return "";
-                const fName =
-                  option.firstName || option.user?.firstName || "";
-                const lName =
-                  option.lastName || option.user?.lastName || "";
-                const phone =
-                  option.phone || option.user?.phone || "";
-                const name = `${fName} ${lName}`.trim() || `Purohit #${option.id}`;
+                const fName = option.firstName || option.user?.firstName || "";
+                const lName = option.lastName || option.user?.lastName || "";
+                const phone = option.phone || option.user?.phone || "";
+                const name =
+                  `${fName} ${lName}`.trim() || `Purohit #${option.id}`;
                 return phone ? `${name} (${phone})` : name;
               }}
               renderOption={(props, option: any) => {
-                const fName =
-                  option.firstName || option.user?.firstName || "";
-                const lName =
-                  option.lastName || option.user?.lastName || "";
-                const phone =
-                  option.phone || option.user?.phone || "";
-                const name = `${fName} ${lName}`.trim() || `Purohit #${option.id}`;
+                const fName = option.firstName || option.user?.firstName || "";
+                const lName = option.lastName || option.user?.lastName || "";
+                const phone = option.phone || option.user?.phone || "";
+                const name =
+                  `${fName} ${lName}`.trim() || `Purohit #${option.id}`;
                 const prof = option.profile || option;
                 const isOnlineAvail = Boolean(prof.isOnlineAvailable);
                 const isOfflineAvail = Boolean(prof.isOfflineAvailable);
@@ -975,30 +1188,91 @@ export default function AdminBookingsContent() {
 
                 return (
                   <li {...props} key={option.id}>
-                    <Box sx={{ display: "flex", flexDirection: "column", width: "100%", py: 0.5 }}>
-                      <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                        <Typography sx={{ fontWeight: 600, fontSize: "14px", color: "#1e293b", fontFamily: FONTS.OUTFIT }}>
+                    <Box
+                      sx={{
+                        display: "flex",
+                        flexDirection: "column",
+                        width: "100%",
+                        py: 0.5,
+                      }}
+                    >
+                      <Box
+                        sx={{
+                          display: "flex",
+                          justifyContent: "space-between",
+                          alignItems: "center",
+                        }}
+                      >
+                        <Typography
+                          sx={{
+                            fontWeight: 600,
+                            fontSize: "14px",
+                            color: "#1e293b",
+                            fontFamily: FONTS.OUTFIT,
+                          }}
+                        >
                           {name}
                         </Typography>
                         {phone && (
-                          <Typography sx={{ fontSize: "12px", color: "#64748b", fontFamily: FONTS.OUTFIT }}>
+                          <Typography
+                            sx={{
+                              fontSize: "12px",
+                              color: "#64748b",
+                              fontFamily: FONTS.OUTFIT,
+                            }}
+                          >
                             {phone}
                           </Typography>
                         )}
                       </Box>
-                      <Box sx={{ display: "flex", gap: 1, mt: 0.3, alignItems: "center" }}>
+                      <Box
+                        sx={{
+                          display: "flex",
+                          gap: 1,
+                          mt: 0.3,
+                          alignItems: "center",
+                        }}
+                      >
                         {cityStr && (
-                          <Typography sx={{ fontSize: "11px", color: "#94a3b8", fontFamily: FONTS.OUTFIT }}>
+                          <Typography
+                            sx={{
+                              fontSize: "11px",
+                              color: "#94a3b8",
+                              fontFamily: FONTS.OUTFIT,
+                            }}
+                          >
                             {cityStr}
                           </Typography>
                         )}
                         {isOnlineAvail && (
-                          <Box component="span" sx={{ fontSize: "10px", bgcolor: "#E0F2FE", color: "#0369A1", px: 0.8, py: 0.1, borderRadius: "4px", fontWeight: 600 }}>
+                          <Box
+                            component="span"
+                            sx={{
+                              fontSize: "10px",
+                              bgcolor: "#E0F2FE",
+                              color: "#0369A1",
+                              px: 0.8,
+                              py: 0.1,
+                              borderRadius: "4px",
+                              fontWeight: 600,
+                            }}
+                          >
                             Online
                           </Box>
                         )}
                         {isOfflineAvail && (
-                          <Box component="span" sx={{ fontSize: "10px", bgcolor: "#FEF3C7", color: "#92400E", px: 0.8, py: 0.1, borderRadius: "4px", fontWeight: 600 }}>
+                          <Box
+                            component="span"
+                            sx={{
+                              fontSize: "10px",
+                              bgcolor: "#FEF3C7",
+                              color: "#92400E",
+                              px: 0.8,
+                              py: 0.1,
+                              borderRadius: "4px",
+                              fontWeight: 600,
+                            }}
+                          >
                             Offline
                           </Box>
                         )}
@@ -1084,7 +1358,8 @@ export default function AdminBookingsContent() {
             >
               No approved purohits are currently registered or available for{" "}
               <strong>
-                {assignTargetBooking?.bookingMode === "ONLINE" || bookingMode === "ONLINE"
+                {assignTargetBooking?.bookingMode === "ONLINE" ||
+                bookingMode === "ONLINE"
                   ? "online bookings"
                   : "offline bookings"}
               </strong>
@@ -1157,11 +1432,34 @@ export default function AdminBookingsContent() {
       <ConfirmStatusDialog
         open={Boolean(confirmStatusChange)}
         title="Confirm Status Change"
-        itemName={confirmStatusChange ? `Booking B-${confirmStatusChange.id}` : undefined}
+        itemName={
+          confirmStatusChange
+            ? `Booking B-${confirmStatusChange.id}`
+            : undefined
+        }
         newStatus={confirmStatusChange?.status}
         onClose={() => setConfirmStatusChange(null)}
         onConfirm={confirmUpdateStatus}
         loading={isLoading}
+      />
+
+      <BookingRefundDialog
+        open={Boolean(refundTargetBooking)}
+        booking={refundTargetBooking}
+        onClose={() => setRefundTargetBooking(null)}
+        onSuccess={(refundData) => {
+          setBookings((prev) =>
+            prev.map((b) =>
+              b.id === refundTargetBooking?.id
+                ? {
+                    ...b,
+                    paymentStatus:
+                      refundData?.bookingPaymentStatus || "REFUNDED",
+                  }
+                : b,
+            ),
+          );
+        }}
       />
     </Box>
   );
