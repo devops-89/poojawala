@@ -10,7 +10,6 @@ import OtpModal from "./OtpModal";
 import {
   CalendarMonthOutlined,
   Close,
-  RestartAlt,
   ShieldOutlined,
   SpaOutlined,
   Visibility,
@@ -55,14 +54,14 @@ const signUpFieldSx = {
       color: COLORS.PRIMARY,
     },
   },
-  "& .MuiOutlinedInput-root": {
+  "& .MuiOutlinedInput-root, & .MuiPickersOutlinedInput-root": {
     fontFamily: FONTS.OUTFIT_ONLY,
     fontSize: { xs: "14px", sm: "15px" },
     borderRadius: "12px",
     minHeight: { xs: "46px", sm: "50px" },
     backgroundColor: "#FFFFFF",
     transition: "all 0.2s ease-in-out",
-    "& .MuiOutlinedInput-input": {
+    "& .MuiOutlinedInput-input, & .MuiPickersInputBase-input": {
       fontFamily: FONTS.OUTFIT_ONLY,
       fontSize: { xs: "14px", sm: "15px" },
       py: { xs: "11px", sm: "13px" },
@@ -70,24 +69,24 @@ const signUpFieldSx = {
     "&:has(input:-webkit-autofill)": {
       backgroundColor: "#FFFFFF !important",
     },
-    "& fieldset": {
+    "& fieldset, & .MuiPickersOutlinedInput-notchedOutline": {
       borderColor: "rgba(220, 200, 185, 0.75)",
       borderWidth: "1.2px",
     },
-    "&:hover fieldset": {
+    "&:hover fieldset, &:hover .MuiPickersOutlinedInput-notchedOutline": {
       borderColor: COLORS.PRIMARY,
     },
     "&.Mui-focused": {
       backgroundColor: "#FFFFFF",
       boxShadow: "0 0 0 4px rgba(255, 98, 0, 0.12)",
-      "& fieldset": {
+      "& fieldset, & .MuiPickersOutlinedInput-notchedOutline": {
         borderColor: COLORS.PRIMARY,
         borderWidth: "1.5px",
       },
     },
     "&.Mui-error": {
       backgroundColor: "#FFF8F7",
-      "& fieldset": {
+      "& fieldset, & .MuiPickersOutlinedInput-notchedOutline": {
         borderColor: "#E53E3E",
       },
     },
@@ -182,6 +181,7 @@ const RegisterUser = () => {
   };
 
   const [date, setDate] = useState<moment.Moment | null>(null);
+  const [openDobCalendar, setOpenDobCalendar] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
   const dateChangeHandler = (newDate: moment.Moment | null) => {
@@ -211,11 +211,39 @@ const RegisterUser = () => {
         <Box
           sx={{
             display: "flex",
-            alignItems: "center",
-            justifyContent: "flex-end",
+            alignItems: "flex-start",
+            justifyContent: "space-between",
+            gap: 1.5,
+            mb: { xs: 2, sm: 2.5 },
           }}
         >
+          <Box>
+            <Typography
+              sx={{
+                fontSize: { xs: "21px", sm: "24px" },
+                fontFamily: FONTS.OUTFIT_ONLY,
+                fontWeight: 800,
+                color: "#1F1A17",
+                letterSpacing: "-0.4px",
+                lineHeight: 1.2,
+              }}
+            >
+              Create an Account
+            </Typography>
+            <Typography
+              sx={{
+                fontSize: { xs: "12.5px", sm: "13.5px" },
+                fontFamily: FONTS.OUTFIT_ONLY,
+                color: "#6B7280",
+                mt: 0.4,
+              }}
+            >
+              Enter your details to begin your spiritual journey
+            </Typography>
+          </Box>
+
           <IconButton
+            size="small"
             aria-label="Close registration form"
             onClick={() => {
               if (typeof window !== "undefined" && window.history.length > 1) {
@@ -224,26 +252,26 @@ const RegisterUser = () => {
                 router.push("/");
               }
             }}
-            sx={{ border: "1px solid " + COLORS.PRIMARY }}
+            sx={{
+              border: `1px solid ${COLORS.BORDER_LIGHT}`,
+              bgcolor: "#FFFDF9",
+              color: "#4A3222",
+              width: 36,
+              height: 36,
+              flexShrink: 0,
+              "&:hover": {
+                borderColor: COLORS.PRIMARY,
+                color: COLORS.PRIMARY,
+                bgcolor: "#FFF0E6",
+              },
+            }}
           >
-            <Close />
+            <Close fontSize="small" />
           </IconButton>
         </Box>
-        <Typography
-          sx={{
-            fontSize: { xs: "22px", sm: "24px" },
-            fontFamily: FONTS.OUTFIT_ONLY,
-            fontWeight: 800,
-            color: "#1F1A17",
-            letterSpacing: "-0.4px",
-            mb: 2.5,
-          }}
-        >
-          Create an Account
-        </Typography>
         <form onSubmit={formik.handleSubmit}>
-          <Grid container spacing={2.25}>
-            <Grid size={6}>
+          <Grid container spacing={{ xs: 1.75, sm: 2.25 }}>
+            <Grid size={{ xs: 12, sm: 6 }}>
               <TextField
                 label="First Name*"
                 fullWidth
@@ -259,7 +287,7 @@ const RegisterUser = () => {
                 sx={signUpFieldSx}
               />
             </Grid>
-            <Grid size={6}>
+            <Grid size={{ xs: 12, sm: 6 }}>
               <TextField
                 label="Last Name*"
                 fullWidth
@@ -275,7 +303,7 @@ const RegisterUser = () => {
                 sx={signUpFieldSx}
               />
             </Grid>
-            <Grid size={6}>
+            <Grid size={{ xs: 12, sm: 6 }}>
               <TextField
                 label="Email Address*"
                 fullWidth
@@ -289,7 +317,7 @@ const RegisterUser = () => {
                 sx={signUpFieldSx}
               />
             </Grid>
-            <Grid size={6}>
+            <Grid size={{ xs: 12, sm: 6 }}>
               <MuiTelInput
                 fullWidth
                 label="Phone Number*"
@@ -307,11 +335,14 @@ const RegisterUser = () => {
                 sx={signUpFieldSx}
               />
             </Grid>
-            <Grid size={6}>
+            <Grid size={{ xs: 12, sm: 6 }}>
               <LocalizationProvider dateAdapter={AdapterMoment}>
                 <DatePicker
                   label="Date Of Birth*"
                   disableFuture
+                  open={openDobCalendar}
+                  onOpen={() => setOpenDobCalendar(true)}
+                  onClose={() => setOpenDobCalendar(false)}
                   onChange={dateChangeHandler}
                   value={date}
                   format="DD-MM-YYYY"
@@ -319,6 +350,7 @@ const RegisterUser = () => {
                     textField: {
                       fullWidth: true,
                       name: "dob",
+                      onClick: () => setOpenDobCalendar(true),
                       onBlur: () => formik.setFieldTouched("dob", true),
                       error: Boolean(formik.touched.dob && formik.errors.dob),
                       helperText: formik.touched.dob && formik.errors.dob,
@@ -328,7 +360,7 @@ const RegisterUser = () => {
                 />
               </LocalizationProvider>
             </Grid>
-            <Grid size={6}>
+            <Grid size={{ xs: 12, sm: 6 }}>
               <TextField
                 label="Password*"
                 fullWidth
