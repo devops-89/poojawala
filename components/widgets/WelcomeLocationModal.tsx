@@ -85,29 +85,32 @@ export default function WelcomeLocationModal({
     if (!open) return;
     let active = true;
     const trimmedState = stateInputValue.trim();
-    const timer = setTimeout(() => {
-      setLoadingStates(true);
-      getUsersLocationsAPI({
-        country: "India",
-        ...(trimmedState ? { state: trimmedState } : {}),
-      })
-        .then((res) => {
-          if (!active) return;
-          const indiaStates = res.states.filter(
-            (s) => !s.countryCode || s.countryCode.toUpperCase() === "IN",
-          );
-          setStatesList(indiaStates.length > 0 ? indiaStates : res.states);
-          if (res.countries.length > 0) {
-            setSelectedCountry(res.countries[0].name || "India");
-          }
+    const timer = setTimeout(
+      () => {
+        setLoadingStates(true);
+        getUsersLocationsAPI({
+          country: "India",
+          ...(trimmedState ? { state: trimmedState } : {}),
         })
-        .catch((err) => {
-          console.error("Failed to fetch location states:", err);
-        })
-        .finally(() => {
-          if (active) setLoadingStates(false);
-        });
-    }, trimmedState ? 300 : 0);
+          .then((res) => {
+            if (!active) return;
+            const indiaStates = res.states.filter(
+              (s) => !s.countryCode || s.countryCode.toUpperCase() === "IN",
+            );
+            setStatesList(indiaStates.length > 0 ? indiaStates : res.states);
+            if (res.countries.length > 0) {
+              setSelectedCountry(res.countries[0].name || "India");
+            }
+          })
+          .catch((err) => {
+            console.error("Failed to fetch location states:", err);
+          })
+          .finally(() => {
+            if (active) setLoadingStates(false);
+          });
+      },
+      trimmedState ? 300 : 0,
+    );
 
     return () => {
       active = false;
@@ -123,41 +126,45 @@ export default function WelcomeLocationModal({
     }
     let active = true;
     const trimmedCity = cityInputValue.trim();
-    const timer = setTimeout(() => {
-      setLoadingCities(true);
-      getUsersLocationsAPI({
-        country: "India",
-        state: selectedState,
-        ...(trimmedCity ? { city: trimmedCity } : {}),
-      })
-        .then((res) => {
-          if (!active) return;
-          const indiaCities = res.cities.filter(
-            (c) => !c.countryCode || c.countryCode.toUpperCase() === "IN",
-          );
-          setCitiesList(indiaCities.length > 0 ? indiaCities : res.cities);
+    const timer = setTimeout(
+      () => {
+        setLoadingCities(true);
+        getUsersLocationsAPI({
+          country: "India",
+          state: selectedState,
+          ...(trimmedCity ? { city: trimmedCity } : {}),
+        })
+          .then((res) => {
+            if (!active) return;
+            const indiaCities = res.cities.filter(
+              (c) => !c.countryCode || c.countryCode.toUpperCase() === "IN",
+            );
+            setCitiesList(indiaCities.length > 0 ? indiaCities : res.cities);
 
-          const matchedState = (
-            res.states.length > 0 ? res.states : statesList
-          ).find(
-            (s) =>
-              s.name.toLowerCase().trim() === selectedState.toLowerCase().trim(),
-          );
-          const matchedCountry =
-            res.countries.find(
-              (c) => c.isoCode === matchedState?.countryCode,
-            ) || res.countries[0];
-          if (matchedCountry?.name) {
-            setSelectedCountry(matchedCountry.name);
-          }
-        })
-        .catch((err) => {
-          console.error("Failed to fetch location cities:", err);
-        })
-        .finally(() => {
-          if (active) setLoadingCities(false);
-        });
-    }, trimmedCity ? 300 : 0);
+            const matchedState = (
+              res.states.length > 0 ? res.states : statesList
+            ).find(
+              (s) =>
+                s.name.toLowerCase().trim() ===
+                selectedState.toLowerCase().trim(),
+            );
+            const matchedCountry =
+              res.countries.find(
+                (c) => c.isoCode === matchedState?.countryCode,
+              ) || res.countries[0];
+            if (matchedCountry?.name) {
+              setSelectedCountry(matchedCountry.name);
+            }
+          })
+          .catch((err) => {
+            console.error("Failed to fetch location cities:", err);
+          })
+          .finally(() => {
+            if (active) setLoadingCities(false);
+          });
+      },
+      trimmedCity ? 300 : 0,
+    );
 
     return () => {
       active = false;
@@ -265,6 +272,7 @@ export default function WelcomeLocationModal({
   return (
     <Dialog
       open={open}
+      disableEnforceFocus
       onClose={(event, reason) => {
         if (isManualEdit || forceOpen) {
           handleCloseModal();
@@ -406,6 +414,7 @@ export default function WelcomeLocationModal({
                   size="small"
                   openOnFocus
                   forcePopupIcon
+                  blurOnSelect
                   loading={loadingStates}
                   loadingText="Loading states..."
                   noOptionsText="No states found"
@@ -428,16 +437,21 @@ export default function WelcomeLocationModal({
                   slotProps={{
                     popper: {
                       sx: {
-                        zIndex: 1400,
+                        zIndex: 1500,
                         "& .MuiPaper-root": {
                           borderRadius: "14px",
                           border: "1px solid #EFE6D5",
                           boxShadow: "0 10px 30px rgba(44, 24, 16, 0.12)",
                           fontFamily: FONTS.OUTFIT,
                           mt: 0.5,
+                          "& .MuiAutocomplete-listbox": {
+                            maxHeight: "220px",
+                            WebkitOverflowScrolling: "touch",
+                          },
                           "& .MuiAutocomplete-option": {
                             fontFamily: FONTS.OUTFIT,
-                            fontSize: "13.5px",
+                            fontSize: { xs: "15px", sm: "13.5px" },
+                            minHeight: "42px",
                             py: 1,
                             "&[aria-selected='true']": {
                               bgcolor: "#FFF3EB",
@@ -479,8 +493,11 @@ export default function WelcomeLocationModal({
                         "& .MuiOutlinedInput-root": {
                           borderRadius: "12px",
                           fontFamily: FONTS.OUTFIT,
-                          fontSize: "13.5px",
+                          fontSize: { xs: "16px", sm: "13.5px" },
                           minHeight: "44px",
+                          "& .MuiInputBase-input": {
+                            fontSize: { xs: "16px", sm: "13.5px" },
+                          },
                           "& fieldset": { borderColor: "#EFE6D5" },
                           "&:hover fieldset": { borderColor: "#FFD4BC" },
                           "&.Mui-focused fieldset": {
@@ -518,6 +535,7 @@ export default function WelcomeLocationModal({
                   size="small"
                   openOnFocus
                   forcePopupIcon
+                  blurOnSelect
                   disabled={!selectedState}
                   loading={loadingCities}
                   loadingText="Loading cities..."
@@ -528,7 +546,11 @@ export default function WelcomeLocationModal({
                   value={selectedCity}
                   inputValue={cityInputValue}
                   onInputChange={(_, newInputValue, reason) => {
-                    if (reason === "input" || reason === "clear" || reason === "reset") {
+                    if (
+                      reason === "input" ||
+                      reason === "clear" ||
+                      reason === "reset"
+                    ) {
                       setCityInputValue(newInputValue);
                     }
                   }}
@@ -539,16 +561,21 @@ export default function WelcomeLocationModal({
                   slotProps={{
                     popper: {
                       sx: {
-                        zIndex: 1400,
+                        zIndex: 1500,
                         "& .MuiPaper-root": {
                           borderRadius: "14px",
                           border: "1px solid #EFE6D5",
                           boxShadow: "0 10px 30px rgba(44, 24, 16, 0.12)",
                           fontFamily: FONTS.OUTFIT,
                           mt: 0.5,
+                          "& .MuiAutocomplete-listbox": {
+                            maxHeight: "220px",
+                            WebkitOverflowScrolling: "touch",
+                          },
                           "& .MuiAutocomplete-option": {
                             fontFamily: FONTS.OUTFIT,
-                            fontSize: "13.5px",
+                            fontSize: { xs: "15px", sm: "13.5px" },
+                            minHeight: "42px",
                             py: 1,
                             "&[aria-selected='true']": {
                               bgcolor: "#FFF3EB",
@@ -597,8 +624,11 @@ export default function WelcomeLocationModal({
                         "& .MuiOutlinedInput-root": {
                           borderRadius: "12px",
                           fontFamily: FONTS.OUTFIT,
-                          fontSize: "13.5px",
+                          fontSize: { xs: "16px", sm: "13.5px" },
                           minHeight: "44px",
+                          "& .MuiInputBase-input": {
+                            fontSize: { xs: "16px", sm: "13.5px" },
+                          },
                           "& fieldset": { borderColor: "#EFE6D5" },
                           "&:hover fieldset": {
                             borderColor: selectedState ? "#FFD4BC" : "#EFE6D5",

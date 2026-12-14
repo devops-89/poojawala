@@ -2336,6 +2336,7 @@ export default function OfflineServiceLocationModal({
     <>
     <Dialog
       open={open}
+      disableEnforceFocus
       onClose={submitting ? undefined : onClose}
       maxWidth="md"
       fullWidth
@@ -2637,6 +2638,7 @@ export default function OfflineServiceLocationModal({
                 <Autocomplete
                   openOnFocus
                   autoHighlight
+                  blurOnSelect
                   loading={loadingStates}
                   loadingText="Loading states..."
                   noOptionsText="No states found"
@@ -2669,6 +2671,21 @@ export default function OfflineServiceLocationModal({
                       localStorage.removeItem("user_selected_city");
                     }
                   }}
+                  slotProps={{
+                    popper: {
+                      sx: {
+                        zIndex: 1500,
+                        "& .MuiAutocomplete-listbox": {
+                          maxHeight: "220px",
+                          WebkitOverflowScrolling: "touch",
+                        },
+                        "& .MuiAutocomplete-option": {
+                          fontSize: { xs: "15px", sm: "14px" },
+                          minHeight: "42px",
+                        },
+                      },
+                    },
+                  }}
                   renderInput={(params) => (
                     <TextField
                       {...params}
@@ -2681,6 +2698,10 @@ export default function OfflineServiceLocationModal({
                           borderRadius: "14px",
                           bgcolor: "#FFFFFF",
                           fontFamily: FONTS.PRIMARY,
+                          fontSize: { xs: "16px", sm: "14px" },
+                          "& .MuiInputBase-input": {
+                            fontSize: { xs: "16px", sm: "14px" },
+                          },
                           "& fieldset": { borderColor: "#E2E8F0" },
                           "&:hover fieldset": { borderColor: COLORS.PRIMARY },
                           "&.Mui-focused fieldset": {
@@ -2699,6 +2720,7 @@ export default function OfflineServiceLocationModal({
                 <Autocomplete
                   openOnFocus
                   autoHighlight
+                  blurOnSelect
                   disabled={!selectedState}
                   loading={loadingCities}
                   loadingText="Loading cities..."
@@ -2737,6 +2759,21 @@ export default function OfflineServiceLocationModal({
                       }
                     }
                   }}
+                  slotProps={{
+                    popper: {
+                      sx: {
+                        zIndex: 1500,
+                        "& .MuiAutocomplete-listbox": {
+                          maxHeight: "220px",
+                          WebkitOverflowScrolling: "touch",
+                        },
+                        "& .MuiAutocomplete-option": {
+                          fontSize: { xs: "15px", sm: "14px" },
+                          minHeight: "42px",
+                        },
+                      },
+                    },
+                  }}
                   renderInput={(params) => (
                     <TextField
                       {...params}
@@ -2753,6 +2790,10 @@ export default function OfflineServiceLocationModal({
                           borderRadius: "14px",
                           bgcolor: "#FFFFFF",
                           fontFamily: FONTS.PRIMARY,
+                          fontSize: { xs: "16px", sm: "14px" },
+                          "& .MuiInputBase-input": {
+                            fontSize: { xs: "16px", sm: "14px" },
+                          },
                           "& fieldset": { borderColor: "#E2E8F0" },
                           "&:hover fieldset": { borderColor: COLORS.PRIMARY },
                           "&.Mui-focused fieldset": {
