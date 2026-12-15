@@ -68,6 +68,12 @@ export default function AdminHeader({ onMenuClick }: AdminHeaderProps) {
   }, [fetchProfile, hydrateNotifications]);
 
   useEffect(() => {
+    if (profile && typeof profile === "object") {
+      setCurrentUser(profile);
+    }
+  }, [profile]);
+
+  useEffect(() => {
     const userId =
       currentUser?.id || currentUser?._id || profile?.id || profile?._id;
     if (!userId) return;
@@ -413,10 +419,10 @@ export default function AdminHeader({ onMenuClick }: AdminHeaderProps) {
           >
             <Avatar
               src={
-                currentUser?.profileImage ||
-                currentUser?.avatar ||
                 profile?.profileImage ||
                 profile?.avatar ||
+                currentUser?.profileImage ||
+                currentUser?.avatar ||
                 undefined
               }
               sx={{
@@ -606,6 +612,27 @@ export default function AdminHeader({ onMenuClick }: AdminHeaderProps) {
             />
           </Box>
           <Divider sx={{ my: 0.5 }} />
+
+          <MenuItem
+            component={NextLink}
+            href="/admin/profile"
+            onClick={() => setUserMenuAnchorEl(null)}
+            sx={{
+              borderRadius: "8px",
+              py: 1.2,
+              fontFamily: FONTS.OUTFIT_ONLY,
+              fontSize: "14px",
+              fontWeight: 600,
+              color: "#1e293b",
+              display: "flex",
+              alignItems: "center",
+              gap: 1.2,
+              "&:hover": { bgcolor: "#FFF7ED", color: COLORS.PRIMARY },
+            }}
+          >
+            <PersonIcon sx={{ fontSize: 18, color: COLORS.PRIMARY }} />
+            View &amp; Edit Profile
+          </MenuItem>
 
           <MenuItem
             onClick={() => {

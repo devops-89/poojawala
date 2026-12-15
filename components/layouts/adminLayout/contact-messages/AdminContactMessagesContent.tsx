@@ -169,7 +169,7 @@ export default function AdminContactMessagesContent() {
   const handleStatusChange = async () => {
     if (!statusToChange) return;
 
-    if (statusToChange.status === "READ" && !replyText.trim()) {
+    if (String(statusToChange.status || "").toUpperCase() === "READ" && !replyText.trim()) {
       setReplyError("Reply or note message is required");
       return;
     }
@@ -199,10 +199,11 @@ export default function AdminContactMessagesContent() {
       const formattedError = Array.isArray(backendMessage)
         ? backendMessage.join(", ")
         : String(backendMessage);
-      showSnackbar(formattedError, "error");
-      if (statusToChange.status === "READ" && !replyText.trim()) {
+      if (String(statusToChange.status || "").toUpperCase() === "READ" && !replyText.trim()) {
         setReplyError("Reply or note message is required");
+        return;
       }
+      showSnackbar(formattedError, "error");
     } finally {
       setStatusUpdating(false);
     }

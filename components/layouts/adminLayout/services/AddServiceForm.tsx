@@ -75,10 +75,12 @@ const validationSchema = Yup.object().shape({
   metaTitle: Yup.string().trim().optional(),
   metaDescription: Yup.string().trim().optional(),
   tokenPercentage: Yup.number()
+    .typeError("Please enter a valid number")
     .required("Token percentage is required")
     .min(0, "Cannot be negative")
     .max(100, "Cannot exceed 100"),
   basicPrice: Yup.number()
+    .typeError("Please enter a valid number")
     .required("Basic plan price is required")
     .min(0, "Cannot be negative"),
   standardPrice: Yup.number().when("isOffline", {
@@ -100,10 +102,12 @@ const validationSchema = Yup.object().shape({
     otherwise: (schema) => schema.nullable().notRequired(),
   }),
   commissionPercentage: Yup.number()
+    .typeError("Please enter a valid number")
     .required("Commission percentage is required")
     .min(0, "Cannot be negative")
     .max(100, "Cannot exceed 100"),
   durationMinutes: Yup.number()
+    .typeError("Please enter a valid number")
     .required("Duration is required")
     .min(1, "Duration must be at least 1 minute"),
   requiresVenue: Yup.boolean(),

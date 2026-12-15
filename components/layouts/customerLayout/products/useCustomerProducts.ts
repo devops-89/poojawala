@@ -67,7 +67,6 @@ export function useCustomerProducts() {
   const cartItems = useCartStore((state) => state.items);
   const addItem = useCartStore((state) => state.addItem);
   const removeItem = useCartStore((state) => state.removeItem);
-  const openCart = useCartStore((state) => state.openCart);
   const setCartFromApi = useCartStore((state) => state.setCartFromApi);
   const fetchCartFromApi = useCartStore((state) => state.fetchCartFromApi);
 
@@ -207,7 +206,6 @@ export function useCustomerProducts() {
             `Added ${item.title} (₹${item.price}) to your cart`,
             'success',
           );
-          openCart();
         }
       } finally {
         setPendingProductId(null);
@@ -221,7 +219,6 @@ export function useCustomerProducts() {
       setCartFromApi,
       showSnackbar,
       addItem,
-      openCart,
     ],
   );
 

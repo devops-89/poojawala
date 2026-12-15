@@ -28,7 +28,6 @@ import * as Yup from "yup";
 
 import AdminDetailsHeader from "@/components/layouts/adminLayout/common/AdminDetailsHeader";
 import { adminFieldSx } from "@/components/layouts/adminLayout/services/ServiceBasicFields";
-import FormikValidationSnackbar from "@/components/widgets/FormikValidationSnackbar";
 import { TiptapEditor } from "@/components/widgets/TiptapEditor";
 import { convertImageToWebP } from "@/utils/imageHelper";
 
@@ -252,8 +251,6 @@ export default function BlogForm({
           pb: { xs: 3, sm: 4 },
         }}
       >
-        <FormikValidationSnackbar />
-
         {/* Header & Breadcrumbs */}
         <AdminDetailsHeader
           title={title}
