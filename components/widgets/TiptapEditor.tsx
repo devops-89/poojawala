@@ -117,12 +117,7 @@ export const TiptapEditor: React.FC<TiptapEditorProps> = ({
       return;
     }
 
-    editor
-      .chain()
-      .focus()
-      .extendMarkRange("link")
-      .setLink({ href: url })
-      .run();
+    editor.chain().focus().extendMarkRange("link").setLink({ href: url }).run();
   };
 
   return (
@@ -213,8 +208,12 @@ export const TiptapEditor: React.FC<TiptapEditorProps> = ({
               size="small"
               onClick={() => editor.chain().focus().toggleUnderline().run()}
               sx={{
-                bgcolor: editor.isActive("underline") ? "#FFE0D0" : "transparent",
-                color: editor.isActive("underline") ? COLORS.PRIMARY : "#475569",
+                bgcolor: editor.isActive("underline")
+                  ? "#FFE0D0"
+                  : "transparent",
+                color: editor.isActive("underline")
+                  ? COLORS.PRIMARY
+                  : "#475569",
                 "&:hover": { bgcolor: "#FFF0E6" },
               }}
             >
@@ -228,10 +227,16 @@ export const TiptapEditor: React.FC<TiptapEditorProps> = ({
           <Tooltip title="Heading 1">
             <IconButton
               size="small"
-              onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()}
+              onClick={() =>
+                editor.chain().focus().toggleHeading({ level: 1 }).run()
+              }
               sx={{
-                bgcolor: editor.isActive("heading", { level: 1 }) ? "#FFE0D0" : "transparent",
-                color: editor.isActive("heading", { level: 1 }) ? COLORS.PRIMARY : "#475569",
+                bgcolor: editor.isActive("heading", { level: 1 })
+                  ? "#FFE0D0"
+                  : "transparent",
+                color: editor.isActive("heading", { level: 1 })
+                  ? COLORS.PRIMARY
+                  : "#475569",
                 fontWeight: "bold",
                 fontSize: "13px",
                 px: 1,
@@ -245,10 +250,16 @@ export const TiptapEditor: React.FC<TiptapEditorProps> = ({
           <Tooltip title="Heading 2">
             <IconButton
               size="small"
-              onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
+              onClick={() =>
+                editor.chain().focus().toggleHeading({ level: 2 }).run()
+              }
               sx={{
-                bgcolor: editor.isActive("heading", { level: 2 }) ? "#FFE0D0" : "transparent",
-                color: editor.isActive("heading", { level: 2 }) ? COLORS.PRIMARY : "#475569",
+                bgcolor: editor.isActive("heading", { level: 2 })
+                  ? "#FFE0D0"
+                  : "transparent",
+                color: editor.isActive("heading", { level: 2 })
+                  ? COLORS.PRIMARY
+                  : "#475569",
                 fontWeight: "bold",
                 fontSize: "13px",
                 px: 1,
@@ -262,10 +273,16 @@ export const TiptapEditor: React.FC<TiptapEditorProps> = ({
           <Tooltip title="Heading 3">
             <IconButton
               size="small"
-              onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}
+              onClick={() =>
+                editor.chain().focus().toggleHeading({ level: 3 }).run()
+              }
               sx={{
-                bgcolor: editor.isActive("heading", { level: 3 }) ? "#FFE0D0" : "transparent",
-                color: editor.isActive("heading", { level: 3 }) ? COLORS.PRIMARY : "#475569",
+                bgcolor: editor.isActive("heading", { level: 3 })
+                  ? "#FFE0D0"
+                  : "transparent",
+                color: editor.isActive("heading", { level: 3 })
+                  ? COLORS.PRIMARY
+                  : "#475569",
                 fontWeight: "bold",
                 fontSize: "13px",
                 px: 1,
@@ -284,8 +301,12 @@ export const TiptapEditor: React.FC<TiptapEditorProps> = ({
               size="small"
               onClick={() => editor.chain().focus().toggleBulletList().run()}
               sx={{
-                bgcolor: editor.isActive("bulletList") ? "#FFE0D0" : "transparent",
-                color: editor.isActive("bulletList") ? COLORS.PRIMARY : "#475569",
+                bgcolor: editor.isActive("bulletList")
+                  ? "#FFE0D0"
+                  : "transparent",
+                color: editor.isActive("bulletList")
+                  ? COLORS.PRIMARY
+                  : "#475569",
                 "&:hover": { bgcolor: "#FFF0E6" },
               }}
             >
@@ -299,8 +320,12 @@ export const TiptapEditor: React.FC<TiptapEditorProps> = ({
               size="small"
               onClick={() => editor.chain().focus().toggleOrderedList().run()}
               sx={{
-                bgcolor: editor.isActive("orderedList") ? "#FFE0D0" : "transparent",
-                color: editor.isActive("orderedList") ? COLORS.PRIMARY : "#475569",
+                bgcolor: editor.isActive("orderedList")
+                  ? "#FFE0D0"
+                  : "transparent",
+                color: editor.isActive("orderedList")
+                  ? COLORS.PRIMARY
+                  : "#475569",
                 "&:hover": { bgcolor: "#FFF0E6" },
               }}
             >
@@ -314,8 +339,12 @@ export const TiptapEditor: React.FC<TiptapEditorProps> = ({
               size="small"
               onClick={() => editor.chain().focus().toggleBlockquote().run()}
               sx={{
-                bgcolor: editor.isActive("blockquote") ? "#FFE0D0" : "transparent",
-                color: editor.isActive("blockquote") ? COLORS.PRIMARY : "#475569",
+                bgcolor: editor.isActive("blockquote")
+                  ? "#FFE0D0"
+                  : "transparent",
+                color: editor.isActive("blockquote")
+                  ? COLORS.PRIMARY
+                  : "#475569",
                 "&:hover": { bgcolor: "#FFF0E6" },
               }}
             >
@@ -346,8 +375,12 @@ export const TiptapEditor: React.FC<TiptapEditorProps> = ({
               size="small"
               onClick={() => editor.chain().focus().setTextAlign("left").run()}
               sx={{
-                bgcolor: editor.isActive({ textAlign: "left" }) ? "#FFE0D0" : "transparent",
-                color: editor.isActive({ textAlign: "left" }) ? COLORS.PRIMARY : "#475569",
+                bgcolor: editor.isActive({ textAlign: "left" })
+                  ? "#FFE0D0"
+                  : "transparent",
+                color: editor.isActive({ textAlign: "left" })
+                  ? COLORS.PRIMARY
+                  : "#475569",
                 "&:hover": { bgcolor: "#FFF0E6" },
               }}
             >
@@ -358,10 +391,16 @@ export const TiptapEditor: React.FC<TiptapEditorProps> = ({
           <Tooltip title="Align Center">
             <IconButton
               size="small"
-              onClick={() => editor.chain().focus().setTextAlign("center").run()}
+              onClick={() =>
+                editor.chain().focus().setTextAlign("center").run()
+              }
               sx={{
-                bgcolor: editor.isActive({ textAlign: "center" }) ? "#FFE0D0" : "transparent",
-                color: editor.isActive({ textAlign: "center" }) ? COLORS.PRIMARY : "#475569",
+                bgcolor: editor.isActive({ textAlign: "center" })
+                  ? "#FFE0D0"
+                  : "transparent",
+                color: editor.isActive({ textAlign: "center" })
+                  ? COLORS.PRIMARY
+                  : "#475569",
                 "&:hover": { bgcolor: "#FFF0E6" },
               }}
             >
@@ -374,8 +413,12 @@ export const TiptapEditor: React.FC<TiptapEditorProps> = ({
               size="small"
               onClick={() => editor.chain().focus().setTextAlign("right").run()}
               sx={{
-                bgcolor: editor.isActive({ textAlign: "right" }) ? "#FFE0D0" : "transparent",
-                color: editor.isActive({ textAlign: "right" }) ? COLORS.PRIMARY : "#475569",
+                bgcolor: editor.isActive({ textAlign: "right" })
+                  ? "#FFE0D0"
+                  : "transparent",
+                color: editor.isActive({ textAlign: "right" })
+                  ? COLORS.PRIMARY
+                  : "#475569",
                 "&:hover": { bgcolor: "#FFF0E6" },
               }}
             >
@@ -415,7 +458,9 @@ export const TiptapEditor: React.FC<TiptapEditorProps> = ({
           <Tooltip title="Clear Formatting">
             <IconButton
               size="small"
-              onClick={() => editor.chain().focus().unsetAllMarks().clearNodes().run()}
+              onClick={() =>
+                editor.chain().focus().unsetAllMarks().clearNodes().run()
+              }
               sx={{ color: "#64748b", "&:hover": { bgcolor: "#f1f5f9" } }}
             >
               <FormatClearIcon fontSize="small" />
@@ -464,7 +509,10 @@ export const TiptapEditor: React.FC<TiptapEditorProps> = ({
             "& .tiptap": {
               minHeight:
                 typeof minHeight === "number"
-                  ? { xs: `${Math.max(100, Math.min(minHeight, 150) - 28)}px`, sm: `${minHeight - 32}px` }
+                  ? {
+                      xs: `${Math.max(100, Math.min(minHeight, 150) - 28)}px`,
+                      sm: `${minHeight - 32}px`,
+                    }
                   : "140px",
               outline: "none",
               fontFamily: FONTS.OUTFIT_ONLY,

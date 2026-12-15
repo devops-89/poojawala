@@ -118,7 +118,6 @@ export default function WelcomeLocationModal({
     };
   }, [open, stateInputValue]);
 
-  // Fetch cities and auto-resolve hidden country when state changes or user types in City input
   useEffect(() => {
     if (!open || !selectedState) {
       setCitiesList([]);

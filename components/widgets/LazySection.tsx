@@ -24,7 +24,11 @@ export default function LazySection({
 
     // Check if user is navigating directly to this section via hash or restore key
     const restoreSection = sessionStorage.getItem("home_restore_section");
-    if (restoreSection && id && (restoreSection === id || restoreSection.includes(id))) {
+    if (
+      restoreSection &&
+      id &&
+      (restoreSection === id || restoreSection.includes(id))
+    ) {
       setIsVisible(true);
       return;
     }
@@ -46,7 +50,7 @@ export default function LazySection({
           observer.disconnect();
         }
       },
-      { rootMargin }
+      { rootMargin },
     );
 
     if (containerRef.current) {
