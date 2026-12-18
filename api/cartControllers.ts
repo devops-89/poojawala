@@ -5,9 +5,15 @@ export interface AddToCartPayload {
   quantity: number;
 }
 
-export const addToCartAPI = async (productId: number | string, quantity: number = 1) => {
+export const addToCartAPI = async (
+  productId: number | string,
+  quantity: number = 1,
+) => {
   try {
-    const parsedProductId = typeof productId === "string" && !isNaN(Number(productId)) ? Number(productId) : productId;
+    const parsedProductId =
+      typeof productId === "string" && !isNaN(Number(productId))
+        ? Number(productId)
+        : productId;
     const headers: Record<string, string> = {};
     attachCsrfHeaders(headers, undefined, "CUSTOMER");
 
@@ -17,7 +23,7 @@ export const addToCartAPI = async (productId: number | string, quantity: number 
         productId: parsedProductId,
         quantity,
       },
-      { headers }
+      { headers },
     );
     return response.data;
   } catch (error) {
@@ -37,16 +43,22 @@ export const getCartAPI = async () => {
   }
 };
 
-export const updateCartItemQuantityAPI = async (itemId: number | string, quantity: number) => {
+export const updateCartItemQuantityAPI = async (
+  itemId: number | string,
+  quantity: number,
+) => {
   try {
     const headers: Record<string, string> = {};
     attachCsrfHeaders(headers, undefined, "CUSTOMER");
 
-    const parsedItemId = typeof itemId === "string" && !isNaN(Number(itemId)) ? Number(itemId) : itemId;
+    const parsedItemId =
+      typeof itemId === "string" && !isNaN(Number(itemId))
+        ? Number(itemId)
+        : itemId;
     const response = await userSecuredApi.patch(
       `/cart/items/${parsedItemId}`,
       { quantity },
-      { headers }
+      { headers },
     );
     return response.data;
   } catch (error) {
@@ -59,8 +71,14 @@ export const deleteCartItemAPI = async (itemId: number | string) => {
     const headers: Record<string, string> = {};
     attachCsrfHeaders(headers, undefined, "CUSTOMER");
 
-    const parsedItemId = typeof itemId === "string" && !isNaN(Number(itemId)) ? Number(itemId) : itemId;
-    const response = await userSecuredApi.delete(`/cart/items/${parsedItemId}`, { headers });
+    const parsedItemId =
+      typeof itemId === "string" && !isNaN(Number(itemId))
+        ? Number(itemId)
+        : itemId;
+    const response = await userSecuredApi.delete(
+      `/cart/items/${parsedItemId}`,
+      { headers },
+    );
     return response.data;
   } catch (error) {
     throw error;
@@ -72,7 +90,9 @@ export const clearCartAPI = async () => {
     const headers: Record<string, string> = {};
     attachCsrfHeaders(headers, undefined, "CUSTOMER");
 
-    const response = await userSecuredApi.delete("/cart/clear-all", { headers });
+    const response = await userSecuredApi.delete("/cart/clear-all", {
+      headers,
+    });
     return response.data;
   } catch (error) {
     throw error;
@@ -89,7 +109,9 @@ export const checkoutCartAPI = async (addressId: string | number) => {
       addressId: String(addressId),
     };
 
-    const response = await userSecuredApi.post("/cart/checkout", payload, { headers });
+    const response = await userSecuredApi.post("/cart/checkout", payload, {
+      headers,
+    });
     return response.data;
   } catch (error) {
     throw error;

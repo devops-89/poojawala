@@ -1,7 +1,7 @@
-'use client';
-import SearchIcon from '@mui/icons-material/Search';
-import ClearIcon from '@mui/icons-material/Clear';
-import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
+"use client";
+import SearchIcon from "@mui/icons-material/Search";
+import ClearIcon from "@mui/icons-material/Clear";
+import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
 import {
   Box,
   Button,
@@ -12,31 +12,31 @@ import {
   Pagination,
   TextField,
   Typography,
-} from '@mui/material';
-import React, { useEffect, useRef, useState } from 'react';
-import AstrologerCard, { AstrologerCardProps } from './AstrologerCard';
-import { getPublicAstrologersListAPI } from '@/api/userControllers';
-import EmptyStateCard from '@/components/widgets/EmptyStateCard';
-import { FONTS } from '@/utils/fonts';
-import { COLORS } from '@/utils/enums';
+} from "@mui/material";
+import React, { useEffect, useRef, useState } from "react";
+import AstrologerCard, { AstrologerCardProps } from "./AstrologerCard";
+import { getPublicAstrologersListAPI } from "@/api/userControllers";
+import EmptyStateCard from "@/components/widgets/EmptyStateCard";
+import { FONTS } from "@/utils/fonts";
+import { COLORS } from "@/utils/enums";
 
 const capitalizeName = (str?: string): string => {
-  if (!str) return '';
+  if (!str) return "";
   return str
     .trim()
     .split(/\s+/)
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
-    .join(' ');
+    .join(" ");
 };
 
 const parseList = (val: any): string[] => {
   if (!val) return [];
   if (Array.isArray(val)) {
     return val
-      .map((item) => (typeof item === 'string' ? item.trim() : String(item)))
+      .map((item) => (typeof item === "string" ? item.trim() : String(item)))
       .filter(Boolean);
   }
-  if (typeof val === 'string') {
+  if (typeof val === "string") {
     try {
       const parsed = JSON.parse(val);
       if (Array.isArray(parsed)) {
@@ -44,7 +44,7 @@ const parseList = (val: any): string[] => {
       }
     } catch {
       return val
-        .split(',')
+        .split(",")
         .map((s) => s.trim())
         .filter(Boolean);
     }
@@ -70,9 +70,11 @@ export default function AstrologerGrid({
   const [astrologers, setAstrologers] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
-  const [internalSearchQuery, setInternalSearchQuery] = useState('');
+  const [internalSearchQuery, setInternalSearchQuery] = useState("");
   const searchQuery =
-    externalSearchQuery !== undefined ? externalSearchQuery : internalSearchQuery;
+    externalSearchQuery !== undefined
+      ? externalSearchQuery
+      : internalSearchQuery;
   const setSearchQuery = onSearchChange || setInternalSearchQuery;
   const [debouncedQuery, setDebouncedQuery] = useState(searchQuery);
   const [totalAstrologers, setTotalAstrologers] = useState(0);
@@ -92,7 +94,11 @@ export default function AstrologerGrid({
     const fetchAstrologers = async () => {
       try {
         setLoading(true);
-        const response = await getPublicAstrologersListAPI(page, itemsPerPage, debouncedQuery);
+        const response = await getPublicAstrologersListAPI(
+          page,
+          itemsPerPage,
+          debouncedQuery,
+        );
 
         let fetchedList: any[] = [];
         const d = response?.data;
@@ -114,42 +120,50 @@ export default function AstrologerGrid({
           const profile = item.astrologerProfile || item.profile || {};
 
           // 1. Name with capitalized first & last name
-          const fName = capitalizeName(item.firstName || '');
-          const lName = capitalizeName(item.lastName || '');
+          const fName = capitalizeName(item.firstName || "");
+          const lName = capitalizeName(item.lastName || "");
           const fullName =
-            [fName, lName].filter(Boolean).join(' ') ||
-            capitalizeName(item.username || '') ||
-            '';
+            [fName, lName].filter(Boolean).join(" ") ||
+            capitalizeName(item.username || "") ||
+            "";
 
           // 2. Specializations
           const specs = parseList(
-            profile.specializations || profile.specialization || item.specialization
+            profile.specializations ||
+              profile.specialization ||
+              item.specialization,
           );
-          const specification = profile.specification || item.specification || '';
-          const specStr = specs.length > 0 ? specs.join(', ') : specification;
+          const specification =
+            profile.specification || item.specification || "";
+          const specStr = specs.length > 0 ? specs.join(", ") : specification;
 
           // 3. Languages (NO static fallback)
           const langs = parseList(
-            profile.languages || profile.language || item.languages
+            profile.languages || profile.language || item.languages,
           );
-          const langStr = langs.length > 0 ? langs.join(', ') : '';
+          const langStr = langs.length > 0 ? langs.join(", ") : "";
 
           // 4. Qualifications (NO static fallback)
-          const quals = parseList(profile.qualification || profile.qualifications || item.qualification);
-          const category =
-            quals.length > 0
-              ? quals[0]
-              : (specification || '');
+          const quals = parseList(
+            profile.qualification ||
+              profile.qualifications ||
+              item.qualification,
+          );
+          const category = quals.length > 0 ? quals[0] : specification || "";
 
           // 5. Experience (NO static fallback)
           const expYears =
-            profile.experienceYears ?? profile.experience ?? item.experienceYears;
-          const experience = expYears ? `${expYears}+ Years` : '';
+            profile.experienceYears ??
+            profile.experience ??
+            item.experienceYears;
+          const experience = expYears ? `${expYears}+ Years` : "";
 
           // 6. Rating (only if > 0, otherwise empty string)
-          const rawRating = item.avgRating ?? profile.avgRating ?? item.averageRating;
+          const rawRating =
+            item.avgRating ?? profile.avgRating ?? item.averageRating;
           const numRating = Number(rawRating || 0);
-          const rating = !isNaN(numRating) && numRating > 0 ? numRating.toFixed(1) : '';
+          const rating =
+            !isNaN(numRating) && numRating > 0 ? numRating.toFixed(1) : "";
 
           // 7. Astrology Price
           const rawPrice =
@@ -159,23 +173,23 @@ export default function AstrologerGrid({
             item.ratePerMinute;
           const numPrice = Number(rawPrice);
           const astrologyPrice =
-            rawPrice != null && rawPrice !== '' && !isNaN(numPrice) && numPrice > 0
+            rawPrice != null &&
+            rawPrice !== "" &&
+            !isNaN(numPrice) &&
+            numPrice > 0
               ? numPrice
               : null;
 
           // 8. City & State
-          const city = profile.city || item.city || '';
-          const state = profile.state || item.state || '';
+          const city = profile.city || item.city || "";
+          const state = profile.state || item.state || "";
 
           // 9. Bio
-          const bio = profile.bio || item.bio || '';
+          const bio = profile.bio || item.bio || "";
 
           // 10. Image (ONLY real image, NO placeholder cartoon)
           const image =
-            item.profileImage ||
-            profile.profileImage ||
-            profile.avatar ||
-            '';
+            item.profileImage || profile.profileImage || profile.avatar || "";
 
           return {
             id: item.userId || item.id,
@@ -206,7 +220,7 @@ export default function AstrologerGrid({
 
         setTotalAstrologers(backendTotal || formatted.length);
       } catch (error) {
-        console.error('Error fetching astrologers:', error);
+        console.error("Error fetching astrologers:", error);
         setAstrologers([]);
         setTotalAstrologers(0);
       } finally {
@@ -218,15 +232,15 @@ export default function AstrologerGrid({
   }, [page, debouncedQuery]);
 
   return (
-    <Box ref={gridTopRef} sx={{ position: 'relative' }}>
+    <Box ref={gridTopRef} sx={{ position: "relative" }}>
       {/* Header and Search Bar */}
       {!hideSearchHeader && (
         <Box
           sx={{
-            display: 'flex',
-            flexDirection: { xs: 'column', md: 'row' },
-            justifyContent: 'space-between',
-            alignItems: { xs: 'flex-start', md: 'center' },
+            display: "flex",
+            flexDirection: { xs: "column", md: "row" },
+            justifyContent: "space-between",
+            alignItems: { xs: "flex-start", md: "center" },
             gap: 2,
             mb: 4,
           }}
@@ -237,8 +251,8 @@ export default function AstrologerGrid({
               sx={{
                 fontFamily: FONTS.OUTFIT,
                 fontWeight: 700,
-                color: '#1e293b',
-                fontSize: { xs: '22px', sm: '26px', md: '28px' },
+                color: "#1e293b",
+                fontSize: { xs: "22px", sm: "26px", md: "28px" },
                 mb: 0.5,
               }}
             >
@@ -247,8 +261,8 @@ export default function AstrologerGrid({
             <Typography
               sx={{
                 fontFamily: FONTS.OUTFIT,
-                color: '#64748b',
-                fontSize: '14px',
+                color: "#64748b",
+                fontSize: "14px",
                 fontWeight: 500,
               }}
             >
@@ -346,10 +360,10 @@ export default function AstrologerGrid({
       {loading ? (
         <Box
           sx={{
-            display: 'flex',
-            justifyContent: 'center',
-            alignItems: 'center',
-            minHeight: '300px',
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
+            minHeight: "300px",
           }}
         >
           <CircularProgress sx={{ color: COLORS.PRIMARY }} />
@@ -361,7 +375,7 @@ export default function AstrologerGrid({
           description={
             debouncedQuery
               ? `No astrologers matching "${debouncedQuery}". Try another keyword.`
-              : 'No verified astrologers are currently available. Please check back soon.'
+              : "No verified astrologers are currently available. Please check back soon."
           }
         />
       ) : (
@@ -376,23 +390,25 @@ export default function AstrologerGrid({
 
           {/* Pagination */}
           {totalAstrologers > itemsPerPage && (
-            <Box sx={{ display: 'flex', justifyContent: 'center', mt: 6, mb: 4 }}>
+            <Box
+              sx={{ display: "flex", justifyContent: "center", mt: 6, mb: 4 }}
+            >
               <Pagination
                 count={Math.ceil(totalAstrologers / itemsPerPage)}
                 page={page}
                 onChange={(_, value) => {
                   setPage(value);
-                  gridTopRef.current?.scrollIntoView({ behavior: 'smooth' });
+                  gridTopRef.current?.scrollIntoView({ behavior: "smooth" });
                 }}
                 sx={{
-                  '& .MuiPaginationItem-root': {
+                  "& .MuiPaginationItem-root": {
                     fontFamily: FONTS.OUTFIT,
                     fontWeight: 600,
                   },
-                  '& .MuiPaginationItem-root.Mui-selected': {
+                  "& .MuiPaginationItem-root.Mui-selected": {
                     bgcolor: COLORS.PRIMARY,
-                    color: 'white',
-                    '&:hover': { bgcolor: COLORS.PRIMARY_DARK },
+                    color: "white",
+                    "&:hover": { bgcolor: COLORS.PRIMARY_DARK },
                   },
                 }}
               />

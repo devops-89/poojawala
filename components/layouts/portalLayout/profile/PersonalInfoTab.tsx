@@ -10,25 +10,19 @@ import {
   Button,
   Grid,
   IconButton,
-  InputAdornment,
   TextField,
   Typography,
 } from "@mui/material";
 import { MuiTelInput } from "@/components/widgets/MuiTelInput";
+import ManualDateField from "@/components/widgets/ManualDateField";
 import { convertImageToWebP } from "@/utils/imageHelper";
 import React from "react";
-import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
-import { AdapterMoment } from "@mui/x-date-pickers/AdapterMoment";
-import { DatePicker } from "@mui/x-date-pickers/DatePicker";
-import moment from "moment";
 
 interface PersonalInfoTabProps {
   firstName: string;
   setFirstName: (val: string) => void;
   lastName: string;
   setLastName: (val: string) => void;
-  username: string;
-  setUsername: (val: string) => void;
   email: string;
   setEmail: (val: string) => void;
   phone: string;
@@ -48,13 +42,22 @@ interface PersonalInfoTabProps {
   isDirty?: boolean;
 }
 
+const formatRegisteredPhone = (rawPhone: string): string => {
+  const cleaned = String(rawPhone || "").replace(/[\s-]/g, "").trim();
+  if (!cleaned) return "";
+  if (cleaned.startsWith("+")) return cleaned;
+  const digits = cleaned.replace(/\D/g, "");
+  if (!digits) return "";
+  if (digits.length === 12 && digits.startsWith("91")) return `+${digits}`;
+  if (digits.length === 11 && digits.startsWith("0")) return `+91${digits.slice(1)}`;
+  return `+91${digits}`;
+};
+
 export const PersonalInfoTab: React.FC<PersonalInfoTabProps> = ({
   firstName,
   setFirstName,
   lastName,
   setLastName,
-  username,
-  setUsername,
   email,
   setEmail,
   phone,
@@ -73,6 +76,9 @@ export const PersonalInfoTab: React.FC<PersonalInfoTabProps> = ({
   maxDobDate,
   isDirty = false,
 }) => {
+  const formattedPhone = formatRegisteredPhone(phone);
+  const hasRegisteredPhone = Boolean(formattedPhone);
+
   const inputFieldSx = {
     "& .MuiOutlinedInput-root": {
       borderRadius: "12px",
@@ -100,6 +106,10 @@ export const PersonalInfoTab: React.FC<PersonalInfoTabProps> = ({
       fontFamily: `${FONTS.OUTFIT} !important`,
       fontSize: { xs: "13px", sm: "14px" },
       color: "#1A1A1A",
+      "&.Mui-disabled": {
+        WebkitTextFillColor: "#334155",
+        color: "#334155",
+      },
     },
     "& .MuiInputLabel-root": {
       fontFamily: `${FONTS.OUTFIT} !important`,
@@ -224,19 +234,10 @@ export const PersonalInfoTab: React.FC<PersonalInfoTabProps> = ({
         <Grid size={{ xs: 12, sm: 6 }}>
           <TextField
             fullWidth
-            label="Username"
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
-            sx={inputFieldSx}
-          />
-        </Grid>
-        <Grid size={{ xs: 12, sm: 6 }}>
-          <TextField
-            fullWidth
             label="Email Address"
             value={email}
             disabled
-            helperText="Email cannot be changed"
+            helperText={email ? "Email cannot be changed" : undefined}
             sx={inputFieldSx}
           />
         </Grid>
@@ -244,11 +245,11 @@ export const PersonalInfoTab: React.FC<PersonalInfoTabProps> = ({
           <MuiTelInput
             fullWidth
             label="Mobile Number"
-            value={phone ? (phone.startsWith("+91") ? phone : `+91${phone}`) : ""}
+            value={formattedPhone}
             disabled
             defaultCountry="IN"
             disableDropdown
-            helperText="Mobile number cannot be changed"
+            helperText={hasRegisteredPhone ? "Mobile number cannot be changed" : undefined}
             sx={{
               ...inputFieldSx,
               "& .MuiTelInput-IconButton": {
@@ -263,27 +264,13 @@ export const PersonalInfoTab: React.FC<PersonalInfoTabProps> = ({
           />
         </Grid>
         <Grid size={{ xs: 12, sm: 6 }}>
-          <LocalizationProvider dateAdapter={AdapterMoment}>
-            <DatePicker
-              label="Date of Birth"
-              format="DD/MM/YYYY"
-              value={dob ? moment(dob, "YYYY-MM-DD") : null}
-              maxDate={maxDobDate ? moment(maxDobDate) : undefined}
-              onChange={(newValue) => {
-                if (newValue && newValue.isValid()) {
-                  setDob(newValue.format("YYYY-MM-DD"));
-                } else {
-                  setDob("");
-                }
-              }}
-              slotProps={{
-                textField: {
-                  fullWidth: true,
-                  sx: inputFieldSx,
-                },
-              }}
-            />
-          </LocalizationProvider>
+          <ManualDateField
+            label="Date of Birth"
+            value={dob}
+            maxDate={maxDobDate}
+            onChange={setDob}
+            sx={inputFieldSx}
+          />
         </Grid>
 
         <Grid size={{ xs: 12 }}>

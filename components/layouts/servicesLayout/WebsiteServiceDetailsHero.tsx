@@ -132,7 +132,7 @@ export default function WebsiteServiceDetailsHero({
   return (
     <Box
       sx={{
-        py: { xs: 2.5, md: 5 },
+        py: { xs: 1.5, md: 4.5 },
         position: "relative",
       }}
     >
@@ -179,7 +179,7 @@ export default function WebsiteServiceDetailsHero({
             sx={{
               fontFamily: FONTS.OUTFIT,
               fontWeight: 800,
-              fontSize: { xs: "28px", sm: "36px", md: "44px" },
+              fontSize: { xs: "26px", sm: "34px", md: "42px" },
               lineHeight: 1.22,
               mt: 0,
               mb: 2,
@@ -220,7 +220,7 @@ export default function WebsiteServiceDetailsHero({
                   display: "flex",
                   alignItems: "center",
                   gap: 0.8,
-                  px: 1.8,
+                  px: { xs: 1.4, sm: 1.8 },
                   py: 0.7,
                   bgcolor: "rgba(255, 251, 247, 0.95)",
                   border: "1px solid #BAE6FD",
@@ -230,6 +230,7 @@ export default function WebsiteServiceDetailsHero({
                   letterSpacing: "0.5px",
                   color: "#0369A1",
                   boxShadow: "0 2px 6px rgba(0,0,0,0.02)",
+                  maxWidth: "100%",
                 }}
               >
                 {service.isOnline && service.isOffline ? (
@@ -256,7 +257,7 @@ export default function WebsiteServiceDetailsHero({
                   display: "flex",
                   alignItems: "center",
                   gap: 0.8,
-                  px: 1.8,
+                  px: { xs: 1.4, sm: 1.8 },
                   py: 0.7,
                   bgcolor: "rgba(255, 251, 247, 0.95)",
                   border: "1px solid #E2E8F0",
@@ -266,6 +267,8 @@ export default function WebsiteServiceDetailsHero({
                   letterSpacing: "0.4px",
                   color: "#475569",
                   boxShadow: "0 2px 6px rgba(0,0,0,0.02)",
+                  maxWidth: "100%",
+                  wordBreak: "break-word",
                 }}
               >
                 <LanguageIcon sx={{ fontSize: 16, color: "#64748B" }} />
@@ -295,7 +298,7 @@ export default function WebsiteServiceDetailsHero({
               sx={{
                 position: "relative",
                 width: "100%",
-                height: { xs: 260, sm: 360, md: 380, lg: 400 },
+                height: { xs: 230, sm: 320, md: 370, lg: 390 },
                 borderRadius: "24px",
                 overflow: "hidden",
                 boxShadow: "0 6px 20px rgba(0, 0, 0, 0.06)",
@@ -344,6 +347,7 @@ export default function WebsiteServiceDetailsHero({
                 border: "1.5px solid #FFE0D0",
                 zIndex: 3,
                 minWidth: { xs: "auto", sm: "220px" },
+                maxWidth: "calc(100% - 24px)",
               }}
             >
               <Typography
@@ -374,7 +378,7 @@ export default function WebsiteServiceDetailsHero({
           </Box>
 
           {/* Action Button & Trust Guarantee (Mobile only below image & price) */}
-          <Box sx={{ display: { xs: "block", md: "none" }, mt: 2.5 }}>
+          <Box sx={{ display: { xs: "block", md: "none" }, mt: 2 }}>
             {ActionAndTrust}
           </Box>
         </Grid>

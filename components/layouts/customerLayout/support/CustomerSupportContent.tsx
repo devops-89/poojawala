@@ -39,10 +39,8 @@ import {
 } from "@mui/material";
 import React, { useCallback, useEffect, useState } from "react";
 
-import {
-  getComplaintByIdAPI,
-  getComplaintsAPI,
-} from "@/api/bookingControllers";
+import { getComplaintByIdAPI, getComplaintsAPI } from "@/api/bookingControllers";
+import CustomerPageHeader from "../CustomerPageHeader";
 import { useTicketModalStore } from "@/stores/ticketModalStore";
 
 export enum COMPLAINT_STATUS {
@@ -164,63 +162,47 @@ export default function CustomerSupportContent() {
 
   return (
     <Box>
-      <Box
-        sx={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "flex-start",
-          mb: 4,
-        }}
-      >
-        <Box>
-          <Typography
-            variant="h4"
+      <CustomerPageHeader
+        title="Support Tickets"
+        subtitle="Manage your issues and contact our support team."
+        backHref="/customer/dashboard"
+        titleSx={{ color: "#1A1A1A" }}
+        actionButton={
+          <Box
+            component="button"
+            onClick={() => openModal(0, undefined, fetchComplaints)}
             sx={{
+              display: "inline-flex",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: "8px",
+              border: "none",
+              cursor: "pointer",
+              backgroundColor: COLORS.PRIMARY,
+              color: "#ffffff",
               fontFamily: FONTS.PRIMARY,
-              fontWeight: 800,
-              color: "#1A1A1A",
-              mb: 1,
+              textTransform: "none",
+              borderRadius: "30px",
+              fontWeight: 700,
+              fontSize: { xs: "13px", sm: "14px" },
+              px: { xs: 2, sm: 3 },
+              py: { xs: 0.9, sm: 1.2 },
+              boxShadow: "0 4px 14px rgba(30, 41, 59, 0.3)",
+              whiteSpace: "nowrap",
+              flexShrink: 0,
+              transition: "all 0.2s ease-in-out",
+              "&:hover": {
+                backgroundColor: "#0f172a",
+                boxShadow: "0 4px 14px rgba(15, 23, 42, 0.4)",
+              },
             }}
           >
-            Support Tickets
-          </Typography>
-          <Typography
-            sx={{ fontFamily: FONTS.PRIMARY, color: "#666" }}
-          >
-            Manage your issues and contact our support team.
-          </Typography>
-        </Box>
-        <Box
-          component="button"
-          onClick={() => openModal(0, undefined, fetchComplaints)}
-          sx={{
-            display: "inline-flex",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: "8px",
-            border: "none",
-            cursor: "pointer",
-            backgroundColor: COLORS.PRIMARY,
-            color: "#ffffff",
-            fontFamily: FONTS.PRIMARY,
-            textTransform: "none",
-            borderRadius: "30px",
-            fontWeight: 700,
-            fontSize: "14px",
-            px: 3,
-            py: 1.2,
-            boxShadow: "0 4px 14px rgba(30, 41, 59, 0.3)",
-            transition: "all 0.2s ease-in-out",
-            "&:hover": {
-              backgroundColor: "#0f172a",
-              boxShadow: "0 4px 14px rgba(15, 23, 42, 0.4)",
-            },
-          }}
-        >
-          <AddIcon sx={{ fontSize: 20 }} />
-          Raise Ticket
-        </Box>
-      </Box>
+            <AddIcon sx={{ fontSize: 18 }} />
+            Raise Ticket
+          </Box>
+        }
+        sx={{ mb: { xs: 2.5, sm: 4 } }}
+      />
 
       {/* Tickets List */}
       <Box

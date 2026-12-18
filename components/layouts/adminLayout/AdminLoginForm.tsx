@@ -117,7 +117,6 @@ export default function AdminLoginForm() {
           }
 
           if (userObj) {
-            sessionStorage.setItem('user', JSON.stringify(userObj));
             useUserStore.getState().setProfile(userObj);
           }
           const adminRole = rawRole || 'ADMIN';

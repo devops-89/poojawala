@@ -19,7 +19,11 @@ export default function BlogCtaBanner() {
       }}
     >
       <Container maxWidth="lg">
-        <Grid container spacing={{ xs: 2.5, md: 4 }} sx={{ alignItems: "center" }}>
+        <Grid
+          container
+          spacing={{ xs: 2.5, md: 4 }}
+          sx={{ alignItems: "center" }}
+        >
           {/* Left Text Column */}
           <Grid size={{ xs: 12, md: 8 }}>
             <Typography
@@ -50,8 +54,8 @@ export default function BlogCtaBanner() {
                 maxWidth: "600px",
               }}
             >
-              1Pooja connects you with verified, experienced purohits for
-              every ceremony &mdash; from Griha Pravesh to Satyanarayan Katha.
+              1Pooja connects you with verified, experienced purohits for every
+              ceremony &mdash; from Griha Pravesh to Satyanarayan Katha.
             </Typography>
           </Grid>
 

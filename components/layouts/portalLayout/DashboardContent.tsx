@@ -9,7 +9,6 @@ import { Box, Button, Chip, Grid, Paper, Typography, Skeleton } from '@mui/mater
 import NextLink from 'next/link';
 import React from 'react';
 
-import { getMeAPI } from '@/api/authControllers';
 import { getActiveBookingAPI, getPayoutStatsAPI } from '@/api/bookingControllers';
 import { useUserStore } from '@/stores/userStore';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
@@ -74,14 +73,16 @@ export default function DashboardContent() {
       }
     } catch (e) {}
 
-    fetchProfile()
+    fetchProfile(true)
       .then((res) => {
         if (res) {
           setLocalProfile(res);
-          setIsProfileLoading(false);
         }
       })
-      .catch(console.error);
+      .catch(console.error)
+      .finally(() => {
+        setIsProfileLoading(false);
+      });
 
     getPayoutStatsAPI()
       .then((res) => {
@@ -93,32 +94,6 @@ export default function DashboardContent() {
       .catch(console.error)
       .finally(() => {
         setIsStatsLoading(false);
-      });
-
-    getMeAPI()
-      .then((res) => {
-        const fetchedUser =
-          res?.user || res?.data?.user || res?.data?.data || res?.data || res;
-        if (
-          fetchedUser &&
-          (fetchedUser.role === "PUROHIT" ||
-            fetchedUser.role === "ASTROLOGER" ||
-            !fetchedUser.role)
-        ) {
-          setLocalProfile(fetchedUser);
-          setIsProfileLoading(false);
-          try {
-            const userStr = sessionStorage.getItem("user") || localStorage.getItem("user");
-            const localUser = userStr ? JSON.parse(userStr) : {};
-            const merged = { ...localUser, ...fetchedUser };
-            sessionStorage.setItem("user", JSON.stringify(merged));
-            localStorage.setItem("user", JSON.stringify(merged));
-          } catch (e) {}
-        }
-      })
-      .catch(console.error)
-      .finally(() => {
-        setIsProfileLoading(false);
       });
 
     getActiveBookingAPI("ACCEPTED", 1, 4)

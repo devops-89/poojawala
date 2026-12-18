@@ -1,5 +1,6 @@
 "use client";
 
+import CloseIcon from "@mui/icons-material/Close";
 import LocationOnIcon from "@mui/icons-material/LocationOn";
 import {
   Autocomplete,
@@ -7,12 +8,13 @@ import {
   Button,
   Dialog,
   FormControl,
+  IconButton,
   InputAdornment,
   Paper,
   TextField,
   Typography,
 } from "@mui/material";
-import { City, State } from "@/utils/indianLocations";
+import { LocationRecord, getUsersLocationsAPI } from "@/api/userControllers";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import React, { useEffect, useState } from "react";
@@ -21,61 +23,193 @@ import { FONTS } from "@/utils/fonts";
 import { useSnackbarStore } from "@/stores/snackbarStore";
 import { useUserStore } from "@/stores/userStore";
 import {
+  getSavedWelcomeLocation,
   hasUserCompletedWelcomeLocation,
   isAnyUserAuthenticated,
   saveWelcomeLocationSelection,
 } from "@/utils/welcomeLocationStorage";
 
-export default function WelcomeLocationModal() {
+interface WelcomeLocationModalProps {
+  forceOpen?: boolean;
+  onRequestClose?: () => void;
+}
+
+export default function WelcomeLocationModal({
+  forceOpen = false,
+  onRequestClose,
+}: WelcomeLocationModalProps = {}) {
   const pathname = usePathname();
   const showSnackbar = useSnackbarStore((state) => state.showSnackbar);
   const { profile } = useUserStore();
 
-  const [open, setOpen] = useState(false);
-  const [selectedState, setSelectedState] = useState<string | null>(null);
-  const [selectedCity, setSelectedCity] = useState<string | null>(null);
+  const [open, setOpen] = useState(forceOpen);
+  const [isManualEdit, setIsManualEdit] = useState(forceOpen);
+  const [selectedState, setSelectedState] = useState<string | null>(() => {
+    const saved = getSavedWelcomeLocation();
+    return saved.state || null;
+  });
+  const [selectedCity, setSelectedCity] = useState<string | null>(() => {
+    const saved = getSavedWelcomeLocation();
+    return saved.city || null;
+  });
+  const [selectedCountry, setSelectedCountry] = useState<string>(() => {
+    const saved = getSavedWelcomeLocation();
+    return saved.country || "India";
+  });
+  const [statesList, setStatesList] = useState<LocationRecord[]>([]);
+  const [citiesList, setCitiesList] = useState<LocationRecord[]>([]);
+  const [stateInputValue, setStateInputValue] = useState("");
+  const [cityInputValue, setCityInputValue] = useState("");
+  const [loadingStates, setLoadingStates] = useState(false);
+  const [loadingCities, setLoadingCities] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
 
-  // States & Cities Data (only computed when modal is actually opened)
-  const indianStates = React.useMemo(
-    () => (open ? State.getStatesOfCountry("IN") || [] : []),
-    [open],
+  const stateOptions = React.useMemo(
+    () =>
+      Array.from(new Set(statesList.map((s) => s.name).filter(Boolean))).sort(
+        (a, b) => a.localeCompare(b),
+      ),
+    [statesList],
   );
 
-  const stateOptions = React.useMemo(() => {
-    if (!open) return [];
-    return indianStates.map((s) => s.name).sort((a, b) => a.localeCompare(b));
-  }, [open, indianStates]);
+  const cityOptions = React.useMemo(
+    () =>
+      Array.from(new Set(citiesList.map((c) => c.name).filter(Boolean))).sort(
+        (a, b) => a.localeCompare(b),
+      ),
+    [citiesList],
+  );
 
-  const selectedStateObj = React.useMemo(() => {
-    if (!open || !selectedState) return null;
-    return indianStates.find(
-      (s) => s.name.toLowerCase().trim() === selectedState.toLowerCase().trim(),
-    );
-  }, [open, selectedState, indianStates]);
+  // Fetch India states on modal open and when user types in State input
+  useEffect(() => {
+    if (!open) return;
+    let active = true;
+    const trimmedState = stateInputValue.trim();
+    const timer = setTimeout(() => {
+      setLoadingStates(true);
+      getUsersLocationsAPI({
+        country: "India",
+        ...(trimmedState ? { state: trimmedState } : {}),
+      })
+        .then((res) => {
+          if (!active) return;
+          const indiaStates = res.states.filter(
+            (s) => !s.countryCode || s.countryCode.toUpperCase() === "IN",
+          );
+          setStatesList(indiaStates.length > 0 ? indiaStates : res.states);
+          if (res.countries.length > 0) {
+            setSelectedCountry(res.countries[0].name || "India");
+          }
+        })
+        .catch((err) => {
+          console.error("Failed to fetch location states:", err);
+        })
+        .finally(() => {
+          if (active) setLoadingStates(false);
+        });
+    }, trimmedState ? 300 : 0);
 
-  const cityOptions = React.useMemo(() => {
-    if (!open || !selectedStateObj) return [];
-    const rawCities =
-      City.getCitiesOfState("IN", selectedStateObj.isoCode) || [];
-    const names = rawCities.map((c) => c.name);
-    return Array.from(new Set(names)).sort((a, b) => a.localeCompare(b));
-  }, [open, selectedStateObj]);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [open, stateInputValue]);
+
+  // Fetch cities and auto-resolve hidden country when state changes or user types in City input
+  useEffect(() => {
+    if (!open || !selectedState) {
+      setCitiesList([]);
+      return;
+    }
+    let active = true;
+    const trimmedCity = cityInputValue.trim();
+    const timer = setTimeout(() => {
+      setLoadingCities(true);
+      getUsersLocationsAPI({
+        country: "India",
+        state: selectedState,
+        ...(trimmedCity ? { city: trimmedCity } : {}),
+      })
+        .then((res) => {
+          if (!active) return;
+          const indiaCities = res.cities.filter(
+            (c) => !c.countryCode || c.countryCode.toUpperCase() === "IN",
+          );
+          setCitiesList(indiaCities.length > 0 ? indiaCities : res.cities);
+
+          const matchedState = (
+            res.states.length > 0 ? res.states : statesList
+          ).find(
+            (s) =>
+              s.name.toLowerCase().trim() === selectedState.toLowerCase().trim(),
+          );
+          const matchedCountry =
+            res.countries.find(
+              (c) => c.isoCode === matchedState?.countryCode,
+            ) || res.countries[0];
+          if (matchedCountry?.name) {
+            setSelectedCountry(matchedCountry.name);
+          }
+        })
+        .catch((err) => {
+          console.error("Failed to fetch location cities:", err);
+        })
+        .finally(() => {
+          if (active) setLoadingCities(false);
+        });
+    }, trimmedCity ? 300 : 0);
+
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [open, selectedState, cityInputValue, statesList]);
 
   useEffect(() => {
-    // Only run on home route '/'
+    if (forceOpen) {
+      const saved = getSavedWelcomeLocation();
+      setSelectedState(saved.state || null);
+      setSelectedCity(saved.city || null);
+      setFormError(null);
+      setIsManualEdit(true);
+      setOpen(true);
+    }
+  }, [forceOpen]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const handleOpenEvent = () => {
+      const saved = getSavedWelcomeLocation();
+      setSelectedState(saved.state || null);
+      setSelectedCity(saved.city || null);
+      setFormError(null);
+      setIsManualEdit(true);
+      setOpen(true);
+    };
+    window.addEventListener("open-welcome-location-modal", handleOpenEvent);
+    return () =>
+      window.removeEventListener(
+        "open-welcome-location-modal",
+        handleOpenEvent,
+      );
+  }, []);
+
+  useEffect(() => {
+    if (isManualEdit || forceOpen) return;
+
+    // Only run auto-open on home route '/'
     if (pathname !== "/") {
       setOpen(false);
       return;
     }
 
-    // If any user is logged in, do NOT show this welcome modal
+    // If any user is logged in, do NOT auto-show this welcome modal
     if (profile || isAnyUserAuthenticated()) {
       setOpen(false);
       return;
     }
 
-    // Never show again once the user has submitted State & City
+    // Never auto-show again once the user has submitted State & City
     if (hasUserCompletedWelcomeLocation()) {
       setOpen(false);
       return;
@@ -93,7 +227,13 @@ export default function WelcomeLocationModal() {
     }, 400);
 
     return () => clearTimeout(timer);
-  }, [pathname, profile]);
+  }, [pathname, profile, isManualEdit, forceOpen]);
+
+  const handleCloseModal = () => {
+    setOpen(false);
+    setIsManualEdit(false);
+    onRequestClose?.();
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -110,9 +250,9 @@ export default function WelcomeLocationModal() {
     }
 
     setFormError(null);
-    setOpen(false);
+    handleCloseModal();
 
-    saveWelcomeLocationSelection(selectedState, selectedCity);
+    saveWelcomeLocationSelection(selectedState, selectedCity, selectedCountry);
 
     showSnackbar(
       `Location set to ${selectedCity}, ${selectedState}`,
@@ -120,13 +260,17 @@ export default function WelcomeLocationModal() {
     );
   };
 
-  if (!open || profile) return null;
+  if (!open || (profile && !isManualEdit && !forceOpen)) return null;
 
   return (
     <Dialog
       open={open}
       onClose={(event, reason) => {
-        // Prevent closing via backdropClick or escapeKeyDown - filling is compulsory
+        if (isManualEdit || forceOpen) {
+          handleCloseModal();
+          return;
+        }
+        // Prevent closing initial onboarding modal via backdropClick or escapeKeyDown
         if (reason === "backdropClick" || reason === "escapeKeyDown") {
           return;
         }
@@ -169,6 +313,25 @@ export default function WelcomeLocationModal() {
           background: "linear-gradient(180deg, #FFFDF9 0%, #FFF8F2 100%)",
         }}
       >
+        {(isManualEdit || forceOpen) && (
+          <IconButton
+            aria-label="Close location modal"
+            onClick={handleCloseModal}
+            size="small"
+            sx={{
+              position: "absolute",
+              top: 12,
+              right: 12,
+              color: "#64748B",
+              bgcolor: "#FAF4EE",
+              border: "1px solid #EFE6D5",
+              "&:hover": { bgcolor: "#FFF0E6", color: COLORS.PRIMARY },
+            }}
+          >
+            <CloseIcon sx={{ fontSize: 18 }} />
+          </IconButton>
+        )}
+
         {/* Branding & Logo */}
         <Box sx={{ textAlign: "center", mb: { xs: 2, sm: 2.5 } }}>
           <Image
@@ -243,11 +406,23 @@ export default function WelcomeLocationModal() {
                   size="small"
                   openOnFocus
                   forcePopupIcon
+                  loading={loadingStates}
+                  loadingText="Loading states..."
+                  noOptionsText="No states found"
                   options={stateOptions}
                   value={selectedState}
+                  inputValue={stateInputValue}
+                  onInputChange={(_, newInputValue, reason) => {
+                    if (reason === "input" || reason === "clear") {
+                      setStateInputValue(newInputValue);
+                    } else if (reason === "reset") {
+                      setStateInputValue(newInputValue);
+                    }
+                  }}
                   onChange={(_, newValue) => {
                     setSelectedState(newValue);
                     setSelectedCity(null);
+                    setCityInputValue("");
                     setFormError(null);
                   }}
                   slotProps={{
@@ -344,8 +519,19 @@ export default function WelcomeLocationModal() {
                   openOnFocus
                   forcePopupIcon
                   disabled={!selectedState}
+                  loading={loadingCities}
+                  loadingText="Loading cities..."
+                  noOptionsText={
+                    selectedState ? "No cities found" : "Select State first"
+                  }
                   options={cityOptions}
                   value={selectedCity}
+                  inputValue={cityInputValue}
+                  onInputChange={(_, newInputValue, reason) => {
+                    if (reason === "input" || reason === "clear" || reason === "reset") {
+                      setCityInputValue(newInputValue);
+                    }
+                  }}
                   onChange={(_, newValue) => {
                     setSelectedCity(newValue);
                     setFormError(null);

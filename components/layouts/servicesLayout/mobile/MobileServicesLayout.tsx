@@ -10,7 +10,11 @@ import MobileFilterDrawer from "./MobileFilterDrawer";
 import MobileSearchFilterBar from "./MobileSearchFilterBar";
 import MobileServiceCard from "./MobileServiceCard";
 
-const MobileServicesLayout = () => {
+interface MobileServicesLayoutProps {
+  servicesLayout: ReturnType<typeof useServicesLayout>;
+}
+
+const MobileServicesLayout = ({ servicesLayout }: MobileServicesLayoutProps) => {
   const {
     isOnline,
     isOffline,
@@ -25,18 +29,34 @@ const MobileServicesLayout = () => {
     selectedCategoryId,
     selectedCategoryName,
     handleCategoryChange,
-  } = useServicesLayout();
+  } = servicesLayout;
 
   const [filterDrawerOpen, setFilterDrawerOpen] = useState(false);
 
-  const hasLocationFilter = Boolean(
-    !isOnline &&
-      ((selectedState && selectedState !== "All") ||
-        (selectedCity && selectedCity !== "All")),
+  const hasActiveFilters = Boolean(
+    selectedCategoryId ||
+      (!isOnline &&
+        ((selectedState && selectedState !== "All") ||
+          (selectedCity && selectedCity !== "All"))),
   );
 
   const handleOpenFilters = useCallback(() => setFilterDrawerOpen(true), []);
   const handleCloseFilters = useCallback(() => setFilterDrawerOpen(false), []);
+
+  const handleApplyFilters = useCallback(
+    (
+      nextState: string,
+      nextCity: string,
+      nextCategoryId: string,
+      nextCategoryName: string,
+    ) => {
+      if (!isOnline) {
+        handleApplyLocation(nextState, nextCity);
+      }
+      handleCategoryChange(nextCategoryId, nextCategoryName);
+    },
+    [isOnline, handleApplyLocation, handleCategoryChange],
+  );
 
   const handleClearFilters = useCallback(() => {
     setSearchQuery("");
@@ -67,15 +87,15 @@ const MobileServicesLayout = () => {
           borderTopLeftRadius: "24px",
           borderTopRightRadius: "24px",
           minHeight: "calc(100vh - 58px)",
-          pt: 2.25,
-          pb: 8,
+          pt: 2,
+          pb: 6,
           px: 2,
         }}
       >
         <MobileSearchFilterBar
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
-          hasActiveFilters={hasLocationFilter}
+          hasActiveFilters={hasActiveFilters}
           onOpenFilters={handleOpenFilters}
         />
 
@@ -98,7 +118,9 @@ const MobileServicesLayout = () => {
         stateOptions={stateOptions}
         selectedState={selectedState}
         selectedCity={selectedCity}
-        onSubmit={handleApplyLocation}
+        selectedCategoryId={selectedCategoryId}
+        selectedCategoryName={selectedCategoryName}
+        onSubmit={handleApplyFilters}
         onClearAll={handleClearFilters}
       />
     </Box>

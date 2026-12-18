@@ -66,7 +66,7 @@ export default function ServiceDetailsCard({ booking }: Props) {
       <Paper
         elevation={0}
         sx={{
-          p: { xs: 2.5, sm: 3.5, md: 4 },
+          p: { xs: 2, sm: 3, md: 3.5 },
           borderRadius: { xs: '18px', md: '24px' },
           border: '1.5px solid #EFE6D5',
           boxShadow: '0 4px 16px rgba(44, 24, 16, 0.04)',
@@ -74,16 +74,16 @@ export default function ServiceDetailsCard({ booking }: Props) {
           height: '100%',
         }}
       >
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 3 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.75, mb: { xs: 2, sm: 2.5 } }}>
           <Avatar
             src={astro?.profileImage || undefined}
             alt={astroName}
-            sx={{ width: 56, height: 56, bgcolor: COLORS.PRIMARY, fontSize: '20px', fontWeight: 700 }}
+            sx={{ width: { xs: 48, sm: 56 }, height: { xs: 48, sm: 56 }, bgcolor: COLORS.PRIMARY, fontSize: '20px', fontWeight: 700, flexShrink: 0 }}
           >
             {astroName.charAt(0)}
           </Avatar>
-          <Box>
-            <Typography variant="h6" sx={{ fontFamily: FONTS.OUTFIT, fontWeight: 700, color: '#2C1810', fontSize: '18px' }}>
+          <Box sx={{ minWidth: 0 }}>
+            <Typography variant="h6" sx={{ fontFamily: FONTS.OUTFIT, fontWeight: 700, color: '#2C1810', fontSize: { xs: '17px', sm: '18px' } }}>
               Astrologer Details
             </Typography>
             <Typography sx={{ fontFamily: FONTS.OUTFIT, color: '#7C6A60', fontSize: '13px' }}>
@@ -92,7 +92,21 @@ export default function ServiceDetailsCard({ booking }: Props) {
           </Box>
         </Box>
         
-        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+        <Box
+          sx={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 1.75,
+            '& > div': {
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'flex-start',
+              gap: 1.5,
+            },
+            '& > div > *:first-of-type': { flexShrink: 0 },
+            '& > div > *:last-of-type': { textAlign: 'right', minWidth: 0, wordBreak: 'break-word' },
+          }}
+        >
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #F5ECE3', pb: 2 }}>
             <Typography sx={{ fontFamily: FONTS.OUTFIT, color: '#7C6A60', fontSize: '14px' }}>Astrologer</Typography>
             <Typography sx={{ fontFamily: FONTS.OUTFIT, fontWeight: 700, color: '#2C1810', fontSize: '14px' }}>
@@ -169,7 +183,7 @@ export default function ServiceDetailsCard({ booking }: Props) {
     <Paper
       elevation={0}
       sx={{
-        p: { xs: 2.5, sm: 3.5, md: 4 },
+        p: { xs: 2, sm: 3, md: 3.5 },
         borderRadius: { xs: '18px', md: '24px' },
         border: '1.5px solid #EFE6D5',
         boxShadow: '0 4px 16px rgba(44, 24, 16, 0.04)',
@@ -177,18 +191,18 @@ export default function ServiceDetailsCard({ booking }: Props) {
         height: '100%',
       }}
     >
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 3 }}>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.75, mb: { xs: 2, sm: 2.5 } }}>
         {isAssigned && (
           <Avatar
             src={purohitUser?.profileImage || undefined}
             alt={purohitName}
-            sx={{ width: 56, height: 56, bgcolor: COLORS.PRIMARY, fontSize: '20px', fontWeight: 700 }}
+            sx={{ width: { xs: 48, sm: 56 }, height: { xs: 48, sm: 56 }, bgcolor: COLORS.PRIMARY, fontSize: '20px', fontWeight: 700, flexShrink: 0 }}
           >
             {purohitName.charAt(0)}
           </Avatar>
         )}
-        <Box>
-          <Typography variant="h6" sx={{ fontFamily: FONTS.OUTFIT, fontWeight: 700, color: '#2C1810', fontSize: '18px' }}>
+        <Box sx={{ minWidth: 0 }}>
+          <Typography variant="h6" sx={{ fontFamily: FONTS.OUTFIT, fontWeight: 700, color: '#2C1810', fontSize: { xs: '17px', sm: '18px' } }}>
             Purohit Details
           </Typography>
           <Typography sx={{ fontFamily: FONTS.OUTFIT, color: '#7C6A60', fontSize: '13px' }}>
@@ -197,7 +211,21 @@ export default function ServiceDetailsCard({ booking }: Props) {
         </Box>
       </Box>
       
-      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 1.75,
+          '& > div': {
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'flex-start',
+            gap: 1.5,
+          },
+          '& > div > *:first-of-type': { flexShrink: 0 },
+          '& > div > *:last-of-type': { textAlign: 'right', minWidth: 0, wordBreak: 'break-word' },
+        }}
+      >
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #F5ECE3', pb: 2 }}>
           <Typography sx={{ fontFamily: FONTS.OUTFIT, color: '#7C6A60', fontSize: '14px' }}>Purohit</Typography>
           <Typography sx={{ fontFamily: FONTS.OUTFIT, fontWeight: 700, color: '#2C1810', fontSize: '14px' }}>

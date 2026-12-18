@@ -3,7 +3,7 @@
 import { Box, Container, Typography, useMediaQuery } from "@mui/material";
 import { useSearchParams } from "next/navigation";
 import React, { useEffect, useState } from "react";
-import ListingBackButton from "@/components/widgets/ListingBackButton";
+import { LISTING_HERO_CONTAINER_SX } from "@/components/widgets/heroStyles";
 import TempleGrid from "./TempleGrid";
 import MobileTemplesLayout from "./mobile/MobileTemplesLayout";
 import { FONTS } from "@/utils/fonts";
@@ -60,23 +60,12 @@ export default function TemplesLayout() {
         <>
           <Box
             sx={{
-              width: "100%",
-              height: { xs: "auto", md: "calc(100vh - 80px)" },
-              minHeight: { xs: "380px", sm: "460px", md: "calc(100vh - 80px)" },
-              maxHeight: { md: "calc(100vh - 80px)" },
+              ...LISTING_HERO_CONTAINER_SX,
               backgroundImage: {
                 xs: "linear-gradient(180deg, rgba(12, 6, 2, 0.78) 0%, rgba(12, 6, 2, 0.52) 60%, rgba(12, 6, 2, 0.18) 100%), url(/images/home/hero/heroSectionHome-mobile.webp)",
                 sm: "linear-gradient(90deg, rgba(12, 6, 2, 0.82) 0%, rgba(12, 6, 2, 0.55) 55%, rgba(12, 6, 2, 0.12) 80%, transparent 100%), url(/images/home/hero/heroSectionHome.webp)",
                 md: "linear-gradient(90deg, rgba(12, 6, 2, 0.84) 0%, rgba(12, 6, 2, 0.55) 42%, rgba(12, 6, 2, 0.15) 68%, transparent 85%), url(/images/home/hero/heroSectionHome.webp)",
               },
-              backgroundSize: "cover",
-              backgroundPosition: { xs: "top right", md: "center" },
-              backgroundRepeat: "no-repeat",
-              display: "flex",
-              flexDirection: "column",
-              pt: { xs: 3.5, sm: 4, md: 4 },
-              pb: { xs: 4, sm: 5, md: 6 },
-              mb: { xs: 4, md: 6 },
             }}
           >
             <Container
@@ -100,7 +89,6 @@ export default function TemplesLayout() {
                   zIndex: 2,
                 }}
               >
-                <ListingBackButton variant="hero" />
                 <Typography
                   component="h1"
                   sx={{

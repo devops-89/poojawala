@@ -1,4 +1,13 @@
-import { authPublicApi, authSecuredApi, attachCsrfHeaders, getCsrfToken, getActiveRole, extractRoleCsrfToken, replaceCsrfToken, parseAllCookies } from "./config";
+import {
+  authPublicApi,
+  authSecuredApi,
+  attachCsrfHeaders,
+  getCsrfToken,
+  getActiveRole,
+  extractRoleCsrfToken,
+  replaceCsrfToken,
+  parseAllCookies,
+} from "./config";
 import { LOGIN_PAGE } from "@/utils/enums";
 
 export { LOGIN_PAGE };
@@ -14,7 +23,10 @@ export const loginAPI = async (data: any, page?: LOGIN_PAGE | string) => {
   }
 };
 
-export const forgotPasswordAPI = async (data: { email: string }, page?: LOGIN_PAGE | string) => {
+export const forgotPasswordAPI = async (
+  data: { email: string },
+  page?: LOGIN_PAGE | string,
+) => {
   try {
     const targetPage = page || (data as any)?.page;
     const query = targetPage ? `?page=${encodeURIComponent(targetPage)}` : "";
@@ -25,7 +37,10 @@ export const forgotPasswordAPI = async (data: { email: string }, page?: LOGIN_PA
   }
 };
 
-export const resetPasswordAPI = async (data: { email: string; otp: string; password: string }, page?: LOGIN_PAGE | string) => {
+export const resetPasswordAPI = async (
+  data: { email: string; otp: string; password: string },
+  page?: LOGIN_PAGE | string,
+) => {
   try {
     const targetPage = page || (data as any)?.page;
     const query = targetPage ? `?page=${encodeURIComponent(targetPage)}` : "";
@@ -36,7 +51,12 @@ export const resetPasswordAPI = async (data: { email: string; otp: string; passw
   }
 };
 
-export const resendOtpAPI = async (data: { email?: string; phone?: string; otpType: string; countryCode?: string }) => {
+export const resendOtpAPI = async (data: {
+  email?: string;
+  phone?: string;
+  otpType: string;
+  countryCode?: string;
+}) => {
   try {
     const res = await authPublicApi.post("auth/resend-otp", data);
     return res.data;
@@ -60,7 +80,10 @@ export const logoutAPI = async () => {
     return res.data;
   } catch (error: any) {
     // Gracefully handle 401 on logout (e.g. token already expired/invalid on server)
-    console.warn("Logout notice (session may already be expired on server):", error?.message);
+    console.warn(
+      "Logout notice (session may already be expired on server):",
+      error?.message,
+    );
     return null;
   }
 };

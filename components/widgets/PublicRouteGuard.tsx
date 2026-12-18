@@ -35,10 +35,9 @@ export default function PublicRouteGuard() {
     }
 
     // User is on a public website route (e.g. /, /services, /temples, /astrologers, /products, /blogs, etc.)
-    // Check if an Admin, Purohit, or Astrologer is currently logged in:
+    // Check if an Admin, Purohit, or Astrologer is currently logged in for this session tab:
     try {
-      const userStr =
-        sessionStorage.getItem("user") || localStorage.getItem("user");
+      const userStr = sessionStorage.getItem("user");
       if (!userStr) return;
 
       const user = JSON.parse(userStr);

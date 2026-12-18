@@ -116,7 +116,7 @@ export default function BookingReviewCard({ booking, onReviewAdded }: Props) {
       <Paper
         elevation={0}
         sx={{
-          p: { xs: 2.5, sm: 3.5, md: 4 },
+          p: { xs: 2, sm: 3, md: 3.5 },
           borderRadius: { xs: '18px', md: '24px' },
           border: '1.5px solid #EFE6D5',
           boxShadow: '0 4px 16px rgba(44, 24, 16, 0.04)',
@@ -183,6 +183,7 @@ export default function BookingReviewCard({ booking, onReviewAdded }: Props) {
             m: { xs: 1.5, sm: 3 },
             maxHeight: 'calc(100% - 32px)',
             bgcolor: '#FFFFFF',
+            outline: 'none',
           },
         }}
       >
@@ -215,7 +216,7 @@ export default function BookingReviewCard({ booking, onReviewAdded }: Props) {
           </IconButton>
         </DialogTitle>
 
-        <DialogContent sx={{ px: { xs: 1.8, sm: 2.5 }, py: { xs: 1, sm: 1.5 } }}>
+        <DialogContent sx={{ px: { xs: 1.8, sm: 2.5 }, pt: { xs: '14px !important', sm: '18px !important' }, pb: { xs: 1, sm: 1.5 } }}>
           <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: { xs: 1.5, sm: 2 }, py: 0.5 }}>
             <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 0.6 }}>
               <Typography
@@ -261,7 +262,7 @@ export default function BookingReviewCard({ booking, onReviewAdded }: Props) {
               fullWidth
               size="small"
               multiline
-              rows={2.5}
+              rows={2}
               label="Share your feedback (Optional)"
               variant="outlined"
               value={reviewText}
@@ -314,10 +315,10 @@ export default function BookingReviewCard({ booking, onReviewAdded }: Props) {
               textTransform: 'none',
               fontWeight: 700,
               fontFamily: FONTS.OUTFIT,
-              fontSize: '12.5px',
-              borderRadius: '20px',
-              px: 2.5,
-              py: 0.75,
+              fontSize: '13px',
+              borderRadius: '10px',
+              height: '36px',
+              px: 2.25,
               transition: 'all 0.2s ease',
               '&:hover': {
                 bgcolor: '#FFE4D4',
@@ -332,13 +333,13 @@ export default function BookingReviewCard({ booking, onReviewAdded }: Props) {
             disabled={isSubmitting || !rating}
             variant="contained"
             sx={{
-              borderRadius: '20px',
+              borderRadius: '10px',
+              height: '36px',
               fontFamily: FONTS.OUTFIT,
               textTransform: 'none',
               fontWeight: 700,
-              fontSize: '12.5px',
-              px: 3,
-              py: 0.75,
+              fontSize: '13px',
+              px: 2.5,
               boxShadow: 'none',
               bgcolor: isSubmitting || !rating ? '#e2e8f0 !important' : `${COLORS.PRIMARY} !important`,
               color: isSubmitting || !rating ? '#94a3b8 !important' : '#ffffff !important',

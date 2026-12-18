@@ -47,12 +47,12 @@ export default function CustomerProductsFeatures() {
         color: "white",
         borderRadius: { xs: "20px", sm: "24px" },
         border: "1px solid rgba(255, 255, 255, 0.08)",
-        p: { xs: 3, sm: 4, md: 5 },
-        mt: { xs: 4, md: 6 },
+        p: { xs: 2, sm: 3.5, md: 4.5 },
+        mt: { xs: 3.5, md: 6 },
         overflow: "hidden",
       }}
     >
-      <Grid container spacing={{ xs: 2.5, sm: 3, md: 4 }}>
+      <Grid container spacing={{ xs: 2, sm: 3, md: 4 }}>
         {features.map((feature, idx) => (
           <Grid size={{ xs: 6, md: 3 }} key={idx}>
             <Box
@@ -65,16 +65,16 @@ export default function CustomerProductsFeatures() {
               {/* Circular Soft Icon Badge */}
               <Box
                 sx={{
-                  width: { xs: 42, sm: 48 },
-                  height: { xs: 42, sm: 48 },
-                  borderRadius: "14px",
+                  width: { xs: 38, sm: 46 },
+                  height: { xs: 38, sm: 46 },
+                  borderRadius: "12px",
                   bgcolor: "rgba(255, 98, 0, 0.15)",
                   border: "1px solid rgba(255, 98, 0, 0.25)",
                   color: "#FF7A30",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
-                  mb: { xs: 1.5, sm: 2 },
+                  mb: { xs: 1.25, sm: 2 },
                   flexShrink: 0,
                 }}
               >
@@ -87,10 +87,10 @@ export default function CustomerProductsFeatures() {
                 sx={{
                   fontFamily: FONTS.OUTFIT,
                   fontWeight: 800,
-                  fontSize: { xs: "15px", sm: "17px" },
+                  fontSize: { xs: "13.5px", sm: "16px", md: "17px" },
                   lineHeight: 1.25,
                   color: "#FFFFFF",
-                  mb: 0.75,
+                  mb: 0.65,
                 }}
               >
                 {feature.titleLine1}
@@ -103,8 +103,8 @@ export default function CustomerProductsFeatures() {
                 sx={{
                   fontFamily: FONTS.OUTFIT,
                   color: "#C5B7AE",
-                  fontSize: { xs: "12px", sm: "13px" },
-                  lineHeight: 1.5,
+                  fontSize: { xs: "11.5px", sm: "13px" },
+                  lineHeight: 1.45,
                 }}
               >
                 {feature.description}

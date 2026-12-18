@@ -198,7 +198,7 @@ export default function CustomerServiceDetailsContent() {
   const normalizedServiceName = normalizePoojaText(service.name || service.title || "");
 
   return (
-    <Box sx={{ pb: 6 }}>
+    <Box sx={{ pb: { xs: 12, md: 6 } }}>
       {/* Top Breadcrumbs */}
       <ServiceDetailsBreadcrumbs
         serviceName={normalizedServiceName}

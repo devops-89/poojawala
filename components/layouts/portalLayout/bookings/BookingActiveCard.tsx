@@ -496,7 +496,15 @@ export const BookingActiveCard: React.FC<BookingActiveCardProps> = ({
             size="small"
             href={
               job.originalData?.customer?.phone
-                ? `tel:${job.originalData.customer.phone}`
+                ? `tel:${
+                    String(job.originalData.customer.phone).trim().startsWith("+")
+                      ? String(job.originalData.customer.phone).trim()
+                      : `+${
+                          String(job.originalData.customer.countryCode || "91")
+                            .replace(/^\+/, "")
+                            .trim() || "91"
+                        }${String(job.originalData.customer.phone).trim()}`
+                  }`
                 : undefined
             }
             sx={{

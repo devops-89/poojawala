@@ -48,33 +48,22 @@ import { BookingReviewModal } from './bookings/BookingReviewModal';
 import { BookingComplaintModal } from './bookings/BookingComplaintModal';
 import { useSnackbarStore } from '@/stores/snackbarStore';
 import { useSocketStore } from '@/stores/socketStore';
+import { sanitizeSessionUser } from '@/stores/userStore';
 import { useLoaderStore } from '@/stores/loaderStore';
 import { getBookingPurohitPayoutDisplay } from '@/utils/payoutHelper';
+import { formatScheduledDate, formatScheduledTime } from '@/utils/helpers';
 import { convertImageToWebP } from '@/utils/imageHelper';
 import { FONTS } from '@/utils/fonts';
 import { COLORS } from '@/utils/enums';
 
-// Safe date-time parsers that prevent "Invalid Date"
+// Preserve user-selected wall-clock date/time matching formatScheduledDateTime across portals
 const formatScheduleDateTime = (booking: any) => {
   if (booking?.scheduledAt) {
-    try {
-      const d = new Date(booking.scheduledAt);
-      if (!isNaN(d.getTime())) {
-        const dateStr = d.toLocaleDateString('en-IN', {
-          timeZone: 'Asia/Kolkata',
-          day: 'numeric',
-          month: 'short',
-          year: 'numeric',
-        });
-        const timeStr = d.toLocaleTimeString('en-IN', {
-          timeZone: 'Asia/Kolkata',
-          hour: '2-digit',
-          minute: '2-digit',
-          hour12: true,
-        });
-        return { date: dateStr, time: timeStr, full: `${dateStr}, ${timeStr}` };
-      }
-    } catch (e) {}
+    const dateStr = formatScheduledDate(booking.scheduledAt, 'D MMM YYYY');
+    const timeStr = formatScheduledTime(booking.scheduledAt, 'hh:mm A');
+    if (dateStr !== 'N/A' && timeStr !== 'N/A') {
+      return { date: dateStr, time: timeStr, full: `${dateStr}, ${timeStr}` };
+    }
   }
   return { date: 'Flexible', time: 'N/A', full: 'Flexible' };
 };
@@ -127,7 +116,10 @@ export default function AstrologyBookingsContent() {
             try {
               const userStr = sessionStorage.getItem("user");
               const localUser = userStr ? JSON.parse(userStr) : {};
-              sessionStorage.setItem("user", JSON.stringify({ ...localUser, ...fetchedUser }));
+              sessionStorage.setItem(
+                "user",
+                JSON.stringify(sanitizeSessionUser({ ...localUser, ...fetchedUser })),
+              );
             } catch (e) {}
           }
         }
@@ -853,6 +845,13 @@ export default function AstrologyBookingsContent() {
               rawData.description;
 
             const clientPhone = rawData.customer?.phone || rawData.customerPhone || rawData.phone;
+            const clientCountryCode =
+              String(rawData.customer?.countryCode || "91").replace(/^\+/, "").trim() || "91";
+            const clientTelHref = clientPhone
+              ? String(clientPhone).trim().startsWith("+")
+                ? String(clientPhone).trim()
+                : `+${clientCountryCode}${String(clientPhone).trim()}`
+              : "";
             const clientEmail = rawData.customer?.email || rawData.customerEmail || rawData.email;
 
             return (
@@ -944,7 +943,7 @@ export default function AstrologyBookingsContent() {
                         {clientPhone && (
                           <Box
                             component="a"
-                            href={`tel:${clientPhone}`}
+                            href={`tel:${clientTelHref}`}
                             sx={{
                               display: 'inline-flex',
                               alignItems: 'center',
@@ -958,7 +957,7 @@ export default function AstrologyBookingsContent() {
                             }}
                           >
                             <PhoneIcon sx={{ fontSize: 13 }} />
-                            +91 {clientPhone}
+                            +{clientCountryCode} {clientPhone}
                           </Box>
                         )}
 
@@ -1108,7 +1107,7 @@ export default function AstrologyBookingsContent() {
                       <Button
                         variant="outlined"
                         size="small"
-                        href={`tel:${clientPhone}`}
+                        href={`tel:${clientTelHref}`}
                         startIcon={<PhoneIcon sx={{ fontSize: 14 }} />}
                         sx={{
                           flex: { xs: '1 1 auto', sm: 'none' },

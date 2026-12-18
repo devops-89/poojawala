@@ -20,7 +20,9 @@ import {
   LANGUAGES,
   QUALIFICATIONS,
   SPECIALIZATIONS,
+  getSpecializationCategory,
 } from "@/components/layouts/portalLayout/register/constants";
+import { renderSpecializationGroup } from "@/components/layouts/portalLayout/register/components/renderSpecializationGroup";
 import { cleanItem } from "@/components/layouts/adminLayout/astrologers/EditAstrologerForm";
 
 const filter = createFilterOptions<string>();
@@ -439,6 +441,8 @@ export const PurohitProfileSection: React.FC<PurohitProfileSectionProps> = ({
             forcePopupIcon
             slotProps={popperSlotProps}
             options={SPECIALIZATIONS}
+            groupBy={(option) => getSpecializationCategory(option, false)}
+            renderGroup={renderSpecializationGroup}
             value={values.specializations || []}
             filterOptions={(options, params) => {
               const filtered = filter(options, params);

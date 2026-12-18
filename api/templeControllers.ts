@@ -4,7 +4,10 @@ import { createSlug } from "@/utils/helpers";
 
 const templeSlugToIdMap = new Map<string, string | number>();
 
-export const registerTempleSlugMapping = (slug: string, id: string | number) => {
+export const registerTempleSlugMapping = (
+  slug: string,
+  id: string | number,
+) => {
   if (!slug || !id) return;
   const lower = String(slug).trim().toLowerCase();
   const tid = String(id).trim();
@@ -15,7 +18,7 @@ export const registerTempleSlugMapping = (slug: string, id: string | number) => 
       sessionStorage.setItem(`slug_to_id_${lower}`, tid);
       localStorage.setItem(`temple_slug_${lower}`, tid);
       sessionStorage.setItem(`temple_slug_${lower}`, tid);
-    } catch (e) { }
+    } catch (e) {}
   }
 };
 
@@ -25,16 +28,19 @@ export const getTemplesAPI = async (
   search: string = "",
   isActive?: boolean,
   city?: string,
-  state?: string
+  state?: string,
 ) => {
   try {
     const params = new URLSearchParams();
     if (page) params.append("page", String(page));
     if (limit) params.append("limit", String(limit));
-    if (search && search.trim()) params.append("search", sanitizeAdminSearchTerm(search));
+    if (search && search.trim())
+      params.append("search", sanitizeAdminSearchTerm(search));
     if (isActive !== undefined) params.append("isActive", String(isActive));
-    if (city && city !== "All" && city !== "All Cities") params.append("city", city);
-    if (state && state !== "All" && state !== "All States") params.append("state", state);
+    if (city && city !== "All" && city !== "All Cities")
+      params.append("city", city);
+    if (state && state !== "All" && state !== "All States")
+      params.append("state", state);
 
     const response = await userPublicApi.get("/temples/all", { params });
     if (response?.data) {
@@ -84,7 +90,7 @@ export const resolveTempleId = (id: string | number): string | number => {
         templeSlugToIdMap.set(lower, cached);
         return cached;
       }
-    } catch (e) { }
+    } catch (e) {}
   }
 
   return id;
@@ -98,7 +104,9 @@ export const getTempleByIdAPI = async (id: string | number) => {
     if (!/^\d+$/.test(String(numericId).trim())) {
       const targetSlug = String(id).trim().toLowerCase();
       try {
-        const res = await userPublicApi.get("/temples/all", { params: { limit: 100, page: 1 } });
+        const res = await userPublicApi.get("/temples/all", {
+          params: { limit: 100, page: 1 },
+        });
         const list = Array.isArray(res?.data)
           ? res.data
           : Array.isArray(res?.data?.data)
@@ -114,10 +122,15 @@ export const getTempleByIdAPI = async (id: string | number) => {
           }
         });
 
-        let match = list.find((t: any) =>
-          String(t.slug || '').trim().toLowerCase() === targetSlug ||
-          createSlug(t.name || '').trim().toLowerCase() === targetSlug ||
-          String(t.id) === targetSlug
+        let match = list.find(
+          (t: any) =>
+            String(t.slug || "")
+              .trim()
+              .toLowerCase() === targetSlug ||
+            createSlug(t.name || "")
+              .trim()
+              .toLowerCase() === targetSlug ||
+            String(t.id) === targetSlug,
         );
 
         if (!match) {
@@ -139,13 +152,18 @@ export const getTempleByIdAPI = async (id: string | number) => {
           registerTempleSlugMapping(targetSlug, match.id);
         }
       } catch (err) {
-        console.warn(`[getTempleByIdAPI] Failed searching temple by slug ${id}:`, err);
+        console.warn(
+          `[getTempleByIdAPI] Failed searching temple by slug ${id}:`,
+          err,
+        );
       }
     }
 
     // STRICT SAFETY: NEVER call /temples/:id with non-numeric string to avoid 400 Validation Error
     if (!/^\d+$/.test(String(numericId).trim())) {
-      console.warn(`[getTempleByIdAPI] Could not resolve numeric ID for slug: ${id}`);
+      console.warn(
+        `[getTempleByIdAPI] Could not resolve numeric ID for slug: ${id}`,
+      );
       return {
         success: false,
         message: "Temple not found",
@@ -183,31 +201,41 @@ export const createTempleAPI = async (formData: FormData) => {
   }
 };
 
-export const updateTempleAPI = async (id: string | number, formData: FormData | any) => {
+export const updateTempleAPI = async (
+  id: string | number,
+  formData: FormData | any,
+) => {
   try {
     const numericId = resolveTempleId(id);
-    const response = await userSecuredApi.patch(`/temples/${numericId}`, formData);
+    const response = await userSecuredApi.patch(
+      `/temples/${numericId}`,
+      formData,
+    );
     return response.data;
   } catch (error) {
     throw error;
   }
 };
 
-export const updateTempleStatusAPI = async (id: string | number, isActive: boolean) => {
+export const updateTempleStatusAPI = async (
+  id: string | number,
+  isActive: boolean,
+) => {
   try {
     const numericId = resolveTempleId(id);
-    const response = await userSecuredApi.patch(`/temples/${numericId}`, { isActive });
+    const response = await userSecuredApi.patch(`/temples/${numericId}`, {
+      isActive,
+    });
     return response.data;
   } catch (error) {
     throw error;
   }
 };
-
 
 export const updateTempleVerificationAPI = async (
   id: string | number,
   verificationStatus: "APPROVED" | "REJECTED" | "PENDING",
-  verificationRemarks?: string
+  verificationRemarks?: string,
 ) => {
   try {
     const numericId = resolveTempleId(id);
@@ -219,12 +247,21 @@ export const updateTempleVerificationAPI = async (
     }
 
     try {
-      const response = await userSecuredApi.patch(`/temples/${numericId}`, payload);
+      const response = await userSecuredApi.patch(
+        `/temples/${numericId}`,
+        payload,
+      );
       return response.data;
     } catch (err: any) {
       // If backend has a separate /temples/:id/verification endpoint
-      if (err?.response?.status === 404 || err?.response?.data?.message?.includes("route")) {
-        const altResponse = await userSecuredApi.patch(`/temples/${numericId}/verification`, payload);
+      if (
+        err?.response?.status === 404 ||
+        err?.response?.data?.message?.includes("route")
+      ) {
+        const altResponse = await userSecuredApi.patch(
+          `/temples/${numericId}/verification`,
+          payload,
+        );
         return altResponse.data;
       }
       throw err;

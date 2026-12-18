@@ -17,13 +17,13 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import { City, State } from "@/utils/indianLocations";
+import { LocationRecord, getUsersLocationsAPI } from "@/api/userControllers";
 import { useFormikContext } from "formik";
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { adminFieldSx } from "./ServiceBasicFields";
 
 interface ServiceCitiesFieldsProps {
-  cities: Array<{ name: string; state: string }>;
+  cities: Array<{ name: string; state: string; country?: string }>;
   setFieldValue?: (field: string, value: any, shouldValidate?: boolean) => void;
 }
 
@@ -32,7 +32,9 @@ export default function ServiceCitiesFields({
   setFieldValue,
 }: ServiceCitiesFieldsProps) {
   const formik = useFormikContext<any>();
-  const updateCities = (newList: Array<{ name: string; state: string }>) => {
+  const updateCities = (
+    newList: Array<{ name: string; state: string; country?: string }>,
+  ) => {
     if (setFieldValue) {
       setFieldValue("cities", newList);
     } else if (formik?.setFieldValue) {
@@ -41,52 +43,144 @@ export default function ServiceCitiesFields({
   };
 
   const [isAdding, setIsAdding] = useState(false);
-  const [selectedState, setSelectedState] = useState("");
-  const [selectedCity, setSelectedCity] = useState("");
+  const [selectedState, setSelectedState] = useState<string | null>(null);
+  const [selectedCity, setSelectedCity] = useState<string | null>(null);
+  const [selectedCountry, setSelectedCountry] = useState<string>("India");
+  const [stateInputValue, setStateInputValue] = useState("");
+  const [cityInputValue, setCityInputValue] = useState("");
+  const [statesList, setStatesList] = useState<LocationRecord[]>([]);
+  const [citiesList, setCitiesList] = useState<LocationRecord[]>([]);
+  const [loadingStates, setLoadingStates] = useState(false);
+  const [loadingCities, setLoadingCities] = useState(false);
   const [inputError, setInputError] = useState<string | null>(null);
 
-  const indianStates = useMemo(() => {
-    const states = State.getStatesOfCountry("IN") || [];
-    return states.map((s) => s.name);
-  }, []);
+  const indianStates = useMemo(
+    () =>
+      Array.from(new Set(statesList.map((s) => s.name).filter(Boolean))).sort(
+        (a, b) => a.localeCompare(b),
+      ),
+    [statesList],
+  );
 
-  const cityOptions = useMemo(() => {
-    if (!selectedState) {
-      return (City.getCitiesOfCountry("IN") || []).slice(0, 100).map((c) => c.name);
+  const cityOptions = useMemo(
+    () =>
+      Array.from(new Set(citiesList.map((c) => c.name).filter(Boolean))).sort(
+        (a, b) => a.localeCompare(b),
+      ),
+    [citiesList],
+  );
+
+  useEffect(() => {
+    if (!isAdding) return;
+    let active = true;
+    const trimmedState = stateInputValue.trim();
+    const timer = setTimeout(() => {
+      setLoadingStates(true);
+      getUsersLocationsAPI({
+        country: "India",
+        ...(trimmedState ? { state: trimmedState } : {}),
+      })
+        .then((res) => {
+          if (!active) return;
+          const indiaStates = res.states.filter(
+            (s) => !s.countryCode || s.countryCode.toUpperCase() === "IN",
+          );
+          setStatesList(indiaStates.length > 0 ? indiaStates : res.states);
+          if (res.countries.length > 0) {
+            setSelectedCountry(res.countries[0].name || "India");
+          }
+        })
+        .catch((err) => {
+          console.error("Failed to fetch service states:", err);
+        })
+        .finally(() => {
+          if (active) setLoadingStates(false);
+        });
+    }, trimmedState ? 300 : 0);
+
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [isAdding, stateInputValue]);
+
+  useEffect(() => {
+    if (!isAdding || !selectedState) {
+      setCitiesList([]);
+      return;
     }
-    const allStates = State.getStatesOfCountry("IN") || [];
-    const currentState = allStates.find(
-      (s) => s.name?.toLowerCase().trim() === selectedState.toLowerCase().trim()
-    );
-    if (currentState && currentState.isoCode) {
-      const stateCities = City.getCitiesOfState("IN", currentState.isoCode) || [];
-      return Array.from(new Set(stateCities.map((c) => c.name))).sort((a, b) =>
-        a.localeCompare(b)
-      );
-    }
-    return [];
-  }, [selectedState]);
+    let active = true;
+    const trimmedCity = cityInputValue.trim();
+    const timer = setTimeout(() => {
+      setLoadingCities(true);
+      getUsersLocationsAPI({
+        country: "India",
+        state: selectedState,
+        ...(trimmedCity ? { city: trimmedCity } : {}),
+      })
+        .then((res) => {
+          if (!active) return;
+          const indiaCities = res.cities.filter(
+            (c) => !c.countryCode || c.countryCode.toUpperCase() === "IN",
+          );
+          setCitiesList(indiaCities.length > 0 ? indiaCities : res.cities);
+
+          const matchedState = (
+            res.states.length > 0 ? res.states : statesList
+          ).find(
+            (s) =>
+              s.name.toLowerCase().trim() === selectedState.toLowerCase().trim(),
+          );
+          const matchedCountry =
+            res.countries.find(
+              (c) => c.isoCode === matchedState?.countryCode,
+            ) || res.countries[0];
+          if (matchedCountry?.name) {
+            setSelectedCountry(matchedCountry.name);
+          }
+        })
+        .catch((err) => {
+          console.error("Failed to fetch service cities:", err);
+        })
+        .finally(() => {
+          if (active) setLoadingCities(false);
+        });
+    }, trimmedCity ? 300 : 0);
+
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [isAdding, selectedState, cityInputValue, statesList]);
 
   const handleStartAdd = () => {
-    setSelectedState("");
-    setSelectedCity("");
+    setSelectedState(null);
+    setSelectedCity(null);
+    setStateInputValue("");
+    setCityInputValue("");
     setInputError(null);
     setIsAdding(true);
   };
 
   const handleCancel = () => {
     setIsAdding(false);
-    setSelectedState("");
-    setSelectedCity("");
+    setSelectedState(null);
+    setSelectedCity(null);
+    setStateInputValue("");
+    setCityInputValue("");
     setInputError(null);
   };
 
   const handleSaveCity = () => {
-    const trimmedCity = selectedCity.trim();
-    const trimmedState = selectedState.trim();
+    const trimmedCity = (selectedCity || "").trim();
+    const trimmedState = (selectedState || "").trim();
 
+    if (!trimmedState) {
+      setInputError("Please select a state");
+      return;
+    }
     if (!trimmedCity) {
-      setInputError("Please select or type a city name");
+      setInputError("Please select a city from the dropdown");
       return;
     }
 
@@ -106,11 +200,13 @@ export default function ServiceCitiesFields({
       {
         name: trimmedCity,
         state: trimmedState,
+        country: selectedCountry || "India",
       },
     ];
 
     updateCities(updated);
-    setSelectedCity("");
+    setSelectedCity(null);
+    setCityInputValue("");
     setInputError(null);
     // Keep state selected so user can quickly add more cities from same state
   };
@@ -219,26 +315,35 @@ export default function ServiceCitiesFields({
             <Grid container spacing={2}>
               <Grid size={{ xs: 12, md: 6 }}>
                 <Autocomplete
-                  freeSolo
+                  openOnFocus
                   forcePopupIcon
+                  loading={loadingStates}
+                  loadingText="Loading states..."
+                  noOptionsText="No states found"
                   options={indianStates}
                   value={selectedState}
+                  inputValue={stateInputValue}
                   onChange={(_, newValue) => {
-                    const clean = (newValue || "").replace(/[^a-zA-Z\s.-]/g, "");
-                    setSelectedState(clean);
-                    setSelectedCity("");
+                    setSelectedState(newValue);
+                    setSelectedCity(null);
+                    setCityInputValue("");
                     if (inputError) setInputError(null);
                   }}
-                  onInputChange={(_, newInputValue) => {
-                    const clean = (newInputValue || "").replace(/[^a-zA-Z\s.-]/g, "");
-                    setSelectedState(clean);
+                  onInputChange={(_, newInputValue, reason) => {
+                    if (
+                      reason === "input" ||
+                      reason === "clear" ||
+                      reason === "reset"
+                    ) {
+                      setStateInputValue(newInputValue);
+                    }
                   }}
                   renderInput={(params) => (
                     <TextField
                       {...params}
                       size="small"
-                      label="State"
-                      placeholder="Select or type state (e.g. Uttar Pradesh)"
+                      label="State *"
+                      placeholder="Select state (e.g. Uttar Pradesh)"
                       sx={adminFieldSx}
                     />
                   )}
@@ -247,18 +352,29 @@ export default function ServiceCitiesFields({
 
               <Grid size={{ xs: 12, md: 6 }}>
                 <Autocomplete
-                  freeSolo
+                  openOnFocus
                   forcePopupIcon
+                  disabled={!selectedState}
+                  loading={loadingCities}
+                  loadingText="Loading cities..."
+                  noOptionsText={
+                    selectedState ? "No cities found" : "Select State first"
+                  }
                   options={cityOptions}
                   value={selectedCity}
+                  inputValue={cityInputValue}
                   onChange={(_, newValue) => {
-                    const clean = (newValue || "").replace(/[^a-zA-Z\s.-]/g, "");
-                    setSelectedCity(clean);
+                    setSelectedCity(newValue);
                     if (inputError) setInputError(null);
                   }}
-                  onInputChange={(_, newInputValue) => {
-                    const clean = (newInputValue || "").replace(/[^a-zA-Z\s.-]/g, "");
-                    setSelectedCity(clean);
+                  onInputChange={(_, newInputValue, reason) => {
+                    if (
+                      reason === "input" ||
+                      reason === "clear" ||
+                      reason === "reset"
+                    ) {
+                      setCityInputValue(newInputValue);
+                    }
                     if (inputError) setInputError(null);
                   }}
                   renderInput={(params) => (
@@ -268,8 +384,8 @@ export default function ServiceCitiesFields({
                       label="City *"
                       placeholder={
                         selectedState
-                          ? `Select or type city in ${selectedState}`
-                          : "Select state or type city directly"
+                          ? `Select city in ${selectedState}`
+                          : "Select state first"
                       }
                       onKeyDown={(e) => {
                         if (e.key === "Enter") {

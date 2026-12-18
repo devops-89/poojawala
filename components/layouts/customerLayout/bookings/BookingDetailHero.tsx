@@ -121,54 +121,14 @@ export default function BookingDetailHero({
     <Paper
       elevation={0}
       sx={{
-        p: { xs: 2.5, sm: 3.5, md: 4 },
+        p: { xs: 2, sm: 3, md: 4 },
         borderRadius: { xs: '18px', md: '24px' },
         border: '1.5px solid #EFE6D5',
         boxShadow: '0 4px 16px rgba(44, 24, 16, 0.04)',
         bgcolor: '#FFFFFF',
       }}
     >
-      {/* 1. Card Top Header: Eyebrow + Status Badge */}
-      <Box
-        sx={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          mb: { xs: 2, md: 2.5 },
-          pb: { xs: 1.5, md: 0 },
-          borderBottom: { xs: '1px solid #F5ECE3', md: 'none' },
-        }}
-      >
-        <Typography
-          sx={{
-            fontFamily: FONTS.OUTFIT,
-            fontSize: '11.5px',
-            fontWeight: 700,
-            textTransform: 'uppercase',
-            letterSpacing: '0.12em',
-            color: '#D94E00',
-          }}
-        >
-          {isAstrology ? 'Astrology Consultation Details' : 'Booking Details'}
-        </Typography>
-
-        <Chip
-          label={statusLabel}
-          sx={{
-            fontWeight: 700,
-            fontFamily: FONTS.OUTFIT,
-            bgcolor: statusBg,
-            color: statusColor,
-            border: '1px solid rgba(0,0,0,0.06)',
-            borderRadius: '20px',
-            height: '28px',
-            fontSize: '12.5px',
-            px: 0.5,
-          }}
-        />
-      </Box>
-
-      {/* 2. Main Content Grid */}
+      {/* Main Content Grid */}
       <Grid container spacing={{ xs: 2.5, md: 4 }} sx={{ alignItems: 'flex-start' }}>
         {/* Left Column: Service Information */}
         <Grid size={{ xs: 12, md: 7 }}>
@@ -193,8 +153,23 @@ export default function BookingDetailHero({
             </Typography>
           </Box>
 
-          {/* Booking Mode & Plan Badges */}
+          {/* Status, Booking Mode & Plan Badges */}
           <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', alignItems: 'center', mb: isCancelled ? 2 : 2.5 }}>
+            <Chip
+              label={statusLabel}
+              size="small"
+              sx={{
+                fontWeight: 700,
+                fontFamily: FONTS.OUTFIT,
+                bgcolor: statusBg,
+                color: statusColor,
+                border: '1px solid rgba(0,0,0,0.06)',
+                borderRadius: '20px',
+                height: '28px',
+                fontSize: '12px',
+                px: 0.5,
+              }}
+            />
             {booking?.bookingMode && (
               <Chip
                 label={
@@ -443,20 +418,17 @@ export default function BookingDetailHero({
           <Box
             sx={{
               display: 'flex',
-              gap: 1.2,
+              gap: 1.1,
               flexWrap: 'wrap',
               mt: 2,
               justifyContent: { xs: 'stretch', md: 'flex-end' },
-              '& > button': {
-                flex: { xs: 1, sm: 'initial' },
-              },
             }}
           >
             {showPayButton && (
               <Button
                 onClick={onCompletePaymentClick}
                 disabled={isRedirectingPayment}
-                startIcon={<AccountBalanceWalletIcon sx={{ fontSize: 18 }} />}
+                startIcon={<AccountBalanceWalletIcon sx={{ fontSize: 17 }} />}
                 sx={{
                   bgcolor: '#059669',
                   color: '#ffffff',
@@ -464,9 +436,11 @@ export default function BookingDetailHero({
                   fontWeight: 700,
                   fontSize: '13px',
                   textTransform: 'none',
-                  borderRadius: '12px',
-                  px: 2.2,
-                  py: 0.85,
+                  borderRadius: '10px',
+                  minHeight: '38px',
+                  px: 2,
+                  py: 0.75,
+                  flex: { xs: '1 1 100%', sm: '0 0 auto' },
                   boxShadow: '0 2px 8px rgba(5, 150, 105, 0.25)',
                   '&:hover': {
                     bgcolor: '#047857',
@@ -479,7 +453,7 @@ export default function BookingDetailHero({
 
             <Button
               onClick={onRaiseTicketClick}
-              startIcon={<SupportAgentIcon sx={{ fontSize: 18 }} />}
+              startIcon={<SupportAgentIcon sx={{ fontSize: 17 }} />}
               sx={{
                 bgcolor: '#FFF0E6',
                 border: '1px solid #FFD4BC',
@@ -488,9 +462,12 @@ export default function BookingDetailHero({
                 fontWeight: 700,
                 fontSize: '13px',
                 textTransform: 'none',
-                borderRadius: '12px',
-                px: 2.2,
-                py: 0.85,
+                borderRadius: '10px',
+                minHeight: '38px',
+                px: 2,
+                py: 0.75,
+                whiteSpace: 'nowrap',
+                flex: { xs: '1 1 calc(50% - 5px)', sm: '0 0 auto' },
                 '&:hover': {
                   bgcolor: '#FFE4D4',
                   borderColor: COLORS.PRIMARY,
@@ -503,7 +480,7 @@ export default function BookingDetailHero({
             {isActive && !isCancelled && (
               <Button
                 onClick={onCancelClick}
-                startIcon={<CancelIcon sx={{ fontSize: 18 }} />}
+                startIcon={<CancelIcon sx={{ fontSize: 17 }} />}
                 sx={{
                   bgcolor: '#FEF2F2',
                   border: '1px solid #FECACA',
@@ -512,9 +489,12 @@ export default function BookingDetailHero({
                   fontWeight: 700,
                   fontSize: '13px',
                   textTransform: 'none',
-                  borderRadius: '12px',
+                  borderRadius: '10px',
+                  minHeight: '38px',
                   px: 2,
-                  py: 0.85,
+                  py: 0.75,
+                  whiteSpace: 'nowrap',
+                  flex: { xs: '1 1 calc(50% - 5px)', sm: '0 0 auto' },
                   '&:hover': {
                     bgcolor: '#FEE2E2',
                     borderColor: '#DC2626',
@@ -532,8 +512,8 @@ export default function BookingDetailHero({
       {isAstrology && (
         <Box
           sx={{
-            mt: 3,
-            p: 2.5,
+            mt: { xs: 2, sm: 2.5 },
+            p: { xs: 1.75, sm: 2.25 },
             bgcolor: booking.paymentStatus === 'PAID' ? '#f0fdf4' : '#fff7ed',
             borderRadius: '16px',
             border: `1.5px solid ${booking.paymentStatus === 'PAID' ? '#bbf7d0' : '#fed7aa'}`,

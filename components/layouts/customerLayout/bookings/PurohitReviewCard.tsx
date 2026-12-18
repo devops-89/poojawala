@@ -18,7 +18,7 @@ export default function PurohitReviewCard({ booking }: Props) {
     <Paper
       elevation={0}
       sx={{
-        p: { xs: 2.5, sm: 3.5, md: 4 },
+        p: { xs: 2, sm: 3, md: 3.5 },
         borderRadius: { xs: '18px', md: '24px' },
         border: '1.5px solid #EFE6D5',
         boxShadow: '0 4px 16px rgba(44, 24, 16, 0.04)',

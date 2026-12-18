@@ -5,7 +5,19 @@ import CustomerCartDrawer from "@/components/widgets/CustomerCartDrawer";
 import RaiseTicketModal from "@/components/widgets/RaiseTicketModal";
 import { Box } from "@mui/material";
 import { usePathname, useRouter } from "next/navigation";
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
+
+const hasValidCustomerSession = (): boolean => {
+  if (typeof window === "undefined") return false;
+  const userStr = sessionStorage.getItem("user");
+  if (!userStr) return false;
+  try {
+    const userObj = JSON.parse(userStr);
+    return String(userObj?.role || "").toUpperCase() === "CUSTOMER";
+  } catch {
+    return false;
+  }
+};
 
 export default function CustomerDashboardLayout({
   children,
@@ -14,26 +26,41 @@ export default function CustomerDashboardLayout({
 }) {
   const router = useRouter();
   const pathname = usePathname();
+  const [isAuthorized, setIsAuthorized] = useState(false);
 
   useEffect(() => {
-    const userStr = sessionStorage.getItem("user");
-    let isAuthorized = false;
+    const checkAuth = () => {
+      const valid = hasValidCustomerSession();
+      if (valid) {
+        sessionStorage.setItem("activeRole", "CUSTOMER");
+        sessionStorage.setItem("role", "CUSTOMER");
+      }
+      setIsAuthorized(valid);
 
-    if (userStr) {
-      try {
-        const userObj = JSON.parse(userStr);
-        if (userObj.role === "CUSTOMER") {
-          isAuthorized = true;
-          sessionStorage.setItem("activeRole", "CUSTOMER");
-          sessionStorage.setItem("role", "CUSTOMER");
-        }
-      } catch (e) {}
-    }
+      if (!valid) {
+        router.replace("/sign-in");
+      }
+    };
 
-    if (!isAuthorized) {
-      router.replace("/sign-in");
-    }
+    checkAuth();
+
+    // Prevent browser back/forward cache (bfcache) from showing protected customer pages after logout
+    const handlePageShow = () => {
+      const valid = hasValidCustomerSession();
+      setIsAuthorized(valid);
+      if (!valid) {
+        window.location.replace("/sign-in");
+      }
+    };
+
+    window.addEventListener("pageshow", handlePageShow);
+    return () => window.removeEventListener("pageshow", handlePageShow);
   }, [pathname, router]);
+
+  if (!isAuthorized) {
+    return null;
+  }
+
   return (
     <SocketProvider>
       <Box

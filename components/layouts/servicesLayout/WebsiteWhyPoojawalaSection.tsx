@@ -37,9 +37,9 @@ export default function WebsiteWhyPoojawalaSection() {
     <Box
       sx={{
         bgcolor: "#1E0C06",
-        borderRadius: "28px",
+        borderRadius: { xs: "20px", md: "28px" },
         p: { xs: 2.5, sm: 4, md: 6 },
-        my: { xs: 4, md: 7 },
+        my: { xs: 3.5, md: 6 },
         color: "#FFFFFF",
         position: "relative",
         overflow: "hidden",
@@ -60,7 +60,7 @@ export default function WebsiteWhyPoojawalaSection() {
         }}
       />
 
-      <Grid container spacing={{ xs: 4, md: 6 }} sx={{ alignItems: "center", position: "relative", zIndex: 1 }}>
+      <Grid container spacing={{ xs: 3, md: 6 }} sx={{ alignItems: "center", position: "relative", zIndex: 1 }}>
         {/* Left Side Content */}
         <Grid size={{ xs: 12, md: 5 }}>
           <Typography
@@ -82,10 +82,10 @@ export default function WebsiteWhyPoojawalaSection() {
             sx={{
               fontFamily: FONTS.OUTFIT,
               fontWeight: 700,
-              fontSize: { xs: "28px", sm: "36px", md: "44px" },
+              fontSize: { xs: "22px", sm: "28px", md: "34px" },
               color: "#FFFFFF",
               lineHeight: 1.25,
-              mb: 2.5,
+              mb: { xs: 1.5, md: 2.5 },
             }}
           >
             Devout Families Trust Our Pandits
@@ -105,7 +105,7 @@ export default function WebsiteWhyPoojawalaSection() {
 
         {/* Right Side Feature Points (2x2 Grid) */}
         <Grid size={{ xs: 12, md: 7 }}>
-          <Grid container spacing={3}>
+          <Grid container spacing={{ xs: 2, sm: 3 }}>
             {features.map((feat, idx) => (
               <Grid size={{ xs: 12, sm: 6 }} key={idx}>
                 <Box

@@ -18,6 +18,7 @@ export default function CustomerAstrologersFilters({
     <Box sx={{ mb: { xs: 2.5, sm: 3.5 } }}>
       <TextField
         fullWidth
+        size="small"
         placeholder="Search astrologers by name, Vedic expertise, or language..."
         value={searchTerm}
         onChange={(e) => onSearchChange(e.target.value)}
@@ -25,14 +26,15 @@ export default function CustomerAstrologersFilters({
           input: {
             startAdornment: (
               <InputAdornment position="start">
-                <SearchIcon sx={{ color: COLORS.PRIMARY, fontSize: 20 }} />
+                <SearchIcon sx={{ color: COLORS.PRIMARY, fontSize: 19 }} />
               </InputAdornment>
             ),
             sx: {
               fontFamily: FONTS.OUTFIT,
               fontSize: { xs: "13.5px", sm: "14px" },
-              borderRadius: "14px",
+              borderRadius: "12px",
               bgcolor: "#FFFFFF",
+              minHeight: "42px",
               "& fieldset": { borderColor: "#EFE6D5" },
               "&:hover fieldset": { borderColor: "#FFD4BC" },
               "&.Mui-focused fieldset": { borderColor: `${COLORS.PRIMARY} !important` },

@@ -116,7 +116,6 @@ export default function ServiceDetailsPujaSamagri({
   const cartItems = useCartStore((state) => state.items);
   const addItem = useCartStore((state) => state.addItem);
   const removeItem = useCartStore((state) => state.removeItem);
-  const openCart = useCartStore((state) => state.openCart);
   const setCartFromApi = useCartStore((state) => state.setCartFromApi);
   const [items, setItems] = useState<SamagriItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -231,7 +230,6 @@ export default function ServiceDetailsPujaSamagri({
         `Added ${item.title} (₹${item.price}) to your cart`,
         "success",
       );
-      openCart();
     }
   };
 
@@ -331,7 +329,7 @@ export default function ServiceDetailsPujaSamagri({
                 fontFamily: FONTS.OUTFIT,
                 fontWeight: 800,
                 color: "#2C1810",
-                fontSize: { xs: "28px", sm: "34px", md: "38px" },
+                fontSize: { xs: "24px", sm: "30px", md: "36px" },
                 lineHeight: 1.25,
                 mb: 1.5,
               }}
@@ -766,8 +764,7 @@ export default function ServiceDetailsPujaSamagri({
 
           <Button
             onClick={() => {
-              const el = document.getElementById("booking-form-section");
-              if (el) el.scrollIntoView({ behavior: "smooth" });
+              router.push("/customer/cart");
             }}
             variant="contained"
             sx={{
@@ -781,7 +778,7 @@ export default function ServiceDetailsPujaSamagri({
               "&:hover": { bgcolor: COLORS.PRIMARY },
             }}
           >
-            Proceed to Booking
+            Proceed to Order
           </Button>
         </Paper>
       )}

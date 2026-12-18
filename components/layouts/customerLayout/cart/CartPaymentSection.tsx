@@ -2,6 +2,7 @@
 import { FONTS } from "@/utils/fonts";
 import { COLORS } from "@/utils/enums";
 import React from "react";
+import { useRouter } from "next/navigation";
 import {
   Box,
   Typography,
@@ -32,11 +33,13 @@ export default function CartPaymentSection({
   isCartEmpty,
   finalTotal,
 }: CartPaymentSectionProps) {
+  const router = useRouter();
+
   return (
     <Paper
       elevation={0}
       sx={{
-        p: { xs: 3, sm: 3.5 },
+        p: { xs: 2.25, sm: 3 },
         bgcolor: "white",
         border: "1px solid #EADCCF",
         borderRadius: "20px",
@@ -68,7 +71,7 @@ export default function CartPaymentSection({
           elevation={0}
           onClick={() => onChangePaymentMethod("razorpay")}
           sx={{
-            p: 2,
+            p: { xs: 1.5, sm: 2 },
             borderRadius: "14px",
             cursor: "pointer",
             border:
@@ -80,22 +83,6 @@ export default function CartPaymentSection({
             position: "relative",
           }}
         >
-          <Chip
-            label="POPULAR"
-            size="small"
-            sx={{
-              position: "absolute",
-              top: 12,
-              right: 12,
-              bgcolor: COLORS.PRIMARY,
-              color: "white",
-              fontWeight: 800,
-              fontSize: "10px",
-              height: 20,
-              borderRadius: "4px",
-            }}
-          />
-
           <FormControlLabel
             value="razorpay"
             control={
@@ -107,24 +94,54 @@ export default function CartPaymentSection({
               />
             }
             label={
-              <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
-                <PaymentIcon sx={{ color: COLORS.PRIMARY }} />
-                <Box>
-                  <Typography
+              <Box
+                sx={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 1.25,
+                  width: "100%",
+                }}
+              >
+                <PaymentIcon sx={{ color: COLORS.PRIMARY, flexShrink: 0 }} />
+                <Box sx={{ flex: 1, minWidth: 0 }}>
+                  <Box
                     sx={{
-                      fontFamily: FONTS.PRIMARY,
-                      fontWeight: 800,
-                      color: "#2C1810",
-                      fontSize: "15px",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      gap: 1,
+                      flexWrap: "wrap",
                     }}
                   >
-                    Razorpay
-                  </Typography>
+                    <Typography
+                      sx={{
+                        fontFamily: FONTS.PRIMARY,
+                        fontWeight: 800,
+                        color: "#2C1810",
+                        fontSize: "15px",
+                      }}
+                    >
+                      Razorpay
+                    </Typography>
+                    <Chip
+                      label="POPULAR"
+                      size="small"
+                      sx={{
+                        bgcolor: COLORS.PRIMARY,
+                        color: "white",
+                        fontWeight: 800,
+                        fontSize: "10px",
+                        height: 20,
+                        borderRadius: "4px",
+                      }}
+                    />
+                  </Box>
                   <Typography
                     sx={{
                       fontFamily: FONTS.PRIMARY,
                       color: "#64534A",
                       fontSize: "12px",
+                      mt: 0.25,
                     }}
                   >
                     UPI, Credit / Debit Card, NetBanking & Wallets
@@ -132,11 +149,13 @@ export default function CartPaymentSection({
                 </Box>
               </Box>
             }
-            sx={{ m: 0, width: "100%" }}
+            sx={{
+              m: 0,
+              width: "100%",
+              "& .MuiFormControlLabel-label": { width: "100%" },
+            }}
           />
         </Paper>
-
-
       </RadioGroup>
 
       {/* Primary Action Button */}
@@ -146,27 +165,53 @@ export default function CartPaymentSection({
         onClick={onPlaceOrder}
         variant="contained"
         sx={{
-          mt: 3,
+          mt: 2.5,
           bgcolor: COLORS.PRIMARY,
           color: "white",
-          py: 1.8,
-          borderRadius: "14px",
+          py: 1.35,
+          borderRadius: "12px",
           fontWeight: 800,
-          fontSize: "16px",
+          fontSize: { xs: "14.5px", sm: "15.5px" },
           fontFamily: FONTS.PRIMARY,
           textTransform: "none",
-          boxShadow: "0 8px 24px rgba(255, 98, 0, 0.35)",
+          boxShadow: "0 6px 20px rgba(255, 98, 0, 0.3)",
           "&:hover": {
             bgcolor: "#E05600",
-            boxShadow: "0 10px 28px rgba(255, 98, 0, 0.45)",
+            boxShadow: "0 8px 24px rgba(255, 98, 0, 0.4)",
           },
         }}
       >
         {isSubmittingOrder ? (
-          <CircularProgress size={24} sx={{ color: "white" }} />
+          <CircularProgress size={22} sx={{ color: "white" }} />
         ) : (
           `Place Sacred Order • ₹${finalTotal.toLocaleString("en-IN")}`
         )}
+      </Button>
+
+      <Button
+        fullWidth
+        type="button"
+        variant="outlined"
+        disabled={isSubmittingOrder}
+        onClick={() => router.push("/customer/products")}
+        sx={{
+          mt: 1.25,
+          borderColor: "#E2D5C8",
+          color: "#64534A",
+          py: 1,
+          borderRadius: "12px",
+          fontWeight: 700,
+          fontSize: "13.5px",
+          fontFamily: FONTS.PRIMARY,
+          textTransform: "none",
+          "&:hover": {
+            borderColor: "#C8B8A8",
+            bgcolor: "#FAF7F4",
+            color: "#2C1810",
+          },
+        }}
+      >
+        Cancel & Back to Products
       </Button>
     </Paper>
   );

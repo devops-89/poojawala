@@ -220,11 +220,13 @@ export default function CustomerServicesFilters({
     (showTemple ? 1 : 0) +
     (showCity ? 1 : 0);
 
+  const isFourCellTabletGrid = filterCount === 3 && !hideLocationFilters;
+
   const filterGridSize =
     filterCount === 4
       ? { xs: 12, sm: 6, md: 3 }
       : filterCount === 3
-      ? { xs: 12, sm: 4 }
+      ? { xs: 12, sm: 6, md: 4 }
       : filterCount === 2
       ? { xs: 12, sm: 6 }
       : { xs: 12, sm: 6, md: 4 };
@@ -244,12 +246,64 @@ export default function CustomerServicesFilters({
     return () => clearTimeout(timer);
   }, [localSearch, onSearchChange, searchTerm]);
 
+  const dropdownPaperProps = {
+    paper: {
+      sx: {
+        fontFamily: FONTS.OUTFIT,
+        borderRadius: "12px",
+        border: "1px solid #EFE6D5",
+        boxShadow: "0 8px 24px rgba(44, 24, 16, 0.08)",
+        "& .MuiMenuItem-root, & .MuiAutocomplete-option": {
+          fontFamily: FONTS.OUTFIT,
+          fontSize: "13.5px",
+        },
+      },
+    },
+  };
+
+  const filterFieldSx = {
+    "& .MuiOutlinedInput-root": {
+      fontFamily: FONTS.OUTFIT,
+      fontSize: { xs: "13px", sm: "13.5px" },
+      borderRadius: "12px",
+      bgcolor: "#FFFFFF",
+      minHeight: { xs: "42px", sm: "44px" },
+      "& fieldset": { borderColor: "#EFE6D5" },
+      "&:hover fieldset": { borderColor: "#FFD4BC" },
+      "&.Mui-focused fieldset": { borderColor: `${COLORS.PRIMARY} !important` },
+    },
+    "& .MuiOutlinedInput-input": {
+      py: { xs: "6px !important", sm: "7px !important" },
+      fontSize: { xs: "13px", sm: "13.5px" },
+    },
+    "& .MuiInputLabel-root": {
+      fontFamily: FONTS.OUTFIT,
+      color: "#7C6A60",
+      fontSize: { xs: "13px", sm: "13.5px" },
+    },
+    "& .MuiFormHelperText-root": {
+      fontFamily: FONTS.OUTFIT,
+      fontSize: "11px",
+      mt: 0.3,
+    },
+    "& label.Mui-focused": { color: COLORS.PRIMARY },
+  };
+
   return (
-    <Grid container spacing={{ xs: 1.5, sm: 2 }} sx={{ mb: { xs: 3, md: 4 } }}>
-      {/* Search Input - Grid of 2 when hideLocationFilters is true, else Full Width */}
-      <Grid size={hideLocationFilters ? { xs: 12, sm: 6 } : { xs: 12 }}>
+    <Grid container spacing={{ xs: 1.5, sm: 2 }} sx={{ mb: { xs: 2.5, md: 3.5 } }}>
+      {/* Search Input */}
+      <Grid
+        size={
+          hideLocationFilters
+            ? { xs: 12, sm: 6 }
+            : isFourCellTabletGrid
+            ? { xs: 12, sm: 6, md: 12 }
+            : { xs: 12 }
+        }
+      >
         <TextField
           fullWidth
+          size="small"
           variant="outlined"
           placeholder="Search poojas, homams, or services..."
           value={localSearch}
@@ -258,20 +312,12 @@ export default function CustomerServicesFilters({
             input: {
               startAdornment: (
                 <InputAdornment position="start">
-                  <SearchIcon sx={{ color: COLORS.PRIMARY, fontSize: 20 }} />
+                  <SearchIcon sx={{ color: COLORS.PRIMARY, fontSize: { xs: 18, sm: 20 } }} />
                 </InputAdornment>
               ),
-              sx: {
-                fontFamily: FONTS.OUTFIT,
-                fontSize: "14px",
-                borderRadius: "14px",
-                bgcolor: "#FFFFFF",
-                "& fieldset": { borderColor: "#EFE6D5" },
-                "&:hover fieldset": { borderColor: "#FFD4BC" },
-                "&.Mui-focused fieldset": { borderColor: `${COLORS.PRIMARY} !important` },
-              },
             },
           }}
+          sx={filterFieldSx}
         />
       </Grid>
 
@@ -279,6 +325,7 @@ export default function CustomerServicesFilters({
       {showState && stateOptions && onStateChange && (
         <Grid size={filterGridSize}>
           <Autocomplete
+            size="small"
             openOnFocus
             options={["All States", ...stateOptions]}
             value={
@@ -291,20 +338,7 @@ export default function CustomerServicesFilters({
                 !newValue || newValue === "All States" ? "All" : newValue;
               onStateChange(val);
             }}
-            slotProps={{
-              paper: {
-                sx: {
-                  fontFamily: FONTS.OUTFIT,
-                  borderRadius: "14px",
-                  border: "1px solid #EFE6D5",
-                  boxShadow: "0 8px 24px rgba(44, 24, 16, 0.08)",
-                  "& .MuiMenuItem-root, & .MuiAutocomplete-option": {
-                    fontFamily: FONTS.OUTFIT,
-                    fontSize: "13.5px",
-                  },
-                },
-              },
-            }}
+            slotProps={dropdownPaperProps}
             renderInput={(params) => (
               <TextField
                 {...params}
@@ -312,19 +346,7 @@ export default function CustomerServicesFilters({
                 placeholder="Select or type State"
                 variant="outlined"
                 autoComplete="off"
-                sx={{
-                  "& .MuiOutlinedInput-root": {
-                    fontFamily: FONTS.OUTFIT,
-                    fontSize: "14px",
-                    borderRadius: "14px",
-                    bgcolor: "#FFFFFF",
-                    "& fieldset": { borderColor: "#EFE6D5" },
-                    "&:hover fieldset": { borderColor: "#FFD4BC" },
-                    "&.Mui-focused fieldset": { borderColor: `${COLORS.PRIMARY} !important` },
-                  },
-                  "& .MuiInputLabel-root": { fontFamily: FONTS.OUTFIT, color: "#7C6A60", fontSize: "14px" },
-                  "& label.Mui-focused": { color: COLORS.PRIMARY },
-                }}
+                sx={filterFieldSx}
               />
             )}
           />
@@ -335,6 +357,7 @@ export default function CustomerServicesFilters({
       {onCategoryChange && (
         <Grid size={hideLocationFilters ? { xs: 12, sm: 6 } : filterGridSize}>
           <Autocomplete
+            size="small"
             openOnFocus
             options={categoryNames}
             value={displayCategoryName}
@@ -350,20 +373,7 @@ export default function CustomerServicesFilters({
                 }
               }
             }}
-            slotProps={{
-              paper: {
-                sx: {
-                  fontFamily: FONTS.OUTFIT,
-                  borderRadius: "14px",
-                  border: "1px solid #EFE6D5",
-                  boxShadow: "0 8px 24px rgba(44, 24, 16, 0.08)",
-                  "& .MuiMenuItem-root, & .MuiAutocomplete-option": {
-                    fontFamily: FONTS.OUTFIT,
-                    fontSize: "13.5px",
-                  },
-                },
-              },
-            }}
+            slotProps={dropdownPaperProps}
             renderInput={(params) => (
               <TextField
                 {...params}
@@ -371,19 +381,7 @@ export default function CustomerServicesFilters({
                 placeholder="Select or type Category"
                 variant="outlined"
                 autoComplete="off"
-                sx={{
-                  "& .MuiOutlinedInput-root": {
-                    fontFamily: FONTS.OUTFIT,
-                    fontSize: "14px",
-                    borderRadius: "14px",
-                    bgcolor: "#FFFFFF",
-                    "& fieldset": { borderColor: "#EFE6D5" },
-                    "&:hover fieldset": { borderColor: "#FFD4BC" },
-                    "&.Mui-focused fieldset": { borderColor: `${COLORS.PRIMARY} !important` },
-                  },
-                  "& .MuiInputLabel-root": { fontFamily: FONTS.OUTFIT, color: "#7C6A60", fontSize: "14px" },
-                  "& label.Mui-focused": { color: COLORS.PRIMARY },
-                }}
+                sx={filterFieldSx}
               />
             )}
           />
@@ -394,6 +392,7 @@ export default function CustomerServicesFilters({
       {onTempleChange && (
         <Grid size={filterGridSize}>
           <Autocomplete
+            size="small"
             openOnFocus
             options={templeNames}
             value={displayTempleName}
@@ -409,20 +408,7 @@ export default function CustomerServicesFilters({
                 }
               }
             }}
-            slotProps={{
-              paper: {
-                sx: {
-                  fontFamily: FONTS.OUTFIT,
-                  borderRadius: "14px",
-                  border: "1px solid #EFE6D5",
-                  boxShadow: "0 8px 24px rgba(44, 24, 16, 0.08)",
-                  "& .MuiMenuItem-root, & .MuiAutocomplete-option": {
-                    fontFamily: FONTS.OUTFIT,
-                    fontSize: "13.5px",
-                  },
-                },
-              },
-            }}
+            slotProps={dropdownPaperProps}
             renderInput={(params) => (
               <TextField
                 {...params}
@@ -430,19 +416,7 @@ export default function CustomerServicesFilters({
                 placeholder="Select or type Temple"
                 variant="outlined"
                 autoComplete="off"
-                sx={{
-                  "& .MuiOutlinedInput-root": {
-                    fontFamily: FONTS.OUTFIT,
-                    fontSize: "14px",
-                    borderRadius: "14px",
-                    bgcolor: "#FFFFFF",
-                    "& fieldset": { borderColor: "#EFE6D5" },
-                    "&:hover fieldset": { borderColor: "#FFD4BC" },
-                    "&.Mui-focused fieldset": { borderColor: `${COLORS.PRIMARY} !important` },
-                  },
-                  "& .MuiInputLabel-root": { fontFamily: FONTS.OUTFIT, color: "#7C6A60", fontSize: "14px" },
-                  "& label.Mui-focused": { color: COLORS.PRIMARY },
-                }}
+                sx={filterFieldSx}
               />
             )}
           />
@@ -453,6 +427,7 @@ export default function CustomerServicesFilters({
       {showCity && cityOptions && onCityChange && (
         <Grid size={filterGridSize}>
           <Autocomplete
+            size="small"
             openOnFocus
             disabled={!selectedState || selectedState === "All"}
             options={["All Cities", ...cityOptions]}
@@ -466,20 +441,7 @@ export default function CustomerServicesFilters({
                 !newValue || newValue === "All Cities" ? "All" : newValue;
               onCityChange(val);
             }}
-            slotProps={{
-              paper: {
-                sx: {
-                  fontFamily: FONTS.OUTFIT,
-                  borderRadius: "14px",
-                  border: "1px solid #EFE6D5",
-                  boxShadow: "0 8px 24px rgba(44, 24, 16, 0.08)",
-                  "& .MuiMenuItem-root, & .MuiAutocomplete-option": {
-                    fontFamily: FONTS.OUTFIT,
-                    fontSize: "13.5px",
-                  },
-                },
-              },
-            }}
+            slotProps={dropdownPaperProps}
             renderInput={(params) => (
               <TextField
                 {...params}
@@ -496,20 +458,7 @@ export default function CustomerServicesFilters({
                     ? "Select state to enable city filter"
                     : undefined
                 }
-                sx={{
-                  "& .MuiOutlinedInput-root": {
-                    fontFamily: FONTS.OUTFIT,
-                    fontSize: "14px",
-                    borderRadius: "14px",
-                    bgcolor: "#FFFFFF",
-                    "& fieldset": { borderColor: "#EFE6D5" },
-                    "&:hover fieldset": { borderColor: "#FFD4BC" },
-                    "&.Mui-focused fieldset": { borderColor: `${COLORS.PRIMARY} !important` },
-                  },
-                  "& .MuiInputLabel-root": { fontFamily: FONTS.OUTFIT, color: "#7C6A60", fontSize: "14px" },
-                  "& .MuiFormHelperText-root": { fontFamily: FONTS.OUTFIT, fontSize: "11px", mt: 0.3 },
-                  "& label.Mui-focused": { color: COLORS.PRIMARY },
-                }}
+                sx={filterFieldSx}
               />
             )}
           />

@@ -19,11 +19,11 @@ export default function CartOrderSummary({
     <Paper
       elevation={0}
       sx={{
-        p: { xs: 3, sm: 3.5 },
+        p: { xs: 2.25, sm: 3 },
         bgcolor: "white",
         border: "1px solid #EADCCF",
         borderRadius: "20px",
-        mt: { xs: 0, lg: "42px" },
+        mt: { xs: 0, md: "38px" },
       }}
     >
       <Typography
@@ -115,7 +115,7 @@ export default function CartOrderSummary({
               fontFamily: FONTS.OUTFIT,
               fontWeight: 800,
               color: "#2C1810",
-              fontSize: "22px",
+              fontSize: { xs: "18px", sm: "20px" },
             }}
           >
             Total
@@ -126,7 +126,7 @@ export default function CartOrderSummary({
               fontFamily: FONTS.OUTFIT,
               fontWeight: 800,
               color: COLORS.PRIMARY,
-              fontSize: "28px",
+              fontSize: { xs: "22px", sm: "26px" },
             }}
           >
             ₹{finalTotal.toLocaleString("en-IN")}

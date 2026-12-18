@@ -337,6 +337,7 @@ export const verifyOtpAPI = async (payload: {
 export const registerPurohitAPI = async (formData: FormData) => {
   try {
     const response = await userPublicApi.post("/users/register", formData, {
+      timeout: 40000,
       headers: {
         "Content-Type": "multipart/form-data",
       },
@@ -579,4 +580,47 @@ export const upsertPlatformSettingAPI = async (data: {
   } catch (error) {
     throw error;
   }
+};
+
+export interface LocationRecord {
+  name: string;
+  isoCode?: string;
+  countryCode?: string;
+  stateCode?: string;
+}
+
+export interface UsersLocationsResponse {
+  countries: LocationRecord[];
+  states: LocationRecord[];
+  cities: LocationRecord[];
+}
+
+export const getUsersLocationsAPI = async (params?: {
+  country?: string;
+  state?: string;
+  city?: string;
+}): Promise<UsersLocationsResponse> => {
+  const response = await userPublicApi.get("/users/locations", {
+    params: {
+      ...(params?.country ? { country: params.country } : {}),
+      ...(params?.state ? { state: params.state } : {}),
+      ...(params?.city ? { city: params.city } : {}),
+    },
+  });
+  const root = response.data as any;
+  const hasLocationArrays = (obj: any) =>
+    obj &&
+    (Array.isArray(obj.states) ||
+      Array.isArray(obj.cities) ||
+      Array.isArray(obj.countries));
+  const payload = hasLocationArrays(root?.data?.data)
+    ? root.data.data
+    : hasLocationArrays(root?.data)
+      ? root.data
+      : root || {};
+  return {
+    countries: Array.isArray(payload.countries) ? payload.countries : [],
+    states: Array.isArray(payload.states) ? payload.states : [],
+    cities: Array.isArray(payload.cities) ? payload.cities : [],
+  };
 };

@@ -62,8 +62,7 @@ export default function CustomerOrdersHero({
               component="span"
               sx={{
                 color: COLORS.PRIMARY,
-                fontStyle: "italic",
-                fontWeight: 700,
+                fontWeight: 800,
               }}
             >
               Orders

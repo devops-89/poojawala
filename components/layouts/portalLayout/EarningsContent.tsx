@@ -1,12 +1,11 @@
 'use client';
 import { FONTS } from "@/utils/fonts";
 import { COLORS } from "@/utils/enums";
-import AppBreadcrumbs from "@/components/widgets/AppBreadcrumbs";
+import PartnerPageHeader from "./PartnerPageHeader";
 
 import { getPaymentsAPI, getPayoutStatsAPI } from '@/api/bookingControllers';
 import AccountBalanceWalletIcon from '@mui/icons-material/AccountBalanceWallet';
 import AccountBalanceWalletOutlinedIcon from '@mui/icons-material/AccountBalanceWalletOutlined';
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
 import EventNoteIcon from '@mui/icons-material/EventNote';
 import PersonIcon from '@mui/icons-material/Person';
@@ -501,113 +500,16 @@ function TransactionsTable() {
 }
 
 export default function EarningsContent() {
-  const router = useRouter();
-
-  const handleBack = () => {
-    if (typeof window !== 'undefined' && window.history.length > 1) {
-      router.back();
-    } else {
-      router.push('/partner/dashboard');
-    }
-  };
-
   return (
     <Box sx={{ display: "flex", flexDirection: "column", gap: { xs: 2, sm: 2.5, md: 3 } }}>
-      <Box>
-        <AppBreadcrumbs
-          items={[
-            { label: "Dashboard", href: "/partner/dashboard" },
-            { label: "Payouts & Earnings" },
-          ]}
-        />
-        <Box
-          sx={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: { xs: "flex-start", sm: "center" },
-            flexDirection: { xs: "column", sm: "row" },
-            gap: 1.5,
-            mt: 1,
-          }}
-        >
-          <Box sx={{ minWidth: 0 }}>
-            <Typography
-              variant="h4"
-              sx={{
-                fontFamily: FONTS.OUTFIT,
-                fontWeight: 800,
-                color: "#1E293B",
-                fontSize: { xs: '22px', sm: '28px', md: '32px' },
-                lineHeight: 1.2,
-              }}
-            >
-              Earnings & Payouts
-            </Typography>
-            <Typography
-              sx={{ fontFamily: FONTS.OUTFIT, color: "#64748B", mt: 0.5, fontSize: { xs: '13px', sm: '14.5px' } }}
-            >
-              Track your completed booking payouts and transaction history.
-            </Typography>
-          </Box>
-
-          <Button
-            onClick={handleBack}
-            startIcon={
-              <Box
-                sx={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  width: 24,
-                  height: 24,
-                  borderRadius: "50%",
-                  bgcolor: "rgba(255, 98, 0, 0.12)",
-                  color: COLORS.PRIMARY,
-                  transition: "all 0.25s ease",
-                }}
-              >
-                <ArrowBackIcon sx={{ fontSize: 14 }} />
-              </Box>
-            }
-            sx={{
-              color: "#1F1A17",
-              bgcolor: "#FFFFFF",
-              border: "1.5px solid rgba(255, 98, 0, 0.28)",
-              borderRadius: "32px",
-              pl: 1.2,
-              pr: 2.2,
-              py: 0.6,
-              fontFamily: FONTS.OUTFIT,
-              fontWeight: 600,
-              fontSize: "13px",
-              textTransform: "none",
-              boxShadow: "0 4px 14px -2px rgba(255, 98, 0, 0.15), 0 2px 6px rgba(0, 0, 0, 0.04)",
-              flexShrink: 0,
-              transition: "all 0.25s ease",
-              "& .MuiButton-startIcon": {
-                mr: 1,
-              },
-              "&:hover": {
-                bgcolor: "#FFFFFF",
-                borderColor: COLORS.PRIMARY,
-                color: COLORS.PRIMARY,
-                transform: "translateY(-1px)",
-                boxShadow: "0 6px 18px -2px rgba(255, 98, 0, 0.25)",
-                "& .MuiButton-startIcon > div": {
-                  bgcolor: COLORS.PRIMARY,
-                  color: "#FFFFFF",
-                  transform: "translateX(-2px)",
-                },
-              },
-              "&:active": {
-                transform: "translateY(0)",
-              },
-            }}
-          >
-            Back to Dashboard
-          </Button>
-        </Box>
-      </Box>
+      <PartnerPageHeader
+        breadcrumbs={[
+          { label: "Dashboard", href: "/partner/dashboard" },
+          { label: "Payouts & Earnings" },
+        ]}
+        title="Earnings & Payouts"
+        subtitle="Track your completed booking payouts and transaction history."
+      />
 
       <StatsGrid />
       <TransactionsTable />

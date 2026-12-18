@@ -61,7 +61,7 @@ const MobileSearchFilterBar = ({
         size="small"
         value={localSearch}
         onChange={(e) => setLocalSearch(e.target.value)}
-        placeholder="Search pooja (e.g. Rudrabhishek, Durga)..."
+        placeholder="Search pooja services..."
         slotProps={{
           input: {
             startAdornment: (

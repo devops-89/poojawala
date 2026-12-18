@@ -4,7 +4,7 @@ export const getContactMessagesAPI = async (
   page: number = 1,
   limit: number = 10,
   status?: string,
-  search?: string
+  search?: string,
 ) => {
   try {
     const params = new URLSearchParams({
@@ -17,9 +17,11 @@ export const getContactMessagesAPI = async (
         params.append("status", normalizedStatus);
       }
     }
-    if (search) params.append('search', search);
+    if (search) params.append("search", search);
 
-    const response = await userSecuredApi.get(`/contact-us/all?${params.toString()}`);
+    const response = await userSecuredApi.get(
+      `/contact-us/all?${params.toString()}`,
+    );
     return response.data;
   } catch (error) {
     throw error;
@@ -38,14 +40,17 @@ export const getContactMessageByIdAPI = async (id: string | number) => {
 export const updateContactMessageStatusAPI = async (
   id: string | number,
   status: string,
-  message?: string
+  message?: string,
 ) => {
   try {
     const payload: any = { status };
     if (message) {
       payload.message = message;
     }
-    const response = await userSecuredApi.patch(`/contact-us/${id}/status`, payload);
+    const response = await userSecuredApi.patch(
+      `/contact-us/${id}/status`,
+      payload,
+    );
     return response.data;
   } catch (error) {
     throw error;

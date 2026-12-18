@@ -269,5 +269,6 @@ export const mergeWithStaticBlogs = (apiBlogs: any[]): any[] => {
       !existingTitles.has(sb.title.toLowerCase())
   );
 
-  return [...missingStatic, ...safeApiBlogs];
+  // Place dynamic API blogs first so newly published Admin articles appear at the top.
+  return [...safeApiBlogs, ...missingStatic];
 };

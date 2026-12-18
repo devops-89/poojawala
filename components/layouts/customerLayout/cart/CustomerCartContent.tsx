@@ -24,11 +24,15 @@ import {
   deleteCartItemAPI,
   updateCartItemQuantityAPI,
 } from "@/api/cartControllers";
-import { getCustomerAddressesAPI } from "@/api/userControllers";
+import {
+  deleteCustomerAddressAPI,
+  getCustomerAddressesAPI,
+} from "@/api/userControllers";
 import { useCartStore } from "@/stores/cartStore";
 import { useSnackbarStore } from "@/stores/snackbarStore";
 
 import AddAddressModal from "@/components/widgets/AddAddressModal";
+import ConfirmDeleteDialog from "@/components/widgets/ConfirmDeleteDialog";
 import CartBottomFeatureStrip from "./CartBottomFeatureStrip";
 import CartHeader from "./CartHeader";
 import CartItemsList from "./CartItemsList";
@@ -59,6 +63,9 @@ export default function CustomerCartContent() {
   );
   const [addressLoading, setAddressLoading] = useState(true);
   const [addressModalOpen, setAddressModalOpen] = useState(false);
+  const [addressToDelete, setAddressToDelete] =
+    useState<CustomerAddress | null>(null);
+  const [isDeletingAddress, setIsDeletingAddress] = useState(false);
 
   // Confirmation Modal state
   const [confirmModal, setConfirmModal] = useState<{
@@ -120,8 +127,14 @@ export default function CustomerCartContent() {
         );
 
         setAddresses(formatted);
-        const defaultAddr = formatted.find((a) => a.isDefault) || formatted[0];
-        if (defaultAddr) setSelectedAddressId(defaultAddr.id);
+        const existingSelection = formatted.find(
+          (a) => String(a.id) === String(selectedAddressId),
+        );
+        const defaultAddr =
+          existingSelection ||
+          formatted.find((a) => a.isDefault) ||
+          formatted[0];
+        setSelectedAddressId(defaultAddr ? defaultAddr.id : "");
       } else {
         setAddresses([]);
         setSelectedAddressId("");
@@ -166,7 +179,10 @@ export default function CustomerCartContent() {
   const totalItemsCount = getTotalItems();
   const finalTotal = rawSubtotal;
 
-  const handleQuantityChange = async (itemId: string | number, newQty: number) => {
+  const handleQuantityChange = async (
+    itemId: string | number,
+    newQty: number,
+  ) => {
     if (newQty <= 0) {
       const targetItem = items.find((i) => String(i.id) === String(itemId));
       setConfirmModal({
@@ -235,6 +251,34 @@ export default function CustomerCartContent() {
     }
   };
 
+  const handleConfirmDeleteAddress = async () => {
+    if (!addressToDelete) return;
+    setIsDeletingAddress(true);
+    try {
+      await deleteCustomerAddressAPI(addressToDelete.id);
+      const remaining = addresses.filter(
+        (a) => String(a.id) !== String(addressToDelete.id),
+      );
+      setAddresses(remaining);
+      if (String(selectedAddressId) === String(addressToDelete.id)) {
+        const nextDefault = remaining.find((a) => a.isDefault) || remaining[0];
+        setSelectedAddressId(nextDefault ? nextDefault.id : "");
+      }
+      showSnackbar("Address deleted successfully", "success");
+      setAddressToDelete(null);
+    } catch (error: any) {
+      console.error("Failed to delete address:", error);
+      showSnackbar(
+        error?.response?.data?.message ||
+          error?.message ||
+          "Failed to delete address. Please try again.",
+        "error",
+      );
+    } finally {
+      setIsDeletingAddress(false);
+    }
+  };
+
   const handlePlaceOrder = async () => {
     if (items.length === 0) {
       showSnackbar("Your cart is empty", "error");
@@ -249,23 +293,31 @@ export default function CustomerCartContent() {
     setIsSubmittingOrder(true);
     try {
       const res = await checkoutCartAPI(selectedAddressId);
-      
+
       const checkoutData = res?.data?.data || res?.data || res;
       const paymentUrl = checkoutData?.paymentUrl;
 
       if (paymentUrl) {
-        showSnackbar("Checkout initiated! Redirecting to payment...", "success");
+        showSnackbar(
+          "Checkout initiated! Redirecting to payment...",
+          "success",
+        );
         window.location.href = paymentUrl;
       } else {
-        showSnackbar(res?.message || "Checkout initiated successfully", "success");
+        showSnackbar(
+          res?.message || "Checkout initiated successfully",
+          "success",
+        );
         clearCart();
         setOrderSuccessOpen(true);
       }
     } catch (err: any) {
       console.error("Cart checkout failed:", err);
       showSnackbar(
-        err?.response?.data?.message || err?.message || "Failed to initiate checkout. Please try again.",
-        "error"
+        err?.response?.data?.message ||
+          err?.message ||
+          "Failed to initiate checkout. Please try again.",
+        "error",
       );
     } finally {
       setIsSubmittingOrder(false);
@@ -275,25 +327,27 @@ export default function CustomerCartContent() {
   return (
     <Box
       sx={{
-        minHeight: "100vh",
         bgcolor: "#ffffff",
         color: "#2C1810",
-        pt: { xs: 3, md: 4 },
-        pb: 0,
+        pt: { xs: 0.5, md: 1 },
+        pb: { xs: 2, md: 4 },
       }}
     >
-      <Box sx={{ maxWidth: 1200, mx: "auto", px: { xs: 2, sm: 4, md: 6 } }}>
+      <Box sx={{ width: "100%" }}>
         {/* Header Section */}
         <CartHeader />
 
-        {/* Saved Addresses Section */}
-        <SavedAddressesSection
-          addresses={addresses}
-          selectedAddressId={selectedAddressId}
-          onSelectAddress={(id) => setSelectedAddressId(id)}
-          onOpenAddModal={() => setAddressModalOpen(true)}
-          loading={addressLoading}
-        />
+        {/* Saved Addresses Section (only shown when cart has items) */}
+        {items.length > 0 && (
+          <SavedAddressesSection
+            addresses={addresses}
+            selectedAddressId={selectedAddressId}
+            onSelectAddress={(id) => setSelectedAddressId(id)}
+            onOpenAddModal={() => setAddressModalOpen(true)}
+            onDeleteAddress={(addr) => setAddressToDelete(addr)}
+            loading={addressLoading}
+          />
+        )}
 
         {/* Content Body Grid */}
         {items.length === 0 ? (
@@ -301,14 +355,14 @@ export default function CustomerCartContent() {
           <Paper
             elevation={0}
             sx={{
-              p: { xs: 4, sm: 8 },
+              p: { xs: 3, sm: 6 },
               bgcolor: "white",
               border: "1px solid #EADCCF",
               borderRadius: "24px",
               textAlign: "center",
               maxWidth: 600,
               mx: "auto",
-              my: 4,
+              my: { xs: 2, sm: 4 },
             }}
           >
             <Box
@@ -358,11 +412,11 @@ export default function CustomerCartContent() {
               sx={{
                 bgcolor: COLORS.PRIMARY,
                 color: "white",
-                borderRadius: "30px",
-                px: 4,
-                py: 1.5,
+                borderRadius: "12px",
+                px: 3.5,
+                py: 1.2,
                 fontWeight: 700,
-                fontSize: "15px",
+                fontSize: "14.5px",
                 textTransform: "none",
                 boxShadow: "0 6px 20px rgba(255, 98, 0, 0.3)",
                 "&:hover": { bgcolor: "#E05600" },
@@ -373,9 +427,9 @@ export default function CustomerCartContent() {
           </Paper>
         ) : (
           /* Main 2-Column Cart & Checkout View */
-          <Grid container spacing={4}>
+          <Grid container spacing={{ xs: 2.5, md: 3.5 }}>
             {/* LEFT COLUMN: Items List */}
-            <Grid size={{ xs: 12, lg: 7.5 }}>
+            <Grid size={{ xs: 12, md: 7, lg: 7.5 }}>
               <CartItemsList
                 items={items}
                 totalItemsCount={totalItemsCount}
@@ -386,14 +440,14 @@ export default function CustomerCartContent() {
             </Grid>
 
             {/* RIGHT COLUMN: Order Summary & Payment */}
-            <Grid size={{ xs: 12, lg: 4.5 }}>
+            <Grid size={{ xs: 12, md: 5, lg: 4.5 }}>
               <Box
                 sx={{
                   display: "flex",
                   flexDirection: "column",
-                  gap: 3,
-                  position: { lg: "sticky" },
-                  top: { lg: 100 },
+                  gap: { xs: 2.25, sm: 3 },
+                  position: { md: "sticky" },
+                  top: { md: 100 },
                 }}
               >
                 <CartOrderSummary
@@ -426,6 +480,35 @@ export default function CustomerCartContent() {
         onSuccess={() => fetchAddresses()}
       />
 
+      {/* Confirmation Dialog for Deleting Saved Address */}
+      <ConfirmDeleteDialog
+        open={Boolean(addressToDelete)}
+        title="Delete Saved Address"
+        itemName={addressToDelete?.addressLabel || "this address"}
+        customMessage={
+          <>
+            Are you sure you want to permanently delete{" "}
+            <strong>{addressToDelete?.addressLabel || "this address"}</strong>?
+            {addressToDelete?.fullAddress && (
+              <Box
+                component="span"
+                sx={{
+                  fontSize: "12.5px",
+                  color: "#6B7280",
+                  display: "block",
+                  mt: 0.75,
+                }}
+              >
+                {addressToDelete.fullAddress}
+              </Box>
+            )}
+          </>
+        }
+        onClose={() => !isDeletingAddress && setAddressToDelete(null)}
+        onConfirm={handleConfirmDeleteAddress}
+        loading={isDeletingAddress}
+      />
+
       {/* Confirmation Dialog for Remove / Clear */}
       <Dialog
         open={confirmModal.open}
@@ -433,10 +516,13 @@ export default function CustomerCartContent() {
         slotProps={{
           paper: {
             sx: {
-              borderRadius: "20px",
-              p: 1,
-              maxWidth: 400,
+              borderRadius: "18px",
+              p: { xs: 0.75, sm: 1.25 },
+              maxWidth: 380,
               width: "90%",
+              border: "1.5px solid #EFE6D5",
+              boxShadow: "0 16px 40px rgba(44, 24, 16, 0.16)",
+              outline: "none",
             },
           },
         }}
@@ -446,7 +532,10 @@ export default function CustomerCartContent() {
             fontFamily: FONTS.OUTFIT,
             fontWeight: 800,
             color: "#2C1810",
-            fontSize: "20px",
+            fontSize: { xs: "17px", sm: "18px" },
+            px: 2.25,
+            pt: 2,
+            pb: 0.75,
           }}
         >
           {confirmModal.type === "clear"
@@ -454,13 +543,14 @@ export default function CustomerCartContent() {
             : "Remove Product?"}
         </DialogTitle>
 
-        <DialogContent>
+        <DialogContent sx={{ px: 2.25, py: 0.5 }}>
           <DialogContentText
             component="div"
             sx={{
               fontFamily: FONTS.PRIMARY,
               color: "#64534A",
-              fontSize: "14px",
+              fontSize: "13.5px",
+              lineHeight: 1.5,
             }}
           >
             {confirmModal.type === "clear"
@@ -469,14 +559,22 @@ export default function CustomerCartContent() {
           </DialogContentText>
         </DialogContent>
 
-        <DialogActions sx={{ p: 2, pt: 1, gap: 1 }}>
+        <DialogActions sx={{ px: 2.25, pt: 1.5, pb: 2, gap: 1 }}>
           <Button
+            variant="outlined"
             onClick={() => setConfirmModal({ ...confirmModal, open: false })}
             sx={{
               color: "#64534A",
-              fontWeight: 700,
+              borderColor: "#E2D5C8",
+              fontFamily: FONTS.OUTFIT,
+              fontWeight: 600,
+              fontSize: "13px",
               textTransform: "none",
-              borderRadius: "8px",
+              borderRadius: "10px",
+              height: "36px",
+              px: 2,
+              flex: { xs: 1, sm: "0 0 auto" },
+              "&:hover": { bgcolor: "#FAF7F4", borderColor: "#C8B8A8" },
             }}
           >
             Cancel
@@ -485,13 +583,18 @@ export default function CustomerCartContent() {
             onClick={handleConfirmAction}
             variant="contained"
             sx={{
-              bgcolor: "#d32f2f",
+              bgcolor: "#E11D48",
               color: "white",
+              fontFamily: FONTS.OUTFIT,
               fontWeight: 700,
+              fontSize: "13px",
               textTransform: "none",
-              borderRadius: "8px",
-              px: 2.5,
-              "&:hover": { bgcolor: "#b71c1c" },
+              borderRadius: "10px",
+              height: "36px",
+              px: 2.25,
+              flex: { xs: 1, sm: "0 0 auto" },
+              boxShadow: "0 4px 12px rgba(225, 29, 72, 0.22)",
+              "&:hover": { bgcolor: "#BE123C" },
             }}
           >
             {confirmModal.type === "clear" ? "Clear Cart" : "Remove"}
@@ -513,6 +616,7 @@ export default function CustomerCartContent() {
               p: 3,
               maxWidth: 460,
               textAlign: "center",
+              outline: "none",
             },
           },
         }}

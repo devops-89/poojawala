@@ -48,6 +48,8 @@ export default function AddAddressModal({
     handlePincodeChange,
     handleAddressInputChange,
     handleAddressInputBlur,
+    handleCityInputChange,
+    handleCityInputBlur,
     resetForm,
     pincodeError,
   } = useAddressGeocoding(open, initialData);
@@ -248,6 +250,8 @@ export default function AddAddressModal({
             onPincodeChange={handlePincodeChange}
             onAddressInputChange={handleAddressInputChange}
             onAddressInputBlur={handleAddressInputBlur}
+            onCityInputChange={handleCityInputChange}
+            onCityInputBlur={handleCityInputBlur}
             errors={errors}
             setErrors={setErrors}
           />

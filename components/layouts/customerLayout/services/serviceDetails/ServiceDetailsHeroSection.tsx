@@ -37,13 +37,13 @@ export default function ServiceDetailsHeroSection({
       elevation={0}
       sx={{
         bgcolor: "#FAF4EE",
-        borderRadius: "24px",
-        p: { xs: 2, sm: 3.5, md: 5 },
+        borderRadius: { xs: "18px", sm: "22px", md: "24px" },
+        p: { xs: 2, sm: 3, md: 4.5 },
         border: "1px solid #EADCCF",
-        mb: { xs: 4, md: 6 },
+        mb: { xs: 3.5, md: 5.5 },
       }}
     >
-      <Grid container spacing={{ xs: 2.5, sm: 3.5, md: 4 }} sx={{ alignItems: "center" }}>
+      <Grid container spacing={{ xs: 2.5, sm: 3, md: 4 }} sx={{ alignItems: "center" }}>
         {/* Hero Left Content: On mobile appears below Image */}
         <Grid size={{ xs: 12, md: 7 }} sx={{ order: { xs: 2, md: 1 } }}>
           {/* Top Badges Row */}
@@ -53,7 +53,7 @@ export default function ServiceDetailsHeroSection({
                 display: "flex",
                 flexWrap: "wrap",
                 alignItems: "center",
-                gap: 1.5,
+                gap: { xs: 1, sm: 1.5 },
                 mb: { xs: 1.5, sm: 2 },
               }}
             >
@@ -62,19 +62,19 @@ export default function ServiceDetailsHeroSection({
                   sx={{
                     display: "inline-flex",
                     alignItems: "center",
-                    gap: 1,
-                    px: 2,
-                    py: 0.75,
+                    gap: 0.75,
+                    px: { xs: 1.5, sm: 2 },
+                    py: { xs: 0.5, sm: 0.7 },
                     bgcolor: "#FEF3C7",
                     border: "1px solid #FCD34D",
                     borderRadius: "20px",
                     color: "#B45309",
                     fontWeight: 700,
                     fontFamily: FONTS.OUTFIT,
-                    fontSize: "13px",
+                    fontSize: { xs: "11.5px", sm: "13px" },
                   }}
                 >
-                  <SparklesIcon sx={{ fontSize: 16, color: "#D97706" }} />
+                  <SparklesIcon sx={{ fontSize: 15, color: "#D97706" }} />
                   <span>UPCOMING FESTIVAL</span>
                 </Box>
               )}
@@ -84,19 +84,19 @@ export default function ServiceDetailsHeroSection({
                   sx={{
                     display: "inline-flex",
                     alignItems: "center",
-                    gap: 1,
-                    px: 2,
-                    py: 0.75,
+                    gap: 0.75,
+                    px: { xs: 1.5, sm: 2 },
+                    py: { xs: 0.5, sm: 0.7 },
                     bgcolor: "#E0F2FE",
                     border: "1px solid #BAE6FD",
                     borderRadius: "20px",
                     color: "#0369A1",
                     fontWeight: 700,
                     fontFamily: FONTS.OUTFIT,
-                    fontSize: "13px",
+                    fontSize: { xs: "11.5px", sm: "13px" },
                   }}
                 >
-                  <WifiIcon sx={{ fontSize: 16, color: "#0284C7" }} />
+                  <WifiIcon sx={{ fontSize: 15, color: "#0284C7" }} />
                   <span>
                     {service.isOnline ? "ONLINE SERVICE" : "OFFLINE SERVICE"}
                   </span>
@@ -214,7 +214,7 @@ export default function ServiceDetailsHeroSection({
                 fontFamily: FONTS.OUTFIT,
                 fontWeight: 800,
                 color: "#2C1810",
-                fontSize: { xs: "28px", sm: "34px", md: "40px" },
+                fontSize: { xs: "26px", sm: "32px", md: "38px" },
               }}
             >
               {priceDisplay}
@@ -246,12 +246,12 @@ export default function ServiceDetailsHeroSection({
                         boxShadow: "0 8px 25px rgba(255, 98, 0, 0.4)",
                       },
                     }),
-                px: 4,
-                py: { xs: 1.4, sm: 1.6 },
+                px: { xs: 3, sm: 4 },
+                py: { xs: 1.2, sm: 1.4 },
                 borderRadius: "12px",
                 fontWeight: 700,
                 fontFamily: FONTS.OUTFIT,
-                fontSize: "15px",
+                fontSize: { xs: "14px", sm: "15px" },
                 textTransform: "none",
               }}
             >

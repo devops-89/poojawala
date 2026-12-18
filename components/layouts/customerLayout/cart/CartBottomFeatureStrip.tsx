@@ -10,30 +10,23 @@ export default function CartBottomFeatureStrip() {
   return (
     <Box
       sx={{
-        mt: 8,
-        mb: -4,
-        width: "100vw",
-        position: "relative",
-        left: "50%",
-        right: "50%",
-        marginLeft: "-50vw",
-        marginRight: "-50vw",
+        mt: { xs: 4, md: 6 },
+        width: "100%",
+        borderRadius: "18px",
         bgcolor: COLORS.PRIMARY,
         color: "white",
-        py: 3,
-        px: { xs: 3, sm: 5, md: 8 },
+        py: { xs: 2.25, sm: 2.75 },
+        px: { xs: 2.25, sm: 4 },
         boxSizing: "border-box",
       }}
     >
       <Box
         sx={{
-          maxWidth: 1200,
-          mx: "auto",
           display: "flex",
-          justifyContent: "space-between",
+          justifyContent: { xs: "flex-start", sm: "space-between" },
           alignItems: "center",
           flexWrap: "wrap",
-          gap: 2.5,
+          gap: { xs: 1.75, sm: 2.5 },
         }}
       >
         <Box sx={{ display: "flex", alignItems: "center", gap: 1.2 }}>

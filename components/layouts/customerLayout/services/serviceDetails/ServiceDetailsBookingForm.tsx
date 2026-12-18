@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { useRouter } from "next/navigation";
 import {
   Box,
   Button,
@@ -33,6 +34,7 @@ interface Props {
 }
 
 export default function ServiceDetailsBookingForm({ serviceId, service }: Props) {
+  const router = useRouter();
   const {
     plans,
     isOnlineService,
@@ -483,8 +485,39 @@ export default function ServiceDetailsBookingForm({ serviceId, service }: Props)
                 />
               </Box>
 
-              {/* Desktop Submit Button (Hidden on Mobile) */}
-              <Box sx={{ display: { xs: "none", md: "flex" }, justifyContent: "flex-start", mt: 1 }}>
+              {/* Desktop Action Buttons (Hidden on Mobile) */}
+              <Box sx={{ display: { xs: "none", md: "flex" }, alignItems: "center", gap: 1.5, mt: 1 }}>
+                <Button
+                  type="button"
+                  variant="outlined"
+                  disabled={submitting}
+                  onClick={() => {
+                    formik.resetForm();
+                    router.push(
+                      isOnlineService
+                        ? "/customer/services?isOnline=true"
+                        : "/customer/services?isOffline=true",
+                    );
+                  }}
+                  sx={{
+                    color: "#64534A",
+                    borderColor: "#E2D5C8",
+                    px: 3,
+                    py: 1.4,
+                    borderRadius: "12px",
+                    fontWeight: 700,
+                    fontFamily: FONTS.OUTFIT,
+                    fontSize: "14.5px",
+                    textTransform: "none",
+                    "&:hover": {
+                      borderColor: "#C8B8A8",
+                      bgcolor: "#FAF7F4",
+                      color: "#2C1810",
+                    },
+                  }}
+                >
+                  Cancel
+                </Button>
                 <Button
                   type="submit"
                   variant="contained"
@@ -599,39 +632,67 @@ export default function ServiceDetailsBookingForm({ serviceId, service }: Props)
               </Typography>
             </Box>
 
-            {/* Booking CTA Button */}
-            <Button
-              type="button"
-              onClick={handleConfirmBooking}
-              disabled={submitting}
-              startIcon={
-                submitting ? (
-                  <CircularProgress size={16} sx={{ color: "white" }} />
-                ) : (
-                  <CalendarMonthIcon sx={{ fontSize: "18px" }} />
-                )
-              }
-              sx={{
-                flex: 1,
-                maxWidth: 220,
-                background: "linear-gradient(135deg, #FF6200 0%, #E64A00 100%)",
-                color: "white",
-                py: 1.4,
-                px: 2.5,
-                borderRadius: "12px",
-                fontWeight: 700,
-                fontFamily: FONTS.OUTFIT,
-                fontSize: "14px",
-                textTransform: "none",
-                boxShadow: "0 4px 14px rgba(255, 98, 0, 0.3)",
-                whiteSpace: "nowrap",
-                "&:hover": {
-                  background: "linear-gradient(135deg, #E65500 0%, #CC3E00 100%)",
-                },
-              }}
-            >
-              {submitting ? "Booking..." : "Confirm & Book"}
-            </Button>
+            {/* Mobile Cancel + Booking CTA Buttons */}
+            <Box sx={{ display: "flex", alignItems: "center", gap: 1, flexShrink: 0 }}>
+              <Button
+                type="button"
+                variant="outlined"
+                disabled={submitting}
+                onClick={() => {
+                  formik.resetForm();
+                  router.push(
+                    isOnlineService
+                      ? "/customer/services?isOnline=true"
+                      : "/customer/services?isOffline=true",
+                  );
+                }}
+                sx={{
+                  color: "#64534A",
+                  borderColor: "#E2D5C8",
+                  py: 1.25,
+                  px: 1.5,
+                  minWidth: "auto",
+                  borderRadius: "12px",
+                  fontWeight: 700,
+                  fontFamily: FONTS.OUTFIT,
+                  fontSize: "13px",
+                  textTransform: "none",
+                  whiteSpace: "nowrap",
+                }}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="button"
+                onClick={handleConfirmBooking}
+                disabled={submitting}
+                startIcon={
+                  submitting ? (
+                    <CircularProgress size={16} sx={{ color: "white" }} />
+                  ) : (
+                    <CalendarMonthIcon sx={{ fontSize: "17px" }} />
+                  )
+                }
+                sx={{
+                  background: "linear-gradient(135deg, #FF6200 0%, #E64A00 100%)",
+                  color: "white",
+                  py: 1.3,
+                  px: 2,
+                  borderRadius: "12px",
+                  fontWeight: 700,
+                  fontFamily: FONTS.OUTFIT,
+                  fontSize: "13.5px",
+                  textTransform: "none",
+                  boxShadow: "0 4px 14px rgba(255, 98, 0, 0.3)",
+                  whiteSpace: "nowrap",
+                  "&:hover": {
+                    background: "linear-gradient(135deg, #E65500 0%, #CC3E00 100%)",
+                  },
+                }}
+              >
+                {submitting ? "Booking..." : "Confirm & Book"}
+              </Button>
+            </Box>
           </Box>
         </Box>
       )}

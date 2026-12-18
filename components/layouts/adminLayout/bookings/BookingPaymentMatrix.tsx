@@ -3,6 +3,7 @@ import { FONTS } from "@/utils/fonts";
 import { COLORS } from "@/utils/enums";
 
 import AccountBalanceWalletIcon from "@mui/icons-material/AccountBalanceWallet";
+import ReplayIcon from "@mui/icons-material/Replay";
 import {
   Box,
   Button,
@@ -21,12 +22,14 @@ export interface BookingPaymentMatrixProps {
   booking: any;
   isPaying: boolean;
   onInitiatePayout: () => void;
+  onOpenRefundModal?: () => void;
 }
 
 export default function BookingPaymentMatrix({
   booking,
   isPaying,
   onInitiatePayout,
+  onOpenRefundModal,
 }: BookingPaymentMatrixProps) {
   const isAstrology = booking?.bookingType === "ASTROLOGY";
 
@@ -252,12 +255,16 @@ export default function BookingPaymentMatrix({
                   backgroundColor:
                     booking.paymentStatus === "PAID"
                       ? "#DCFCE7"
+                      : booking.paymentStatus === "REFUNDED"
+                      ? "#EDE9FE"
                       : booking.paymentStatus === "PARTIAL"
                       ? "#FFEDD5"
                       : "#FEF3C7",
                   color:
                     booking.paymentStatus === "PAID"
                       ? "#15803D"
+                      : booking.paymentStatus === "REFUNDED"
+                      ? "#6D28D9"
                       : booking.paymentStatus === "PARTIAL"
                       ? "#C2410C"
                       : "#B45309",
@@ -643,6 +650,98 @@ export default function BookingPaymentMatrix({
                 </Typography>
               </Box>
             </Box>
+
+            {(() => {
+              const totalRefundAmount = Number(
+                booking?.totalRefund ??
+                  booking?.totalrefund ??
+                  booking?.totalRefundedAmount ??
+                  booking?.refundedAmount ??
+                  0,
+              );
+              const isRefunded =
+                String(booking?.paymentStatus || "").toUpperCase() ===
+                  "REFUNDED" || totalRefundAmount > 0;
+              const isCancelledWithPayment =
+                String(booking?.status || "").toUpperCase() === "CANCELLED" &&
+                (Number(booking?.paidAmount || 0) > 0 ||
+                  ["PAID", "PARTIAL", "REFUNDED"].includes(
+                    String(booking?.paymentStatus || "").toUpperCase(),
+                  ) ||
+                  totalRefundAmount > 0);
+
+              if (!isCancelledWithPayment && !isRefunded) return null;
+
+              return (
+                <Box sx={{ mt: 2 }}>
+                  {isRefunded ? (
+                    <Box
+                      sx={{
+                        p: 1.25,
+                        borderRadius: "10px",
+                        bgcolor: "#EDE9FE",
+                        border: "1px solid #DDD6FE",
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                      }}
+                    >
+                      <Typography
+                        sx={{
+                          fontFamily: FONTS.OUTFIT,
+                          fontWeight: 700,
+                          fontSize: "13px",
+                          color: "#6D28D9",
+                        }}
+                      >
+                        Total Refunded
+                      </Typography>
+                      <Typography
+                        sx={{
+                          fontFamily: FONTS.OUTFIT,
+                          fontWeight: 800,
+                          fontSize: "14.5px",
+                          color: "#5B21B6",
+                        }}
+                      >
+                        ₹
+                        {formatAmount(
+                          totalRefundAmount > 0
+                            ? totalRefundAmount
+                            : booking?.paidAmount || 0,
+                        )}
+                      </Typography>
+                    </Box>
+                  ) : (
+                    onOpenRefundModal && (
+                      <Button
+                        variant="contained"
+                        fullWidth
+                        startIcon={<ReplayIcon sx={{ fontSize: 18 }} />}
+                        onClick={onOpenRefundModal}
+                        sx={{
+                          bgcolor: COLORS.PRIMARY,
+                          color: "#FFFFFF",
+                          textTransform: "none",
+                          fontWeight: 700,
+                          fontSize: "13.5px",
+                          height: { xs: "40px", sm: "42px" },
+                          borderRadius: "10px",
+                          boxShadow: "none",
+                          fontFamily: FONTS.OUTFIT,
+                          "&:hover": {
+                            bgcolor: COLORS.PRIMARY_DARK,
+                            boxShadow: "none",
+                          },
+                        }}
+                      >
+                        Initiate Customer Refund
+                      </Button>
+                    )
+                  )}
+                </Box>
+              );
+            })()}
           </Paper>
         </Grid>
 
@@ -936,6 +1035,7 @@ export default function BookingPaymentMatrix({
                 disabled={
                   isPaying ||
                   partnerPayoutStatus === "PAID" ||
+                  String(booking?.status || "").toUpperCase() !== "COMPLETED" ||
                   booking.paymentStatus !== "PAID" ||
                   !primaryAccount
                 }
@@ -949,6 +1049,20 @@ export default function BookingPaymentMatrix({
                   "Initiate Payout"
                 )}
               </Button>
+              {partnerPayoutStatus !== "PAID" &&
+                String(booking?.status || "").toUpperCase() !== "COMPLETED" && (
+                  <Typography
+                    sx={{
+                      mt: 0.75,
+                      textAlign: "center",
+                      fontSize: "11.5px",
+                      fontFamily: FONTS.OUTFIT,
+                      color: "#64748B",
+                    }}
+                  >
+                    Available once booking is marked Completed
+                  </Typography>
+                )}
             </Box>
           </Paper>
         </Grid>

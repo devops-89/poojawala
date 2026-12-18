@@ -8,14 +8,15 @@ import ArrowBackIosNewIcon from "@mui/icons-material/ArrowBackIosNew";
 
 export default function CartHeader() {
   return (
-    <Box sx={{ mb: 3, position: "relative" }}>
+    <Box sx={{ mb: { xs: 2.5, sm: 3 }, position: "relative" }}>
       <Box
         sx={{
           display: "flex",
           justifyContent: "space-between",
-          alignItems: "flex-start",
+          alignItems: { xs: "flex-end", sm: "center" },
           flexWrap: "wrap",
-          gap: 2,
+          rowGap: 1.25,
+          columnGap: 2,
         }}
       >
         <Box>
@@ -23,11 +24,11 @@ export default function CartHeader() {
             sx={{
               fontFamily: FONTS.PRIMARY,
               fontWeight: 800,
-              fontSize: "12px",
-              letterSpacing: "1.5px",
+              fontSize: "11.5px",
+              letterSpacing: "1.4px",
               color: COLORS.PRIMARY,
               textTransform: "uppercase",
-              mb: 0.5,
+              mb: 0.4,
             }}
           >
             COMPLETE YOUR ORDER
@@ -38,8 +39,9 @@ export default function CartHeader() {
               fontFamily: FONTS.OUTFIT,
               fontWeight: 800,
               color: "#2C1810",
-              fontSize: { xs: "28px", sm: "36px", md: "42px" },
-              lineHeight: 1.1,
+              fontSize: { xs: "24px", sm: "32px", md: "38px" },
+              lineHeight: 1.15,
+              letterSpacing: "-0.01em",
             }}
           >
             Your Sacred{" "}
@@ -47,8 +49,7 @@ export default function CartHeader() {
               component="span"
               sx={{
                 color: COLORS.PRIMARY,
-                fontStyle: "italic",
-                fontWeight: 700,
+                fontWeight: 800,
               }}
             >
               Cart
@@ -61,14 +62,21 @@ export default function CartHeader() {
           style={{ textDecoration: "none", color: "inherit" }}
         >
           <Button
+            size="small"
             startIcon={<ArrowBackIosNewIcon sx={{ fontSize: "12px !important" }} />}
             sx={{
               color: "#64534A",
+              bgcolor: "#FAF7F4",
+              border: "1px solid #EFE6D5",
+              borderRadius: "10px",
+              px: 1.75,
+              py: 0.65,
               fontFamily: FONTS.PRIMARY,
-              fontSize: "14px",
+              fontSize: "13px",
               fontWeight: 600,
               textTransform: "none",
-              "&:hover": { color: COLORS.PRIMARY, bgcolor: "transparent" },
+              whiteSpace: "nowrap",
+              "&:hover": { color: COLORS.PRIMARY, borderColor: "#FFD4BC", bgcolor: "#FFF8F2" },
             }}
           >
             Continue Shopping
@@ -82,8 +90,8 @@ export default function CartHeader() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          mt: 2.5,
-          mb: 3,
+          mt: { xs: 2, sm: 2.5 },
+          mb: { xs: 2, sm: 3 },
           position: "relative",
         }}
       >

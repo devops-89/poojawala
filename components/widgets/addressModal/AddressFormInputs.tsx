@@ -27,6 +27,8 @@ interface AddressFormInputsProps {
   onPincodeChange: (val: string) => void;
   onAddressInputChange: (val: string) => void;
   onAddressInputBlur?: () => void;
+  onCityInputChange?: (val: string) => void;
+  onCityInputBlur?: () => void;
   errors?: AddressValidationErrors;
   setErrors?: React.Dispatch<React.SetStateAction<AddressValidationErrors>>;
 }
@@ -37,6 +39,8 @@ export default function AddressFormInputs({
   onPincodeChange,
   onAddressInputChange,
   onAddressInputBlur,
+  onCityInputChange,
+  onCityInputBlur,
   errors = {},
   setErrors,
 }: AddressFormInputsProps) {
@@ -168,11 +172,16 @@ export default function AddressFormInputs({
           onKeyDown={allowOnlyLettersOnKeyDown}
           onChange={(e) => {
             const val = sanitizeLettersOnly(e.target.value).slice(0, 60);
-            setAddressData({ ...addressData, city: val });
+            if (onCityInputChange) {
+              onCityInputChange(val);
+            } else {
+              setAddressData({ ...addressData, city: val });
+            }
             if (errors?.city && setErrors) {
               setErrors((prev) => ({ ...prev, city: undefined }));
             }
           }}
+          onBlur={onCityInputBlur}
           slotProps={{ htmlInput: { maxLength: 60 } }}
           variant="outlined"
           error={Boolean(errors?.city)}

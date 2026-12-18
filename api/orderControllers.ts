@@ -5,7 +5,7 @@ import { sanitizeAdminSearchTerm } from "@/utils/helpers";
 export const getCustomerOrdersAPI = async (
   page: number = 1,
   limit: number = 6,
-  orderStatus?: string
+  orderStatus?: string,
 ) => {
   try {
     const headers: Record<string, string> = {};
@@ -37,7 +37,7 @@ export const getAllOrdersAPI = async (
   page: number = 1,
   limit: number = 10,
   orderStatus?: string,
-  search?: string
+  search?: string,
 ) => {
   try {
     const headers: Record<string, string> = {};
@@ -82,7 +82,7 @@ export const getCustomerOrderByIdAPI = async (id: string | number) => {
 
 export const updateOrderStatusAPI = async (
   id: string | number,
-  orderStatus: string
+  orderStatus: string,
 ) => {
   try {
     const headers: Record<string, string> = {};
@@ -94,7 +94,7 @@ export const updateOrderStatusAPI = async (
     const response = await userSecuredApi.patch(
       `/orders/${id}/status`,
       { status: validStatus },
-      { headers }
+      { headers },
     );
     return response.data;
   } catch (error) {

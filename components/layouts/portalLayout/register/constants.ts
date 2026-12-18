@@ -29,26 +29,31 @@ export interface StepItem {
 
 export const PUROHIT_STEPS: StepItem[] = [
   { id: 'basic', label: 'Basic Details' },
-  { id: 'otp', label: 'Verification (OTP)' },
   { id: 'profile', label: 'Professional Profile' },
   { id: 'bank', label: 'Bank Details' },
   { id: 'documents', label: 'Document Upload' },
   { id: 'serviceArea', label: 'Service Area' },
+  { id: 'otp', label: 'Verification (OTP)' },
 ];
 
 export const ASTROLOGER_STEPS: StepItem[] = [
   { id: 'basic', label: 'Basic Details' },
-  { id: 'otp', label: 'Verification (OTP)' },
   { id: 'profile', label: 'Professional Profile' },
   { id: 'bank', label: 'Bank Details' },
   { id: 'documents', label: 'Document Upload' },
+  { id: 'otp', label: 'Verification (OTP)' },
 ];
 
-export const getStepsForRole = (role?: string): StepItem[] => {
-  if (role === USER_ROLE.ASTROLOGER) {
-    return ASTROLOGER_STEPS;
+export const getStepsForRole = (
+  role?: string,
+  isAdminFlow: boolean = false
+): StepItem[] => {
+  const baseSteps =
+    role === USER_ROLE.ASTROLOGER ? ASTROLOGER_STEPS : PUROHIT_STEPS;
+  if (isAdminFlow) {
+    return baseSteps.filter((step) => step.id !== 'basic' && step.id !== 'otp');
   }
-  return PUROHIT_STEPS;
+  return baseSteps;
 };
 
 export const steps = PUROHIT_STEPS.map((s) => s.label);
@@ -65,15 +70,81 @@ export const LANGUAGES = [
   'Bengali',
 ];
 
-export const SPECIALIZATIONS = [
-  'Vedic Mantras',
-  'Astrology',
-  'Karmakand',
-  'Vastu Shastra',
-  'Palmistry',
-  'Kundali Matching',
-  'Pooja Anushthan',
+export interface SpecializationGroup {
+  category: string;
+  items: string[];
+}
+
+export const PUROHIT_SPECIALIZATION_GROUPS: SpecializationGroup[] = [
+  {
+    category: 'Vedic Rituals & Scriptures',
+    items: ['Vedic Mantras', 'Karmakand', 'Pooja Anushthan'],
+  },
+  {
+    category: 'Ceremonies & Sanskars',
+    items: [
+      'Satyanarayan Katha',
+      'Grah Pravesh',
+      'Marriage Ceremony (Vivah)',
+      'Bhoomi Poojan',
+      'Namkaran & Mundan',
+    ],
+  },
+  {
+    category: 'Abhishek, Havan & Jaap',
+    items: [
+      'Rudrabhishek',
+      'Havan & Yagya',
+      'Maha Mrityunjaya Jaap',
+      'Durga Saptashati Path',
+      'Sundarkand Path',
+    ],
+  },
+  {
+    category: 'Shanti & Dosha Nivaran',
+    items: [
+      'Vastu Shanti',
+      'Navagraha Shanti',
+      'Kaal Sarp Dosh Nivaran',
+      'Pitru Dosha Shanti',
+    ],
+  },
 ];
+
+export const ASTROLOGY_SPECIALIZATION_GROUPS: SpecializationGroup[] = [
+  {
+    category: 'Predictive Astrology',
+    items: ['Vedic Astrology', 'Kundali Matching', 'KP Astrology', 'Prashna Kundali'],
+  },
+  {
+    category: 'Divination & Reading',
+    items: ['Palmistry', 'Numerology', 'Tarot Reading', 'Face Reading'],
+  },
+  {
+    category: 'Remedies & Vastu',
+    items: ['Vastu Shastra', 'Gemology', 'Pooja Anushthan', 'Karmakand'],
+  },
+];
+
+export const SPECIALIZATIONS = PUROHIT_SPECIALIZATION_GROUPS.flatMap((g) => g.items);
+
+export const GROUPED_ASTROLOGY_SPECIALIZATIONS = ASTROLOGY_SPECIALIZATION_GROUPS.flatMap(
+  (g) => g.items
+);
+
+export const getSpecializationCategory = (
+  option: string,
+  isAstrologer: boolean = false
+): string => {
+  const groups = isAstrologer
+    ? ASTROLOGY_SPECIALIZATION_GROUPS
+    : PUROHIT_SPECIALIZATION_GROUPS;
+  const normalized = String(option || '').trim().toLowerCase();
+  const matched = groups.find((group) =>
+    group.items.some((item) => item.toLowerCase() === normalized)
+  );
+  return matched ? matched.category : 'Custom';
+};
 
 export const QUALIFICATIONS = ['SHASTRI', 'ACHARYA', 'VEDPATHI'];
 
@@ -102,27 +173,38 @@ export const stepValidationSchemas: Record<StepId, any> = {
     firstName: yup
       .string()
       .trim()
-      .matches(alphaSpaceRegex, 'First Name cannot contain numbers or special characters')
-      .required('First Name is required'),
+      .required('First Name is required')
+      .matches(alphaSpaceRegex, {
+        message: 'First Name cannot contain numbers or special characters',
+        excludeEmptyString: true,
+      }),
     lastName: yup
       .string()
       .trim()
-      .matches(alphaSpaceRegex, 'Last Name cannot contain numbers or special characters')
-      .required('Last Name is required'),
+      .required('Last Name is required')
+      .matches(alphaSpaceRegex, {
+        message: 'Last Name cannot contain numbers or special characters',
+        excludeEmptyString: true,
+      }),
     fullName: yup
       .string()
       .optional(),
     mobileNumber: yup
       .string()
-      .matches(/^[6-9][0-9]{9}$/, 'Please enter a valid 10-digit Indian mobile number starting with 6, 7, 8, or 9')
-      .required('Mobile Number is required'),
+      .trim()
+      .required('Mobile Number is required')
+      .matches(/^[6-9][0-9]{9}$/, {
+        message: 'Please enter a valid 10-digit Indian mobile number starting with 6, 7, 8, or 9',
+        excludeEmptyString: true,
+      }),
     email: yup
       .string()
-      .matches(
-        EMAIL_STRICT_REGEX,
-        EMAIL_STRICT_MESSAGE
-      )
-      .required('Email is required'),
+      .trim()
+      .required('Email is required')
+      .matches(EMAIL_STRICT_REGEX, {
+        message: EMAIL_STRICT_MESSAGE,
+        excludeEmptyString: true,
+      }),
     dob: yup
       .string()
       .required('Date of Birth is required')
@@ -155,19 +237,30 @@ export const stepValidationSchemas: Record<StepId, any> = {
   profile: yup.object({
     state: yup
       .string()
-      .matches(cityStateRegex, 'State cannot contain numbers or special characters')
-      .required('State is required'),
+      .trim()
+      .required('State is required')
+      .matches(cityStateRegex, {
+        message: 'State cannot contain numbers or special characters',
+        excludeEmptyString: true,
+      }),
     city: yup
       .string()
-      .matches(cityStateRegex, 'City cannot contain numbers or special characters')
-      .required('City is required'),
+      .trim()
+      .required('City is required')
+      .matches(cityStateRegex, {
+        message: 'City cannot contain numbers or special characters',
+        excludeEmptyString: true,
+      }),
     bio: yup
       .string()
       .trim()
       .required('Bio is required')
       .min(10, 'Bio must be at least 10 characters')
-      .matches(DESCRIPTION_STRICT_REGEX, DESCRIPTION_STRICT_MESSAGE),
-    qualification: yup.string().required('Qualification is required'),
+      .matches(DESCRIPTION_STRICT_REGEX, {
+        message: DESCRIPTION_STRICT_MESSAGE,
+        excludeEmptyString: true,
+      }),
+    qualification: yup.string().trim().required('Qualification is required'),
     experienceYears: yup
       .number()
       .typeError('Experience Years must be a number')
@@ -176,8 +269,12 @@ export const stepValidationSchemas: Record<StepId, any> = {
       .required('Experience Years is required'),
     aadhaarNumber: yup
       .string()
-      .matches(/^[0-9]{12}$/, 'Aadhaar Number must be exactly 12 digits')
-      .required('Aadhaar Number is required'),
+      .trim()
+      .required('Aadhaar Number is required')
+      .matches(/^[0-9]{12}$/, {
+        message: 'Aadhaar Number must be exactly 12 digits',
+        excludeEmptyString: true,
+      }),
     languages: yup
       .array()
       .of(yup.string())
@@ -288,20 +385,36 @@ export const stepValidationSchemas: Record<StepId, any> = {
     serviceArea: yup.object({
       pincode: yup
         .string()
-        .matches(PINCODE_REGEX, PINCODE_MESSAGE)
-        .required('Pincode is required'),
+        .trim()
+        .required('Pincode is required')
+        .matches(PINCODE_REGEX, {
+          message: PINCODE_MESSAGE,
+          excludeEmptyString: true,
+        }),
       fullAddress: yup
         .string()
-        .matches(ADDRESS_STRICT_REGEX, ADDRESS_STRICT_MESSAGE)
-        .required('Full Address is required'),
+        .trim()
+        .required('Full Service Address is required')
+        .matches(ADDRESS_STRICT_REGEX, {
+          message: ADDRESS_STRICT_MESSAGE,
+          excludeEmptyString: true,
+        }),
       city: yup
         .string()
-        .matches(CITY_STATE_REGEX, CITY_MESSAGE)
-        .required('City is required'),
+        .trim()
+        .required('City is required')
+        .matches(CITY_STATE_REGEX, {
+          message: CITY_MESSAGE,
+          excludeEmptyString: true,
+        }),
       state: yup
         .string()
-        .matches(CITY_STATE_REGEX, STATE_MESSAGE)
-        .required('State is required'),
+        .trim()
+        .required('State is required')
+        .matches(CITY_STATE_REGEX, {
+          message: STATE_MESSAGE,
+          excludeEmptyString: true,
+        }),
       serviceRadiusKm: yup
         .number()
         .min(1, 'Service radius must be at least 1 km')

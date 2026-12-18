@@ -4,10 +4,15 @@ import { FONTS } from "@/utils/fonts";
 import { COLORS } from "@/utils/enums";
 import { useUserStore } from "@/stores/userStore";
 import { formatServicePriceRange } from "@/utils/helpers";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
+import AddIcon from "@mui/icons-material/Add";
 import CloseIcon from "@mui/icons-material/Close";
+import HomeIcon from "@mui/icons-material/Home";
 import LocationOnIcon from "@mui/icons-material/LocationOn";
+import { getCustomerAddressesAPI } from "@/api/userControllers";
+import AddAddressModal from "@/components/widgets/AddAddressModal";
 import { extractServiceLanguages } from "@/utils/serviceDetailsUtils";
+import { buildServiceSlotKey } from "@/utils/bookingSlotGuard";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { AdapterMoment } from "@mui/x-date-pickers/AdapterMoment";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
@@ -15,6 +20,7 @@ import moment from "moment";
 import {
   Box,
   Button,
+  Checkbox,
   Chip,
   CircularProgress,
   FormControl,
@@ -39,11 +45,14 @@ interface CustomerServicesBookingModalProps {
     paymentOption: string;
     language: string;
     plan?: string;
+    featureIds?: number[];
+    customerAddressId?: string | number;
   };
   setBookingForm: (form: any) => void;
   onSubmit: () => void;
   submitting: boolean;
   service?: any;
+  bookedSlotKeys?: Set<string>;
 }
 
 const normalizeCity = (cityName: string): string => {
@@ -67,12 +76,19 @@ const normalizeCity = (cityName: string): string => {
   if (s === "hubli" || s === "hubballi") return "hubballi";
   if (s === "pondicherry" || s === "puducherry") return "puducherry";
   if (s === "cochin" || s === "kochi") return "kochi";
-  if (s === "trivandrum" || s === "thiruvananthapuram") return "thiruvananthapuram";
+  if (s === "trivandrum" || s === "thiruvananthapuram")
+    return "thiruvananthapuram";
   if (s === "baroda" || s === "vadodara") return "vadodara";
-  return s.replace(/[^a-z0-9]/g, " ").replace(/\s+/g, " ").trim();
+  return s
+    .replace(/[^a-z0-9]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
 };
 
-const checkCityMatch = (addr: any, serviceCity: { name: string; state?: string }): boolean => {
+const checkCityMatch = (
+  addr: any,
+  serviceCity: { name: string; state?: string },
+): boolean => {
   if (!serviceCity?.name) return false;
   const sNorm = normalizeCity(serviceCity.name);
   if (!sNorm) return false;
@@ -88,7 +104,10 @@ const checkCityMatch = (addr: any, serviceCity: { name: string; state?: string }
   if (addr?.fullAddress && typeof addr.fullAddress === "string") {
     const fullLower = addr.fullAddress.toLowerCase();
     const rawLower = serviceCity.name.toLowerCase().trim();
-    if (fullLower.includes(rawLower) || (sNorm.length >= 4 && fullLower.includes(sNorm))) {
+    if (
+      fullLower.includes(rawLower) ||
+      (sNorm.length >= 4 && fullLower.includes(sNorm))
+    ) {
       return true;
     }
   }
@@ -104,6 +123,7 @@ export default function CustomerServicesBookingModal({
   onSubmit,
   submitting,
   service,
+  bookedSlotKeys,
 }: CustomerServicesBookingModalProps) {
   const profile = useUserStore((state) => state.profile);
 
@@ -117,7 +137,7 @@ export default function CustomerServicesBookingModal({
             a.isDefault === true ||
             String(a.isDefault).toLowerCase() === "true" ||
             a.isdefault === true ||
-            a.is_default === true
+            a.is_default === true,
         ) || addresses[0]
       );
     }
@@ -148,9 +168,7 @@ export default function CustomerServicesBookingModal({
   }, [service?.cities]);
 
   const isGlobal =
-    service?.isGlobal === true ||
-    !serviceCities ||
-    serviceCities.length === 0;
+    service?.isGlobal === true || !serviceCities || serviceCities.length === 0;
 
   const availableLanguages = useMemo(() => {
     const list = extractServiceLanguages(service?.languages);
@@ -158,22 +176,31 @@ export default function CustomerServicesBookingModal({
     return ["Hindi"];
   }, [service?.languages]);
 
-  // Extract selected Date & Time from bookingForm.scheduledAt
+  // Extract selected Date & Time from bookingForm.scheduledAt without UTC offset shift
   const selectedDate = useMemo(() => {
     if (!bookingForm.scheduledAt) return "";
-    const m = moment(bookingForm.scheduledAt);
+    const m = bookingForm.scheduledAt.includes("T")
+      ? moment.utc(bookingForm.scheduledAt)
+      : moment(bookingForm.scheduledAt);
     return m.isValid() ? m.format("YYYY-MM-DD") : "";
   }, [bookingForm.scheduledAt]);
 
   const selectedTime = useMemo(() => {
     if (!bookingForm.scheduledAt) return "";
-    const m = moment(bookingForm.scheduledAt);
+    const m = bookingForm.scheduledAt.includes("T")
+      ? moment.utc(bookingForm.scheduledAt)
+      : moment(bookingForm.scheduledAt);
     return m.isValid() ? m.format("HH:mm") : "";
   }, [bookingForm.scheduledAt]);
 
   // Generate 30-min time slots from 07:00 AM to 08:00 PM
   const timeSlots = useMemo(() => {
-    const slots: { value: string; label: string; disabled: boolean }[] = [];
+    const slots: {
+      value: string;
+      label: string;
+      disabled: boolean;
+      disabledReason?: "passed" | "booked";
+    }[] = [];
     const now = moment();
     const todayStr = now.format("YYYY-MM-DD");
     const isToday = selectedDate === todayStr;
@@ -186,44 +213,75 @@ export default function CustomerServicesBookingModal({
         const period = h >= 12 ? "PM" : "AM";
         const label = `${String(displayHour).padStart(2, "0")}:${String(m).padStart(2, "0")} ${period}`;
 
-        const slotMoment = moment(`${selectedDate || todayStr} ${timeVal}`, "YYYY-MM-DD HH:mm");
-        const isPastOrTooSoon = isToday && slotMoment.isBefore(now.clone().add(2, "hours"));
+        const slotMoment = moment(
+          `${selectedDate || todayStr} ${timeVal}`,
+          "YYYY-MM-DD HH:mm",
+        );
+        const isPastOrTooSoon =
+          isToday && slotMoment.isBefore(now.clone().add(2, "hours"));
+        const isAlreadyBooked =
+          Boolean(selectedDate) &&
+          Boolean(
+            bookedSlotKeys?.has(buildServiceSlotKey(selectedDate, timeVal)),
+          );
 
-        slots.push({ value: timeVal, label, disabled: isPastOrTooSoon });
+        slots.push({
+          value: timeVal,
+          label,
+          disabled: isPastOrTooSoon || isAlreadyBooked,
+          disabledReason: isAlreadyBooked
+            ? "booked"
+            : isPastOrTooSoon
+              ? "passed"
+              : undefined,
+        });
       }
     }
     return slots;
-  }, [selectedDate]);
+  }, [selectedDate, bookedSlotKeys]);
+
+  const [pendingTime, setPendingTime] = useState("10:00");
+  const [dateError, setDateError] = useState("");
 
   useEffect(() => {
-    if (open) {
-      if (availableLanguages.length > 0) {
-        if (!bookingForm.language || !availableLanguages.includes(bookingForm.language)) {
-          const defaultLang = availableLanguages.includes("Hindi") ? "Hindi" : availableLanguages[0];
-          setBookingForm((prev: any) => ({ ...prev, language: defaultLang }));
-        }
-      }
-      if (!bookingForm.paymentOption) {
-        setBookingForm((prev: any) => ({ ...prev, paymentOption: "TOKEN" }));
-      }
-      // If no scheduledAt set, preselect tomorrow at 10:00 AM
-      if (!bookingForm.scheduledAt) {
-        const defaultSlot = moment().add(1, "day").set({ hour: 10, minute: 0, second: 0 });
-        setBookingForm((prev: any) => ({
-          ...prev,
-          scheduledAt: defaultSlot.toISOString(),
-        }));
+    if (!open) {
+      setDateError("");
+      setPendingTime("10:00");
+      return;
+    }
+    if (availableLanguages.length > 0) {
+      if (
+        !bookingForm.language ||
+        !availableLanguages.includes(bookingForm.language)
+      ) {
+        const defaultLang = availableLanguages.includes("Hindi")
+          ? "Hindi"
+          : availableLanguages[0];
+        setBookingForm((prev: any) => ({ ...prev, language: defaultLang }));
       }
     }
-  }, [open, availableLanguages, bookingForm.language, bookingForm.paymentOption, bookingForm.scheduledAt, setBookingForm]);
+    if (!bookingForm.paymentOption) {
+      setBookingForm((prev: any) => ({ ...prev, paymentOption: "TOKEN" }));
+    }
+    if (!bookingForm.plan) {
+      setBookingForm((prev: any) => ({ ...prev, plan: "BASIC" }));
+    }
+  }, [
+    open,
+    availableLanguages,
+    bookingForm.language,
+    bookingForm.paymentOption,
+    bookingForm.plan,
+    setBookingForm,
+  ]);
 
   const handleDateChange = (newDateStr: string) => {
-    const timeToUse = selectedTime || "10:00";
     if (newDateStr) {
-      const combined = moment(`${newDateStr} ${timeToUse}`, "YYYY-MM-DD HH:mm");
+      setDateError("");
+      const timeToUse = selectedTime || pendingTime || "10:00";
       setBookingForm((prev: any) => ({
         ...prev,
-        scheduledAt: combined.toISOString(),
+        scheduledAt: `${newDateStr}T${timeToUse}:00.000Z`,
       }));
     } else {
       setBookingForm((prev: any) => ({
@@ -234,21 +292,27 @@ export default function CustomerServicesBookingModal({
   };
 
   const handleTimeChange = (newTimeStr: string) => {
-    const dateToUse = selectedDate || moment().add(1, "day").format("YYYY-MM-DD");
-    if (newTimeStr) {
-      const combined = moment(`${dateToUse} ${newTimeStr}`, "YYYY-MM-DD HH:mm");
+    if (!newTimeStr) return;
+    setPendingTime(newTimeStr);
+    if (selectedDate) {
       setBookingForm((prev: any) => ({
         ...prev,
-        scheduledAt: combined.toISOString(),
+        scheduledAt: `${selectedDate}T${newTimeStr}:00.000Z`,
       }));
     }
   };
 
+  const handleConfirmClick = () => {
+    if (!selectedDate) {
+      setDateError("Please select a booking date");
+      return;
+    }
+    setDateError("");
+    onSubmit();
+  };
+
   const serviceTitle =
-    service?.title ||
-    service?.name ||
-    service?.serviceName ||
-    "Pooja Service";
+    service?.title || service?.name || service?.serviceName || "Pooja Service";
 
   const imageSrc =
     service?.bannerDownloadurl ||
@@ -258,9 +322,127 @@ export default function CustomerServicesBookingModal({
     service?.image ||
     "/images/home/poojaPackages/satyanarayan.webp";
 
-  const priceDisplay = formatServicePriceRange(service);
+  const [savedAddresses, setSavedAddresses] = useState<any[]>([]);
+  const [addAddressModalOpen, setAddAddressModalOpen] = useState(false);
+
+  const loadSavedAddresses = async (preferredId?: number | string) => {
+    try {
+      const addrRes = await getCustomerAddressesAPI();
+      const addrList = addrRes?.data?.data || addrRes?.data || addrRes || [];
+      if (Array.isArray(addrList)) {
+        setSavedAddresses(addrList);
+        if (preferredId) {
+          setBookingForm((prev: any) => ({
+            ...prev,
+            customerAddressId: Number(preferredId),
+          }));
+        } else if (addrList.length > 0) {
+          const def = addrList.find((a: any) => a.isDefault) || addrList[0];
+          setBookingForm((prev: any) => ({
+            ...prev,
+            customerAddressId: prev.customerAddressId || def.id,
+          }));
+        }
+      }
+    } catch (err) {
+      console.error("Failed to fetch customer addresses:", err);
+    }
+  };
+
+  useEffect(() => {
+    if (open && !service?.isOnline) {
+      loadSavedAddresses();
+    }
+  }, [open, service?.isOnline]);
+
+  const basicPlan = service?.plans?.basic || null;
+  const standardPlan = service?.plans?.standard || null;
+  const basicPrice = Number(basicPlan?.price || service?.minPrice || 0);
+  const standardPrice = Number(
+    standardPlan?.price ||
+      (service?.maxPrice && Number(service.maxPrice) > basicPrice
+        ? service.maxPrice
+        : 0),
+  );
+  const hasMultiplePlans = !service?.isOnline && standardPrice > 0;
+  const selectedPlan =
+    (bookingForm.plan || "BASIC").toUpperCase() === "STANDARD" &&
+    hasMultiplePlans
+      ? "STANDARD"
+      : "BASIC";
+
+  const getPlanPriceAddons = (planKey: "BASIC" | "STANDARD") => {
+    const planObj = planKey === "STANDARD" ? standardPlan : basicPlan;
+    const rawFeatures =
+      planObj?.features ||
+      (Array.isArray(service?.serviceFeatures)
+        ? service.serviceFeatures.filter(
+            (sf: any) => String(sf.plan || "").toUpperCase() === planKey,
+          )
+        : null);
+    if (!Array.isArray(rawFeatures)) return [];
+    return rawFeatures
+      .filter(
+        (f: any) =>
+          f && f.isActive !== false && f.type === "PRICE" && f.id != null,
+      )
+      .map((f: any) => ({
+        id: Number(f.id),
+        title: String(f.title || f.name || f.key || "").trim(),
+        price: Number(f.value || 0),
+      }))
+      .filter((f) => f.title && !isNaN(f.id));
+  };
+
+  const selectedFeatureIds = Array.isArray(bookingForm.featureIds)
+    ? bookingForm.featureIds
+    : [];
+
+  const getAddonTotal = (planKey: "BASIC" | "STANDARD") =>
+    getPlanPriceAddons(planKey)
+      .filter((a) => selectedFeatureIds.includes(a.id))
+      .reduce((sum, a) => sum + a.price, 0);
+
+  const activeAddons = getPlanPriceAddons(selectedPlan);
+  const activeAddonTotal = getAddonTotal(selectedPlan);
+  const basePlanPrice =
+    selectedPlan === "STANDARD" ? standardPrice : basicPrice;
+  const activePlanPrice = basePlanPrice + activeAddonTotal;
+
+  const activePlanObj = selectedPlan === "STANDARD" ? standardPlan : basicPlan;
+  const tokenPct = Number(
+    service?.tokenPercentage ||
+      (basePlanPrice > 0 && activePlanObj?.tokenAmount
+        ? Math.round((Number(activePlanObj.tokenAmount) / basePlanPrice) * 100)
+        : 40),
+  );
+  const baseTokenRatio =
+    basePlanPrice > 0 &&
+    activePlanObj?.tokenAmount &&
+    Number(activePlanObj.tokenAmount) > 0
+      ? Number(activePlanObj.tokenAmount) / basePlanPrice
+      : tokenPct / 100;
+  const exactTokenAmount =
+    activeAddonTotal === 0 &&
+    activePlanObj?.tokenAmount &&
+    Number(activePlanObj.tokenAmount) > 0
+      ? Number(activePlanObj.tokenAmount)
+      : Math.round(activePlanPrice * baseTokenRatio);
+
+  const toggleFeatureId = (id: number) => {
+    const next = selectedFeatureIds.includes(id)
+      ? selectedFeatureIds.filter((item) => item !== id)
+      : [...selectedFeatureIds, id];
+    setBookingForm({ ...bookingForm, featureIds: next });
+  };
+
+  const priceDisplay =
+    activePlanPrice > 0
+      ? `₹${activePlanPrice.toLocaleString("en-IN")}`
+      : formatServicePriceRange(service);
 
   return (
+    <>
     <Modal open={open} onClose={onClose} disableEnforceFocus>
       <Box
         sx={{
@@ -284,7 +466,9 @@ export default function CustomerServicesBookingModal({
             bgcolor: "#FFFFFF",
             "& fieldset": { borderColor: "#EFE6D5" },
             "&:hover fieldset": { borderColor: "#FFD4BC" },
-            "&.Mui-focused fieldset": { borderColor: `${COLORS.PRIMARY} !important` },
+            "&.Mui-focused fieldset": {
+              borderColor: `${COLORS.PRIMARY} !important`,
+            },
           },
           "& .MuiInputLabel-root": {
             fontFamily: FONTS.OUTFIT,
@@ -396,7 +580,15 @@ export default function CustomerServicesBookingModal({
               >
                 {serviceTitle}
               </Typography>
-              <Box sx={{ display: "flex", alignItems: "center", gap: 1, mt: 0.25, flexWrap: "wrap" }}>
+              <Box
+                sx={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 1,
+                  mt: 0.25,
+                  flexWrap: "wrap",
+                }}
+              >
                 <Typography
                   sx={{
                     fontFamily: FONTS.OUTFIT,
@@ -455,15 +647,35 @@ export default function CustomerServicesBookingModal({
                   textField: {
                     fullWidth: true,
                     size: "small",
+                    error: Boolean(dateError),
+                    helperText: dateError || undefined,
                     sx: {
-                      "& .MuiOutlinedInput-root": {
+                      "& .MuiOutlinedInput-root, & .MuiPickersOutlinedInput-root":
+                        {
+                          fontFamily: FONTS.OUTFIT,
+                          borderRadius: "12px",
+                          bgcolor: "#FFFFFF",
+                          fontSize: "13px",
+                          minHeight: "40px",
+                        },
+                      "& .MuiOutlinedInput-notchedOutline, & .MuiPickersOutlinedInput-notchedOutline":
+                        {
+                          borderColor: "#EFE6D5",
+                        },
+                      "& .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline, & .MuiPickersOutlinedInput-root:hover .MuiPickersOutlinedInput-notchedOutline":
+                        {
+                          borderColor: "#FFD4BC",
+                        },
+                      "& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline, & .MuiPickersOutlinedInput-root.Mui-focused .MuiPickersOutlinedInput-notchedOutline":
+                        {
+                          borderColor: `${COLORS.PRIMARY} !important`,
+                          borderWidth: "1.5px",
+                        },
+                      "& .MuiPickersSectionList-root": {
+                        py: "8.5px !important",
                         fontFamily: FONTS.OUTFIT,
-                        borderRadius: "12px",
-                        bgcolor: "#FFFFFF",
                         fontSize: "13px",
-                        "& fieldset": { borderColor: "#EFE6D5" },
-                        "&:hover fieldset": { borderColor: "#FFD4BC" },
-                        "&.Mui-focused fieldset": { borderColor: `${COLORS.PRIMARY} !important` },
+                        color: "#2C1810",
                       },
                       "& .MuiInputLabel-root": {
                         fontFamily: FONTS.OUTFIT,
@@ -471,7 +683,9 @@ export default function CustomerServicesBookingModal({
                         fontSize: "13px",
                         fontWeight: 600,
                       },
-                      "& .MuiInputLabel-root.Mui-focused": { color: COLORS.PRIMARY },
+                      "& .MuiInputLabel-root.Mui-focused": {
+                        color: COLORS.PRIMARY,
+                      },
                     },
                   },
                   popper: {
@@ -537,14 +751,19 @@ export default function CustomerServicesBookingModal({
             <FormControl fullWidth size="small">
               <InputLabel
                 id="booking-modal-time-label"
-                sx={{ fontFamily: FONTS.OUTFIT, fontWeight: 600, color: "#7C6A60", fontSize: "13px" }}
+                sx={{
+                  fontFamily: FONTS.OUTFIT,
+                  fontWeight: 600,
+                  color: "#7C6A60",
+                  fontSize: "13px",
+                }}
               >
                 Preferred Time *
               </InputLabel>
               <Select
                 labelId="booking-modal-time-label"
                 label="Preferred Time *"
-                value={selectedTime || (timeSlots.find((t) => !t.disabled)?.value || "10:00")}
+                value={selectedTime || pendingTime}
                 onChange={(e) => handleTimeChange(e.target.value)}
                 sx={{
                   fontFamily: FONTS.OUTFIT,
@@ -586,7 +805,12 @@ export default function CustomerServicesBookingModal({
                       color: slot.disabled ? "#CBD5E1" : "#2C1810",
                     }}
                   >
-                    {slot.label} {slot.disabled ? "(Passed)" : ""}
+                    {slot.label}{" "}
+                    {slot.disabledReason === "booked"
+                      ? "(Already Booked)"
+                      : slot.disabled
+                        ? "(Passed)"
+                        : ""}
                   </MenuItem>
                 ))}
               </Select>
@@ -594,16 +818,17 @@ export default function CustomerServicesBookingModal({
           </Grid>
 
           {/* Time Slot Helper Note */}
-          <Grid size={{ xs: 12 }} sx={{ mt: -0.5 }}>
+          <Grid size={{ xs: 12 }} sx={{ mt: -0.25, mb: 0.75 }}>
             <Typography
               sx={{
                 fontFamily: FONTS.OUTFIT,
                 fontSize: "11px",
                 color: "#8A7A70",
-                lineHeight: 1.3,
+                lineHeight: 1.4,
               }}
             >
-              Note: Same-day pooja bookings require at least 2 hours advance notice.
+              Note: Same-day pooja bookings require at least 2 hours advance
+              notice.
             </Typography>
           </Grid>
 
@@ -612,14 +837,19 @@ export default function CustomerServicesBookingModal({
             <FormControl fullWidth size="small">
               <InputLabel
                 id="booking-modal-language-label"
-                sx={{ fontFamily: FONTS.OUTFIT, fontWeight: 600, color: "#7C6A60", fontSize: "13px" }}
+                sx={{
+                  fontFamily: FONTS.OUTFIT,
+                  fontWeight: 600,
+                  color: "#7C6A60",
+                  fontSize: "13px",
+                }}
               >
                 Pooja Language
               </InputLabel>
               <Select
                 labelId="booking-modal-language-label"
                 label="Pooja Language"
-                value={bookingForm.language || (availableLanguages[0] || "Hindi")}
+                value={bookingForm.language || availableLanguages[0] || "Hindi"}
                 onChange={(e) =>
                   setBookingForm({ ...bookingForm, language: e.target.value })
                 }
@@ -665,6 +895,322 @@ export default function CustomerServicesBookingModal({
             </FormControl>
           </Grid>
 
+          {/* Package / Plan Selection (Basic vs Standard) */}
+          {hasMultiplePlans && (
+            <Grid size={{ xs: 12 }}>
+              <Typography
+                sx={{
+                  fontFamily: FONTS.OUTFIT,
+                  fontWeight: 700,
+                  fontSize: "12.5px",
+                  color: "#2C1810",
+                  mb: 0.75,
+                }}
+              >
+                Select Package
+              </Typography>
+              <Grid container spacing={1.25}>
+                <Grid size={{ xs: 6 }}>
+                  <Box
+                    onClick={() =>
+                      setBookingForm({ ...bookingForm, plan: "BASIC" })
+                    }
+                    sx={{
+                      height: "100%",
+                      p: 1.2,
+                      borderRadius: "12px",
+                      border: "1.5px solid",
+                      borderColor:
+                        selectedPlan === "BASIC" ? COLORS.PRIMARY : "#EFE6D5",
+                      bgcolor: selectedPlan === "BASIC" ? "#FFF8F5" : "#FFFFFF",
+                      cursor: "pointer",
+                      transition: "all 0.2s ease",
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: 0.25,
+                      "&:hover": {
+                        borderColor:
+                          selectedPlan === "BASIC" ? COLORS.PRIMARY : "#FFD4BC",
+                        bgcolor: "#FFF8F5",
+                      },
+                    }}
+                  >
+                    <Box
+                      sx={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                      }}
+                    >
+                      <Typography
+                        sx={{
+                          fontFamily: FONTS.OUTFIT,
+                          fontWeight: 700,
+                          fontSize: { xs: "12px", sm: "13px" },
+                          color:
+                            selectedPlan === "BASIC"
+                              ? COLORS.PRIMARY
+                              : "#2C1810",
+                        }}
+                      >
+                        Basic Plan
+                      </Typography>
+                      <Radio
+                        checked={selectedPlan === "BASIC"}
+                        value="BASIC"
+                        size="small"
+                        sx={{
+                          p: 0,
+                          color: "#CBD5E1",
+                          "&.Mui-checked": { color: COLORS.PRIMARY },
+                        }}
+                      />
+                    </Box>
+                    <Typography
+                      sx={{
+                        fontFamily: FONTS.OUTFIT,
+                        fontWeight: 800,
+                        fontSize: "13px",
+                        color: "#2C1810",
+                      }}
+                    >
+                      {basicPrice > 0
+                        ? `₹${(basicPrice + getAddonTotal("BASIC")).toLocaleString("en-IN")}`
+                        : "--"}
+                    </Typography>
+                  </Box>
+                </Grid>
+
+                <Grid size={{ xs: 6 }}>
+                  <Box
+                    onClick={() =>
+                      setBookingForm({ ...bookingForm, plan: "STANDARD" })
+                    }
+                    sx={{
+                      height: "100%",
+                      p: 1.2,
+                      borderRadius: "12px",
+                      border: "1.5px solid",
+                      borderColor:
+                        selectedPlan === "STANDARD"
+                          ? COLORS.PRIMARY
+                          : "#EFE6D5",
+                      bgcolor:
+                        selectedPlan === "STANDARD" ? "#FFF8F5" : "#FFFFFF",
+                      cursor: "pointer",
+                      transition: "all 0.2s ease",
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: 0.25,
+                      "&:hover": {
+                        borderColor:
+                          selectedPlan === "STANDARD"
+                            ? COLORS.PRIMARY
+                            : "#FFD4BC",
+                        bgcolor: "#FFF8F5",
+                      },
+                    }}
+                  >
+                    <Box
+                      sx={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                      }}
+                    >
+                      <Typography
+                        sx={{
+                          fontFamily: FONTS.OUTFIT,
+                          fontWeight: 700,
+                          fontSize: { xs: "12px", sm: "13px" },
+                          color:
+                            selectedPlan === "STANDARD"
+                              ? COLORS.PRIMARY
+                              : "#2C1810",
+                        }}
+                      >
+                        Standard Plan
+                      </Typography>
+                      <Radio
+                        checked={selectedPlan === "STANDARD"}
+                        value="STANDARD"
+                        size="small"
+                        sx={{
+                          p: 0,
+                          color: "#CBD5E1",
+                          "&.Mui-checked": { color: COLORS.PRIMARY },
+                        }}
+                      />
+                    </Box>
+                    <Typography
+                      sx={{
+                        fontFamily: FONTS.OUTFIT,
+                        fontWeight: 800,
+                        fontSize: "13px",
+                        color: "#2C1810",
+                      }}
+                    >
+                      ₹{(standardPrice + getAddonTotal("STANDARD")).toLocaleString("en-IN")}
+                    </Typography>
+                  </Box>
+                </Grid>
+              </Grid>
+            </Grid>
+          )}
+
+          {/* Optional Add-ons (PRICE features) */}
+          {activeAddons.length > 0 && (
+            <Grid size={{ xs: 12 }}>
+              <Typography
+                sx={{
+                  fontFamily: FONTS.OUTFIT,
+                  fontWeight: 700,
+                  fontSize: "12.5px",
+                  color: "#2C1810",
+                  mb: 0.75,
+                }}
+              >
+                Optional Add-ons
+              </Typography>
+              <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.85 }}>
+                {activeAddons.map((addon) => {
+                  const isChecked = selectedFeatureIds.includes(addon.id);
+                  return (
+                    <Box
+                      key={addon.id}
+                      onClick={() => toggleFeatureId(addon.id)}
+                      sx={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 0.75,
+                        px: 1.2,
+                        py: 0.55,
+                        borderRadius: "10px",
+                        border: isChecked
+                          ? `1.5px solid ${COLORS.PRIMARY}`
+                          : "1px solid #EFE6D5",
+                        bgcolor: isChecked ? "#FFF8F5" : "#FFFFFF",
+                        cursor: "pointer",
+                      }}
+                    >
+                      <Checkbox
+                        size="small"
+                        checked={isChecked}
+                        onChange={() => toggleFeatureId(addon.id)}
+                        onClick={(e) => e.stopPropagation()}
+                        sx={{
+                          p: 0,
+                          color: "#CBD5E1",
+                          "&.Mui-checked": { color: COLORS.PRIMARY },
+                        }}
+                      />
+                      <Typography
+                        sx={{
+                          fontFamily: FONTS.OUTFIT,
+                          fontSize: "12.5px",
+                          fontWeight: isChecked ? 700 : 500,
+                          color: "#2C1810",
+                        }}
+                      >
+                        {addon.title} (+₹{addon.price.toLocaleString("en-IN")})
+                      </Typography>
+                    </Box>
+                  );
+                })}
+              </Box>
+            </Grid>
+          )}
+
+          {/* Saved Address Selector (Offline Services only) */}
+          {!service?.isOnline && (
+            <Grid size={{ xs: 12 }}>
+              <FormControl fullWidth size="small">
+                <InputLabel
+                  id="customer-modal-address-label"
+                  sx={{ fontFamily: FONTS.OUTFIT, fontWeight: 600, color: "#7C6A60", fontSize: "13px" }}
+                >
+                  Select Venue Address
+                </InputLabel>
+                <Select
+                  labelId="customer-modal-address-label"
+                  label="Select Venue Address"
+                  value={
+                    bookingForm.customerAddressId &&
+                    savedAddresses.some(
+                      (a: any) =>
+                        String(a.id) === String(bookingForm.customerAddressId),
+                    )
+                      ? String(bookingForm.customerAddressId)
+                      : ""
+                  }
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    if (val === "__ADD_NEW__") {
+                      setAddAddressModalOpen(true);
+                      return;
+                    }
+                    setBookingForm({
+                      ...bookingForm,
+                      customerAddressId: Number(val),
+                    });
+                  }}
+                  MenuProps={{
+                    disableScrollLock: true,
+                    slotProps: {
+                      paper: {
+                        sx: {
+                          maxHeight: 240,
+                          borderRadius: "14px",
+                          border: "1px solid #EFE6D5",
+                          zIndex: 1500,
+                        },
+                      },
+                    },
+                  }}
+                  sx={{
+                    fontFamily: FONTS.OUTFIT,
+                    fontSize: "13px",
+                    color: "#2C1810",
+                  }}
+                >
+                  {savedAddresses.map((addr: any) => (
+                    <MenuItem
+                      key={addr.id}
+                      value={String(addr.id)}
+                      sx={{ fontFamily: FONTS.OUTFIT, whiteSpace: "normal", py: 0.9 }}
+                    >
+                      <Box sx={{ display: "flex", alignItems: "flex-start", gap: 0.9 }}>
+                        <HomeIcon sx={{ color: COLORS.PRIMARY, fontSize: 17, mt: 0.2, flexShrink: 0 }} />
+                        <Box>
+                          <Typography sx={{ fontFamily: FONTS.OUTFIT, fontWeight: 700, fontSize: "12.5px", color: "#2C1810" }}>
+                            {addr.addressLabel || addr.venueType || "Address"}
+                            {addr.city ? ` • ${addr.city}` : ""}
+                            {addr.isDefault ? " (Default)" : ""}
+                          </Typography>
+                          <Typography sx={{ fontFamily: FONTS.OUTFIT, fontSize: "11.5px", color: "#7C6A60" }}>
+                            {[addr.fullAddress, addr.city, addr.state, addr.pincode].filter(Boolean).join(", ")}
+                          </Typography>
+                        </Box>
+                      </Box>
+                    </MenuItem>
+                  ))}
+                  <MenuItem
+                    value="__ADD_NEW__"
+                    sx={{
+                      fontFamily: FONTS.OUTFIT,
+                      fontWeight: 700,
+                      color: COLORS.PRIMARY,
+                      borderTop: "1px solid #EFE6D5",
+                    }}
+                  >
+                    <AddIcon sx={{ fontSize: 17, mr: 0.75 }} />
+                    Add New Address
+                  </MenuItem>
+                </Select>
+              </FormControl>
+            </Grid>
+          )}
+
           {/* Interactive Payment Option Cards */}
           <Grid size={{ xs: 12 }}>
             <Typography
@@ -681,34 +1227,55 @@ export default function CustomerServicesBookingModal({
             <Grid container spacing={1.25}>
               <Grid size={{ xs: 6 }}>
                 <Box
-                  onClick={() => setBookingForm({ ...bookingForm, paymentOption: "TOKEN" })}
+                  onClick={() =>
+                    setBookingForm({ ...bookingForm, paymentOption: "TOKEN" })
+                  }
                   sx={{
+                    height: "100%",
                     p: 1.2,
                     borderRadius: "12px",
                     border: "1.5px solid",
-                    borderColor: bookingForm.paymentOption === "TOKEN" ? COLORS.PRIMARY : "#EFE6D5",
-                    bgcolor: bookingForm.paymentOption === "TOKEN" ? "#FFF8F5" : "#FFFFFF",
+                    borderColor:
+                      bookingForm.paymentOption === "TOKEN"
+                        ? COLORS.PRIMARY
+                        : "#EFE6D5",
+                    bgcolor:
+                      bookingForm.paymentOption === "TOKEN"
+                        ? "#FFF8F5"
+                        : "#FFFFFF",
                     cursor: "pointer",
                     transition: "all 0.2s ease",
                     display: "flex",
                     flexDirection: "column",
                     gap: 0.25,
                     "&:hover": {
-                      borderColor: bookingForm.paymentOption === "TOKEN" ? COLORS.PRIMARY : "#FFD4BC",
+                      borderColor:
+                        bookingForm.paymentOption === "TOKEN"
+                          ? COLORS.PRIMARY
+                          : "#FFD4BC",
                       bgcolor: "#FFF8F5",
                     },
                   }}
                 >
-                  <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                  <Box
+                    sx={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                    }}
+                  >
                     <Typography
                       sx={{
                         fontFamily: FONTS.OUTFIT,
                         fontWeight: 700,
                         fontSize: { xs: "12px", sm: "13px" },
-                        color: bookingForm.paymentOption === "TOKEN" ? COLORS.PRIMARY : "#2C1810",
+                        color:
+                          bookingForm.paymentOption === "TOKEN"
+                            ? COLORS.PRIMARY
+                            : "#2C1810",
                       }}
                     >
-                      Token Amount
+                      Token Amount{exactTokenAmount > 0 ? ` (₹${exactTokenAmount.toLocaleString("en-IN")})` : ""}
                     </Typography>
                     <Radio
                       checked={bookingForm.paymentOption === "TOKEN"}
@@ -736,34 +1303,55 @@ export default function CustomerServicesBookingModal({
 
               <Grid size={{ xs: 6 }}>
                 <Box
-                  onClick={() => setBookingForm({ ...bookingForm, paymentOption: "FULL" })}
+                  onClick={() =>
+                    setBookingForm({ ...bookingForm, paymentOption: "FULL" })
+                  }
                   sx={{
+                    height: "100%",
                     p: 1.2,
                     borderRadius: "12px",
                     border: "1.5px solid",
-                    borderColor: bookingForm.paymentOption === "FULL" ? COLORS.PRIMARY : "#EFE6D5",
-                    bgcolor: bookingForm.paymentOption === "FULL" ? "#FFF8F5" : "#FFFFFF",
+                    borderColor:
+                      bookingForm.paymentOption === "FULL"
+                        ? COLORS.PRIMARY
+                        : "#EFE6D5",
+                    bgcolor:
+                      bookingForm.paymentOption === "FULL"
+                        ? "#FFF8F5"
+                        : "#FFFFFF",
                     cursor: "pointer",
                     transition: "all 0.2s ease",
                     display: "flex",
                     flexDirection: "column",
                     gap: 0.25,
                     "&:hover": {
-                      borderColor: bookingForm.paymentOption === "FULL" ? COLORS.PRIMARY : "#FFD4BC",
+                      borderColor:
+                        bookingForm.paymentOption === "FULL"
+                          ? COLORS.PRIMARY
+                          : "#FFD4BC",
                       bgcolor: "#FFF8F5",
                     },
                   }}
                 >
-                  <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                  <Box
+                    sx={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                    }}
+                  >
                     <Typography
                       sx={{
                         fontFamily: FONTS.OUTFIT,
                         fontWeight: 700,
                         fontSize: { xs: "12px", sm: "13px" },
-                        color: bookingForm.paymentOption === "FULL" ? COLORS.PRIMARY : "#2C1810",
+                        color:
+                          bookingForm.paymentOption === "FULL"
+                            ? COLORS.PRIMARY
+                            : "#2C1810",
                       }}
                     >
-                      Full Payment
+                      Full Payment{activePlanPrice > 0 ? ` (₹${activePlanPrice.toLocaleString("en-IN")})` : ""}
                     </Typography>
                     <Radio
                       checked={bookingForm.paymentOption === "FULL"}
@@ -805,7 +1393,9 @@ export default function CustomerServicesBookingModal({
                   border: "1px solid #EFE6D5",
                 }}
               >
-                <LocationOnIcon sx={{ fontSize: 16, color: COLORS.PRIMARY, flexShrink: 0 }} />
+                <LocationOnIcon
+                  sx={{ fontSize: 16, color: COLORS.PRIMARY, flexShrink: 0 }}
+                />
                 <Typography
                   sx={{
                     fontFamily: FONTS.OUTFIT,
@@ -814,7 +1404,13 @@ export default function CustomerServicesBookingModal({
                     lineHeight: 1.3,
                   }}
                 >
-                  Pooja Address: <strong>{defaultAddr.city || defaultAddr.addressLine1 || "Registered Address"}{defaultAddr.state ? `, ${defaultAddr.state}` : ""}</strong>
+                  Pooja Address:{" "}
+                  <strong>
+                    {defaultAddr.city ||
+                      defaultAddr.addressLine1 ||
+                      "Registered Address"}
+                    {defaultAddr.state ? `, ${defaultAddr.state}` : ""}
+                  </strong>
                 </Typography>
               </Box>
             </Grid>
@@ -838,7 +1434,12 @@ export default function CustomerServicesBookingModal({
               }
               slotProps={{
                 inputLabel: {
-                  sx: { fontFamily: FONTS.OUTFIT, fontWeight: 600, color: "#7C6A60", fontSize: "12.5px" },
+                  sx: {
+                    fontFamily: FONTS.OUTFIT,
+                    fontWeight: 600,
+                    color: "#7C6A60",
+                    fontSize: "12.5px",
+                  },
                 },
                 input: {
                   sx: { fontFamily: FONTS.OUTFIT, fontSize: "13px" },
@@ -848,36 +1449,85 @@ export default function CustomerServicesBookingModal({
           </Grid>
         </Grid>
 
-        {/* Submit Button */}
-        <Button
-          variant="contained"
-          fullWidth
-          onClick={onSubmit}
-          disabled={submitting}
+        {/* Action Buttons */}
+        <Box
           sx={{
             mt: 2,
-            background: COLORS.PRIMARY,
-            color: "white",
-            textTransform: "none",
-            borderRadius: "20px",
-            fontFamily: FONTS.OUTFIT,
-            fontWeight: 700,
-            fontSize: "13.5px",
-            py: 1.1,
-            boxShadow: "0 4px 14px rgba(255, 98, 0, 0.25)",
-            "&:hover": {
-              background: COLORS.PRIMARY_DARK,
-              boxShadow: "0 6px 18px rgba(255, 98, 0, 0.35)",
-            },
+            display: "flex",
+            flexDirection: "row",
+            justifyContent: "flex-end",
+            gap: 1.25,
           }}
         >
-          {submitting ? (
-            <CircularProgress size={20} color="inherit" />
-          ) : (
-            "Confirm Booking"
-          )}
-        </Button>
+          {(() => {
+            const actionBtnBaseSx = {
+              textTransform: "none",
+              borderRadius: "10px",
+              fontFamily: FONTS.OUTFIT,
+              fontWeight: 700,
+              fontSize: "13px",
+              whiteSpace: "nowrap",
+              height: "38px",
+              px: { xs: 2, sm: 2.5 },
+              flex: { xs: 1, sm: "0 0 auto" },
+            } as const;
+            return (
+              <>
+                <Button
+                  type="button"
+                  variant="outlined"
+                  onClick={onClose}
+                  disabled={submitting}
+                  sx={{
+                    ...actionBtnBaseSx,
+                    color: "#64534A",
+                    borderColor: "#E2D5C8",
+                    "&:hover": {
+                      borderColor: "#C8B8A8",
+                      bgcolor: "#FAF7F4",
+                      color: "#2C1810",
+                    },
+                  }}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  variant="contained"
+                  onClick={handleConfirmClick}
+                  disabled={submitting}
+                  sx={{
+                    ...actionBtnBaseSx,
+                    background: COLORS.PRIMARY,
+                    color: "white",
+                    boxShadow: "0 4px 12px rgba(255, 98, 0, 0.22)",
+                    "&:hover": {
+                      background: COLORS.PRIMARY_DARK,
+                      boxShadow: "0 6px 16px rgba(255, 98, 0, 0.3)",
+                    },
+                  }}
+                >
+                  {submitting ? (
+                    <CircularProgress size={18} color="inherit" />
+                  ) : (
+                    "Confirm Booking"
+                  )}
+                </Button>
+              </>
+            );
+          })()}
+        </Box>
       </Box>
     </Modal>
+
+    <AddAddressModal
+      open={addAddressModalOpen}
+      onClose={() => setAddAddressModalOpen(false)}
+      onSuccess={(newAddr?: any) => {
+        setAddAddressModalOpen(false);
+        loadSavedAddresses(newAddr?.id);
+        useUserStore.getState().fetchProfile(true);
+      }}
+    />
+    </>
   );
 }

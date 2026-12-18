@@ -3,6 +3,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { Box, Grid, Pagination, Paper, Skeleton } from "@mui/material";
 import { getAstrologersAPI } from "@/api/userControllers";
 import { COLORS } from "@/utils/enums";
+import { FONTS } from "@/utils/fonts";
 import CustomerAstrologersHeader from "./CustomerAstrologersHeader";
 import CustomerAstrologersFilters from "./CustomerAstrologersFilters";
 import CustomerAstrologerCard from "./CustomerAstrologerCard";
@@ -65,25 +66,26 @@ export default function CustomerAstrologersContent() {
       {loading ? (
         <Grid container spacing={{ xs: 2, sm: 2.5, md: 3 }}>
           {[1, 2, 3, 4].map((n) => (
-            <Grid size={{ xs: 12, lg: 6 }} key={n}>
+            <Grid size={{ xs: 12, md: 6 }} key={n}>
               <Paper
                 elevation={0}
                 sx={{
-                  p: { xs: 2, sm: 2.5 },
+                  p: { xs: 1.75, sm: 2.25, md: 2, lg: 2.5 },
                   borderRadius: "20px",
                   border: "1.5px solid #EFE6D5",
                   bgcolor: "#FFFFFF",
                   display: "flex",
                   flexDirection: { xs: "column", sm: "row" },
-                  gap: 2,
+                  gap: { xs: 1.75, sm: 2 },
                 }}
               >
                 <Skeleton
                   variant="rectangular"
                   sx={{
-                    width: { xs: "100%", sm: 140 },
-                    height: { xs: 100, sm: 140 },
+                    width: { xs: 80, sm: 130, md: 112, lg: 136 },
+                    height: { xs: 80, sm: 130, md: 112, lg: 136 },
                     borderRadius: "16px",
+                    flexShrink: 0,
                   }}
                   animation="wave"
                 />
@@ -123,19 +125,45 @@ export default function CustomerAstrologersContent() {
       )}
 
       {!loading && astrologers.length > 0 && totalPages > 1 && (
-        <Box sx={{ display: "flex", justifyContent: "center", mt: { xs: 4, sm: 6 } }}>
+        <Box sx={{ width: "100%", display: "flex", justifyContent: "center", mt: { xs: 3.5, sm: 5 }, mb: { xs: 2, md: 4 } }}>
           <Pagination
             count={totalPages}
             page={page}
+            shape="rounded"
+            size="medium"
             onChange={(_, value) => {
               setPage(value);
               window.scrollTo({ top: 0, behavior: "smooth" });
             }}
             sx={{
-              "& .MuiPaginationItem-root.Mui-selected": {
-                bgcolor: COLORS.PRIMARY,
-                color: "white",
-                "&:hover": { bgcolor: COLORS.PRIMARY_DARK },
+              "& .MuiPagination-ul": {
+                flexWrap: "wrap",
+                justifyContent: "center",
+                rowGap: 0.75,
+              },
+              "& .MuiPaginationItem-root": {
+                fontFamily: FONTS.OUTFIT,
+                fontWeight: 600,
+                fontSize: { xs: "13px", sm: "14px" },
+                color: "#2C1810",
+                borderRadius: "10px",
+                border: "1px solid #EFE6D5",
+                bgcolor: "#FFFFFF",
+                mx: { xs: 0.25, sm: 0.4 },
+                transition: "all 0.2s ease",
+                "&:hover": {
+                  bgcolor: "#FAF4EE",
+                  borderColor: "#FFD4BC",
+                  color: COLORS.PRIMARY,
+                },
+                "&.Mui-selected": {
+                  bgcolor: COLORS.PRIMARY,
+                  color: "#FFFFFF",
+                  borderColor: COLORS.PRIMARY,
+                  fontWeight: 800,
+                  boxShadow: "0 4px 12px rgba(255, 98, 0, 0.28)",
+                  "&:hover": { bgcolor: COLORS.PRIMARY_DARK },
+                },
               },
             }}
           />

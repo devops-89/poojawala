@@ -85,8 +85,7 @@ export default function CustomerOrdersTrackingSteps() {
               <Box
                 component="span"
                 sx={{
-                  fontStyle: "italic",
-                  fontWeight: 700,
+                  fontWeight: 800,
                 }}
               >
                 every step of the way

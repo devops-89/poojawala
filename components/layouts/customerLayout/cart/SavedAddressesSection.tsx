@@ -2,7 +2,17 @@
 import { FONTS } from "@/utils/fonts";
 import { COLORS } from "@/utils/enums";
 import AddIcon from "@mui/icons-material/Add";
-import { Box, Button, Grid, Paper, Skeleton, Typography } from "@mui/material";
+import DeleteOutlinedIcon from "@mui/icons-material/DeleteOutlined";
+import {
+  Box,
+  Button,
+  Grid,
+  IconButton,
+  Paper,
+  Skeleton,
+  Tooltip,
+  Typography,
+} from "@mui/material";
 import { CustomerAddress } from "./CustomerCartContent";
 
 interface SavedAddressesSectionProps {
@@ -10,6 +20,7 @@ interface SavedAddressesSectionProps {
   selectedAddressId: string | number;
   onSelectAddress: (id: string | number) => void;
   onOpenAddModal: () => void;
+  onDeleteAddress?: (addr: CustomerAddress) => void;
   loading: boolean;
 }
 
@@ -18,6 +29,7 @@ export default function SavedAddressesSection({
   selectedAddressId,
   onSelectAddress,
   onOpenAddModal,
+  onDeleteAddress,
   loading,
 }: SavedAddressesSectionProps) {
   return (
@@ -61,19 +73,20 @@ export default function SavedAddressesSection({
 
         <Button
           onClick={onOpenAddModal}
-          startIcon={<AddIcon />}
+          startIcon={<AddIcon sx={{ fontSize: "17px !important" }} />}
           sx={{
             color: COLORS.PRIMARY,
             borderColor: COLORS.PRIMARY,
             borderStyle: "dashed",
             borderWidth: "1.5px",
-            borderRadius: "12px",
-            px: 2.5,
-            py: 1,
+            borderRadius: "10px",
+            px: { xs: 1.75, sm: 2.25 },
+            py: 0.75,
             fontFamily: FONTS.PRIMARY,
             fontWeight: 700,
-            fontSize: "14px",
+            fontSize: "13px",
             textTransform: "none",
+            whiteSpace: "nowrap",
             "&:hover": {
               bgcolor: "rgba(255, 98, 0, 0.08)",
               borderColor: COLORS.PRIMARY,
@@ -86,7 +99,7 @@ export default function SavedAddressesSection({
       </Box>
 
       {/* Address Cards Grid */}
-      <Grid container spacing={2.5}>
+      <Grid container spacing={{ xs: 2, sm: 2.5 }}>
         {loading ? (
           [1, 2].map((n) => (
             <Grid size={{ xs: 12, sm: 6 }} key={n}>
@@ -144,7 +157,7 @@ export default function SavedAddressesSection({
                   elevation={0}
                   onClick={() => onSelectAddress(addr.id)}
                   sx={{
-                    p: { xs: 2.5, sm: 3 },
+                    p: { xs: 2, sm: 2.5 },
                     borderRadius: "18px",
                     cursor: "pointer",
                     position: "relative",
@@ -159,7 +172,8 @@ export default function SavedAddressesSection({
                     display: "flex",
                     flexDirection: "column",
                     justifyContent: "space-between",
-                    minHeight: 160,
+                    height: "100%",
+                    minHeight: { xs: "auto", sm: 160 },
                   }}
                 >
                   {/* Top Badge for Selected */}
@@ -204,8 +218,9 @@ export default function SavedAddressesSection({
                       sx={{
                         fontFamily: FONTS.PRIMARY,
                         color: "#64534A",
-                        fontSize: "14px",
+                        fontSize: "13.5px",
                         lineHeight: 1.5,
+                        wordBreak: "break-word",
                         mb: 0.5,
                       }}
                     >
@@ -229,58 +244,90 @@ export default function SavedAddressesSection({
                     )}
                   </Box>
 
-                  {/* Card Bottom Actions (NO Edit option) */}
+                  {/* Card Bottom Actions */}
                   <Box
                     sx={{
                       display: "flex",
                       alignItems: "center",
+                      justifyContent: "space-between",
                       gap: 1.5,
                       mt: 2,
                     }}
                   >
-                    {isSelected ? (
-                      <Box
-                        sx={{
-                          bgcolor: "#FFF0E6",
-                          border: "1px solid #FF6200",
-                          color: COLORS.PRIMARY,
-                          px: 2,
-                          py: 0.6,
-                          borderRadius: "8px",
-                          fontSize: "13px",
-                          fontWeight: 700,
-                          fontFamily: FONTS.PRIMARY,
-                        }}
-                      >
-                        Selected
-                      </Box>
-                    ) : (
-                      <Button
-                        size="small"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onSelectAddress(addr.id);
-                        }}
-                        sx={{
-                          border: "1px solid #EADCCF",
-                          color: "#2C1810",
-                          px: 2,
-                          py: 0.5,
-                          borderRadius: "8px",
-                          fontSize: "13px",
-                          fontWeight: 600,
-                          fontFamily: FONTS.PRIMARY,
-                          textTransform: "none",
-                          bgcolor: "white",
-                          "&:hover": {
-                            borderColor: COLORS.PRIMARY,
+                    <Box
+                      sx={{ display: "flex", alignItems: "center", gap: 1.5 }}
+                    >
+                      {isSelected ? (
+                        <Box
+                          sx={{
+                            bgcolor: "#FFF0E6",
+                            border: "1px solid #FF6200",
                             color: COLORS.PRIMARY,
-                            bgcolor: "#FFF9F5",
-                          },
-                        }}
-                      >
-                        Deliver Here
-                      </Button>
+                            px: 2,
+                            py: 0.6,
+                            borderRadius: "8px",
+                            fontSize: "13px",
+                            fontWeight: 700,
+                            fontFamily: FONTS.PRIMARY,
+                          }}
+                        >
+                          Selected
+                        </Box>
+                      ) : (
+                        <Button
+                          size="small"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onSelectAddress(addr.id);
+                          }}
+                          sx={{
+                            border: "1px solid #EADCCF",
+                            color: "#2C1810",
+                            px: 2,
+                            py: 0.5,
+                            borderRadius: "8px",
+                            fontSize: "13px",
+                            fontWeight: 600,
+                            fontFamily: FONTS.PRIMARY,
+                            textTransform: "none",
+                            bgcolor: "white",
+                            "&:hover": {
+                              borderColor: COLORS.PRIMARY,
+                              color: COLORS.PRIMARY,
+                              bgcolor: "#FFF9F5",
+                            },
+                          }}
+                        >
+                          Deliver Here
+                        </Button>
+                      )}
+                    </Box>
+
+                    {onDeleteAddress && (
+                      <Tooltip title="Delete Address">
+                        <IconButton
+                          size="small"
+                          aria-label={`Delete ${addr.addressLabel || "address"}`}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onDeleteAddress(addr);
+                          }}
+                          sx={{
+                            color: "#94A3B8",
+                            border: "1px solid #EFE6D5",
+                            borderRadius: "8px",
+                            p: 0.7,
+                            transition: "all 0.2s ease",
+                            "&:hover": {
+                              color: "#DC2626",
+                              bgcolor: "#FEF2F2",
+                              borderColor: "#FECACA",
+                            },
+                          }}
+                        >
+                          <DeleteOutlinedIcon sx={{ fontSize: 18 }} />
+                        </IconButton>
+                      </Tooltip>
                     )}
                   </Box>
                 </Paper>
