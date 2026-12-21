@@ -2,7 +2,10 @@
 import { COLORS } from "@/utils/enums";
 
 import { editBlogAPI, getBlogByIdAPI } from "@/api/blogControllers";
-import BlogForm, { BlogFormValues } from "@/components/layouts/adminLayout/blogs/BlogForm";
+import BlogForm, {
+  BlogFormValues,
+  unfeatureOtherBlogs,
+} from "@/components/layouts/adminLayout/blogs/BlogForm";
 import { useSnackbarStore } from "@/stores/snackbarStore";
 import { Box, CircularProgress } from "@mui/material";
 import { useRouter } from "next/navigation";
@@ -184,6 +187,9 @@ export default function EditBlogContent({ blogId }: EditBlogContentProps) {
 
       const res = await editBlogAPI(blogId, payload);
       if (res?.success !== false) {
+        if (values.isFeatured) {
+          await unfeatureOtherBlogs(blogId);
+        }
         showSnackbar("Blog updated successfully!", "success");
         router.push("/admin/blogs");
       } else {
@@ -218,6 +224,7 @@ export default function EditBlogContent({ blogId }: EditBlogContentProps) {
   return (
     <BlogForm
       isEdit
+      currentBlogId={blogId}
       title="Edit Blog Post"
       submitButtonText="Save Changes"
       initialValues={initialValues}

@@ -1,7 +1,10 @@
 "use client";
 
 import { createBlogAPI } from "@/api/blogControllers";
-import BlogForm, { BlogFormValues } from "@/components/layouts/adminLayout/blogs/BlogForm";
+import BlogForm, {
+  BlogFormValues,
+  unfeatureOtherBlogs,
+} from "@/components/layouts/adminLayout/blogs/BlogForm";
 import { useSnackbarStore } from "@/stores/snackbarStore";
 import { useRouter } from "next/navigation";
 
@@ -61,6 +64,11 @@ export default function AddBlogContent() {
 
       const res = await createBlogAPI(payload);
       if (res?.success !== false) {
+        if (values.isFeatured) {
+          const createdId =
+            res?.data?.id ?? res?.data?._id ?? res?.blog?.id ?? res?.id ?? null;
+          await unfeatureOtherBlogs(createdId);
+        }
         showSnackbar(
           blogStatus === "DRAFT"
             ? "Blog saved as draft successfully!"

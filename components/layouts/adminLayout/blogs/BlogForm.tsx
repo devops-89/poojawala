@@ -23,13 +23,48 @@ import {
 } from "@mui/material";
 import { FormikProvider, useFormik } from "formik";
 import NextLink from "next/link";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import * as Yup from "yup";
 
+import { editBlogAPI, getAllBlogsAPI } from "@/api/blogControllers";
 import AdminDetailsHeader from "@/components/layouts/adminLayout/common/AdminDetailsHeader";
 import { adminFieldSx } from "@/components/layouts/adminLayout/services/ServiceBasicFields";
 import { TiptapEditor } from "@/components/widgets/TiptapEditor";
 import { convertImageToWebP } from "@/utils/imageHelper";
+
+const extractBlogsFromResponse = (res: any): any[] => {
+  if (Array.isArray(res?.data?.blogs)) return res.data.blogs;
+  if (Array.isArray(res?.data?.items)) return res.data.items;
+  if (Array.isArray(res?.data?.posts)) return res.data.posts;
+  if (Array.isArray(res?.data?.data)) return res.data.data;
+  if (Array.isArray(res?.data)) return res.data;
+  if (Array.isArray(res?.blogs)) return res.blogs;
+  if (Array.isArray(res)) return res;
+  return [];
+};
+
+export const unfeatureOtherBlogs = async (excludeId?: string | number | null) => {
+  try {
+    const res = await getAllBlogsAPI(1, 100);
+    const list = extractBlogsFromResponse(res);
+    const others = list.filter((b: any) => {
+      const isFeat = Boolean(b?.isFeatured || b?.featured);
+      const id = b?.id ?? b?._id;
+      if (!isFeat || id == null) return false;
+      if (excludeId != null && String(id) === String(excludeId)) return false;
+      return true;
+    });
+    if (others.length > 0) {
+      await Promise.allSettled(
+        others.map((b: any) =>
+          editBlogAPI(b.id ?? b._id, { isFeatured: false })
+        )
+      );
+    }
+  } catch (err) {
+    console.error("Failed to unfeature previous featured blog(s):", err);
+  }
+};
 
 export interface BlogSection {
   heading?: string;
@@ -120,6 +155,7 @@ interface BlogFormProps {
   title: string;
   submitButtonText: string;
   isEdit?: boolean;
+  currentBlogId?: string | number;
 }
 
 export default function BlogForm({
@@ -140,12 +176,49 @@ export default function BlogForm({
   title,
   submitButtonText,
   isEdit = false,
+  currentBlogId,
 }: BlogFormProps) {
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(
     initialValues.coverImage || null
   );
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [existingFeaturedBlog, setExistingFeaturedBlog] = useState<{
+    id: string | number;
+    title: string;
+  } | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    getAllBlogsAPI(1, 100)
+      .then((res) => {
+        if (!active) return;
+        const list = extractBlogsFromResponse(res);
+        const found = list.find((b: any) => {
+          const isFeat = Boolean(b?.isFeatured || b?.featured);
+          const id = b?.id ?? b?._id;
+          if (!isFeat || id == null) return false;
+          if (currentBlogId != null && String(id) === String(currentBlogId)) {
+            return false;
+          }
+          return true;
+        });
+        if (found) {
+          setExistingFeaturedBlog({
+            id: found.id ?? found._id,
+            title: found.title || found.heading || "Untitled Blog",
+          });
+        } else {
+          setExistingFeaturedBlog(null);
+        }
+      })
+      .catch(() => {
+        if (active) setExistingFeaturedBlog(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [currentBlogId]);
 
   const formik = useFormik<BlogFormValues>({
     initialValues,
@@ -445,6 +518,29 @@ export default function BlogForm({
                   }
                 />
               </Box>
+              {formik.values.isFeatured && existingFeaturedBlog && (
+                <Typography
+                  sx={{
+                    mt: 0.9,
+                    px: 1.5,
+                    py: 0.75,
+                    borderRadius: "8px",
+                    bgcolor: "#FFF7ED",
+                    border: "1px solid #FFEDD5",
+                    color: "#C2410C",
+                    fontFamily: FONTS.OUTFIT,
+                    fontSize: "12.5px",
+                    fontWeight: 500,
+                    maxWidth: { xs: "100%", sm: 540 },
+                  }}
+                >
+                  Only 1 blog can be featured at a time. Currently featured:{" "}
+                  <Box component="span" sx={{ fontWeight: 700 }}>
+                    {existingFeaturedBlog.title}
+                  </Box>
+                  . Saving will replace it.
+                </Typography>
+              )}
             </Grid>
 
             {/* Cover Image Upload ONLY (No URL input) */}
