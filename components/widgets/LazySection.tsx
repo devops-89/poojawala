@@ -22,7 +22,6 @@ export default function LazySection({
   useEffect(() => {
     if (typeof window === "undefined") return;
 
-    // Check if user is navigating directly to this section via hash or restore key
     const restoreSection = sessionStorage.getItem("home_restore_section");
     if (
       restoreSection &&
