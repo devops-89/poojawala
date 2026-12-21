@@ -1,353 +1,110 @@
-'use client';
+"use client";
 
-import { Box, Container, Typography, Divider, Paper, Link as MuiLink } from '@mui/material';
-import NextLink from 'next/link';
-import { FONTS } from '@/utils/fonts';
-import { COLORS } from '@/utils/enums';
+import NextLink from "next/link";
+import { Box, Link as MuiLink, Typography } from "@mui/material";
+import { COLORS } from "@/utils/enums";
+import { COMPANY_INFO } from "@/utils/companyInfo";
+import { FONTS } from "@/utils/fonts";
+import PolicyPageShell, {
+  PolicyContactBox,
+  PolicySection,
+  policyBodySx,
+  policyListSx,
+} from "./PolicyPageShell";
 
 export default function TermsAndConditionsContent() {
   return (
-    <Box sx={{ bgcolor: '#FFFDF9', minHeight: '100vh', py: { xs: 3, sm: 5, md: 7 } }}>
-      <Container maxWidth="md" sx={{ px: { xs: 2, sm: 3 } }}>
-        <Paper
-          elevation={0}
-          sx={{
-            borderRadius: { xs: '16px', sm: '24px' },
-            border: '1.5px solid #F1E5D8',
-            bgcolor: '#FFFFFF',
-            boxShadow: '0 4px 24px rgba(0, 0, 0, 0.04)',
-            p: { xs: 2.5, sm: 4, md: 5 },
-          }}
-        >
-          {/* Header Title */}
-          <Box sx={{ mb: { xs: 2.5, sm: 3 } }}>
-            <Typography
-              variant="h1"
-              component="h1"
-              sx={{
-                fontFamily: FONTS.OUTFIT,
-                fontWeight: 800,
-                color: '#1A0B05',
-                fontSize: { xs: '24px', sm: '32px', md: '38px' },
-                lineHeight: 1.25,
-                mb: 1,
-              }}
+    <PolicyPageShell
+      title="Terms & Conditions"
+      intro="Welcome to 1Pooja. By accessing or using our website, services, products, or mobile applications, you agree to comply with and be bound by the following terms and conditions."
+    >
+      <PolicySection title="1. Acceptance of Terms">
+        <Typography sx={policyBodySx}>
+          By creating an account, booking a pooja or astrology consultation, purchasing pooja samagri products, or registering as a Purohit/Astrologer partner on 1Pooja, you acknowledge that you have read, understood, and agreed to these Terms & Conditions. If you do not agree with any part of these terms, please discontinue platform usage.
+        </Typography>
+      </PolicySection>
+
+      <PolicySection title="2. Platform Services & Products Description">
+        <Typography sx={policyBodySx}>
+          1Pooja operates as a digital marketplace connecting devotees with verified Pandits, Purohits, and Vedic Astrologers for offline home/temple rituals, online video poojas, and spiritual consultations, as well as offering sacred Pooja Samagri, ritual kits, and devotional products. We facilitate transparent scheduling, product fulfillment, communication, and secure payment processing.
+        </Typography>
+      </PolicySection>
+
+      <PolicySection title="3. User & Partner Account Obligations">
+        <Box component="ul" sx={policyListSx}>
+          <li>Users must provide accurate, current, and complete details during account creation, booking, and product checkout.</li>
+          <li>Users are responsible for maintaining the confidentiality and security of their account credentials.</li>
+          <li>Purohits and Astrologers must submit valid qualifications, identity verification documents, and adhere to agreed appointment schedules.</li>
+        </Box>
+      </PolicySection>
+
+      <PolicySection title="4. Pricing, Bookings, Orders & Payments">
+        <Box component="ul" sx={policyListSx}>
+          <li>
+            All pooja packages, consultation fees, and pooja product prices are displayed transparently in Indian Rupees (INR ₹) prior to checkout. See our{" "}
+            <MuiLink
+              component={NextLink}
+              href="/pricing"
+              underline="hover"
+              sx={{ color: COLORS.PRIMARY, fontWeight: 600, fontFamily: FONTS.OUTFIT }}
             >
-              Terms & Conditions
-            </Typography>
-            <Typography
-              sx={{
-                fontFamily: FONTS.OUTFIT,
-                color: '#64748B',
-                fontSize: { xs: '12.5px', sm: '13.5px' },
-                fontWeight: 500,
-                mb: 1.5,
-              }}
+              Pricing Policy
+            </MuiLink>{" "}
+            for full details.
+          </li>
+          <li>Payments must be completed through authorized online payment gateways (UPI, Credit/Debit Cards, Net Banking, or Wallets).</li>
+          <li>Service bookings are subject to Pandit/Astrologer availability and timely confirmation; physical product orders are subject to stock availability and serviceable Indian pin codes per our{" "}
+            <MuiLink
+              component={NextLink}
+              href="/shipping-policy"
+              underline="hover"
+              sx={{ color: COLORS.PRIMARY, fontWeight: 600, fontFamily: FONTS.OUTFIT }}
             >
-              Last Updated: September 15, 2026
-            </Typography>
-            <Typography
-              sx={{
-                fontFamily: FONTS.OUTFIT,
-                color: '#334155',
-                fontSize: { xs: '14px', sm: '15.5px' },
-                lineHeight: 1.7,
-              }}
+              Shipping & Delivery Policy
+            </MuiLink>
+            .
+          </li>
+        </Box>
+      </PolicySection>
+
+      <PolicySection title="5. Cancellation & Refund Policy">
+        <Typography sx={{ ...policyBodySx, mb: 1.2 }}>
+          Cancellations and refunds apply based on the type of service or product booked:
+        </Typography>
+        <Box component="ul" sx={policyListSx}>
+          <li>
+            <strong>Pooja Bookings & Astrology Consultations:</strong> Cancellations requested at least 24 hours before a scheduled pooja (or 2 hours before an astrology slot) are eligible for a full refund or free reschedule, subject to dispatched samagri costs if applicable. Cancellations initiated by 1Pooja due to Pandit unavailability receive a 100% full refund.
+          </li>
+          <li>
+            <strong>Pooja Samagri & Products:</strong> Orders cancelled before dispatch receive a 100% refund. Delivered items that arrive damaged, defective, or incorrect are eligible for return/refund if reported within 48 hours of delivery.
+          </li>
+          <li>
+            <strong>Refund Timeline:</strong> Approved refunds are processed within <strong>{COMPANY_INFO.refundDispatchDays}</strong> and credited to the customer&apos;s bank account / original payment method within <strong>{COMPANY_INFO.refundBankCreditDays}</strong>. Read the complete{" "}
+            <MuiLink
+              component={NextLink}
+              href="/refund-policy"
+              underline="hover"
+              sx={{ color: COLORS.PRIMARY, fontWeight: 600, fontFamily: FONTS.OUTFIT }}
             >
-              Welcome to 1Pooja. By accessing or using our website, services, or mobile applications, you agree to comply with and be bound by the following terms and conditions.
-            </Typography>
-          </Box>
+              Cancellation & Refund Policy
+            </MuiLink>
+            .
+          </li>
+        </Box>
+      </PolicySection>
 
-          <Divider sx={{ my: { xs: 2.5, sm: 3.5 }, borderColor: '#F1E5D8' }} />
+      <PolicySection title="6. Code of Conduct & Respectful Usage">
+        <Typography sx={policyBodySx}>
+          All ritual ceremonies and consultations must be conducted with mutual respect and sanctity. Any abusive behavior, fraudulent activity, or misuse of platform services may result in immediate account suspension or termination.
+        </Typography>
+      </PolicySection>
 
-          {/* Body Sections */}
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: { xs: 3, sm: 3.5 } }}>
-            {/* Section 1 */}
-            <Box>
-              <Typography
-                variant="h2"
-                component="h2"
-                sx={{
-                  fontFamily: FONTS.OUTFIT,
-                  fontWeight: 700,
-                  color: '#1E293B',
-                  fontSize: { xs: '17px', sm: '19px' },
-                  mb: 1.2,
-                }}
-              >
-                1. Acceptance of Terms
-              </Typography>
-              <Typography
-                sx={{
-                  fontFamily: FONTS.OUTFIT,
-                  color: '#475569',
-                  fontSize: { xs: '13.5px', sm: '14.5px' },
-                  lineHeight: 1.7,
-                }}
-              >
-                By creating an account, booking a pooja, or registering as a Purohit partner on 1Pooja, you acknowledge that you have read, understood, and agreed to these Terms & Conditions. If you do not agree with any part of these terms, please discontinue platform usage.
-              </Typography>
-            </Box>
-
-            <Divider sx={{ borderColor: '#F1E5D8' }} />
-
-            {/* Section 2 */}
-            <Box>
-              <Typography
-                variant="h2"
-                component="h2"
-                sx={{
-                  fontFamily: FONTS.OUTFIT,
-                  fontWeight: 700,
-                  color: '#1E293B',
-                  fontSize: { xs: '17px', sm: '19px' },
-                  mb: 1.2,
-                }}
-              >
-                2. Platform Services Description
-              </Typography>
-              <Typography
-                sx={{
-                  fontFamily: FONTS.OUTFIT,
-                  color: '#475569',
-                  fontSize: { xs: '13.5px', sm: '14.5px' },
-                  lineHeight: 1.7,
-                }}
-              >
-                1Pooja acts as a digital marketplace connecting devotees with verified Pandits and Purohits for offline home rituals, online video poojas, and spiritual consultations. We facilitate scheduling, communication, and secure payment processing.
-              </Typography>
-            </Box>
-
-            <Divider sx={{ borderColor: '#F1E5D8' }} />
-
-            {/* Section 3 */}
-            <Box>
-              <Typography
-                variant="h2"
-                component="h2"
-                sx={{
-                  fontFamily: FONTS.OUTFIT,
-                  fontWeight: 700,
-                  color: '#1E293B',
-                  fontSize: { xs: '17px', sm: '19px' },
-                  mb: 1.2,
-                }}
-              >
-                3. User & Purohit Account Obligations
-              </Typography>
-              <Box
-                component="ul"
-                sx={{
-                  pl: { xs: 2.5, sm: 3 },
-                  m: 0,
-                  color: '#475569',
-                  fontFamily: FONTS.OUTFIT,
-                  fontSize: { xs: '13.5px', sm: '14.5px' },
-                  lineHeight: 1.7,
-                  '& li': {
-                    mb: 0.8,
-                    '&:last-child': { mb: 0 },
-                  },
-                }}
-              >
-                <li>Users must provide accurate, current, and complete details during account creation and booking.</li>
-                <li>Users are responsible for maintaining the security of their credentials.</li>
-                <li>Purohits must submit valid credentials, identity verification documents, and adhere to agreed appointment schedules.</li>
-              </Box>
-            </Box>
-
-            <Divider sx={{ borderColor: '#F1E5D8' }} />
-
-            {/* Section 4 */}
-            <Box>
-              <Typography
-                variant="h2"
-                component="h2"
-                sx={{
-                  fontFamily: FONTS.OUTFIT,
-                  fontWeight: 700,
-                  color: '#1E293B',
-                  fontSize: { xs: '17px', sm: '19px' },
-                  mb: 1.2,
-                }}
-              >
-                4. Bookings & Payments
-              </Typography>
-              <Box
-                component="ul"
-                sx={{
-                  pl: { xs: 2.5, sm: 3 },
-                  m: 0,
-                  color: '#475569',
-                  fontFamily: FONTS.OUTFIT,
-                  fontSize: { xs: '13.5px', sm: '14.5px' },
-                  lineHeight: 1.7,
-                  '& li': {
-                    mb: 0.8,
-                    '&:last-child': { mb: 0 },
-                  },
-                }}
-              >
-                <li>All pooja pricing and inclusions are displayed transparently prior to booking confirmation.</li>
-                <li>Payments must be made through approved platform channels (online payment gateways or authorized options).</li>
-                <li>Bookings are subject to Pandit availability and timely confirmation.</li>
-              </Box>
-            </Box>
-
-            <Divider sx={{ borderColor: '#F1E5D8' }} />
-
-            {/* Section 5 */}
-            <Box>
-              <Typography
-                variant="h2"
-                component="h2"
-                sx={{
-                  fontFamily: FONTS.OUTFIT,
-                  fontWeight: 700,
-                  color: '#1E293B',
-                  fontSize: { xs: '17px', sm: '19px' },
-                  mb: 1.2,
-                }}
-              >
-                5. Cancellation & Refund Policy
-              </Typography>
-              <Typography
-                sx={{
-                  fontFamily: FONTS.OUTFIT,
-                  color: '#475569',
-                  fontSize: { xs: '13.5px', sm: '14.5px' },
-                  lineHeight: 1.7,
-                }}
-              >
-                Cancellations made prior to 24 hours of the scheduled pooja time are eligible for a full or partial refund based on samagri preparation status. Cancellations initiated by 1Pooja due to unforeseen Pandit unavailability will receive a 100% full refund or alternative rescheduling.
-              </Typography>
-            </Box>
-
-            <Divider sx={{ borderColor: '#F1E5D8' }} />
-
-            {/* Section 6 */}
-            <Box>
-              <Typography
-                variant="h2"
-                component="h2"
-                sx={{
-                  fontFamily: FONTS.OUTFIT,
-                  fontWeight: 700,
-                  color: '#1E293B',
-                  fontSize: { xs: '17px', sm: '19px' },
-                  mb: 1.2,
-                }}
-              >
-                6. Code of Conduct & Respectful Conduct
-              </Typography>
-              <Typography
-                sx={{
-                  fontFamily: FONTS.OUTFIT,
-                  color: '#475569',
-                  fontSize: { xs: '13.5px', sm: '14.5px' },
-                  lineHeight: 1.7,
-                }}
-              >
-                All ritual ceremonies must be conducted with mutual respect and sanctity. Any abusive behavior, fraudulent activity, or non-compliance with sacred traditions may result in immediate account suspension or termination.
-              </Typography>
-            </Box>
-
-            <Divider sx={{ borderColor: '#F1E5D8' }} />
-
-            {/* Section 7 */}
-            <Box>
-              <Typography
-                variant="h2"
-                component="h2"
-                sx={{
-                  fontFamily: FONTS.OUTFIT,
-                  fontWeight: 700,
-                  color: '#1E293B',
-                  fontSize: { xs: '17px', sm: '19px' },
-                  mb: 1.2,
-                }}
-              >
-                7. Contact Information
-              </Typography>
-              <Typography
-                sx={{
-                  fontFamily: FONTS.OUTFIT,
-                  color: '#475569',
-                  fontSize: { xs: '13.5px', sm: '14.5px' },
-                  lineHeight: 1.7,
-                }}
-              >
-                If you have questions regarding these Terms & Conditions, please contact us:
-              </Typography>
-              <Box
-                sx={{
-                  mt: 2,
-                  p: { xs: 2.2, sm: 3 },
-                  bgcolor: '#FFF7F0',
-                  borderRadius: '14px',
-                  border: '1px solid #FFE4D6',
-                }}
-              >
-                <Typography
-                  sx={{
-                    fontFamily: FONTS.OUTFIT,
-                    fontWeight: 700,
-                    color: '#1A0B05',
-                    fontSize: { xs: '14.5px', sm: '15.5px' },
-                  }}
-                >
-                  1Pooja Legal & Support Team
-                </Typography>
-                <Typography
-                  sx={{
-                    fontFamily: FONTS.OUTFIT,
-                    color: '#475569',
-                    fontSize: { xs: '13.5px', sm: '14px' },
-                    mt: 0.8,
-                    lineHeight: 1.6,
-                  }}
-                >
-                  Email:{' '}
-                  <MuiLink
-                    href="mailto:info@1pooja.com"
-                    underline="hover"
-                    sx={{
-                      color: COLORS.PRIMARY,
-                      fontWeight: 600,
-                      fontFamily: FONTS.OUTFIT,
-                    }}
-                  >
-                    info@1pooja.com
-                  </MuiLink>
-                </Typography>
-                <Typography
-                  sx={{
-                    fontFamily: FONTS.OUTFIT,
-                    color: '#475569',
-                    fontSize: { xs: '13.5px', sm: '14px' },
-                    mt: 0.5,
-                    lineHeight: 1.6,
-                  }}
-                >
-                  Support Portal:{' '}
-                  <MuiLink
-                    component={NextLink}
-                    href="/contact"
-                    underline="hover"
-                    sx={{
-                      color: COLORS.PRIMARY,
-                      fontWeight: 600,
-                      fontFamily: FONTS.OUTFIT,
-                    }}
-                  >
-                    1Pooja Help Center
-                  </MuiLink>
-                </Typography>
-              </Box>
-            </Box>
-          </Box>
-        </Paper>
-      </Container>
-    </Box>
+      <PolicySection title="7. Contact Information" showDivider={false}>
+        <PolicyContactBox
+          teamName="1Pooja Legal & Support Team"
+          introText="If you have questions regarding these Terms & Conditions, please contact us:"
+        />
+      </PolicySection>
+    </PolicyPageShell>
   );
 }

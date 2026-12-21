@@ -3,10 +3,12 @@ import { Box, Button, Container, Grid, IconButton, Paper, TextField, Typography 
 import EmailIcon from '@mui/icons-material/Email';
 import LocationOnIcon from '@mui/icons-material/LocationOn';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
+import PhoneIcon from '@mui/icons-material/Phone';
 import SendIcon from '@mui/icons-material/Send';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import CheckCircleOutlinedIcon from '@mui/icons-material/CheckCircleOutlined';
 import { socialLinks } from '@/components/widgets/Footer';
+import { COMPANY_INFO } from '@/utils/companyInfo';
 import { Formik, Form, Field } from 'formik';
 import * as Yup from 'yup';
 import React, { useState } from 'react';
@@ -233,7 +235,7 @@ export default function ContactContent() {
                   </Typography>
                   <Typography
                     component="a"
-                    href="mailto:info@1pooja.com"
+                    href={`mailto:${COMPANY_INFO.email}`}
                     sx={{
                       fontFamily: FONTS.OUTFIT,
                       fontWeight: 700,
@@ -245,12 +247,62 @@ export default function ContactContent() {
                       '&:hover': { color: COLORS.PRIMARY },
                     }}
                   >
-                    info@1pooja.com
+                    {COMPANY_INFO.email}
                   </Typography>
                 </Box>
               </Box>
 
-              {/* Office Address */}
+              {/* Phone (shown when configured) */}
+              {COMPANY_INFO.phone ? (
+                <Box sx={{ display: 'flex', gap: 1.5, mb: { xs: 2, sm: 2.75 }, alignItems: 'flex-start' }}>
+                  <Box
+                    sx={{
+                      bgcolor: '#FFFFFF',
+                      p: 1,
+                      borderRadius: '12px',
+                      color: COLORS.PRIMARY,
+                      display: 'flex',
+                      boxShadow: '0 2px 10px rgba(255, 98, 0, 0.1)',
+                      border: '1px solid #FFE4D6',
+                      flexShrink: 0,
+                    }}
+                  >
+                    <PhoneIcon sx={{ fontSize: 19 }} />
+                  </Box>
+                  <Box sx={{ minWidth: 0 }}>
+                    <Typography
+                      sx={{
+                        fontFamily: FONTS.OUTFIT,
+                        color: '#94A3B8',
+                        fontSize: '11px',
+                        fontWeight: 700,
+                        textTransform: 'uppercase',
+                        letterSpacing: '0.6px',
+                        mb: 0.3,
+                      }}
+                    >
+                      Phone (India)
+                    </Typography>
+                    <Typography
+                      component="a"
+                      href={`tel:${COMPANY_INFO.phone.replace(/\s+/g, '')}`}
+                      sx={{
+                        fontFamily: FONTS.OUTFIT,
+                        fontWeight: 700,
+                        color: '#1E293B',
+                        fontSize: { xs: '14.5px', sm: '15.5px' },
+                        textDecoration: 'none',
+                        transition: 'color 0.2s ease',
+                        '&:hover': { color: COLORS.PRIMARY },
+                      }}
+                    >
+                      {COMPANY_INFO.phone}
+                    </Typography>
+                  </Box>
+                </Box>
+              ) : null}
+
+              {/* Operating Address */}
               <Box sx={{ display: 'flex', gap: 1.5, mb: { xs: 2, sm: 2.75 }, alignItems: 'flex-start' }}>
                 <Box
                   sx={{
@@ -278,7 +330,7 @@ export default function ContactContent() {
                       mb: 0.3,
                     }}
                   >
-                    Office Address
+                    Operating Address
                   </Typography>
                   <Typography
                     sx={{
@@ -289,7 +341,7 @@ export default function ContactContent() {
                       lineHeight: 1.5,
                     }}
                   >
-                    123, Devotion Tower,<br />Sector 4, New Delhi - 110001
+                    {COMPANY_INFO.operatingAddress}
                   </Typography>
                 </Box>
               </Box>
@@ -333,7 +385,7 @@ export default function ContactContent() {
                       lineHeight: 1.5,
                     }}
                   >
-                    Mon – Sun: 9:00 AM – 8:00 PM IST
+                    {COMPANY_INFO.supportHours}
                   </Typography>
                 </Box>
               </Box>

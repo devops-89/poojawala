@@ -20,15 +20,26 @@ import { useEffect, useState } from "react";
 import { getServicesAPI } from "@/api/serviceControllers";
 import { FONTS } from "@/utils/fonts";
 import { COLORS } from "@/utils/enums";
+import { COMPANY_INFO } from "@/utils/companyInfo";
 import { normalizePoojaText } from "@/utils/helpers";
 
 const quickLinks = [
   { name: "Home", href: "/" },
   { name: "Offline Services", href: "/services?isOffline=true" },
   { name: "Online Services", href: "/services?isOnline=true" },
+  { name: "Pooja Products", href: "/products" },
   { name: "Temples & Dhams", href: "/temples" },
   { name: "Astrologers", href: "/astrologers" },
+  { name: "Pricing", href: "/pricing" },
   { name: "Blogs", href: "/blogs" },
+];
+
+const policyLinks = [
+  { name: "Privacy Policy", href: "/privacy-policy" },
+  { name: "Terms & Conditions", href: "/terms-and-conditions" },
+  { name: "Cancellation & Refund Policy", href: "/refund-policy" },
+  { name: "Shipping Policy", href: "/shipping-policy" },
+  { name: "Pricing Policy", href: "/pricing" },
 ];
 
 // Default fallback services (shown during SSR / initial load before API responds)
@@ -292,15 +303,39 @@ export default function Footer() {
                   Contact Us
                 </Typography>
                 <Link
-                  href="mailto:info@1pooja.com"
+                  href={`mailto:${COMPANY_INFO.email}`}
                   underline="none"
                   sx={{
                     ...linkSx,
                     display: "block",
+                    mb: 0.75,
                   }}
                 >
-                  info@1pooja.com
+                  {COMPANY_INFO.email}
                 </Link>
+                {COMPANY_INFO.phone ? (
+                  <Link
+                    href={`tel:${COMPANY_INFO.phone.replace(/\s+/g, "")}`}
+                    underline="none"
+                    sx={{
+                      ...linkSx,
+                      display: "block",
+                      mb: 0.75,
+                    }}
+                  >
+                    {COMPANY_INFO.phone}
+                  </Link>
+                ) : null}
+                <Typography
+                  sx={{
+                    fontFamily: FONTS.OUTFIT,
+                    color: "#5A5A5A",
+                    fontSize: "13.5px",
+                    lineHeight: 1.55,
+                  }}
+                >
+                  {COMPANY_INFO.operatingAddress}
+                </Typography>
               </Box>
 
               <Typography
@@ -373,38 +408,41 @@ export default function Footer() {
               </Link>
               . All rights reserved.
             </Typography>
-            <Box sx={{ display: "flex", gap: 1.5, alignItems: "center" }}>
-              <Link
-                component={NextLink}
-                href="/privacy-policy"
-                underline="none"
-                sx={{
-                  fontFamily: FONTS.OUTFIT,
-                  color: "#9E9E9E",
-                  fontSize: "12px",
-                  transition: "color 0.2s ease",
-                  "&:hover": { color: COLORS.BRAND_ORANGE },
-                }}
-              >
-                Privacy Policy
-              </Link>
-              <Typography sx={{ color: "#9E9E9E", fontSize: "12px" }}>
-                |
-              </Typography>
-              <Link
-                component={NextLink}
-                href="/terms-and-conditions"
-                underline="none"
-                sx={{
-                  fontFamily: FONTS.OUTFIT,
-                  color: "#9E9E9E",
-                  fontSize: "12px",
-                  transition: "color 0.2s ease",
-                  "&:hover": { color: COLORS.BRAND_ORANGE },
-                }}
-              >
-                Terms & Conditions
-              </Link>
+            <Box
+              sx={{
+                display: "flex",
+                gap: { xs: 1, sm: 1.5 },
+                alignItems: "center",
+                justifyContent: { xs: "center", md: "flex-end" },
+                flexWrap: "wrap",
+              }}
+            >
+              {policyLinks.map((policy, idx) => (
+                <Box
+                  key={policy.href}
+                  sx={{ display: "inline-flex", alignItems: "center", gap: { xs: 1, sm: 1.5 } }}
+                >
+                  <Link
+                    component={NextLink}
+                    href={policy.href}
+                    underline="none"
+                    sx={{
+                      fontFamily: FONTS.OUTFIT,
+                      color: "#9E9E9E",
+                      fontSize: "12px",
+                      transition: "color 0.2s ease",
+                      "&:hover": { color: COLORS.BRAND_ORANGE },
+                    }}
+                  >
+                    {policy.name}
+                  </Link>
+                  {idx < policyLinks.length - 1 && (
+                    <Typography sx={{ color: "#9E9E9E", fontSize: "12px" }}>
+                      |
+                    </Typography>
+                  )}
+                </Box>
+              ))}
             </Box>
           </Box>
         </Container>
