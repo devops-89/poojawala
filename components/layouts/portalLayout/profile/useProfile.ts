@@ -488,8 +488,11 @@ export function useProfile() {
         const res = await updateServiceAreaAPI(selectedAddressId, payload);
         if (res.success) {
           showSnackbar("Service area updated successfully", "success");
-          const updatedArea = res.data?.data || res.data;
-          setServiceAreas(serviceAreas.map((a) => (a.id === selectedAddressId ? updatedArea : a)));
+          const updatedArea = res.data?.data || res.data?.serviceArea || res.data;
+          if (updatedArea && typeof updatedArea === "object" && updatedArea.id) {
+            setServiceAreas(serviceAreas.map((a) => (a.id === selectedAddressId ? updatedArea : a)));
+          }
+          await fetchProfile(true);
           setAddressModalOpen(false);
           setSelectedAddressId(null);
           setAddressForm({
@@ -510,8 +513,11 @@ export function useProfile() {
         const res = await addServiceAreaAPI(payload);
         if (res.success) {
           showSnackbar("Service area added successfully", "success");
-          const newArea = res.data?.data || res.data;
-          setServiceAreas([...serviceAreas, newArea]);
+          const newArea = res.data?.data || res.data?.serviceArea || res.data;
+          if (newArea && typeof newArea === "object" && newArea.id) {
+            setServiceAreas([...serviceAreas, newArea]);
+          }
+          await fetchProfile(true);
           setAddressModalOpen(false);
           setAddressForm({
             id: null,
@@ -566,6 +572,7 @@ export function useProfile() {
       if (res.success) {
         showSnackbar("Service area deleted successfully", "success");
         setServiceAreas(serviceAreas.filter((a) => a.id !== addressToDelete));
+        await fetchProfile(true);
       }
     } catch (error) {
       console.error(error);

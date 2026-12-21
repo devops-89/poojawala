@@ -75,7 +75,7 @@ const TYPE_CHIP_STYLES: Record<string, { bgcolor: string; color: string; border:
 };
 
 const getPaymentDisplayId = (p: any) =>
-  p.paymentId || (p.id != null ? `PAY-${p.id}` : "-");
+  p.razorpayPaymentId || p.razorpay?.paymentId || "—";
 
 const getPaymentCustomer = (p: any) => {
   const name =
@@ -420,13 +420,13 @@ export default function AdminPaymentsContent() {
       {
         id: "paymentId",
         label: "PAYMENT ID",
-        width: "14%",
-        minWidth: 115,
+        width: "17%",
+        minWidth: 165,
         render: (p: any) => (
           <Typography
             sx={{
               fontFamily: FONTS.OUTFIT,
-              fontSize: "13.5px",
+              fontSize: "13px",
               fontWeight: 700,
               color: COLORS.PRIMARY,
               whiteSpace: "nowrap",
@@ -439,7 +439,7 @@ export default function AdminPaymentsContent() {
       {
         id: "customer",
         label: "CUSTOMER",
-        width: "23%",
+        width: "20%",
         minWidth: 170,
         render: (p: any) => {
           const { name, sub } = getPaymentCustomer(p);
@@ -706,7 +706,7 @@ export default function AdminPaymentsContent() {
       <AdminPageHeader
         title="Payments Ledger"
         subtitle="Manage and view all customer payments, transactions, and download invoices"
-        searchPlaceholder="Search by Payment ID, Customer, Razorpay ID..."
+        searchPlaceholder="Search by Customer or Payment ID..."
         searchValue={searchTerm}
         onSearchChange={(val) => {
           setSearchTerm(val);

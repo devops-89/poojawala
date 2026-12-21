@@ -6,10 +6,17 @@ import { SERVER_ENDPOINTS } from "@/api/serverConstant";
 import { useSnackbarStore } from "@/stores/snackbarStore";
 import { useSocketStore } from "@/stores/socketStore";
 import { useUserStore } from "@/stores/userStore";
+import AutoAwesomeOutlinedIcon from "@mui/icons-material/AutoAwesomeOutlined";
+import CheckIcon from "@mui/icons-material/Check";
+import ContentCopyIcon from "@mui/icons-material/ContentCopy";
+import EventAvailableOutlinedIcon from "@mui/icons-material/EventAvailableOutlined";
 import LogoutIcon from "@mui/icons-material/Logout";
 import MenuIcon from "@mui/icons-material/Menu";
 import NotificationsIcon from "@mui/icons-material/Notifications";
+import NotificationsOutlinedIcon from "@mui/icons-material/NotificationsOutlined";
+import PaymentsOutlinedIcon from "@mui/icons-material/PaymentsOutlined";
 import PersonIcon from "@mui/icons-material/Person";
+import ShoppingBagOutlinedIcon from "@mui/icons-material/ShoppingBagOutlined";
 import {
   Avatar,
   Badge,
@@ -34,6 +41,179 @@ interface AdminHeaderProps {
   onMenuClick: () => void;
 }
 
+type NotifCategory = "payment" | "booking" | "order" | "astrology" | "default";
+
+interface ExtractedId {
+  label: string;
+  value: string;
+}
+
+const getNotifCategory = (message: string): NotifCategory => {
+  const lower = (message || "").toLowerCase();
+  if (lower.includes("payment") || lower.includes("paid") || lower.includes("refund")) {
+    return "payment";
+  }
+  if (lower.includes("astrology") || lower.includes("consultation")) {
+    return "astrology";
+  }
+  if (lower.includes("booking")) {
+    return "booking";
+  }
+  if (lower.includes("order")) {
+    return "order";
+  }
+  return "default";
+};
+
+const getDefaultTitle = (category: NotifCategory): string => {
+  switch (category) {
+    case "payment":
+      return "Payment Update";
+    case "booking":
+      return "New Booking";
+    case "order":
+      return "Order Update";
+    case "astrology":
+      return "Astrology Consultation";
+    default:
+      return "Notification";
+  }
+};
+
+const extractCopyableIds = (message: string): ExtractedId[] => {
+  if (!message) return [];
+  const results: ExtractedId[] = [];
+  const seen = new Set<string>();
+
+  const bookingRegex = /#?(PW[A-Z0-9]{6,}|ORD[A-Z0-9_-]{4,})/gi;
+  let match: RegExpExecArray | null;
+  while ((match = bookingRegex.exec(message)) !== null) {
+    const val = match[1].toUpperCase();
+    if (!seen.has(val)) {
+      seen.add(val);
+      results.push({
+        label: val.startsWith("ORD") ? "Order" : "Booking",
+        value: val,
+      });
+    }
+  }
+
+  const paymentRegex = /\b(pay_[A-Za-z0-9]+)\b/g;
+  while ((match = paymentRegex.exec(message)) !== null) {
+    const val = match[1];
+    if (!seen.has(val)) {
+      seen.add(val);
+      results.push({
+        label: "Payment",
+        value: val,
+      });
+    }
+  }
+
+  return results;
+};
+
+const parseNotification = (message: string) => {
+  const clean = String(message || "").trim();
+  const category = getNotifCategory(clean);
+  const emDashIndex = clean.indexOf("—");
+
+  let title = getDefaultTitle(category);
+  let body = clean;
+
+  if (emDashIndex > 0 && emDashIndex < 60) {
+    title = clean.slice(0, emDashIndex).trim();
+    body = clean.slice(emDashIndex + 1).trim();
+  } else {
+    const colonIndex = clean.indexOf(":");
+    if (colonIndex > 0 && colonIndex < 36 && !clean.slice(0, colonIndex).includes(" ")) {
+      title = clean.slice(0, colonIndex).trim();
+      body = clean.slice(colonIndex + 1).trim();
+    }
+  }
+
+  return {
+    category,
+    title,
+    body,
+    ids: extractCopyableIds(clean),
+  };
+};
+
+const formatNotificationTime = (timeStr?: string, id?: string | number): string => {
+  const idStr = String(id ?? "");
+  const tsMatch = idStr.match(/^(\d{13})(?:-|$)/);
+  if (tsMatch) {
+    const ts = Number(tsMatch[1]);
+    if (!Number.isNaN(ts)) {
+      const diffMs = Date.now() - ts;
+      if (diffMs >= 0) {
+        const diffMin = Math.floor(diffMs / 60000);
+        if (diffMin < 1) return "Just now";
+        if (diffMin < 60) return `${diffMin}m ago`;
+        const diffHr = Math.floor(diffMin / 60);
+        if (diffHr < 24) return `${diffHr}h ago`;
+        return new Date(ts).toLocaleString("en-IN", {
+          day: "numeric",
+          month: "short",
+          hour: "numeric",
+          minute: "2-digit",
+          hour12: true,
+        });
+      }
+    }
+  }
+
+  if (!timeStr) return "";
+  const match24 = timeStr.match(/^(\d{1,2}):(\d{2})(?::\d{2})?$/);
+  if (match24) {
+    let hour = parseInt(match24[1], 10);
+    const minute = match24[2];
+    const ampm = hour >= 12 ? "PM" : "AM";
+    hour = hour % 12 || 12;
+    return `${hour}:${minute} ${ampm}`;
+  }
+
+  return timeStr.replace(/(\d{1,2}:\d{2}):\d{2}\s*(AM|PM)?/i, (_, hm, p) =>
+    p ? `${hm} ${p.toUpperCase()}` : hm,
+  );
+};
+
+const getNotifIconConfig = (category: NotifCategory) => {
+  switch (category) {
+    case "payment":
+      return {
+        bg: "#ecfdf5",
+        color: "#059669",
+        icon: <PaymentsOutlinedIcon sx={{ fontSize: 18 }} />,
+      };
+    case "booking":
+      return {
+        bg: "#fff7ed",
+        color: COLORS.PRIMARY,
+        icon: <EventAvailableOutlinedIcon sx={{ fontSize: 18 }} />,
+      };
+    case "order":
+      return {
+        bg: "#eff6ff",
+        color: "#2563eb",
+        icon: <ShoppingBagOutlinedIcon sx={{ fontSize: 18 }} />,
+      };
+    case "astrology":
+      return {
+        bg: "#f5f3ff",
+        color: "#7c3aed",
+        icon: <AutoAwesomeOutlinedIcon sx={{ fontSize: 18 }} />,
+      };
+    default:
+      return {
+        bg: "#f1f5f9",
+        color: "#475569",
+        icon: <NotificationsOutlinedIcon sx={{ fontSize: 18 }} />,
+      };
+  }
+};
+
 export default function AdminHeader({ onMenuClick }: AdminHeaderProps) {
   const {
     unreadCount,
@@ -51,7 +231,22 @@ export default function AdminHeader({ onMenuClick }: AdminHeaderProps) {
   const [currentUser, setCurrentUser] = useState<any>(null);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [userMenuAnchorEl, setUserMenuAnchorEl] = useState<null | HTMLElement>(null);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
   const { showSnackbar } = useSnackbarStore();
+
+  const handleCopyId = async (e: React.MouseEvent, value: string) => {
+    e.stopPropagation();
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopiedId(value);
+      showSnackbar(`Copied: ${value}`, "success");
+      setTimeout(() => {
+        setCopiedId((prev) => (prev === value ? null : prev));
+      }, 1800);
+    } catch {
+      showSnackbar("Failed to copy ID", "error");
+    }
+  };
 
   useEffect(() => {
     hydrateNotifications();
@@ -459,6 +654,11 @@ export default function AdminHeader({ onMenuClick }: AdminHeaderProps) {
                 border: "1px solid #f1f5f9",
               },
             },
+            list: {
+              sx: {
+                pb: 1.5,
+              },
+            },
           }}
           transformOrigin={{ horizontal: "right", vertical: "top" }}
           anchorOrigin={{ horizontal: "right", vertical: "bottom" }}
@@ -513,41 +713,164 @@ export default function AdminHeader({ onMenuClick }: AdminHeaderProps) {
               </Typography>
             </Box>
           ) : (
-            notifications.map((notif) => (
-              <MenuItem
-                key={notif.id}
-                sx={{
-                  py: 1.5,
-                  px: 2,
-                  borderBottom: "1px solid #f8fafc",
-                  whiteSpace: "normal",
-                  "&:hover": { bgcolor: "#f8fafc" },
-                }}
-              >
-                <ListItemText
-                  primary={notif.message}
-                  secondary={notif.time}
-                  slotProps={{
-                    primary: {
-                      sx: {
-                        fontFamily: FONTS.OUTFIT,
-                        fontSize: "14px",
-                        fontWeight: 600,
-                        color: "#1e293b",
-                      },
-                    },
-                    secondary: {
-                      sx: {
-                        fontSize: "12px",
-                        mt: 0.5,
-                        color: "#94a3b8",
-                        fontFamily: FONTS.OUTFIT,
-                      },
+            notifications.map((notif, idx) => {
+              const parsed = parseNotification(notif.message);
+              const iconCfg = getNotifIconConfig(parsed.category);
+              const formattedTime = formatNotificationTime(notif.time, notif.id);
+              const isUnread = !notif.read;
+              const isLast = idx === notifications.length - 1;
+
+              return (
+                <MenuItem
+                  key={notif.id}
+                  sx={{
+                    py: 1.5,
+                    px: 2,
+                    pb: isLast ? 2 : 1.5,
+                    alignItems: "flex-start",
+                    gap: 1.5,
+                    bgcolor: isUnread ? "#FFF9F2" : "transparent",
+                    borderBottom: isLast ? "none" : "1px solid #f1f5f9",
+                    whiteSpace: "normal",
+                    "&:hover": {
+                      bgcolor: isUnread ? "#FFF3E5" : "#f8fafc",
                     },
                   }}
-                />
-              </MenuItem>
-            ))
+                >
+                  <Box
+                    sx={{
+                      width: 34,
+                      height: 34,
+                      minWidth: 34,
+                      borderRadius: "10px",
+                      bgcolor: iconCfg.bg,
+                      color: iconCfg.color,
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      mt: 0.25,
+                    }}
+                  >
+                    {iconCfg.icon}
+                  </Box>
+
+                  <Box sx={{ flex: 1, minWidth: 0 }}>
+                    <Box
+                      sx={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        gap: 1,
+                        mb: 0.25,
+                      }}
+                    >
+                      <Typography
+                        sx={{
+                          fontFamily: FONTS.OUTFIT,
+                          fontSize: "13.5px",
+                          fontWeight: 700,
+                          color: "#0f172a",
+                          lineHeight: 1.3,
+                        }}
+                      >
+                        {parsed.title}
+                      </Typography>
+                      {isUnread && (
+                        <Box
+                          sx={{
+                            width: 7,
+                            height: 7,
+                            minWidth: 7,
+                            borderRadius: "50%",
+                            bgcolor: COLORS.PRIMARY,
+                          }}
+                        />
+                      )}
+                    </Box>
+
+                    <Typography
+                      sx={{
+                        fontFamily: FONTS.OUTFIT,
+                        fontSize: "12.5px",
+                        fontWeight: 400,
+                        color: "#475569",
+                        lineHeight: 1.45,
+                        wordBreak: "break-word",
+                      }}
+                    >
+                      {parsed.body}
+                    </Typography>
+
+                    {parsed.ids.length > 0 && (
+                      <Box
+                        sx={{
+                          display: "flex",
+                          flexWrap: "wrap",
+                          gap: 0.75,
+                          mt: 1,
+                        }}
+                      >
+                        {parsed.ids.map((item) => {
+                          const isCopied = copiedId === item.value;
+                          return (
+                            <Box
+                              key={item.value}
+                              component="button"
+                              type="button"
+                              onClick={(e) => handleCopyId(e, item.value)}
+                              title={`Copy ${item.label} ID`}
+                              sx={{
+                                display: "inline-flex",
+                                alignItems: "center",
+                                gap: 0.5,
+                                px: 0.85,
+                                py: 0.25,
+                                borderRadius: "6px",
+                                border: "1px solid",
+                                borderColor: isCopied ? "#86efac" : "#e2e8f0",
+                                bgcolor: isCopied ? "#f0fdf4" : "#f8fafc",
+                                color: isCopied ? "#15803d" : "#334155",
+                                fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
+                                fontSize: "11px",
+                                fontWeight: 600,
+                                cursor: "pointer",
+                                transition: "all 0.15s ease",
+                                "&:hover": {
+                                  borderColor: isCopied ? "#86efac" : COLORS.PRIMARY,
+                                  bgcolor: isCopied ? "#f0fdf4" : "#fff7ed",
+                                  color: isCopied ? "#15803d" : COLORS.PRIMARY,
+                                },
+                              }}
+                            >
+                              <Box component="span">{item.value}</Box>
+                              {isCopied ? (
+                                <CheckIcon sx={{ fontSize: 12 }} />
+                              ) : (
+                                <ContentCopyIcon sx={{ fontSize: 11, opacity: 0.75 }} />
+                              )}
+                            </Box>
+                          );
+                        })}
+                      </Box>
+                    )}
+
+                    {formattedTime && (
+                      <Typography
+                        sx={{
+                          fontFamily: FONTS.OUTFIT,
+                          fontSize: "11.5px",
+                          fontWeight: 500,
+                          color: "#94a3b8",
+                          mt: 0.75,
+                        }}
+                      >
+                        {formattedTime}
+                      </Typography>
+                    )}
+                  </Box>
+                </MenuItem>
+              );
+            })
           )}
         </Menu>
 

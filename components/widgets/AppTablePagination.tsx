@@ -101,6 +101,28 @@ export default function AppTablePagination({
               value={rowsPerPage}
               onChange={(e) => onRowsPerPageChange(Number(e.target.value))}
               size="small"
+              MenuProps={{
+                disableScrollLock: true,
+                anchorOrigin: {
+                  vertical: "top",
+                  horizontal: "left",
+                },
+                transformOrigin: {
+                  vertical: "bottom",
+                  horizontal: "left",
+                },
+                slotProps: {
+                  paper: {
+                    sx: {
+                      mb: 0.75,
+                      borderRadius: "10px",
+                      border: "1px solid #EFE6D5",
+                      boxShadow: "0 8px 24px rgba(44, 24, 16, 0.12)",
+                      minWidth: "68px",
+                    },
+                  },
+                },
+              }}
               sx={{
                 fontFamily: FONTS.OUTFIT,
                 fontSize: "12.5px",

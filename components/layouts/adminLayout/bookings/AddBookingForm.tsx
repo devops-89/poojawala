@@ -364,13 +364,30 @@ export default function AddBookingForm() {
               values.serviceId
             );
             if (purRes.success) {
-              const list = Array.isArray(purRes.data?.data)
+              let list = Array.isArray(purRes.data?.data)
                 ? purRes.data.data
                 : Array.isArray(purRes.data)
                 ? purRes.data
                 : Array.isArray(purRes.purohits)
                 ? purRes.purohits
                 : [];
+              if (list.length === 0 && city && values.bookingMode === 'OFFLINE') {
+                const fallbackRes = await getAvailablePurohitsForBookingAPI(
+                  '',
+                  values.bookingMode,
+                  purohitSearchText,
+                  values.serviceId
+                );
+                if (fallbackRes.success) {
+                  list = Array.isArray(fallbackRes.data?.data)
+                    ? fallbackRes.data.data
+                    : Array.isArray(fallbackRes.data)
+                    ? fallbackRes.data
+                    : Array.isArray(fallbackRes.purohits)
+                    ? fallbackRes.purohits
+                    : [];
+                }
+              }
               setPurohits(list);
             }
           } catch (error) {

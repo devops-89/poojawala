@@ -249,6 +249,7 @@ export const getAvailablePurohitsForBookingAPI = async (
     const params = new URLSearchParams();
     params.append("role", "PUROHIT");
     params.append("verificationStatus", "APPROVED");
+    params.append("status", "ACTIVE");
     params.append("page", "1");
     params.append("limit", "100");
 

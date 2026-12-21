@@ -472,6 +472,18 @@ export function useBookings() {
   };
 
   useEffect(() => {
+    hideLoader();
+    const handlePageShow = () => hideLoader();
+    const handlePageHide = () => hideLoader();
+    window.addEventListener("pageshow", handlePageShow);
+    window.addEventListener("pagehide", handlePageHide);
+    return () => {
+      window.removeEventListener("pageshow", handlePageShow);
+      window.removeEventListener("pagehide", handlePageHide);
+    };
+  }, [hideLoader]);
+
+  useEffect(() => {
     const sParam = searchParams?.get("status");
     const tParam = searchParams?.get("tab");
 
