@@ -44,6 +44,7 @@ export default function AddBlogContent() {
         const { coverImage, ...restPayload } = jsonPayload;
         Object.entries(restPayload).forEach(([key, val]) => {
           if (val !== undefined && val !== null) {
+            if (key === "isFeatured" && !val) return;
             if (key === "sections") {
               formData.append(key, JSON.stringify(val));
             } else {

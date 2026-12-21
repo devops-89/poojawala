@@ -1,7 +1,18 @@
 "use client";
 
 import { LISTING_HERO_CONTAINER_SX } from "@/components/widgets/heroStyles";
-import { Box, Container, Typography, useMediaQuery } from "@mui/material";
+import {
+  Box,
+  Button,
+  Container,
+  IconButton,
+  InputAdornment,
+  TextField,
+  Typography,
+  useMediaQuery,
+} from "@mui/material";
+import CloseIcon from "@mui/icons-material/Close";
+import SearchIcon from "@mui/icons-material/Search";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { getAllBlogsAPI } from "@/api/blogControllers";
 import { STATIC_BLOGS } from "@/utils/staticBlogs";
@@ -340,6 +351,77 @@ export default function BlogsLayout() {
         </Container>
       </Box>
 
+      {/* Search Bar (API-powered by title) */}
+      <Container maxWidth="lg" sx={{ mt: { xs: 3, md: 4 }, mb: { xs: 1, md: 2 } }}>
+        <Box
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: debouncedSearch && !loading ? "space-between" : "flex-end",
+            flexWrap: "wrap",
+            gap: 2,
+          }}
+        >
+          {debouncedSearch && !loading && (
+            <Typography
+              sx={{
+                fontFamily: FONTS.OUTFIT,
+                fontSize: "13.5px",
+                color: "#6E5B50",
+                fontWeight: 500,
+              }}
+            >
+              {totalCount} {totalCount === 1 ? "article" : "articles"} found for &quot;{debouncedSearch}&quot;
+            </Typography>
+          )}
+          <TextField
+            fullWidth
+            size="small"
+            placeholder="Search articles by title..."
+            value={searchQuery}
+            onChange={(e) => handleSearchChange(e.target.value)}
+            slotProps={{
+              input: {
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <SearchIcon sx={{ color: COLORS.PRIMARY, fontSize: 20 }} />
+                  </InputAdornment>
+                ),
+                endAdornment: searchQuery ? (
+                  <InputAdornment position="end">
+                    <IconButton
+                      size="small"
+                      aria-label="Clear search"
+                      onClick={() => handleSearchChange("")}
+                      sx={{ color: "#8C7A6B" }}
+                    >
+                      <CloseIcon fontSize="small" />
+                    </IconButton>
+                  </InputAdornment>
+                ) : null,
+              },
+            }}
+            sx={{
+              maxWidth: { xs: "100%", sm: 362 },
+              bgcolor: "#FFFFFF",
+              "& .MuiOutlinedInput-root": {
+                borderRadius: "14px",
+                fontFamily: FONTS.OUTFIT,
+                fontSize: "14.5px",
+                minHeight: "46px",
+                boxShadow: "0 4px 16px rgba(44, 24, 16, 0.05)",
+                "& fieldset": { borderColor: "#EFE6D5" },
+                "&:hover fieldset": { borderColor: COLORS.PRIMARY },
+                "&.Mui-focused fieldset": {
+                  borderColor: COLORS.PRIMARY,
+                  borderWidth: "1.5px",
+                },
+              },
+            }}
+          />
+        </Box>
+      </Container>
+
       {/* Featured Blog Section (Rendered on Page 1 if isFeatured === true) */}
       {activeFeatured && <FeaturedBlogSection blog={activeFeatured} />}
 
@@ -353,6 +435,47 @@ export default function BlogsLayout() {
           totalPages={totalPages}
           onPageChange={setPage}
         />
+      )}
+
+      {/* Empty Search State */}
+      {!loading && debouncedSearch && !activeFeatured && otherBlogs.length === 0 && (
+        <Container maxWidth="lg" sx={{ py: 6, textAlign: "center" }}>
+          <Typography
+            sx={{
+              fontFamily: FONTS.OUTFIT,
+              fontWeight: 700,
+              fontSize: "18px",
+              color: "#2C1810",
+              mb: 1,
+            }}
+          >
+            No articles found for &quot;{debouncedSearch}&quot;
+          </Typography>
+          <Typography
+            sx={{
+              fontFamily: FONTS.OUTFIT,
+              fontSize: "14px",
+              color: "#6E5B50",
+              mb: 2.5,
+            }}
+          >
+            Try searching with another title keyword.
+          </Typography>
+          <Button
+            variant="outlined"
+            onClick={() => handleSearchChange("")}
+            sx={{
+              borderColor: COLORS.PRIMARY,
+              color: COLORS.PRIMARY,
+              fontFamily: FONTS.OUTFIT,
+              fontWeight: 700,
+              textTransform: "none",
+              borderRadius: "10px",
+            }}
+          >
+            Clear Search
+          </Button>
+        </Container>
       )}
     </Box>
   );
