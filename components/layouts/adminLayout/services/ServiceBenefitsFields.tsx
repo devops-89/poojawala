@@ -78,10 +78,7 @@ const ServiceBenefitsFields = forwardRef<
       setTitleError(null);
     }
 
-    if (!trimmedDesc) {
-      setDescError("Please enter benefit description");
-      isValid = false;
-    } else if (!DESCRIPTION_STRICT_REGEX.test(trimmedDesc)) {
+    if (trimmedDesc && !DESCRIPTION_STRICT_REGEX.test(trimmedDesc)) {
       setDescError(DESCRIPTION_STRICT_MESSAGE);
       isValid = false;
     } else {
@@ -333,7 +330,7 @@ const ServiceBenefitsFields = forwardRef<
                   multiline
                   rows={2.5}
                   size="small"
-                  label="Description *"
+                  label="Description (Optional)"
                   placeholder="e.g. Performed according to Vedic scriptures with certified Purohits and custom Sankalp."
                   value={descInput}
                   onKeyDown={(e) => {
@@ -348,9 +345,8 @@ const ServiceBenefitsFields = forwardRef<
                     const val = sanitizeDescriptionInput(e.target.value);
                     setDescInput(val);
                     if (descError) {
-                      if (!val.trim()) {
-                        setDescError("Please enter benefit description");
-                      } else if (!DESCRIPTION_STRICT_REGEX.test(val.trim())) {
+                      const trimmed = val.trim();
+                      if (trimmed && !DESCRIPTION_STRICT_REGEX.test(trimmed)) {
                         setDescError(DESCRIPTION_STRICT_MESSAGE);
                       } else {
                         setDescError(null);
@@ -359,9 +355,7 @@ const ServiceBenefitsFields = forwardRef<
                   }}
                   onBlur={() => {
                     const trimmed = descInput.trim();
-                    if (!trimmed) {
-                      setDescError("Please enter benefit description");
-                    } else if (!DESCRIPTION_STRICT_REGEX.test(trimmed)) {
+                    if (trimmed && !DESCRIPTION_STRICT_REGEX.test(trimmed)) {
                       setDescError(DESCRIPTION_STRICT_MESSAGE);
                     } else {
                       setDescError(null);
