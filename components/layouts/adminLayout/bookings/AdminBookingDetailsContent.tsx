@@ -42,13 +42,13 @@ export default function AdminBookingDetailsContent() {
         } else {
           showSnackbar(
             res.message || "Failed to fetch booking details",
-            "error"
+            "error",
           );
         }
       } catch (err: any) {
         showSnackbar(
           err.response?.data?.message || "Error fetching details",
-          "error"
+          "error",
         );
       } finally {
         setLoading(false);
@@ -64,10 +64,7 @@ export default function AdminBookingDetailsContent() {
         bookingId: booking.id,
       });
       if (res.success) {
-        showSnackbar(
-          res.message || "Payout initiated successfully",
-          "success"
-        );
+        showSnackbar(res.message || "Payout initiated successfully", "success");
         setBooking({
           ...booking,
           partnerPayoutStatus: "PAID",
@@ -80,7 +77,7 @@ export default function AdminBookingDetailsContent() {
     } catch (err: any) {
       showSnackbar(
         err.response?.data?.message || "Error initiating payout",
-        "error"
+        "error",
       );
     } finally {
       setIsPaying(false);
@@ -109,19 +106,21 @@ export default function AdminBookingDetailsContent() {
     ? `${booking.customer.firstName} ${booking.customer.lastName || ""}`.trim()
     : "N/A";
   const technicianName = booking.astrologer
-    ? (booking.astrologer.user
-        ? `${booking.astrologer.user.firstName || ""} ${booking.astrologer.user.lastName || ""}`.trim()
-        : `${booking.astrologer.firstName || ""} ${booking.astrologer.lastName || ""}`.trim() ||
-          booking.astrologer.username ||
-          "Astrologer")
+    ? booking.astrologer.user
+      ? `${booking.astrologer.user.firstName || ""} ${booking.astrologer.user.lastName || ""}`.trim()
+      : `${booking.astrologer.firstName || ""} ${booking.astrologer.lastName || ""}`.trim() ||
+        booking.astrologer.username ||
+        "Astrologer"
     : booking.purohit
-    ? booking.purohit.user
-      ? `${booking.purohit.user.firstName} ${booking.purohit.user.lastName || ""}`.trim()
-      : `${booking.purohit.firstName} ${booking.purohit.lastName || ""}`.trim()
-    : "Not Assigned";
+      ? booking.purohit.user
+        ? `${booking.purohit.user.firstName} ${booking.purohit.user.lastName || ""}`.trim()
+        : `${booking.purohit.firstName} ${booking.purohit.lastName || ""}`.trim()
+      : "Not Assigned";
 
   const isAstrology = booking?.bookingType === "ASTROLOGY";
-  const backRoute = isAstrology ? "/admin/astrology-bookings" : "/admin/bookings";
+  const backRoute = isAstrology
+    ? "/admin/astrology-bookings"
+    : "/admin/bookings";
 
   return (
     <Box
@@ -165,7 +164,8 @@ export default function AdminBookingDetailsContent() {
                 fontFamily: FONTS.OUTFIT,
                 height: 22,
                 borderRadius: "6px",
-                bgcolor: booking.bookingMode === "ONLINE" ? "#E0F2FE" : "#FEF3C7",
+                bgcolor:
+                  booking.bookingMode === "ONLINE" ? "#E0F2FE" : "#FEF3C7",
                 color: booking.bookingMode === "ONLINE" ? "#0369A1" : "#92400E",
                 "& .MuiChip-label": { px: 1 },
               }}
@@ -211,10 +211,7 @@ export default function AdminBookingDetailsContent() {
 
       <Grid container spacing={{ xs: 2, sm: 2.5, md: 3 }}>
         <Grid size={{ xs: 12, md: 6 }}>
-          <BookingCustomerCard
-            booking={booking}
-            customerName={customerName}
-          />
+          <BookingCustomerCard booking={booking} customerName={customerName} />
         </Grid>
 
         <Grid size={{ xs: 12, md: 6 }}>
@@ -247,8 +244,7 @@ export default function AdminBookingDetailsContent() {
             prev
               ? {
                   ...prev,
-                  paymentStatus:
-                    refundData?.bookingPaymentStatus || "REFUNDED",
+                  paymentStatus: refundData?.bookingPaymentStatus || "REFUNDED",
                   totalRefund:
                     refundData?.totalRefundedAmount ??
                     prev.totalRefund ??

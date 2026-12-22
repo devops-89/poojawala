@@ -1,8 +1,8 @@
-'use client';
+"use client";
 import { FONTS } from "@/utils/fonts";
 import { COLORS } from "@/utils/enums";
 
-import NavigateNextIcon from '@mui/icons-material/NavigateNext';
+import NavigateNextIcon from "@mui/icons-material/NavigateNext";
 import {
   Box,
   Breadcrumbs,
@@ -10,93 +10,96 @@ import {
   Divider,
   Paper,
   Typography,
-} from '@mui/material';
-import Grid from '@mui/material/Grid';
-import { FormikProvider, useFormik } from 'formik';
-import NextLink from 'next/link';
-import { useRouter } from 'next/navigation';
-import * as Yup from 'yup';
+} from "@mui/material";
+import Grid from "@mui/material/Grid";
+import { FormikProvider, useFormik } from "formik";
+import NextLink from "next/link";
+import { useRouter } from "next/navigation";
+import * as Yup from "yup";
 
-import { useEffect, useState } from 'react';
-import { createAstrologyBookingByAdminAPI } from '@/api/bookingControllers';
+import { useEffect, useState } from "react";
+import { createAstrologyBookingByAdminAPI } from "@/api/bookingControllers";
 import {
   createCustomerByAdminAPI,
   getAstrologersAPI,
   getCustomersListAPI,
-} from '@/api/userControllers';
-import FormikValidationSnackbar from '@/components/widgets/FormikValidationSnackbar';
-import { useSnackbarStore } from '@/stores/snackbarStore';
+} from "@/api/userControllers";
+import FormikValidationSnackbar from "@/components/widgets/FormikValidationSnackbar";
+import { useSnackbarStore } from "@/stores/snackbarStore";
 
-import { AdapterMoment } from '@mui/x-date-pickers/AdapterMoment';
-import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
-import moment from 'moment';
+import { AdapterMoment } from "@mui/x-date-pickers/AdapterMoment";
+import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
+import moment from "moment";
 
-import AddBookingCustomerSection from './AddBookingCustomerSection';
-import AddBookingAstrologerSection from './AddBookingAstrologerSection';
-import AddBookingScheduleSection from './AddBookingScheduleSection';
+import AddBookingCustomerSection from "./AddBookingCustomerSection";
+import AddBookingAstrologerSection from "./AddBookingAstrologerSection";
+import AddBookingScheduleSection from "./AddBookingScheduleSection";
 
 import {
   EMAIL_STRICT_REGEX,
   EMAIL_STRICT_MESSAGE,
   ADDRESS_STRICT_REGEX,
   ADDRESS_STRICT_MESSAGE,
-} from '@/utils/helpers';
+} from "@/utils/helpers";
 
 const validationSchema = Yup.object().shape({
-  customerId: Yup.string().when('isNewCustomer', {
+  customerId: Yup.string().when("isNewCustomer", {
     is: false,
-    then: (schema) => schema.required('Customer is required'),
+    then: (schema) => schema.required("Customer is required"),
     otherwise: (schema) => schema.notRequired(),
   }),
-  newCustomerName: Yup.string().when('isNewCustomer', {
+  newCustomerName: Yup.string().when("isNewCustomer", {
     is: true,
     then: (schema) =>
       schema
         .trim()
-        .required('Name is required')
-        .min(2, 'Name must be at least 2 characters')
-        .matches(/^[a-zA-Z\s.]+$/, 'Name should only contain letters and spaces'),
+        .required("Name is required")
+        .min(2, "Name must be at least 2 characters")
+        .matches(
+          /^[a-zA-Z\s.]+$/,
+          "Name should only contain letters and spaces",
+        ),
     otherwise: (schema) => schema.notRequired(),
   }),
-  newCustomerMobile: Yup.string().when('isNewCustomer', {
+  newCustomerMobile: Yup.string().when("isNewCustomer", {
     is: true,
     then: (schema) =>
       schema
-        .required('Mobile is required')
-        .matches(/^\d{10}$/, 'Must be exactly 10 digits'),
+        .required("Mobile is required")
+        .matches(/^\d{10}$/, "Must be exactly 10 digits"),
     otherwise: (schema) => schema.notRequired(),
   }),
-  newCustomerEmail: Yup.string().when('isNewCustomer', {
+  newCustomerEmail: Yup.string().when("isNewCustomer", {
     is: true,
     then: (schema) =>
       schema
         .trim()
-        .required('Email is required')
+        .required("Email is required")
         .matches(EMAIL_STRICT_REGEX, EMAIL_STRICT_MESSAGE),
     otherwise: (schema) => schema.notRequired(),
   }),
-  newCustomerPassword: Yup.string().when('isNewCustomer', {
+  newCustomerPassword: Yup.string().when("isNewCustomer", {
     is: true,
     then: (schema) =>
-      schema.required('Password is required').min(6, 'Min 6 chars'),
+      schema.required("Password is required").min(6, "Min 6 chars"),
     otherwise: (schema) => schema.notRequired(),
   }),
-  newCustomerAddress: Yup.string().when('isNewCustomer', {
+  newCustomerAddress: Yup.string().when("isNewCustomer", {
     is: true,
     then: (schema) =>
       schema
         .trim()
-        .required('Address is required')
+        .required("Address is required")
         .matches(ADDRESS_STRICT_REGEX, ADDRESS_STRICT_MESSAGE),
     otherwise: (schema) => schema.notRequired(),
   }),
-  newCustomerCity: Yup.string().when('isNewCustomer', {
+  newCustomerCity: Yup.string().when("isNewCustomer", {
     is: true,
-    then: (schema) => schema.required('City is required'),
+    then: (schema) => schema.required("City is required"),
     otherwise: (schema) => schema.notRequired(),
   }),
-  astrologerId: Yup.string().required('Astrologer is required'),
-  bookingDate: Yup.string().required('Booking date & time is required'),
+  astrologerId: Yup.string().required("Astrologer is required"),
+  bookingDate: Yup.string().required("Booking date & time is required"),
 });
 
 export default function AddAstrologyBookingForm() {
@@ -107,8 +110,8 @@ export default function AddAstrologyBookingForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showAddCustomer, setShowAddCustomer] = useState(false);
   const [isCreatingCustomer, setIsCreatingCustomer] = useState(false);
-  const [customerSearchText, setCustomerSearchText] = useState('');
-  const [astrologerSearchText, setAstrologerSearchText] = useState('');
+  const [customerSearchText, setCustomerSearchText] = useState("");
+  const [astrologerSearchText, setAstrologerSearchText] = useState("");
   const [showPassword, setShowPassword] = useState(false);
 
   // Fetch Customers List
@@ -120,20 +123,20 @@ export default function AddAstrologyBookingForm() {
             1,
             100,
             customerSearchText,
-            'ACTIVE'
+            "ACTIVE",
           );
           if (custRes.success) {
             const list = Array.isArray(custRes.data?.data)
               ? custRes.data.data
               : Array.isArray(custRes.data)
-              ? custRes.data
-              : Array.isArray(custRes.users)
-              ? custRes.users
-              : [];
+                ? custRes.data
+                : Array.isArray(custRes.users)
+                  ? custRes.users
+                  : [];
             setCustomers(list);
           }
         } catch (error) {
-          console.error('Error fetching customers:', error);
+          console.error("Error fetching customers:", error);
         }
       };
       fetchData();
@@ -150,21 +153,21 @@ export default function AddAstrologyBookingForm() {
             1,
             100,
             astrologerSearchText,
-            'APPROVED',
-            'ACTIVE'
+            "APPROVED",
+            "ACTIVE",
           );
           if (res.success) {
             const list = Array.isArray(res.data?.data)
               ? res.data.data
               : Array.isArray(res.data?.users)
-              ? res.data.users
-              : Array.isArray(res.data)
-              ? res.data
-              : [];
+                ? res.data.users
+                : Array.isArray(res.data)
+                  ? res.data
+                  : [];
             setAstrologers(list);
           }
         } catch (error) {
-          console.error('Error fetching astrologers:', error);
+          console.error("Error fetching astrologers:", error);
         }
       };
       fetchAstrologers();
@@ -175,15 +178,15 @@ export default function AddAstrologyBookingForm() {
   const formik = useFormik({
     initialValues: {
       isNewCustomer: false,
-      customerId: '',
-      newCustomerName: '',
-      newCustomerMobile: '',
-      newCustomerEmail: '',
-      newCustomerAddress: '',
-      newCustomerCity: '',
-      newCustomerPassword: '',
-      astrologerId: '',
-      bookingDate: '',
+      customerId: "",
+      newCustomerName: "",
+      newCustomerMobile: "",
+      newCustomerEmail: "",
+      newCustomerAddress: "",
+      newCustomerCity: "",
+      newCustomerPassword: "",
+      astrologerId: "",
+      bookingDate: "",
     },
     validationSchema: validationSchema,
     onSubmit: async (values) => {
@@ -193,8 +196,8 @@ export default function AddAstrologyBookingForm() {
 
         if (values.isNewCustomer) {
           showSnackbar(
-            'Please click Create Customer button to save the new customer first',
-            'error'
+            "Please click Create Customer button to save the new customer first",
+            "error",
           );
           setIsSubmitting(false);
           return;
@@ -207,15 +210,18 @@ export default function AddAstrologyBookingForm() {
         });
 
         if (res.success) {
-          showSnackbar('Astrology booking created successfully', 'success');
-          router.push('/admin/astrology-bookings');
+          showSnackbar("Astrology booking created successfully", "success");
+          router.push("/admin/astrology-bookings");
         } else {
-          showSnackbar(res.message || 'Failed to create astrology booking', 'error');
+          showSnackbar(
+            res.message || "Failed to create astrology booking",
+            "error",
+          );
         }
       } catch (error: any) {
         showSnackbar(
-          error.response?.data?.message || 'Error creating astrology booking',
-          'error'
+          error.response?.data?.message || "Error creating astrology booking",
+          "error",
         );
       } finally {
         setIsSubmitting(false);
@@ -252,15 +258,15 @@ export default function AddAstrologyBookingForm() {
       !newCustomerAddress ||
       !newCustomerCity
     ) {
-      showSnackbar('Please fill all new customer fields', 'error');
+      showSnackbar("Please fill all new customer fields", "error");
       return;
     }
 
     setIsCreatingCustomer(true);
     try {
       const res = await createCustomerByAdminAPI({
-        firstName: newCustomerName.split(' ')[0],
-        lastName: newCustomerName.split(' ').slice(1).join(' ') || '',
+        firstName: newCustomerName.split(" ")[0],
+        lastName: newCustomerName.split(" ").slice(1).join(" ") || "",
         phone: newCustomerMobile,
         email: newCustomerEmail,
         password: newCustomerPassword,
@@ -269,26 +275,26 @@ export default function AddAstrologyBookingForm() {
       });
 
       if (res.success) {
-        showSnackbar('Customer created successfully!', 'success');
+        showSnackbar("Customer created successfully!", "success");
         const newCustomer = res.data?.data || res.data;
         setCustomers((prev) => [...prev, newCustomer]);
-        setFieldValue('customerId', newCustomer.id);
-        setFieldValue('isNewCustomer', false);
+        setFieldValue("customerId", newCustomer.id);
+        setFieldValue("isNewCustomer", false);
         setShowAddCustomer(false);
 
-        setFieldValue('newCustomerName', '');
-        setFieldValue('newCustomerMobile', '');
-        setFieldValue('newCustomerEmail', '');
-        setFieldValue('newCustomerAddress', '');
-        setFieldValue('newCustomerCity', '');
-        setFieldValue('newCustomerPassword', '');
+        setFieldValue("newCustomerName", "");
+        setFieldValue("newCustomerMobile", "");
+        setFieldValue("newCustomerEmail", "");
+        setFieldValue("newCustomerAddress", "");
+        setFieldValue("newCustomerCity", "");
+        setFieldValue("newCustomerPassword", "");
       } else {
-        showSnackbar(res.message || 'Failed to create customer', 'error');
+        showSnackbar(res.message || "Failed to create customer", "error");
       }
     } catch (error: any) {
       showSnackbar(
-        error.response?.data?.message || 'Error creating customer',
-        'error'
+        error.response?.data?.message || "Error creating customer",
+        "error",
       );
     } finally {
       setIsCreatingCustomer(false);
@@ -304,9 +310,9 @@ export default function AddAstrologyBookingForm() {
           onSubmit={handleSubmit}
           autoComplete="off"
           sx={{
-            width: '100%',
-            display: 'flex',
-            flexDirection: 'column',
+            width: "100%",
+            display: "flex",
+            flexDirection: "column",
             gap: { xs: 2, sm: 2.5, md: 3 },
           }}
         >
@@ -319,11 +325,11 @@ export default function AddAstrologyBookingForm() {
               <NextLink
                 href="/admin/astrology-bookings"
                 style={{
-                  textDecoration: 'none',
-                  color: '#64748b',
+                  textDecoration: "none",
+                  color: "#64748b",
                   fontFamily: FONTS.OUTFIT,
                   fontWeight: 600,
-                  fontSize: '13.5px',
+                  fontSize: "13.5px",
                 }}
               >
                 Astrology Bookings
@@ -333,7 +339,7 @@ export default function AddAstrologyBookingForm() {
                   color: COLORS.PRIMARY,
                   fontFamily: FONTS.OUTFIT,
                   fontWeight: 700,
-                  fontSize: '13.5px',
+                  fontSize: "13.5px",
                 }}
               >
                 Add Booking
@@ -343,9 +349,9 @@ export default function AddAstrologyBookingForm() {
               variant="h4"
               sx={{
                 fontWeight: 800,
-                color: '#1e293b',
+                color: "#1e293b",
                 fontFamily: FONTS.OUTFIT,
-                fontSize: { xs: '22px', sm: '26px', md: '30px' },
+                fontSize: { xs: "22px", sm: "26px", md: "30px" },
                 lineHeight: 1.2,
               }}
             >
@@ -357,10 +363,10 @@ export default function AddAstrologyBookingForm() {
             elevation={0}
             sx={{
               p: { xs: 2, sm: 3, md: 3.5 },
-              borderRadius: '16px',
-              border: '1px solid #EFEAE3',
-              bgcolor: 'white',
-              boxShadow: '0 2px 10px rgba(44, 24, 16, 0.03)',
+              borderRadius: "16px",
+              border: "1px solid #EFEAE3",
+              bgcolor: "white",
+              boxShadow: "0 2px 10px rgba(44, 24, 16, 0.03)",
             }}
           >
             <Grid container spacing={{ xs: 2, sm: 2.5, md: 3 }}>
@@ -403,33 +409,35 @@ export default function AddAstrologyBookingForm() {
               />
             </Grid>
 
-            <Divider sx={{ my: { xs: 2.5, sm: 3.5 }, borderColor: '#EFEAE3' }} />
+            <Divider
+              sx={{ my: { xs: 2.5, sm: 3.5 }, borderColor: "#EFEAE3" }}
+            />
 
             {/* Action Buttons */}
             <Box
               sx={{
-                display: 'flex',
-                justifyContent: 'flex-end',
-                alignItems: 'center',
+                display: "flex",
+                justifyContent: "flex-end",
+                alignItems: "center",
                 gap: 1.5,
-                width: '100%',
+                width: "100%",
               }}
             >
               <Button
                 component={NextLink}
                 href="/admin/astrology-bookings"
                 sx={{
-                  color: '#64748b',
-                  textTransform: 'none',
+                  color: "#64748b",
+                  textTransform: "none",
                   fontWeight: 600,
                   fontFamily: FONTS.OUTFIT,
-                  borderRadius: '10px',
-                  width: { xs: '38%', sm: 'auto' },
-                  height: { xs: '44px', sm: '40px' },
+                  borderRadius: "10px",
+                  width: { xs: "38%", sm: "auto" },
+                  height: { xs: "44px", sm: "40px" },
                   px: 2.5,
-                  border: '1px solid #E2E8F0',
-                  fontSize: { xs: '13px', sm: '13.5px' },
-                  '&:hover': { bgcolor: '#F8FAFC' },
+                  border: "1px solid #E2E8F0",
+                  fontSize: { xs: "13px", sm: "13.5px" },
+                  "&:hover": { bgcolor: "#F8FAFC" },
                 }}
               >
                 Cancel
@@ -440,23 +448,23 @@ export default function AddAstrologyBookingForm() {
                 variant="contained"
                 sx={{
                   background: COLORS.PRIMARY,
-                  color: 'white',
-                  textTransform: 'none',
-                  borderRadius: '10px',
+                  color: "white",
+                  textTransform: "none",
+                  borderRadius: "10px",
                   fontWeight: 700,
-                  fontSize: { xs: '13px', sm: '14px' },
+                  fontSize: { xs: "13px", sm: "14px" },
                   fontFamily: FONTS.OUTFIT,
-                  boxShadow: 'none',
-                  flex: { xs: 1, sm: 'none' },
-                  height: { xs: '44px', sm: '40px' },
+                  boxShadow: "none",
+                  flex: { xs: 1, sm: "none" },
+                  height: { xs: "44px", sm: "40px" },
                   px: 3.5,
-                  '&:hover': {
+                  "&:hover": {
                     background: COLORS.PRIMARY_DARK,
-                    boxShadow: 'none',
+                    boxShadow: "none",
                   },
                 }}
               >
-                {isSubmitting ? 'Creating...' : 'Create Booking'}
+                {isSubmitting ? "Creating..." : "Create Booking"}
               </Button>
             </Box>
           </Paper>

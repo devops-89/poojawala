@@ -1,8 +1,8 @@
-'use client';
+"use client";
 import { FONTS } from "@/utils/fonts";
 import { COLORS } from "@/utils/enums";
 
-import NavigateNextIcon from '@mui/icons-material/NavigateNext';
+import NavigateNextIcon from "@mui/icons-material/NavigateNext";
 import {
   Box,
   Breadcrumbs,
@@ -12,96 +12,99 @@ import {
   Paper,
   TextField,
   Typography,
-} from '@mui/material';
-import Grid from '@mui/material/Grid';
-import { FormikProvider, useFormik } from 'formik';
-import NextLink from 'next/link';
-import { useRouter } from 'next/navigation';
-import * as Yup from 'yup';
+} from "@mui/material";
+import Grid from "@mui/material/Grid";
+import { FormikProvider, useFormik } from "formik";
+import NextLink from "next/link";
+import { useRouter } from "next/navigation";
+import * as Yup from "yup";
 
-import { useEffect, useState } from 'react';
-import { createBookingByAdminAPI } from '@/api/bookingControllers';
-import { getServicesAPI } from '@/api/serviceControllers';
+import { useEffect, useState } from "react";
+import { createBookingByAdminAPI } from "@/api/bookingControllers";
+import { getServicesAPI } from "@/api/serviceControllers";
 import {
   createCustomerByAdminAPI,
   getAvailablePurohitsForBookingAPI,
   getCustomersListAPI,
-} from '@/api/userControllers';
-import FormikValidationSnackbar from '@/components/widgets/FormikValidationSnackbar';
-import { useSnackbarStore } from '@/stores/snackbarStore';
+} from "@/api/userControllers";
+import FormikValidationSnackbar from "@/components/widgets/FormikValidationSnackbar";
+import { useSnackbarStore } from "@/stores/snackbarStore";
 
-import { AdapterMoment } from '@mui/x-date-pickers/AdapterMoment';
-import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+import { AdapterMoment } from "@mui/x-date-pickers/AdapterMoment";
+import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 
-import AddBookingCustomerSection from './AddBookingCustomerSection';
-import AddBookingPurohitSection from './AddBookingPurohitSection';
-import AddBookingServiceSection from './AddBookingServiceSection';
+import AddBookingCustomerSection from "./AddBookingCustomerSection";
+import AddBookingPurohitSection from "./AddBookingPurohitSection";
+import AddBookingServiceSection from "./AddBookingServiceSection";
 
 import {
   EMAIL_STRICT_REGEX,
   EMAIL_STRICT_MESSAGE,
   ADDRESS_STRICT_REGEX,
   ADDRESS_STRICT_MESSAGE,
-} from '@/utils/helpers';
+} from "@/utils/helpers";
 
 const validationSchema = Yup.object().shape({
-  customerId: Yup.string().when('isNewCustomer', {
+  customerId: Yup.string().when("isNewCustomer", {
     is: false,
-    then: (schema) => schema.required('Customer is required'),
+    then: (schema) => schema.required("Customer is required"),
     otherwise: (schema) => schema.notRequired(),
   }),
-  newCustomerName: Yup.string().when('isNewCustomer', {
+  newCustomerName: Yup.string().when("isNewCustomer", {
     is: true,
     then: (schema) =>
       schema
         .trim()
-        .required('Name is required')
-        .min(2, 'Name must be at least 2 characters')
-        .matches(/^[a-zA-Z\s.]+$/, 'Name should only contain letters and spaces'),
+        .required("Name is required")
+        .min(2, "Name must be at least 2 characters")
+        .matches(
+          /^[a-zA-Z\s.]+$/,
+          "Name should only contain letters and spaces",
+        ),
     otherwise: (schema) => schema.notRequired(),
   }),
-  newCustomerMobile: Yup.string().when('isNewCustomer', {
+  newCustomerMobile: Yup.string().when("isNewCustomer", {
     is: true,
     then: (schema) =>
       schema
-        .required('Mobile is required')
-        .matches(/^\d{10}$/, 'Must be exactly 10 digits'),
+        .required("Mobile is required")
+        .matches(/^\d{10}$/, "Must be exactly 10 digits"),
     otherwise: (schema) => schema.notRequired(),
   }),
-  newCustomerEmail: Yup.string().when('isNewCustomer', {
+  newCustomerEmail: Yup.string().when("isNewCustomer", {
     is: true,
     then: (schema) =>
       schema
         .trim()
-        .required('Email is required')
+        .required("Email is required")
         .matches(EMAIL_STRICT_REGEX, EMAIL_STRICT_MESSAGE),
     otherwise: (schema) => schema.notRequired(),
   }),
-  newCustomerPassword: Yup.string().when('isNewCustomer', {
+  newCustomerPassword: Yup.string().when("isNewCustomer", {
     is: true,
     then: (schema) =>
-      schema.required('Password is required').min(6, 'Min 6 chars'),
+      schema.required("Password is required").min(6, "Min 6 chars"),
     otherwise: (schema) => schema.notRequired(),
   }),
-  newCustomerAddress: Yup.string().when('isNewCustomer', {
+  newCustomerAddress: Yup.string().when("isNewCustomer", {
     is: true,
     then: (schema) =>
       schema
         .trim()
-        .required('Address is required')
+        .required("Address is required")
         .matches(ADDRESS_STRICT_REGEX, ADDRESS_STRICT_MESSAGE),
     otherwise: (schema) => schema.notRequired(),
   }),
-  newCustomerCity: Yup.string().when('isNewCustomer', {
+  newCustomerCity: Yup.string().when("isNewCustomer", {
     is: true,
-    then: (schema) => schema.required('City is required'),
+    then: (schema) => schema.required("City is required"),
     otherwise: (schema) => schema.notRequired(),
   }),
-  purohitId: Yup.string().required('Purohit is required'),
-  serviceId: Yup.string().required('Service is required'),
-  plan: Yup.string().required('Plan is required'),
-  bookingDate: Yup.string().required('Booking date is required'),
-  bookingMode: Yup.string().required('Booking mode is required'),
+  purohitId: Yup.string().required("Purohit is required"),
+  serviceId: Yup.string().required("Service is required"),
+  plan: Yup.string().required("Plan is required"),
+  bookingDate: Yup.string().required("Booking date is required"),
+  bookingMode: Yup.string().required("Booking mode is required"),
 });
 
 export default function AddBookingForm() {
@@ -113,8 +116,8 @@ export default function AddBookingForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showAddCustomer, setShowAddCustomer] = useState(false);
   const [isCreatingCustomer, setIsCreatingCustomer] = useState(false);
-  const [customerSearchText, setCustomerSearchText] = useState('');
-  const [purohitSearchText, setPurohitSearchText] = useState('');
+  const [customerSearchText, setCustomerSearchText] = useState("");
+  const [purohitSearchText, setPurohitSearchText] = useState("");
   const [showPassword, setShowPassword] = useState(false);
 
   // Fetch Customers List
@@ -126,20 +129,20 @@ export default function AddBookingForm() {
             1,
             100,
             customerSearchText,
-            'ACTIVE'
+            "ACTIVE",
           );
           if (custRes.success) {
             const list = Array.isArray(custRes.data?.data)
               ? custRes.data.data
               : Array.isArray(custRes.data)
-              ? custRes.data
-              : Array.isArray(custRes.users)
-              ? custRes.users
-              : [];
+                ? custRes.data
+                : Array.isArray(custRes.users)
+                  ? custRes.users
+                  : [];
             setCustomers(list);
           }
         } catch (error) {
-          console.error('Error fetching customers:', error);
+          console.error("Error fetching customers:", error);
         }
       };
       fetchData();
@@ -150,18 +153,18 @@ export default function AddBookingForm() {
   const formik = useFormik({
     initialValues: {
       isNewCustomer: false,
-      customerId: '',
-      newCustomerName: '',
-      newCustomerMobile: '',
-      newCustomerEmail: '',
-      newCustomerAddress: '',
-      newCustomerCity: '',
-      newCustomerPassword: '',
-      bookingMode: '',
-      purohitId: '',
-      serviceId: '',
-      plan: 'basic',
-      bookingDate: '',
+      customerId: "",
+      newCustomerName: "",
+      newCustomerMobile: "",
+      newCustomerEmail: "",
+      newCustomerAddress: "",
+      newCustomerCity: "",
+      newCustomerPassword: "",
+      bookingMode: "",
+      purohitId: "",
+      serviceId: "",
+      plan: "basic",
+      bookingDate: "",
     },
     validationSchema: validationSchema,
     onSubmit: async (values) => {
@@ -172,14 +175,14 @@ export default function AddBookingForm() {
 
         if (values.isNewCustomer) {
           showSnackbar(
-            'Please click Create Customer button to save the new customer first',
-            'error'
+            "Please click Create Customer button to save the new customer first",
+            "error",
           );
           setIsSubmitting(false);
           return;
         } else {
           const selectedCustomer = customers.find(
-            (c) => c.id === Number(values.customerId)
+            (c) => c.id === Number(values.customerId),
           );
           const defaultAddr =
             selectedCustomer?.addresses?.find(
@@ -187,8 +190,8 @@ export default function AddBookingForm() {
                 a.isDefault === true ||
                 a.isdefault === true ||
                 a.is_default === true ||
-                String(a.isDefault).toLowerCase() === 'true' ||
-                String(a.isdefault).toLowerCase() === 'true'
+                String(a.isDefault).toLowerCase() === "true" ||
+                String(a.isdefault).toLowerCase() === "true",
             ) || selectedCustomer?.addresses?.[0];
           addressId =
             defaultAddr?.id ||
@@ -203,19 +206,19 @@ export default function AddBookingForm() {
           customerAddressId: addressId,
           scheduledAt: new Date(values.bookingDate).toISOString(),
           bookingMode: values.bookingMode,
-          plan: (values.plan || 'basic').toUpperCase(),
+          plan: (values.plan || "basic").toUpperCase(),
         });
 
         if (res.success) {
-          showSnackbar('Booking created successfully', 'success');
-          router.push('/admin/bookings');
+          showSnackbar("Booking created successfully", "success");
+          router.push("/admin/bookings");
         } else {
-          showSnackbar(res.message || 'Failed to create booking', 'error');
+          showSnackbar(res.message || "Failed to create booking", "error");
         }
       } catch (error: any) {
         showSnackbar(
-          error.response?.data?.message || 'Error creating booking',
-          'error'
+          error.response?.data?.message || "Error creating booking",
+          "error",
         );
       } finally {
         setIsSubmitting(false);
@@ -239,10 +242,10 @@ export default function AddBookingForm() {
     const timer = setTimeout(() => {
       const fetchServices = async () => {
         try {
-          let customerCity = '';
+          let customerCity = "";
           if (values.customerId) {
             const selectedCustomer = customers.find(
-              (c) => c.id === Number(values.customerId)
+              (c) => c.id === Number(values.customerId),
             );
             const defaultAddress =
               selectedCustomer?.addresses?.find(
@@ -250,54 +253,55 @@ export default function AddBookingForm() {
                   a.isDefault === true ||
                   a.isdefault === true ||
                   a.is_default === true ||
-                  String(a.isDefault).toLowerCase() === 'true' ||
-                  String(a.isdefault).toLowerCase() === 'true'
+                  String(a.isDefault).toLowerCase() === "true" ||
+                  String(a.isdefault).toLowerCase() === "true",
               ) || selectedCustomer?.addresses?.[0];
-            customerCity =
-              defaultAddress?.city || selectedCustomer?.city || '';
+            customerCity = defaultAddress?.city || selectedCustomer?.city || "";
           } else if (values.isNewCustomer && values.newCustomerCity) {
             customerCity = values.newCustomerCity;
           }
 
-          const isOnline = values.bookingMode === 'ONLINE';
-          const isOffline = values.bookingMode === 'OFFLINE';
+          const isOnline = values.bookingMode === "ONLINE";
+          const isOffline = values.bookingMode === "OFFLINE";
 
           const res = await getServicesAPI(
             1,
             100,
-            '',
+            "",
             undefined,
             undefined,
             undefined,
             true, // isActive
             undefined, // isUpcomingFestival
-            isOnline ? undefined : (customerCity || undefined), // Online services are not restricted by customer city
+            isOnline ? undefined : customerCity || undefined, // Online services are not restricted by customer city
             undefined,
             undefined,
             undefined,
             isOnline ? true : undefined, // isOnline filter for API
-            isOffline ? true : undefined // isOffline filter for API
+            isOffline ? true : undefined, // isOffline filter for API
           );
           if (res.success) {
             let list = Array.isArray(res.data?.data)
               ? res.data.data
               : Array.isArray(res.data)
-              ? res.data
-              : Array.isArray(res.services)
-              ? res.services
-              : [];
+                ? res.data
+                : Array.isArray(res.services)
+                  ? res.services
+                  : [];
 
             // Strict client-side guarantee based on selected booking mode
             if (isOnline) {
               list = list.filter((s: any) => Boolean(s.isOnline));
             } else if (isOffline) {
-              list = list.filter((s: any) => Boolean(s.isOffline) || !s.isOnline);
+              list = list.filter(
+                (s: any) => Boolean(s.isOffline) || !s.isOnline,
+              );
             }
 
             setAllServices(list);
           }
         } catch (error) {
-          console.error('Error fetching services:', error);
+          console.error("Error fetching services:", error);
         }
       };
       fetchServices();
@@ -315,24 +319,30 @@ export default function AddBookingForm() {
   useEffect(() => {
     if (values.serviceId) {
       const selectedService = allServices.find(
-        (s) => s.id === Number(values.serviceId)
+        (s) => s.id === Number(values.serviceId),
       );
       const isOnline =
-        values.bookingMode === 'ONLINE' || Boolean(selectedService?.isOnline);
+        values.bookingMode === "ONLINE" || Boolean(selectedService?.isOnline);
 
       if (isOnline) {
-        setFieldValue('plan', 'basic');
+        setFieldValue("plan", "basic");
       } else {
         const plansObj = selectedService?.plans || {};
         const planKeys = Object.keys(plansObj).filter(
-          (key) => plansObj[key] && typeof plansObj[key] === 'object'
+          (key) => plansObj[key] && typeof plansObj[key] === "object",
         );
         if (planKeys.length > 0 && !planKeys.includes(values.plan)) {
-          setFieldValue('plan', planKeys[0]);
+          setFieldValue("plan", planKeys[0]);
         }
       }
     }
-  }, [values.serviceId, allServices, values.plan, values.bookingMode, setFieldValue]);
+  }, [
+    values.serviceId,
+    allServices,
+    values.plan,
+    values.bookingMode,
+    setFieldValue,
+  ]);
 
   // Fetch Purohits filtered by City, BookingMode & ServiceId
   useEffect(() => {
@@ -340,7 +350,7 @@ export default function AddBookingForm() {
       const fetchPurohits = async () => {
         if (values.customerId && values.bookingMode && values.serviceId) {
           const selectedCustomer = customers.find(
-            (c) => c.id === Number(values.customerId)
+            (c) => c.id === Number(values.customerId),
           );
           const defaultAddress =
             selectedCustomer?.addresses?.find(
@@ -348,50 +358,54 @@ export default function AddBookingForm() {
                 a.isDefault === true ||
                 a.isdefault === true ||
                 a.is_default === true ||
-                String(a.isDefault).toLowerCase() === 'true' ||
-                String(a.isdefault).toLowerCase() === 'true'
+                String(a.isDefault).toLowerCase() === "true" ||
+                String(a.isdefault).toLowerCase() === "true",
             ) || selectedCustomer?.addresses?.[0];
           const city =
             defaultAddress?.city ||
             selectedCustomer?.city ||
             values.newCustomerCity ||
-            '';
+            "";
           try {
             const purRes = await getAvailablePurohitsForBookingAPI(
               city,
               values.bookingMode,
               purohitSearchText,
-              values.serviceId
+              values.serviceId,
             );
             if (purRes.success) {
               let list = Array.isArray(purRes.data?.data)
                 ? purRes.data.data
                 : Array.isArray(purRes.data)
-                ? purRes.data
-                : Array.isArray(purRes.purohits)
-                ? purRes.purohits
-                : [];
-              if (list.length === 0 && city && values.bookingMode === 'OFFLINE') {
+                  ? purRes.data
+                  : Array.isArray(purRes.purohits)
+                    ? purRes.purohits
+                    : [];
+              if (
+                list.length === 0 &&
+                city &&
+                values.bookingMode === "OFFLINE"
+              ) {
                 const fallbackRes = await getAvailablePurohitsForBookingAPI(
-                  '',
+                  "",
                   values.bookingMode,
                   purohitSearchText,
-                  values.serviceId
+                  values.serviceId,
                 );
                 if (fallbackRes.success) {
                   list = Array.isArray(fallbackRes.data?.data)
                     ? fallbackRes.data.data
                     : Array.isArray(fallbackRes.data)
-                    ? fallbackRes.data
-                    : Array.isArray(fallbackRes.purohits)
-                    ? fallbackRes.purohits
-                    : [];
+                      ? fallbackRes.data
+                      : Array.isArray(fallbackRes.purohits)
+                        ? fallbackRes.purohits
+                        : [];
                 }
               }
               setPurohits(list);
             }
           } catch (error) {
-            console.error('Error fetching purohits:', error);
+            console.error("Error fetching purohits:", error);
           }
         } else {
           setPurohits([]);
@@ -426,10 +440,10 @@ export default function AddBookingForm() {
       !newCustomerCity ||
       !newCustomerPassword
     ) {
-      showSnackbar('Please fill all new customer fields', 'error');
+      showSnackbar("Please fill all new customer fields", "error");
       formik.validateForm();
       Object.keys(formik.values).forEach((field) => {
-        if (field.startsWith('newCustomer'))
+        if (field.startsWith("newCustomer"))
           formik.setFieldTouched(field, true);
       });
       return;
@@ -438,8 +452,8 @@ export default function AddBookingForm() {
     setIsCreatingCustomer(true);
     try {
       const res = await createCustomerByAdminAPI({
-        firstName: newCustomerName.split(' ')[0],
-        lastName: newCustomerName.split(' ').slice(1).join(' ') || '',
+        firstName: newCustomerName.split(" ")[0],
+        lastName: newCustomerName.split(" ").slice(1).join(" ") || "",
         phone: newCustomerMobile,
         email: newCustomerEmail,
         password: newCustomerPassword,
@@ -448,27 +462,27 @@ export default function AddBookingForm() {
       });
 
       if (res.success) {
-        showSnackbar('Customer created successfully!', 'success');
+        showSnackbar("Customer created successfully!", "success");
         const newCustomer = res.data?.data || res.data;
         setCustomers((prev) => [...prev, newCustomer]);
-        setFieldValue('customerId', newCustomer.id);
-        setFieldValue('isNewCustomer', false);
+        setFieldValue("customerId", newCustomer.id);
+        setFieldValue("isNewCustomer", false);
         setShowAddCustomer(false);
 
         // Clear new customer form inputs so they are fresh for next use
-        setFieldValue('newCustomerName', '');
-        setFieldValue('newCustomerMobile', '');
-        setFieldValue('newCustomerEmail', '');
-        setFieldValue('newCustomerAddress', '');
-        setFieldValue('newCustomerCity', '');
-        setFieldValue('newCustomerPassword', '');
+        setFieldValue("newCustomerName", "");
+        setFieldValue("newCustomerMobile", "");
+        setFieldValue("newCustomerEmail", "");
+        setFieldValue("newCustomerAddress", "");
+        setFieldValue("newCustomerCity", "");
+        setFieldValue("newCustomerPassword", "");
       } else {
-        showSnackbar(res.message || 'Failed to create customer', 'error');
+        showSnackbar(res.message || "Failed to create customer", "error");
       }
     } catch (error: any) {
       showSnackbar(
-        error.response?.data?.message || 'Error creating customer',
-        'error'
+        error.response?.data?.message || "Error creating customer",
+        "error",
       );
     } finally {
       setIsCreatingCustomer(false);
@@ -483,10 +497,10 @@ export default function AddBookingForm() {
           component="form"
           onSubmit={handleSubmit}
           sx={{
-            width: '100%',
-            maxWidth: '1280px',
-            display: 'flex',
-            flexDirection: 'column',
+            width: "100%",
+            maxWidth: "1280px",
+            display: "flex",
+            flexDirection: "column",
             gap: { xs: 2, sm: 3 },
             pb: { xs: 5, sm: 2 },
           }}
@@ -500,11 +514,11 @@ export default function AddBookingForm() {
               <NextLink
                 href="/admin/bookings"
                 style={{
-                  textDecoration: 'none',
-                  color: '#64748b',
+                  textDecoration: "none",
+                  color: "#64748b",
                   fontFamily: FONTS.OUTFIT,
                   fontWeight: 600,
-                  fontSize: '13.5px',
+                  fontSize: "13.5px",
                 }}
               >
                 Bookings
@@ -514,7 +528,7 @@ export default function AddBookingForm() {
                   color: COLORS.PRIMARY,
                   fontFamily: FONTS.OUTFIT,
                   fontWeight: 700,
-                  fontSize: '13.5px',
+                  fontSize: "13.5px",
                 }}
               >
                 Add Booking
@@ -525,8 +539,8 @@ export default function AddBookingForm() {
               sx={{
                 fontFamily: FONTS.OUTFIT,
                 fontWeight: 800,
-                color: '#1e293b',
-                fontSize: { xs: '1.45rem', sm: '1.8rem', md: '2.1rem' },
+                color: "#1e293b",
+                fontSize: { xs: "1.45rem", sm: "1.8rem", md: "2.1rem" },
                 lineHeight: 1.25,
               }}
             >
@@ -535,9 +549,9 @@ export default function AddBookingForm() {
             <Typography
               sx={{
                 fontFamily: FONTS.OUTFIT,
-                color: '#64748b',
+                color: "#64748b",
                 mt: 0.5,
-                fontSize: { xs: '13px', sm: '14px' },
+                fontSize: { xs: "13px", sm: "14px" },
               }}
             >
               Manually create a booking on behalf of a customer.
@@ -548,10 +562,10 @@ export default function AddBookingForm() {
             elevation={0}
             sx={{
               p: { xs: 2, sm: 2.5, md: 3.5 },
-              borderRadius: { xs: '14px', sm: '16px' },
-              border: '1px solid #EFEAE3',
-              boxShadow: '0 2px 10px rgba(44, 24, 16, 0.03)',
-              bgcolor: 'white',
+              borderRadius: { xs: "14px", sm: "16px" },
+              border: "1px solid #EFEAE3",
+              boxShadow: "0 2px 10px rgba(44, 24, 16, 0.03)",
+              bgcolor: "white",
             }}
           >
             <Grid container spacing={{ xs: 1.8, sm: 2, md: 2.5 }}>
@@ -580,9 +594,9 @@ export default function AddBookingForm() {
                   sx={{
                     fontFamily: FONTS.OUTFIT,
                     fontWeight: 700,
-                    fontSize: { xs: '12.5px', sm: '13px' },
+                    fontSize: { xs: "12.5px", sm: "13px" },
                     mb: 0.5,
-                    color: '#1e293b',
+                    color: "#1e293b",
                   }}
                 >
                   Booking Mode *
@@ -597,9 +611,9 @@ export default function AddBookingForm() {
                   onChange={(e) => {
                     const newMode = e.target.value;
                     handleChange(e);
-                    setFieldValue('serviceId', '');
-                    setFieldValue('plan', 'basic');
-                    setFieldValue('purohitId', '');
+                    setFieldValue("serviceId", "");
+                    setFieldValue("plan", "basic");
+                    setFieldValue("purohitId", "");
                   }}
                   onBlur={handleBlur}
                   error={touched.bookingMode && Boolean(errors.bookingMode)}
@@ -612,10 +626,10 @@ export default function AddBookingForm() {
                     },
                   }}
                   sx={{
-                    '& .MuiOutlinedInput-root': {
-                      borderRadius: '10px',
-                      height: { xs: '40px', sm: '42px' },
-                      fontSize: { xs: '13px', sm: '13.5px' },
+                    "& .MuiOutlinedInput-root": {
+                      borderRadius: "10px",
+                      height: { xs: "40px", sm: "42px" },
+                      fontSize: { xs: "13px", sm: "13.5px" },
                       fontFamily: FONTS.OUTFIT,
                     },
                   }}
@@ -623,20 +637,14 @@ export default function AddBookingForm() {
                   <MenuItem
                     value=""
                     disabled
-                    sx={{ fontFamily: FONTS.OUTFIT, color: '#94a3b8' }}
+                    sx={{ fontFamily: FONTS.OUTFIT, color: "#94a3b8" }}
                   >
                     Select Booking Mode
                   </MenuItem>
-                  <MenuItem
-                    value="ONLINE"
-                    sx={{ fontFamily: FONTS.OUTFIT }}
-                  >
+                  <MenuItem value="ONLINE" sx={{ fontFamily: FONTS.OUTFIT }}>
                     Online
                   </MenuItem>
-                  <MenuItem
-                    value="OFFLINE"
-                    sx={{ fontFamily: FONTS.OUTFIT }}
-                  >
+                  <MenuItem value="OFFLINE" sx={{ fontFamily: FONTS.OUTFIT }}>
                     Offline
                   </MenuItem>
                 </TextField>
@@ -647,9 +655,9 @@ export default function AddBookingForm() {
                   sx={{
                     fontFamily: FONTS.OUTFIT,
                     fontWeight: 700,
-                    fontSize: { xs: '12.5px', sm: '13px' },
+                    fontSize: { xs: "12.5px", sm: "13px" },
                     mb: 0.5,
-                    color: '#1e293b',
+                    color: "#1e293b",
                   }}
                 >
                   Select Service *
@@ -664,7 +672,7 @@ export default function AddBookingForm() {
                   value={values.serviceId}
                   onChange={(e) => {
                     handleChange(e);
-                    setFieldValue('purohitId', '');
+                    setFieldValue("purohitId", "");
                   }}
                   onBlur={handleBlur}
                   error={touched.serviceId && Boolean(errors.serviceId)}
@@ -672,10 +680,10 @@ export default function AddBookingForm() {
                     touched.serviceId ? (errors.serviceId as string) : undefined
                   }
                   sx={{
-                    '& .MuiOutlinedInput-root': {
-                      borderRadius: '10px',
-                      height: { xs: '40px', sm: '42px' },
-                      fontSize: { xs: '13px', sm: '13.5px' },
+                    "& .MuiOutlinedInput-root": {
+                      borderRadius: "10px",
+                      height: { xs: "40px", sm: "42px" },
+                      fontSize: { xs: "13px", sm: "13.5px" },
                       fontFamily: FONTS.OUTFIT,
                     },
                   }}
@@ -684,12 +692,12 @@ export default function AddBookingForm() {
                       displayEmpty: true,
                       MenuProps: {
                         anchorOrigin: {
-                          vertical: 'bottom',
-                          horizontal: 'left',
+                          vertical: "bottom",
+                          horizontal: "left",
                         },
                         transformOrigin: {
-                          vertical: 'top',
-                          horizontal: 'left',
+                          vertical: "top",
+                          horizontal: "left",
                         },
                         sx: { maxHeight: 350 },
                       },
@@ -699,13 +707,13 @@ export default function AddBookingForm() {
                   <MenuItem
                     value=""
                     disabled
-                    sx={{ fontFamily: FONTS.OUTFIT, color: '#94a3b8' }}
+                    sx={{ fontFamily: FONTS.OUTFIT, color: "#94a3b8" }}
                   >
                     {!values.bookingMode
-                      ? 'Select Booking Mode first'
-                      : values.bookingMode === 'ONLINE'
-                      ? 'Select Online Service'
-                      : 'Select Offline Service'}
+                      ? "Select Booking Mode first"
+                      : values.bookingMode === "ONLINE"
+                        ? "Select Online Service"
+                        : "Select Offline Service"}
                   </MenuItem>
                   {allServices.length === 0 && Boolean(values.bookingMode) && (
                     <MenuItem
@@ -713,9 +721,9 @@ export default function AddBookingForm() {
                       value=""
                       sx={{ fontFamily: FONTS.OUTFIT }}
                     >
-                      {values.bookingMode === 'ONLINE'
-                        ? 'No online services available'
-                        : 'No offline services available for selected city'}
+                      {values.bookingMode === "ONLINE"
+                        ? "No online services available"
+                        : "No offline services available for selected city"}
                     </MenuItem>
                   )}
                   {allServices.map((s: any) => (
@@ -749,32 +757,32 @@ export default function AddBookingForm() {
               />
             </Grid>
 
-            <Divider sx={{ my: { xs: 3, sm: 4 }, borderColor: '#EFEAE3' }} />
+            <Divider sx={{ my: { xs: 3, sm: 4 }, borderColor: "#EFEAE3" }} />
 
             {/* Action Buttons */}
             <Box
               sx={{
-                display: 'flex',
-                justifyContent: 'flex-end',
-                alignItems: 'center',
+                display: "flex",
+                justifyContent: "flex-end",
+                alignItems: "center",
                 gap: 1.5,
-                width: '100%',
+                width: "100%",
               }}
             >
               <Button
                 component={NextLink}
                 href="/admin/bookings"
                 sx={{
-                  color: '#64748b',
-                  textTransform: 'none',
+                  color: "#64748b",
+                  textTransform: "none",
                   fontWeight: 600,
                   fontFamily: FONTS.OUTFIT,
-                  borderRadius: '10px',
-                  width: { xs: '38%', sm: 'auto' },
-                  height: { xs: '44px', sm: '40px' },
+                  borderRadius: "10px",
+                  width: { xs: "38%", sm: "auto" },
+                  height: { xs: "44px", sm: "40px" },
                   px: 2.5,
-                  border: '1px solid #E2E8F0',
-                  '&:hover': { bgcolor: '#F8FAFC' },
+                  border: "1px solid #E2E8F0",
+                  "&:hover": { bgcolor: "#F8FAFC" },
                 }}
               >
                 Cancel
@@ -785,23 +793,23 @@ export default function AddBookingForm() {
                 variant="contained"
                 sx={{
                   background: COLORS.PRIMARY,
-                  color: 'white',
-                  textTransform: 'none',
-                  borderRadius: '10px',
+                  color: "white",
+                  textTransform: "none",
+                  borderRadius: "10px",
                   fontWeight: 700,
-                  fontSize: '14px',
+                  fontSize: "14px",
                   fontFamily: FONTS.OUTFIT,
-                  boxShadow: 'none',
-                  flex: { xs: 1, sm: 'none' },
-                  height: { xs: '44px', sm: '40px' },
+                  boxShadow: "none",
+                  flex: { xs: 1, sm: "none" },
+                  height: { xs: "44px", sm: "40px" },
                   px: 3.5,
-                  '&:hover': {
+                  "&:hover": {
                     background: COLORS.PRIMARY_DARK,
-                    boxShadow: 'none',
+                    boxShadow: "none",
                   },
                 }}
               >
-                {isSubmitting ? 'Creating...' : 'Create Booking'}
+                {isSubmitting ? "Creating..." : "Create Booking"}
               </Button>
             </Box>
           </Paper>

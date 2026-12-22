@@ -1,4 +1,4 @@
-'use client';
+"use client";
 import { FONTS } from "@/utils/fonts";
 
 import { COLORS } from "@/utils/enums";
@@ -10,11 +10,11 @@ import {
   Chip,
   TextField,
   Typography,
-} from '@mui/material';
-import Grid from '@mui/material/Grid';
-import { DateTimePicker } from '@mui/x-date-pickers/DateTimePicker';
-import moment from 'moment';
-import React from 'react';
+} from "@mui/material";
+import Grid from "@mui/material/Grid";
+import { DateTimePicker } from "@mui/x-date-pickers/DateTimePicker";
+import moment from "moment";
+import React from "react";
 
 interface AddBookingPurohitSectionProps {
   purohits: any[];
@@ -43,9 +43,9 @@ export default function AddBookingPurohitSection({
           sx={{
             fontFamily: FONTS.OUTFIT,
             fontWeight: 700,
-            fontSize: { xs: '12.5px', sm: '13px' },
+            fontSize: { xs: "12.5px", sm: "13px" },
             mb: 0.5,
-            color: '#1e293b',
+            color: "#1e293b",
           }}
         >
           Select Purohit
@@ -56,15 +56,15 @@ export default function AddBookingPurohitSection({
             option?.id === val?.id
           }
           getOptionLabel={(option: any) => {
-            if (!option) return '';
-            const fName = option.firstName || option.user?.firstName || '';
-            const lName = option.lastName || option.user?.lastName || '';
+            if (!option) return "";
+            const fName = option.firstName || option.user?.firstName || "";
+            const lName = option.lastName || option.user?.lastName || "";
             const contact =
               option.phone ||
               option.user?.phone ||
               option.email ||
               option.user?.email ||
-              '';
+              "";
             const name = `${fName} ${lName}`.trim() || `Purohit #${option.id}`;
             return contact ? `${name} (${contact})` : name;
           }}
@@ -75,7 +75,7 @@ export default function AddBookingPurohitSection({
               },
               modifiers: [
                 {
-                  name: 'preventOverflow',
+                  name: "preventOverflow",
                   options: {
                     padding: 8,
                   },
@@ -84,34 +84,34 @@ export default function AddBookingPurohitSection({
             },
             paper: {
               sx: {
-                borderRadius: '12px',
+                borderRadius: "12px",
                 mt: 0.5,
-                boxShadow: '0 8px 24px rgba(44, 24, 16, 0.08)',
-                border: '1px solid #EFEAE3',
-                width: '100%',
-                maxWidth: '100%',
-                boxSizing: 'border-box',
-                overflow: 'hidden',
-                '& .MuiAutocomplete-noOptions': {
-                  fontSize: { xs: '12.5px', sm: '13px' },
+                boxShadow: "0 8px 24px rgba(44, 24, 16, 0.08)",
+                border: "1px solid #EFEAE3",
+                width: "100%",
+                maxWidth: "100%",
+                boxSizing: "border-box",
+                overflow: "hidden",
+                "& .MuiAutocomplete-noOptions": {
+                  fontSize: { xs: "12.5px", sm: "13px" },
                   fontFamily: FONTS.OUTFIT,
-                  color: '#64748B',
+                  color: "#64748B",
                   py: 1.5,
                   px: 2,
                 },
-                '& .MuiAutocomplete-loading': {
-                  fontSize: { xs: '12.5px', sm: '13px' },
+                "& .MuiAutocomplete-loading": {
+                  fontSize: { xs: "12.5px", sm: "13px" },
                   fontFamily: FONTS.OUTFIT,
-                  color: '#64748B',
+                  color: "#64748B",
                   py: 1.5,
                   px: 2,
                 },
-                '& .MuiAutocomplete-listbox': {
+                "& .MuiAutocomplete-listbox": {
                   p: 0.8,
-                  '& .MuiAutocomplete-option': {
-                    p: '0 !important',
-                    my: '4px !important',
-                    borderRadius: '8px !important',
+                  "& .MuiAutocomplete-option": {
+                    p: "0 !important",
+                    my: "4px !important",
+                    borderRadius: "8px !important",
                   },
                 },
               },
@@ -119,12 +119,12 @@ export default function AddBookingPurohitSection({
           }}
           renderOption={(props, option: any) => {
             const { key, ...optionProps } = props;
-            const fName = option.firstName || option.user?.firstName || '';
-            const lName = option.lastName || option.user?.lastName || '';
-            const phone = option.phone || option.user?.phone || '';
+            const fName = option.firstName || option.user?.firstName || "";
+            const lName = option.lastName || option.user?.lastName || "";
+            const phone = option.phone || option.user?.phone || "";
             const name = `${fName} ${lName}`.trim() || `Purohit #${option.id}`;
             const prof = option.profile || option;
-            const cityStr = prof.city || option.city || '';
+            const cityStr = prof.city || option.city || "";
 
             return (
               <Box
@@ -132,27 +132,27 @@ export default function AddBookingPurohitSection({
                 component="li"
                 {...optionProps}
                 sx={{
-                  display: 'flex !important',
-                  alignItems: 'center',
+                  display: "flex !important",
+                  alignItems: "center",
                   gap: 1.5,
-                  py: '10px !important',
-                  px: '14px !important',
-                  borderRadius: '8px !important',
-                  cursor: 'pointer',
-                  transition: 'background-color 0.15s ease',
-                  '&:hover': { bgcolor: '#FFF7ED !important' },
-                  "&[aria-selected='true']": { bgcolor: '#FFF0E6 !important' },
-                  "&[data-focus='true']": { bgcolor: '#FFF7ED !important' },
+                  py: "10px !important",
+                  px: "14px !important",
+                  borderRadius: "8px !important",
+                  cursor: "pointer",
+                  transition: "background-color 0.15s ease",
+                  "&:hover": { bgcolor: "#FFF7ED !important" },
+                  "&[aria-selected='true']": { bgcolor: "#FFF0E6 !important" },
+                  "&[data-focus='true']": { bgcolor: "#FFF7ED !important" },
                 }}
               >
                 <Avatar
                   sx={{
                     width: 34,
                     height: 34,
-                    bgcolor: '#FFF0E6',
+                    bgcolor: "#FFF0E6",
                     color: COLORS.PRIMARY,
                     fontWeight: 700,
-                    fontSize: '0.85rem',
+                    fontSize: "0.85rem",
                     fontFamily: FONTS.OUTFIT,
                     flexShrink: 0,
                   }}
@@ -162,9 +162,9 @@ export default function AddBookingPurohitSection({
                 <Box sx={{ flex: 1, minWidth: 0 }}>
                   <Box
                     sx={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
                       gap: 1,
                       mb: 0.3,
                     }}
@@ -172,12 +172,12 @@ export default function AddBookingPurohitSection({
                     <Typography
                       sx={{
                         fontWeight: 600,
-                        color: '#1e293b',
+                        color: "#1e293b",
                         fontFamily: FONTS.OUTFIT,
-                        fontSize: { xs: '13px', sm: '13.5px' },
-                        whiteSpace: 'nowrap',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
+                        fontSize: { xs: "13px", sm: "13.5px" },
+                        whiteSpace: "nowrap",
+                        overflow: "hidden",
+                        textOverflow: "ellipsis",
                       }}
                     >
                       {name}
@@ -188,10 +188,10 @@ export default function AddBookingPurohitSection({
                         size="small"
                         sx={{
                           height: 18,
-                          fontSize: '10.5px',
+                          fontSize: "10.5px",
                           fontFamily: FONTS.OUTFIT,
-                          bgcolor: '#F1F5F9',
-                          color: '#475569',
+                          bgcolor: "#F1F5F9",
+                          color: "#475569",
                           fontWeight: 500,
                           flexShrink: 0,
                         }}
@@ -200,12 +200,12 @@ export default function AddBookingPurohitSection({
                   </Box>
                   <Typography
                     sx={{
-                      color: '#64748b',
-                      fontSize: { xs: '11.5px', sm: '12px' },
+                      color: "#64748b",
+                      fontSize: { xs: "11.5px", sm: "12px" },
                       fontFamily: FONTS.OUTFIT,
-                      whiteSpace: 'nowrap',
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
+                      whiteSpace: "nowrap",
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
                     }}
                   >
                     {phone}
@@ -216,12 +216,12 @@ export default function AddBookingPurohitSection({
           }}
           filterOptions={(x) => x}
           onInputChange={(_, newInputValue, reason) => {
-            if (reason === 'input' || reason === 'clear') {
+            if (reason === "input" || reason === "clear") {
               setPurohitSearchText(newInputValue);
             }
           }}
           onChange={(_, newValue) => {
-            setFieldValue('purohitId', newValue ? newValue.id : '');
+            setFieldValue("purohitId", newValue ? newValue.id : "");
           }}
           renderInput={(params) => (
             <TextField
@@ -229,23 +229,21 @@ export default function AddBookingPurohitSection({
               size="small"
               variant="outlined"
               placeholder={
-                !values.bookingMode ||
-                !values.customerId ||
-                !values.serviceId
-                  ? 'Select customer & service first'
-                  : 'Search purohit...'
+                !values.bookingMode || !values.customerId || !values.serviceId
+                  ? "Select customer & service first"
+                  : "Search purohit..."
               }
               error={touched.purohitId && Boolean(errors.purohitId)}
               helperText={
                 touched.purohitId ? (errors.purohitId as string) : undefined
               }
               sx={{
-                '& .MuiOutlinedInput-root': {
-                  borderRadius: '10px',
-                  height: { xs: '40px', sm: '42px' },
-                  fontSize: { xs: '13px', sm: '13.5px' },
+                "& .MuiOutlinedInput-root": {
+                  borderRadius: "10px",
+                  height: { xs: "40px", sm: "42px" },
+                  fontSize: { xs: "13px", sm: "13.5px" },
                   fontFamily: FONTS.OUTFIT,
-                  '& input': { py: 0 },
+                  "& input": { py: 0 },
                 },
               }}
             />
@@ -259,9 +257,9 @@ export default function AddBookingPurohitSection({
           sx={{
             fontFamily: FONTS.OUTFIT,
             fontWeight: 700,
-            fontSize: { xs: '12.5px', sm: '13px' },
+            fontSize: { xs: "12.5px", sm: "13px" },
             mb: 0.5,
-            color: '#1e293b',
+            color: "#1e293b",
           }}
         >
           Booking Date & Time *
@@ -271,31 +269,31 @@ export default function AddBookingPurohitSection({
           format="DD/MM/YYYY hh:mm A"
           disablePast
           minDateTime={moment()}
-          maxDateTime={moment().add(3, 'months').endOf('day')}
-          maxDate={moment().add(3, 'months').endOf('day')}
+          maxDateTime={moment().add(3, "months").endOf("day")}
+          maxDate={moment().add(3, "months").endOf("day")}
           onChange={(newValue) => {
             setFieldValue(
-              'bookingDate',
-              newValue ? newValue.toISOString() : ''
+              "bookingDate",
+              newValue ? newValue.toISOString() : "",
             );
           }}
           slotProps={{
             textField: {
-              size: 'small',
-              name: 'bookingDate',
-              variant: 'outlined',
+              size: "small",
+              name: "bookingDate",
+              variant: "outlined",
               error: touched.bookingDate && Boolean(errors.bookingDate),
               helperText: touched.bookingDate
                 ? (errors.bookingDate as string)
                 : undefined,
               fullWidth: true,
               sx: {
-                '& .MuiOutlinedInput-root': {
-                  borderRadius: '10px',
-                  height: { xs: '40px', sm: '42px' },
-                  fontSize: { xs: '13px', sm: '13.5px' },
+                "& .MuiOutlinedInput-root": {
+                  borderRadius: "10px",
+                  height: { xs: "40px", sm: "42px" },
+                  fontSize: { xs: "13px", sm: "13.5px" },
                   fontFamily: FONTS.OUTFIT,
-                  '& input': { py: 0 },
+                  "& input": { py: 0 },
                 },
               },
             } as any,

@@ -100,7 +100,6 @@ export const getTempleByIdAPI = async (id: string | number) => {
   try {
     let numericId = resolveTempleId(id);
 
-    // If non-numeric (slug), dynamically find the temple by slug from /temples/all API
     if (!/^\d+$/.test(String(numericId).trim())) {
       const targetSlug = String(id).trim().toLowerCase();
       try {
@@ -132,9 +131,7 @@ export const getTempleByIdAPI = async (id: string | number) => {
               .toLowerCase() === targetSlug ||
             String(t.id) === targetSlug,
         );
-
         if (!match) {
-          // Check if slug ends with -<id> (e.g. shri-hanuman-mandir-3 -> id = 3)
           const lastDashIndex = targetSlug.lastIndexOf("-");
           if (lastDashIndex !== -1) {
             const possibleId = targetSlug.slice(lastDashIndex + 1);
@@ -159,7 +156,6 @@ export const getTempleByIdAPI = async (id: string | number) => {
       }
     }
 
-    // STRICT SAFETY: NEVER call /temples/:id with non-numeric string to avoid 400 Validation Error
     if (!/^\d+$/.test(String(numericId).trim())) {
       console.warn(
         `[getTempleByIdAPI] Could not resolve numeric ID for slug: ${id}`,

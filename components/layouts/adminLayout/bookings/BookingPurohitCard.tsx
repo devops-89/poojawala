@@ -21,8 +21,6 @@ export default function BookingPurohitCard({
 }: BookingPurohitCardProps) {
   const isAstrology =
     booking?.bookingType === "ASTROLOGY" || Boolean(booking?.astrologer);
-
-  // If not astrology (e.g. POOJA), preserve the original exact purohit card
   if (!isAstrology) {
     const assignedPartner = booking?.purohit;
     return (
@@ -55,7 +53,9 @@ export default function BookingPurohitCard({
               display: "flex",
             }}
           >
-            <HandymanIcon sx={{ fontSize: { xs: 19, sm: 21 }, color: "#2563eb" }} />
+            <HandymanIcon
+              sx={{ fontSize: { xs: 19, sm: 21 }, color: "#2563eb" }}
+            />
           </Box>
           <Typography
             sx={{
@@ -70,7 +70,13 @@ export default function BookingPurohitCard({
         </Box>
 
         {assignedPartner ? (
-          <Box sx={{ display: "flex", flexDirection: "column", gap: { xs: 1.4, sm: 1.75 } }}>
+          <Box
+            sx={{
+              display: "flex",
+              flexDirection: "column",
+              gap: { xs: 1.4, sm: 1.75 },
+            }}
+          >
             <Box
               sx={{
                 display: "flex",
@@ -240,7 +246,9 @@ export default function BookingPurohitCard({
             display: "flex",
           }}
         >
-          <AutoAwesomeIcon sx={{ fontSize: { xs: 19, sm: 21 }, color: "#c026d3" }} />
+          <AutoAwesomeIcon
+            sx={{ fontSize: { xs: 19, sm: 21 }, color: "#c026d3" }}
+          />
         </Box>
         <Typography
           sx={{
@@ -255,7 +263,13 @@ export default function BookingPurohitCard({
       </Box>
 
       {astrologer ? (
-        <Box sx={{ display: "flex", flexDirection: "column", gap: { xs: 1.4, sm: 1.75 } }}>
+        <Box
+          sx={{
+            display: "flex",
+            flexDirection: "column",
+            gap: { xs: 1.4, sm: 1.75 },
+          }}
+        >
           <Box
             sx={{
               display: "flex",
@@ -370,15 +384,31 @@ export default function BookingPurohitCard({
               {astroProfile.city && (
                 <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
                   <LocationCityIcon sx={{ fontSize: 15, color: "#64748b" }} />
-                  <Typography sx={{ fontSize: "12.5px", color: "#475569", fontWeight: 500, fontFamily: FONTS.OUTFIT }}>
+                  <Typography
+                    sx={{
+                      fontSize: "12.5px",
+                      color: "#475569",
+                      fontWeight: 500,
+                      fontFamily: FONTS.OUTFIT,
+                    }}
+                  >
                     {astroProfile.city}
                   </Typography>
                 </Box>
               )}
               {astroProfile.experienceYears && (
                 <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
-                  <WorkspacePremiumIcon sx={{ fontSize: 15, color: "#64748b" }} />
-                  <Typography sx={{ fontSize: "12.5px", color: "#475569", fontWeight: 500, fontFamily: FONTS.OUTFIT }}>
+                  <WorkspacePremiumIcon
+                    sx={{ fontSize: 15, color: "#64748b" }}
+                  />
+                  <Typography
+                    sx={{
+                      fontSize: "12.5px",
+                      color: "#475569",
+                      fontWeight: 500,
+                      fontFamily: FONTS.OUTFIT,
+                    }}
+                  >
                     {astroProfile.experienceYears} Years Exp
                   </Typography>
                 </Box>
@@ -388,7 +418,9 @@ export default function BookingPurohitCard({
 
           {Array.isArray(astroProfile?.specializations) &&
             astroProfile.specializations.length > 0 && (
-              <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.5, pt: 0.5 }}>
+              <Box
+                sx={{ display: "flex", flexWrap: "wrap", gap: 0.5, pt: 0.5 }}
+              >
                 {astroProfile.specializations.map((spec: string) => (
                   <Chip
                     key={spec}
@@ -435,4 +467,3 @@ export default function BookingPurohitCard({
     </Card>
   );
 }
-

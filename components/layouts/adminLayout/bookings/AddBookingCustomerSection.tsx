@@ -89,8 +89,6 @@ export default function AddBookingCustomerSection({
             setShowAddCustomer(nextShow);
             setFieldValue("isNewCustomer", nextShow);
             setFieldValue("customerId", "");
-
-            // Clear input fields so form opens fresh every time
             setFieldValue("newCustomerName", "");
             setFieldValue("newCustomerMobile", "");
             setFieldValue("newCustomerEmail", "");
@@ -344,12 +342,13 @@ export default function AddBookingCustomerSection({
             border: "1px solid #EFEAE3",
             borderRadius: "14px",
             bgcolor: "#FAF8F5",
-            "& input:-webkit-autofill, & input:-webkit-autofill:hover, & input:-webkit-autofill:focus, & input:-webkit-autofill:active": {
-              WebkitBoxShadow: "0 0 0 1000px #FFFFFF inset !important",
-              WebkitTextFillColor: "#1e293b !important",
-              caretColor: "#1e293b",
-              transition: "background-color 50000s ease-in-out 0s",
-            },
+            "& input:-webkit-autofill, & input:-webkit-autofill:hover, & input:-webkit-autofill:focus, & input:-webkit-autofill:active":
+              {
+                WebkitBoxShadow: "0 0 0 1000px #FFFFFF inset !important",
+                WebkitTextFillColor: "#1e293b !important",
+                caretColor: "#1e293b",
+                transition: "background-color 50000s ease-in-out 0s",
+              },
           }}
         >
           <Grid container spacing={{ xs: 1.5, sm: 2 }}>
@@ -364,7 +363,8 @@ export default function AddBookingCustomerSection({
                 onChange={(e) => {
                   const val = e.target.value.replace(/[^a-zA-Z\s.]/g, "");
                   setFieldValue("newCustomerName", val);
-                  if (setFieldTouched) setFieldTouched("newCustomerName", true, false);
+                  if (setFieldTouched)
+                    setFieldTouched("newCustomerName", true, false);
                 }}
                 onBlur={handleBlur}
                 error={
@@ -372,7 +372,7 @@ export default function AddBookingCustomerSection({
                   (touched.newCustomerName || Boolean(values.newCustomerName))
                 }
                 helperText={
-                  (touched.newCustomerName || Boolean(values.newCustomerName))
+                  touched.newCustomerName || Boolean(values.newCustomerName)
                     ? errors.newCustomerName
                     : undefined
                 }
@@ -430,16 +430,21 @@ export default function AddBookingCustomerSection({
                   }
                 }}
                 error={
-                  (touched.newCustomerMobile || Boolean(values.newCustomerMobile)) &&
+                  (touched.newCustomerMobile ||
+                    Boolean(values.newCustomerMobile)) &&
                   (Boolean(errors.newCustomerMobile) ||
-                    (values.newCustomerMobile && values.newCustomerMobile.length > 0 && !/^[6-9]/.test(values.newCustomerMobile)))
+                    (values.newCustomerMobile &&
+                      values.newCustomerMobile.length > 0 &&
+                      !/^[6-9]/.test(values.newCustomerMobile)))
                 }
                 helperText={
-                  values.newCustomerMobile && values.newCustomerMobile.length > 0 && !/^[6-9]/.test(values.newCustomerMobile)
+                  values.newCustomerMobile &&
+                  values.newCustomerMobile.length > 0 &&
+                  !/^[6-9]/.test(values.newCustomerMobile)
                     ? "Please enter a valid 10-digit Indian mobile number starting with 6, 7, 8, or 9"
                     : touched.newCustomerMobile
-                    ? (errors.newCustomerMobile as string)
-                    : undefined
+                      ? (errors.newCustomerMobile as string)
+                      : undefined
                 }
                 sx={{
                   "& .MuiOutlinedInput-root": {
@@ -524,7 +529,11 @@ export default function AddBookingCustomerSection({
                           edge="end"
                           sx={{ color: "#64748B" }}
                         >
-                          {showPassword ? <VisibilityOff sx={{ fontSize: 18 }} /> : <Visibility sx={{ fontSize: 18 }} />}
+                          {showPassword ? (
+                            <VisibilityOff sx={{ fontSize: 18 }} />
+                          ) : (
+                            <Visibility sx={{ fontSize: 18 }} />
+                          )}
                         </IconButton>
                       </InputAdornment>
                     ),
