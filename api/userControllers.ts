@@ -170,9 +170,18 @@ export const getPurohitByIdAPI = async (id: string | number) => {
   }
 };
 
+export const getPublicUserByIdAPI = async (id: string | number) => {
+  try {
+    const response = await userPublicApi.get(`/users/public/${id}`);
+    return response.data;
+  } catch (error) {
+    throw error;
+  }
+};
+
 export const getAstrologerByIdAPI = async (id: string | number) => {
   try {
-    const response = await userSecuredApi.get(`/users/get/${id}`);
+    const response = await userPublicApi.get(`/users/public/${id}`);
     return response.data;
   } catch (error) {
     throw error;
@@ -209,7 +218,7 @@ export const getPublicAstrologersListAPI = async (
     limit: String(limit),
   });
   if (search) params.append("search", sanitizeAdminSearchTerm(search));
-  const res2 = await userPublicApi.get(`/users/get?${params.toString()}`);
+  const res2 = await userPublicApi.get(`/users/public?${params.toString()}`);
   if (res2?.data?.success || res2?.data?.data) {
     return res2.data;
   }

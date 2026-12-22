@@ -26,7 +26,7 @@ import {
 import CustomerBackButton from "@/components/widgets/CustomerBackButton";
 import { useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
-import { getPurohitByIdAPI } from "@/api/userControllers";
+import { getPublicUserByIdAPI } from "@/api/userControllers";
 import { FONTS } from "@/utils/fonts";
 import { COLORS } from "@/utils/enums";
 
@@ -49,13 +49,14 @@ export default function PurohitProfileLayout({
     if (!id) return;
     const fetchPurohit = async () => {
       try {
-        const response = await getPurohitByIdAPI(id);
-        const p = response?.data;
+        const response = await getPublicUserByIdAPI(id);
+        const p = response?.data?.data || response?.data?.user || response?.data;
         if (p) {
+          const firstName = p.purohitFirstName || p.firstName || "";
           setPurohit({
-            id: p.userId,
+            id: p.userId ?? p.id,
             title:
-              `${p.purohitFirstName || ""} ${p.lastName || ""}`.trim() ||
+              `${firstName} ${p.lastName || ""}`.trim() ||
               p.username ||
               "Purohit",
             image: p.profileImage || "/images/purohits/pandit1.webp",
@@ -73,7 +74,7 @@ export default function PurohitProfileLayout({
             availability: "Online & Offline",
             bio:
               p.bio ||
-              `${p.purohitFirstName || "Purohit"} is a highly respected and experienced Vedic scholar.`,
+              `${firstName || "Purohit"} is a highly respected and experienced Vedic scholar.`,
             expertise: Array.isArray(p.specialization)
               ? p.specialization
               : p.specialization

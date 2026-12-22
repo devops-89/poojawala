@@ -1,7 +1,7 @@
 "use client";
 import React, { useCallback, useEffect, useState } from "react";
 import { Box, Grid, Pagination, Paper, Skeleton } from "@mui/material";
-import { getAstrologersAPI } from "@/api/userControllers";
+import { getPublicAstrologersListAPI } from "@/api/userControllers";
 import { COLORS } from "@/utils/enums";
 import { FONTS } from "@/utils/fonts";
 import CustomerAstrologersHeader from "./CustomerAstrologersHeader";
@@ -20,14 +20,13 @@ export default function CustomerAstrologersContent() {
   const fetchAstrologers = useCallback(async () => {
     try {
       setLoading(true);
-      const res = await getAstrologersAPI(
+      const res = await getPublicAstrologersListAPI(
         page,
         8,
-        searchTerm || undefined,
-        "APPROVED"
+        searchTerm || ""
       );
 
-      if (res.success) {
+      if (res?.success || res?.data) {
         const usersArray = res.data?.data || res.data?.users || res.data || [];
         const pagination = res.data?.pagination || {};
         setAstrologers(Array.isArray(usersArray) ? usersArray : []);
