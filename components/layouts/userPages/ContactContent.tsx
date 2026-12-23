@@ -12,6 +12,7 @@ import { COMPANY_INFO } from '@/utils/companyInfo';
 import { Formik, Form, Field } from 'formik';
 import * as Yup from 'yup';
 import React, { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { submitContactFormAPI } from '@/api/userControllers';
 import { useSnackbarStore } from '@/stores/snackbarStore';
 import FormikValidationSnackbar from '@/components/widgets/FormikValidationSnackbar';
@@ -85,6 +86,7 @@ const fieldSx = {
 };
 
 export default function ContactContent() {
+  const router = useRouter();
   const [success, setSuccess] = useState(false);
   const { showSnackbar } = useSnackbarStore();
 
@@ -568,6 +570,7 @@ export default function ContactContent() {
                         setSuccess(true);
                         showSnackbar('Message sent successfully!', 'success');
                         resetForm();
+                        router.push('/thank-you?type=contact&redirect=/');
                       } else {
                         showSnackbar(response.message || 'Failed to send message', 'error');
                       }

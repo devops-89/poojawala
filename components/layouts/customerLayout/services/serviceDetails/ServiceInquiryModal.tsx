@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState, useMemo } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import {
   Box,
   Button,
@@ -50,6 +51,8 @@ export default function ServiceInquiryModal({
   serviceName,
   planName,
 }: ServiceInquiryModalProps) {
+  const router = useRouter();
+  const pathname = usePathname();
   const { showSnackbar } = useSnackbarStore();
   const { profile, fetchProfile } = useUserStore();
 
@@ -283,6 +286,12 @@ export default function ServiceInquiryModal({
           "success"
         );
         onClose();
+        const params = new URLSearchParams({
+          type: "inquiry",
+          redirect: pathname || "/customer/services",
+        });
+        if (serviceName) params.set("name", serviceName);
+        router.push(`/thank-you?${params.toString()}`);
       } else {
         showSnackbar(res?.message || "Failed to submit inquiry", "error");
       }
