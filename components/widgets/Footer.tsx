@@ -25,13 +25,16 @@ import { normalizePoojaText } from "@/utils/helpers";
 
 const quickLinks = [
   { name: "Home", href: "/" },
+  { name: "Astrologers", href: "/astrologers" },
+  { name: "Pricing", href: "/pricing" },
+  { name: "Blogs", href: "/blogs" },
+];
+
+const serviceLinks = [
   { name: "Offline Services", href: "/services?isOffline=true" },
   { name: "Online Services", href: "/services?isOnline=true" },
   { name: "Pooja Products", href: "/products" },
   { name: "Temples & Dhams", href: "/temples" },
-  { name: "Astrologers", href: "/astrologers" },
-  { name: "Pricing", href: "/pricing" },
-  { name: "Blogs", href: "/blogs" },
 ];
 
 const policyLinks = [
@@ -152,7 +155,7 @@ export default function Footer() {
         <Container maxWidth="lg">
           <Grid container spacing={{ xs: 4, md: 4 }}>
             {/* Brand Column */}
-            <Grid size={{ xs: 12, sm: 6, md: 3.5 }}>
+            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
               <Link
                 component={NextLink}
                 href="/"
@@ -215,7 +218,7 @@ export default function Footer() {
             </Grid>
 
             {/* Quick Links Column */}
-            <Grid size={{ xs: 6, sm: 6, md: 3.5 }}>
+            <Grid size={{ xs: 6, sm: 6, md: 2 }}>
               <Typography
                 sx={{
                   fontFamily: FONTS.OUTFIT,
@@ -231,18 +234,40 @@ export default function Footer() {
               >
                 Quick Links
               </Typography>
-              <Box
+              <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5 }}>
+                {quickLinks.map((link) => (
+                  <Link
+                    key={link.name}
+                    component={NextLink}
+                    href={link.href}
+                    underline="none"
+                    sx={linkSx}
+                  >
+                    {link.name}
+                  </Link>
+                ))}
+              </Box>
+            </Grid>
+
+            {/* Services Column */}
+            <Grid size={{ xs: 6, sm: 6, md: 2 }}>
+              <Typography
                 sx={{
-                  display: "grid",
-                  gridTemplateColumns: {
-                    xs: "1fr",
-                    md: "repeat(2, minmax(0, 1fr))",
-                  },
-                  columnGap: 2.5,
-                  rowGap: 1.5,
+                  fontFamily: FONTS.OUTFIT,
+                  fontWeight: 700,
+                  color: "#1A1A1A",
+                  mb: 2.5,
+                  fontSize: "16px",
+                  lineHeight: 1.3,
+                  display: "inline-block",
+                  pb: "6px",
+                  borderBottom: `2px solid ${COLORS.BRAND_ORANGE}`,
                 }}
               >
-                {quickLinks.map((link) => (
+                Services
+              </Typography>
+              <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5 }}>
+                {serviceLinks.map((link) => (
                   <Link
                     key={link.name}
                     component={NextLink}

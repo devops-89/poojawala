@@ -218,14 +218,11 @@ export const getServiceByIdAPI = async (id: string | number) => {
   try {
     let numericId = resolveServiceId(id);
 
-    // If non-numeric (slug), dynamically find the service by slug from public services API
     if (!/^\d+$/.test(String(numericId).trim())) {
       const targetSlug = String(id).trim().toLowerCase();
       try {
         let allItems: any[] = [];
         let totalPages = 1;
-
-        // 1. Fetch initial listing (try limit 100 first, fallback to default)
         try {
           const res1 = await userPublicApi.get("/service", {
             params: { limit: 100, page: 1 },
@@ -247,7 +244,6 @@ export const getServiceByIdAPI = async (id: string | number) => {
           }
         }
 
-        // Cache all items from first page
         allItems.forEach((item: any) => {
           if (item?.id) {
             if (item?.slug) registerServiceSlugMapping(item.slug, item.id);
@@ -256,7 +252,6 @@ export const getServiceByIdAPI = async (id: string | number) => {
           }
         });
 
-        // Check if item is in first batch
         let match = allItems.find(
           (item: any) =>
             String(item.slug || "")
@@ -268,7 +263,6 @@ export const getServiceByIdAPI = async (id: string | number) => {
             String(item.id) === targetSlug,
         );
 
-        // If not found and there are more pages, fetch next pages
         if (!match && totalPages > 1) {
           for (let p = 2; p <= Math.min(totalPages, 15); p++) {
             try {
@@ -313,7 +307,6 @@ export const getServiceByIdAPI = async (id: string | number) => {
       }
     }
 
-    // STRICT SAFETY: NEVER call /service/:id with non-numeric string to avoid 400 Validation Error
     if (!/^\d+$/.test(String(numericId).trim())) {
       console.warn(
         `[getServiceByIdAPI] Could not resolve numeric ID for slug: ${id}`,
