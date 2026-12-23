@@ -1,11 +1,21 @@
 "use client";
 
-import { getTempleByIdAPI, registerTempleSlugMapping } from "@/api/templeControllers";
+import {
+  getTempleByIdAPI,
+  registerTempleSlugMapping,
+} from "@/api/templeControllers";
 import WebsiteWhyPoojawalaSection from "@/components/layouts/servicesLayout/WebsiteWhyPoojawalaSection";
 import { useSnackbarStore } from "@/stores/snackbarStore";
 import { useLoaderStore } from "@/stores/loaderStore";
 import { COLORS } from "@/utils/enums";
-import { Box, Button, Container, Paper, Typography, useMediaQuery } from "@mui/material";
+import {
+  Box,
+  Button,
+  Container,
+  Paper,
+  Typography,
+  useMediaQuery,
+} from "@mui/material";
 import { useParams, useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import MobileTempleDetailsContent from "./mobile/MobileTempleDetailsContent";
@@ -29,7 +39,6 @@ export default function WebsiteTempleDetailsContent() {
   const identifier = (params.slug || params.id) as string;
 
   useEffect(() => {
-    // Reset window to top on temple details mount
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
 
     if (!identifier) return;
@@ -65,7 +74,8 @@ export default function WebsiteTempleDetailsContent() {
       } catch (error: any) {
         console.error("Failed to fetch temple details:", error);
         setTemple(null);
-        const msg = error?.response?.data?.message || "Error fetching temple details";
+        const msg =
+          error?.response?.data?.message || "Error fetching temple details";
         setErrorMessage(msg);
         showSnackbar(msg, "error");
       } finally {
@@ -158,7 +168,15 @@ export default function WebsiteTempleDetailsContent() {
   }
 
   return (
-    <Box sx={{ bgcolor: "#FFFDF9", minHeight: "100vh", pb: { xs: 6, md: 8 }, pt: 2, overflowX: "hidden" }}>
+    <Box
+      sx={{
+        bgcolor: "#FFFDF9",
+        minHeight: "100vh",
+        pb: { xs: 6, md: 8 },
+        pt: 2,
+        overflowX: "hidden",
+      }}
+    >
       <Container maxWidth="lg">
         {/* Dedicated Website Temple Hero Section */}
         <WebsiteTempleDetailsHero

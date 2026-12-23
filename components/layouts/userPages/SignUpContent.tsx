@@ -216,7 +216,10 @@ export default function SignUpContent() {
             const data = await res.json();
             const addressObj = data.address || {};
 
-            setFieldValue("fullAddress", sanitizeAddressInput(data.display_name || ""));
+            setFieldValue(
+              "fullAddress",
+              sanitizeAddressInput(data.display_name || ""),
+            );
             setFieldValue(
               "city",
               sanitizeLettersOnly(
@@ -231,7 +234,10 @@ export default function SignUpContent() {
               "state",
               sanitizeLettersOnly(addressObj.state || "").slice(0, 60),
             );
-            setFieldValue("pincode", sanitizePincodeInput(addressObj.postcode || ""));
+            setFieldValue(
+              "pincode",
+              sanitizePincodeInput(addressObj.postcode || ""),
+            );
           }
         } catch (err) {
           console.error("Failed to reverse geocode:", err);

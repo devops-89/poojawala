@@ -26,7 +26,13 @@ import { FONTS } from "@/utils/fonts";
 import { COLORS } from "@/utils/enums";
 import { useSnackbarStore } from "@/stores/snackbarStore";
 
-type ThankYouType = "contact" | "inquiry" | "registration" | "booking" | "order" | "default";
+type ThankYouType =
+  | "contact"
+  | "inquiry"
+  | "registration"
+  | "booking"
+  | "order"
+  | "default";
 
 interface ThankYouConfig {
   badgeLabel: string;
@@ -44,17 +50,30 @@ const AUTO_REDIRECT_SECONDS = 6;
 const getSafeRedirect = (rawRedirect: string | null): string => {
   if (!rawRedirect) return "/";
   const trimmed = rawRedirect.trim();
-  if (trimmed.startsWith("/") && !trimmed.startsWith("//") && !trimmed.startsWith("/thank-you")) {
+  if (
+    trimmed.startsWith("/") &&
+    !trimmed.startsWith("//") &&
+    !trimmed.startsWith("/thank-you")
+  ) {
     return trimmed;
   }
   return "/";
 };
 
-const getRedirectLabel = (path: string): { label: string; isDashboard: boolean } => {
-  if (path.startsWith("/customer") || path.startsWith("/partner") || path.startsWith("/admin")) {
-    if (path.includes("services")) return { label: "Back to Services", isDashboard: true };
-    if (path.includes("bookings")) return { label: "Back to Bookings", isDashboard: true };
-    if (path.includes("orders")) return { label: "Back to Orders", isDashboard: true };
+const getRedirectLabel = (
+  path: string,
+): { label: string; isDashboard: boolean } => {
+  if (
+    path.startsWith("/customer") ||
+    path.startsWith("/partner") ||
+    path.startsWith("/admin")
+  ) {
+    if (path.includes("services"))
+      return { label: "Back to Services", isDashboard: true };
+    if (path.includes("bookings"))
+      return { label: "Back to Bookings", isDashboard: true };
+    if (path.includes("orders"))
+      return { label: "Back to Orders", isDashboard: true };
     return { label: "Back to Dashboard", isDashboard: true };
   }
   if (path.startsWith("/offline-services")) {
@@ -69,7 +88,10 @@ const getRedirectLabel = (path: string): { label: string; isDashboard: boolean }
   return { label: "Back to Home", isDashboard: false };
 };
 
-const getConfig = (type: ThankYouType, customName?: string | null): ThankYouConfig => {
+const getConfig = (
+  type: ThankYouType,
+  customName?: string | null,
+): ThankYouConfig => {
   switch (type) {
     case "contact":
       return {
@@ -82,7 +104,11 @@ const getConfig = (type: ThankYouType, customName?: string | null): ThankYouConf
           "You will receive a reply on your registered email or phone.",
           "For urgent assistance, feel free to call our helpline directly.",
         ],
-        icon: <MarkEmailReadRoundedIcon sx={{ fontSize: { xs: 34, sm: 40 }, color: "#FFFFFF" }} />,
+        icon: (
+          <MarkEmailReadRoundedIcon
+            sx={{ fontSize: { xs: 34, sm: 40 }, color: "#FFFFFF" }}
+          />
+        ),
         secondaryLabel: "Explore Services",
         secondaryHref: "/offline-services",
         secondaryIcon: <ExploreOutlinedIcon sx={{ fontSize: 18 }} />,
@@ -99,7 +125,11 @@ const getConfig = (type: ThankYouType, customName?: string | null): ThankYouConf
           "You'll receive a confirmation call with exact timings & pricing.",
           "Once confirmed, your booking details will be shared instantly.",
         ],
-        icon: <SupportAgentRoundedIcon sx={{ fontSize: { xs: 34, sm: 40 }, color: "#FFFFFF" }} />,
+        icon: (
+          <SupportAgentRoundedIcon
+            sx={{ fontSize: { xs: 34, sm: 40 }, color: "#FFFFFF" }}
+          />
+        ),
         secondaryLabel: "Explore More Services",
         secondaryHref: "/offline-services",
         secondaryIcon: <ExploreOutlinedIcon sx={{ fontSize: 18 }} />,
@@ -115,7 +145,11 @@ const getConfig = (type: ThankYouType, customName?: string | null): ThankYouConf
           "Verification usually completes within 24–48 business hours.",
           "You will be notified once your account is approved.",
         ],
-        icon: <HourglassTopRoundedIcon sx={{ fontSize: { xs: 34, sm: 40 }, color: "#FFFFFF" }} />,
+        icon: (
+          <HourglassTopRoundedIcon
+            sx={{ fontSize: { xs: 34, sm: 40 }, color: "#FFFFFF" }}
+          />
+        ),
         secondaryLabel: "Contact Support",
         secondaryHref: "/contact",
         secondaryIcon: <SupportAgentRoundedIcon sx={{ fontSize: 18 }} />,
@@ -132,7 +166,11 @@ const getConfig = (type: ThankYouType, customName?: string | null): ThankYouConf
           "You will receive schedule updates and reminders on time.",
           "Track or manage your booking anytime from your dashboard.",
         ],
-        icon: <EventAvailableRoundedIcon sx={{ fontSize: { xs: 34, sm: 40 }, color: "#FFFFFF" }} />,
+        icon: (
+          <EventAvailableRoundedIcon
+            sx={{ fontSize: { xs: 34, sm: 40 }, color: "#FFFFFF" }}
+          />
+        ),
         secondaryLabel: "View My Bookings",
         secondaryHref: "/customer/bookings",
         secondaryIcon: <EventAvailableRoundedIcon sx={{ fontSize: 18 }} />,
@@ -148,7 +186,11 @@ const getConfig = (type: ThankYouType, customName?: string | null): ThankYouConf
           "Dispatch and tracking details will be shared via notification.",
           "View order status and invoice anytime in your dashboard.",
         ],
-        icon: <LocalShippingRoundedIcon sx={{ fontSize: { xs: 34, sm: 40 }, color: "#FFFFFF" }} />,
+        icon: (
+          <LocalShippingRoundedIcon
+            sx={{ fontSize: { xs: 34, sm: 40 }, color: "#FFFFFF" }}
+          />
+        ),
         secondaryLabel: "View My Orders",
         secondaryHref: "/customer/orders",
         secondaryIcon: <LocalShippingRoundedIcon sx={{ fontSize: 18 }} />,
@@ -164,7 +206,11 @@ const getConfig = (type: ThankYouType, customName?: string | null): ThankYouConf
           "Our team will review and reach out shortly if required.",
           "You can continue exploring 1Pooja services anytime.",
         ],
-        icon: <CheckRoundedIcon sx={{ fontSize: { xs: 38, sm: 44 }, color: "#FFFFFF" }} />,
+        icon: (
+          <CheckRoundedIcon
+            sx={{ fontSize: { xs: 38, sm: 44 }, color: "#FFFFFF" }}
+          />
+        ),
         secondaryLabel: "Explore Services",
         secondaryHref: "/offline-services",
         secondaryIcon: <ExploreOutlinedIcon sx={{ fontSize: 18 }} />,
@@ -177,8 +223,16 @@ export default function ThankYouContent() {
   const searchParams = useSearchParams();
   const { showSnackbar } = useSnackbarStore();
 
-  const rawType = (searchParams?.get("type") || "default").toLowerCase() as ThankYouType;
-  const type: ThankYouType = ["contact", "inquiry", "registration", "booking", "order"].includes(rawType)
+  const rawType = (
+    searchParams?.get("type") || "default"
+  ).toLowerCase() as ThankYouType;
+  const type: ThankYouType = [
+    "contact",
+    "inquiry",
+    "registration",
+    "booking",
+    "order",
+  ].includes(rawType)
     ? rawType
     : "default";
   const refId = searchParams?.get("ref")?.trim() || "";
@@ -187,7 +241,10 @@ export default function ThankYouContent() {
     () => getSafeRedirect(searchParams?.get("redirect")),
     [searchParams],
   );
-  const redirectInfo = useMemo(() => getRedirectLabel(redirectPath), [redirectPath]);
+  const redirectInfo = useMemo(
+    () => getRedirectLabel(redirectPath),
+    [redirectPath],
+  );
   const config = useMemo(() => getConfig(type, customName), [type, customName]);
 
   const [secondsLeft, setSecondsLeft] = useState(AUTO_REDIRECT_SECONDS);
@@ -220,7 +277,10 @@ export default function ThankYouContent() {
 
   const progress = Math.max(
     0,
-    Math.min(100, ((AUTO_REDIRECT_SECONDS - secondsLeft) / AUTO_REDIRECT_SECONDS) * 100),
+    Math.min(
+      100,
+      ((AUTO_REDIRECT_SECONDS - secondsLeft) / AUTO_REDIRECT_SECONDS) * 100,
+    ),
   );
 
   return (
@@ -385,7 +445,11 @@ export default function ThankYouContent() {
                   "&:hover": { bgcolor: "#FFF0E6" },
                 }}
               >
-                {copied ? <CheckIcon sx={{ fontSize: 16 }} /> : <ContentCopyIcon sx={{ fontSize: 15 }} />}
+                {copied ? (
+                  <CheckIcon sx={{ fontSize: 16 }} />
+                ) : (
+                  <ContentCopyIcon sx={{ fontSize: 15 }} />
+                )}
               </Box>
             </Box>
           )}
@@ -416,7 +480,10 @@ export default function ThankYouContent() {
             </Typography>
             <Box sx={{ display: "flex", flexDirection: "column", gap: 1.25 }}>
               {config.steps.map((stepText, idx) => (
-                <Box key={idx} sx={{ display: "flex", alignItems: "flex-start", gap: 1.25 }}>
+                <Box
+                  key={idx}
+                  sx={{ display: "flex", alignItems: "flex-start", gap: 1.25 }}
+                >
                   <Box
                     sx={{
                       width: 22,
@@ -538,7 +605,10 @@ export default function ThankYouContent() {
                   }}
                 >
                   Redirecting in{" "}
-                  <Box component="span" sx={{ fontWeight: 700, color: COLORS.PRIMARY }}>
+                  <Box
+                    component="span"
+                    sx={{ fontWeight: 700, color: COLORS.PRIMARY }}
+                  >
                     {secondsLeft}s
                   </Box>
                 </Typography>
@@ -585,7 +655,8 @@ export default function ThankYouContent() {
                 color: "#94A3B8",
               }}
             >
-              Auto-redirect paused. Use the buttons above whenever you&apos;re ready.
+              Auto-redirect paused. Use the buttons above whenever you&apos;re
+              ready.
             </Typography>
           )}
         </Paper>

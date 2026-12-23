@@ -111,8 +111,8 @@ export const parseList = (data: any): string[] => {
           .replace(/^\[|\]$/g, "")
           .split(",")
           .map(cleanItem)
-          .filter(Boolean)
-      )
+          .filter(Boolean),
+      ),
     );
   }
   return [];
@@ -129,7 +129,9 @@ interface AstrologerProfileSectionProps {
   cityOptions: string[];
 }
 
-export const AstrologerProfileSection: React.FC<AstrologerProfileSectionProps> = ({
+export const AstrologerProfileSection: React.FC<
+  AstrologerProfileSectionProps
+> = ({
   values,
   errors,
   touched,
@@ -267,8 +269,14 @@ export const AstrologerProfileSection: React.FC<AstrologerProfileSectionProps> =
                 name="state"
                 label="State *"
                 variant="outlined"
-                error={Boolean(touched.state && errors.state && !values.state?.trim())}
-                helperText={touched.state && errors.state && !values.state?.trim() ? (errors.state as string) : undefined}
+                error={Boolean(
+                  touched.state && errors.state && !values.state?.trim(),
+                )}
+                helperText={
+                  touched.state && errors.state && !values.state?.trim()
+                    ? (errors.state as string)
+                    : undefined
+                }
                 sx={profileFieldSx}
               />
             )}
@@ -303,18 +311,18 @@ export const AstrologerProfileSection: React.FC<AstrologerProfileSectionProps> =
                 name="city"
                 label="City *"
                 placeholder={
-                  !values.state
-                    ? "Select State first"
-                    : "Select or type City"
+                  !values.state ? "Select State first" : "Select or type City"
                 }
                 variant="outlined"
-                error={Boolean(touched.city && errors.city && !values.city?.trim())}
+                error={Boolean(
+                  touched.city && errors.city && !values.city?.trim(),
+                )}
                 helperText={
                   touched.city && errors.city && !values.city?.trim()
                     ? (errors.city as string)
                     : !values.state
-                    ? "Select state to enable city selection"
-                    : undefined
+                      ? "Select state to enable city selection"
+                      : undefined
                 }
                 sx={profileFieldSx}
               />
@@ -335,7 +343,7 @@ export const AstrologerProfileSection: React.FC<AstrologerProfileSectionProps> =
               const { inputValue } = params;
               const trimmed = cleanItem(inputValue);
               const isExisting = options.some(
-                (opt) => opt.toLowerCase() === trimmed.toLowerCase()
+                (opt) => opt.toLowerCase() === trimmed.toLowerCase(),
               );
               if (trimmed !== "" && !isExisting) {
                 filtered.push(trimmed);
@@ -344,7 +352,7 @@ export const AstrologerProfileSection: React.FC<AstrologerProfileSectionProps> =
             }}
             onChange={(_, newValue) => {
               const val = cleanItem(
-                typeof newValue === "string" ? newValue : newValue || ""
+                typeof newValue === "string" ? newValue : newValue || "",
               );
               setFieldValue("qualification", val);
             }}
@@ -362,12 +370,9 @@ export const AstrologerProfileSection: React.FC<AstrologerProfileSectionProps> =
                 label="Qualification *"
                 placeholder="Select or type qualification and press Enter"
                 variant="outlined"
-                error={Boolean(
-                  touched.qualification && errors.qualification
-                )}
+                error={Boolean(touched.qualification && errors.qualification)}
                 helperText={
-                  touched.qualification &&
-                  (errors.qualification as string)
+                  touched.qualification && (errors.qualification as string)
                 }
                 sx={profileFieldSx}
               />
@@ -388,12 +393,9 @@ export const AstrologerProfileSection: React.FC<AstrologerProfileSectionProps> =
               const val = e.target.value.replace(/\D/g, "").slice(0, 2);
               setFieldValue("experienceYears", val);
             }}
-            error={Boolean(
-              touched.experienceYears && errors.experienceYears
-            )}
+            error={Boolean(touched.experienceYears && errors.experienceYears)}
             helperText={
-              touched.experienceYears &&
-              (errors.experienceYears as string)
+              touched.experienceYears && (errors.experienceYears as string)
             }
             sx={profileFieldSx}
           />
@@ -413,10 +415,10 @@ export const AstrologerProfileSection: React.FC<AstrologerProfileSectionProps> =
               const { inputValue } = params;
               const trimmed = cleanItem(inputValue);
               const isExisting = options.some(
-                (opt) => opt.toLowerCase() === trimmed.toLowerCase()
+                (opt) => opt.toLowerCase() === trimmed.toLowerCase(),
               );
               const isAlreadySelected = (values.languages || []).some(
-                (val: string) => val.toLowerCase() === trimmed.toLowerCase()
+                (val: string) => val.toLowerCase() === trimmed.toLowerCase(),
               );
               if (trimmed !== "" && !isExisting && !isAlreadySelected) {
                 filtered.push(trimmed);
@@ -431,17 +433,17 @@ export const AstrologerProfileSection: React.FC<AstrologerProfileSectionProps> =
                       cleanItem(
                         typeof item === "string"
                           ? item
-                          : item?.value || item?.inputValue || String(item)
-                      )
+                          : item?.value || item?.inputValue || String(item),
+                      ),
                     )
-                    .filter(Boolean)
-                )
+                    .filter(Boolean),
+                ),
               );
               setFieldValue("languages", cleaned);
             }}
             renderValue={(
               value: readonly string[],
-              getItemProps: AutocompleteRenderValueGetItemProps<true>
+              getItemProps: AutocompleteRenderValueGetItemProps<true>,
             ) =>
               value.map((option: string, index: number) => {
                 const { key, ...tagProps } = getItemProps({ index });
@@ -479,9 +481,7 @@ export const AstrologerProfileSection: React.FC<AstrologerProfileSectionProps> =
                     : "Select or type language (e.g. Malayalam) and press Enter"
                 }
                 error={Boolean(touched.languages && errors.languages)}
-                helperText={
-                  touched.languages && (errors.languages as string)
-                }
+                helperText={touched.languages && (errors.languages as string)}
                 sx={profileFieldSx}
               />
             )}
@@ -502,12 +502,10 @@ export const AstrologerProfileSection: React.FC<AstrologerProfileSectionProps> =
               const { inputValue } = params;
               const trimmed = cleanItem(inputValue);
               const isExisting = options.some(
-                (opt) => opt.toLowerCase() === trimmed.toLowerCase()
+                (opt) => opt.toLowerCase() === trimmed.toLowerCase(),
               );
-              const isAlreadySelected = (
-                values.specializations || []
-              ).some(
-                (val: string) => val.toLowerCase() === trimmed.toLowerCase()
+              const isAlreadySelected = (values.specializations || []).some(
+                (val: string) => val.toLowerCase() === trimmed.toLowerCase(),
               );
               if (trimmed !== "" && !isExisting && !isAlreadySelected) {
                 filtered.push(trimmed);
@@ -522,17 +520,17 @@ export const AstrologerProfileSection: React.FC<AstrologerProfileSectionProps> =
                       cleanItem(
                         typeof item === "string"
                           ? item
-                          : item?.value || item?.inputValue || String(item)
-                      )
+                          : item?.value || item?.inputValue || String(item),
+                      ),
                     )
-                    .filter(Boolean)
-                )
+                    .filter(Boolean),
+                ),
               );
               setFieldValue("specializations", cleaned);
             }}
             renderValue={(
               value: readonly string[],
-              getItemProps: AutocompleteRenderValueGetItemProps<true>
+              getItemProps: AutocompleteRenderValueGetItemProps<true>,
             ) =>
               value.map((option: string, index: number) => {
                 const { key, ...tagProps } = getItemProps({ index });
@@ -570,11 +568,10 @@ export const AstrologerProfileSection: React.FC<AstrologerProfileSectionProps> =
                     : "Select or type specialization and press Enter"
                 }
                 error={Boolean(
-                  touched.specializations && errors.specializations
+                  touched.specializations && errors.specializations,
                 )}
                 helperText={
-                  touched.specializations &&
-                  (errors.specializations as string)
+                  touched.specializations && (errors.specializations as string)
                 }
                 sx={profileFieldSx}
               />

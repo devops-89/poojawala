@@ -1,6 +1,13 @@
 "use client";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { Avatar, Box, Button, IconButton, Paper, Typography } from "@mui/material";
+import {
+  Avatar,
+  Box,
+  Button,
+  IconButton,
+  Paper,
+  Typography,
+} from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import EditIcon from "@mui/icons-material/Edit";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
@@ -59,7 +66,7 @@ export default function AdminAstrologersContent() {
     syncTablePagination(
       "admin_astrologers_state",
       { page, rowsPerPage, status: statusFilter },
-      { defaultStatus: "All", defaultLimit: 10 }
+      { defaultStatus: "All", defaultLimit: 10 },
     );
   }, [statusFilter, page, rowsPerPage]);
 
@@ -68,15 +75,14 @@ export default function AdminAstrologersContent() {
       setLoading(true);
       let backendFilterStatus: string | undefined = undefined;
       if (statusFilter === "Approved") backendFilterStatus = "APPROVED";
-      else if (statusFilter === "Pending")
-        backendFilterStatus = "PENDING";
+      else if (statusFilter === "Pending") backendFilterStatus = "PENDING";
       else if (statusFilter === "Rejected") backendFilterStatus = "REJECTED";
 
       const res = await getAstrologersAPI(
         page + 1,
         rowsPerPage,
         searchValue,
-        backendFilterStatus
+        backendFilterStatus,
       );
       if (res.success) {
         const usersArray = res.data?.data || [];
@@ -93,8 +99,7 @@ export default function AdminAstrologersContent() {
             verificationStatus === "ACTIVE"
           )
             uiStatus = "Approved";
-          else if (verificationStatus === "PENDING")
-            uiStatus = "Pending";
+          else if (verificationStatus === "PENDING") uiStatus = "Pending";
           else if (verificationStatus === "REJECTED") uiStatus = "Rejected";
 
           const rawSpecs = profile.specializations || profile.specialization;
@@ -131,7 +136,7 @@ export default function AdminAstrologersContent() {
               u.is_admin_created ??
               u.isadmincreated ??
               profile.isAdminCreated ??
-              profile.is_admin_created
+              profile.is_admin_created,
             ),
           };
         });
@@ -162,13 +167,12 @@ export default function AdminAstrologersContent() {
           : statusChangeTarget.newStatus === "Rejected"
             ? "REJECTED"
             : "PENDING";
-      const reason =
-        backendStatus === "REJECTED" ? rejectionReason : undefined;
+      const reason = backendStatus === "REJECTED" ? rejectionReason : undefined;
 
       const res = await updatePurohitVerificationAPI(
         statusChangeTarget.astrologer.id,
         backendStatus,
-        reason
+        reason,
       );
       if (res.success) {
         showSnackbar("Astrologer status updated successfully", "success");
@@ -179,7 +183,7 @@ export default function AdminAstrologersContent() {
     } catch (error: any) {
       showSnackbar(
         error.response?.data?.message || "Error updating status",
-        "error"
+        "error",
       );
     } finally {
       setIsSubmitting(false);
@@ -195,11 +199,13 @@ export default function AdminAstrologersContent() {
           setStatusChangeTarget({ astrologer, newStatus });
         },
       }),
-    []
+    [],
   );
 
   const renderMobileAstrologerCard = (astrologer: any) => {
-    const currentStatus = String(astrologer.status || "").trim().toLowerCase();
+    const currentStatus = String(astrologer.status || "")
+      .trim()
+      .toLowerCase();
     const statusOptions =
       currentStatus === "approved"
         ? [
@@ -207,15 +213,15 @@ export default function AdminAstrologersContent() {
             { value: "Rejected", label: "Rejected" },
           ]
         : currentStatus === "rejected"
-        ? [
-            { value: "Rejected", label: "Rejected" },
-            { value: "Approved", label: "Approved" },
-          ]
-        : [
-            { value: "Pending", label: "Pending" },
-            { value: "Approved", label: "Approved" },
-            { value: "Rejected", label: "Rejected" },
-          ];
+          ? [
+              { value: "Rejected", label: "Rejected" },
+              { value: "Approved", label: "Approved" },
+            ]
+          : [
+              { value: "Pending", label: "Pending" },
+              { value: "Approved", label: "Approved" },
+              { value: "Rejected", label: "Rejected" },
+            ];
 
     return (
       <Paper
@@ -351,7 +357,14 @@ export default function AdminAstrologersContent() {
               }}
             >
               {astrologer.ratePerMinute}
-              <span style={{ color: "#64748b", fontWeight: 500, fontSize: "11px", marginLeft: 4 }}>
+              <span
+                style={{
+                  color: "#64748b",
+                  fontWeight: 500,
+                  fontSize: "11px",
+                  marginLeft: 4,
+                }}
+              >
                 ({astrologer.commissionPrice})
               </span>
             </Typography>
@@ -445,7 +458,13 @@ export default function AdminAstrologersContent() {
   };
 
   return (
-    <Box sx={{ display: "flex", flexDirection: "column", gap: { xs: 2, sm: 2.5, md: 3 } }}>
+    <Box
+      sx={{
+        display: "flex",
+        flexDirection: "column",
+        gap: { xs: 2, sm: 2.5, md: 3 },
+      }}
+    >
       <AstrologyCommissionBanner
         onCommissionLoaded={(val) => setPlatformCommission(val)}
         onCommissionUpdated={(val) => {

@@ -10,7 +10,7 @@ import {
 
 const WelcomeLocationModal = dynamic(
   () => import("@/components/widgets/WelcomeLocationModal"),
-  { ssr: false }
+  { ssr: false },
 );
 
 export default function WelcomeLocationModalTrigger() {
@@ -20,19 +20,16 @@ export default function WelcomeLocationModalTrigger() {
   useEffect(() => {
     if (typeof window === "undefined") return;
 
-    // If user is already logged in, do NOT load or display the modal
     if (profile || isAnyUserAuthenticated()) {
       setShouldLoad(false);
       return;
     }
 
-    // Check if user has already submitted the location modal previously
     if (hasUserCompletedWelcomeLocation()) {
       setShouldLoad(false);
       return;
     }
 
-    // Load shortly after home page render for fresh visitors
     const timer = setTimeout(() => {
       if (
         !isAnyUserAuthenticated() &&

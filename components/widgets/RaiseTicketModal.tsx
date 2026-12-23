@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState } from "react";
 import {
   Dialog,
   DialogTitle,
@@ -15,89 +15,97 @@ import {
   FormHelperText,
   IconButton,
   Chip,
-} from '@mui/material';
-import CloseIcon from '@mui/icons-material/Close';
-import CloudUploadIcon from '@mui/icons-material/CloudUpload';
-import { addComplaintAPI } from '@/api/bookingControllers';
-import { useSnackbarStore } from '@/stores/snackbarStore';
-import { useTicketModalStore } from '@/stores/ticketModalStore';
-import { convertImageToWebP } from '@/utils/imageHelper';
-import { COLORS } from '@/utils/enums';
-import { FONTS } from '@/utils/fonts';
+} from "@mui/material";
+import CloseIcon from "@mui/icons-material/Close";
+import CloudUploadIcon from "@mui/icons-material/CloudUpload";
+import { addComplaintAPI } from "@/api/bookingControllers";
+import { useSnackbarStore } from "@/stores/snackbarStore";
+import { useTicketModalStore } from "@/stores/ticketModalStore";
+import { convertImageToWebP } from "@/utils/imageHelper";
+import { COLORS } from "@/utils/enums";
+import { FONTS } from "@/utils/fonts";
 
 const CATEGORIES = [
-  { value: 'GENERAL_QUERY', label: 'General Query' },
-  { value: 'SERVICE_NOT_PROVIDED', label: 'Service Not Provided' },
-  { value: 'LATE_ARRIVAL', label: 'Late Arrival' },
-  { value: 'BEHAVIOR_ISSUE', label: 'Behavior Issue' },
-  { value: 'PAYMENT_ISSUE', label: 'Payment Issue' },
-  { value: 'QUALITY_ISSUE', label: 'Quality Issue' },
-  { value: 'TECHNICAL_ISSUE', label: 'Technical Issue' },
-  { value: 'ACCOUNT_ISSUE', label: 'Account Issue' },
-  { value: 'OTHER', label: 'Other' },
+  { value: "GENERAL_QUERY", label: "General Query" },
+  { value: "SERVICE_NOT_PROVIDED", label: "Service Not Provided" },
+  { value: "LATE_ARRIVAL", label: "Late Arrival" },
+  { value: "BEHAVIOR_ISSUE", label: "Behavior Issue" },
+  { value: "PAYMENT_ISSUE", label: "Payment Issue" },
+  { value: "QUALITY_ISSUE", label: "Quality Issue" },
+  { value: "TECHNICAL_ISSUE", label: "Technical Issue" },
+  { value: "ACCOUNT_ISSUE", label: "Account Issue" },
+  { value: "OTHER", label: "Other" },
 ];
 
 const MAX_FILES = 3;
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5 MB
 
 const validateCategory = (val: string): string => {
-  if (!val || !val.trim()) return 'Please select a category';
-  return '';
+  if (!val || !val.trim()) return "Please select a category";
+  return "";
 };
 
 const validateSubject = (val: string): string => {
   const trimmed = val.trim();
-  if (!trimmed) return 'Subject is required';
-  if (trimmed.length < 5) return 'Subject must be at least 5 characters long';
-  if (trimmed.length > 100) return 'Subject cannot exceed 100 characters';
+  if (!trimmed) return "Subject is required";
+  if (trimmed.length < 5) return "Subject must be at least 5 characters long";
+  if (trimmed.length > 100) return "Subject cannot exceed 100 characters";
 
   // Check for meaningful letters
   const letterCount = (trimmed.match(/[a-zA-Z]/g) || []).length;
-  if (letterCount < 3) return 'Subject must contain at least 3 letters';
+  if (letterCount < 3) return "Subject must contain at least 3 letters";
 
   // Disallow excessive/random special characters: #, $, %, ^, &, *, ~, `, +, =, <, >, {, }, [, ], |, \
   if (/[#$%^&*~`+=<>{}\[\]|\\]/.test(trimmed)) {
-    return 'Special symbols (#, $, %, ^, &, *, etc.) are not allowed in subject';
+    return "Special symbols (#, $, %, ^, &, *, etc.) are not allowed in subject";
   }
 
   // Prevent repeated identical characters e.g. aaaaaa
   if (/(.)\1{4,}/.test(trimmed)) {
-    return 'Subject cannot contain repetitive characters';
+    return "Subject cannot contain repetitive characters";
   }
 
-  return '';
+  return "";
 };
 
 const validateDescription = (val: string): string => {
   const trimmed = val.trim();
-  if (!trimmed) return 'Description is required';
-  if (trimmed.length < 15) return 'Description must be at least 15 characters long';
-  if (trimmed.length > 1000) return 'Description cannot exceed 1000 characters';
+  if (!trimmed) return "Description is required";
+  if (trimmed.length < 15)
+    return "Description must be at least 15 characters long";
+  if (trimmed.length > 1000) return "Description cannot exceed 1000 characters";
 
   // Must contain at least 10 letters
   const letterCount = (trimmed.match(/[a-zA-Z]/g) || []).length;
-  if (letterCount < 10) return 'Please describe your issue in meaningful words (at least 10 letters)';
+  if (letterCount < 10)
+    return "Please describe your issue in meaningful words (at least 10 letters)";
 
   // Check for repeated special symbols e.g. #$%^&*
   if (/[#$%^&*~`+=<>{}\[\]|\\]{2,}/.test(trimmed)) {
-    return 'Please remove excessive special symbols from the description';
+    return "Please remove excessive special symbols from the description";
   }
 
   // Prevent repeated identical characters e.g. aaaaaaa
   if (/(.)\1{5,}/.test(trimmed)) {
-    return 'Description cannot contain repetitive characters';
+    return "Description cannot contain repetitive characters";
   }
 
-  return '';
+  return "";
 };
 
 export default function RaiseTicketModal() {
-  const { isOpen: open, closeModal: onClose, bookingId, linkedPaymentId, onSuccess } = useTicketModalStore();
-  const [category, setCategory] = useState('');
-  const [subject, setSubject] = useState('');
-  const [description, setDescription] = useState('');
+  const {
+    isOpen: open,
+    closeModal: onClose,
+    bookingId,
+    linkedPaymentId,
+    onSuccess,
+  } = useTicketModalStore();
+  const [category, setCategory] = useState("");
+  const [subject, setSubject] = useState("");
+  const [description, setDescription] = useState("");
   const [evidence, setEvidence] = useState<File[]>([]);
-  const [fileError, setFileError] = useState('');
+  const [fileError, setFileError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const [touched, setTouched] = useState({
@@ -107,14 +115,16 @@ export default function RaiseTicketModal() {
   });
 
   const [errors, setErrors] = useState({
-    category: '',
-    subject: '',
-    description: '',
+    category: "",
+    subject: "",
+    description: "",
   });
 
   const { showSnackbar } = useSnackbarStore();
 
-  const isLinkedBooking = Boolean(bookingId && bookingId !== 0 && bookingId !== '0' && bookingId !== 'null');
+  const isLinkedBooking = Boolean(
+    bookingId && bookingId !== 0 && bookingId !== "0" && bookingId !== "null",
+  );
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files) return;
@@ -128,8 +138,8 @@ export default function RaiseTicketModal() {
 
     const validFiles: File[] = [];
     for (const file of files) {
-      if (!file.type.startsWith('image/')) {
-        setFileError('Only image files (JPG, PNG, WebP) are allowed.');
+      if (!file.type.startsWith("image/")) {
+        setFileError("Only image files (JPG, PNG, WebP) are allowed.");
         return;
       }
       if (file.size > MAX_FILE_SIZE) {
@@ -139,31 +149,31 @@ export default function RaiseTicketModal() {
       validFiles.push(file);
     }
 
-    setFileError('');
+    setFileError("");
     setEvidence((prev) => [...prev, ...validFiles]);
-    e.target.value = '';
+    e.target.value = "";
   };
 
   const handleRemoveFile = (index: number) => {
     setEvidence((prev) => prev.filter((_, i) => i !== index));
-    setFileError('');
+    setFileError("");
   };
 
   const handleModalClose = () => {
-    setCategory('');
-    setSubject('');
-    setDescription('');
+    setCategory("");
+    setSubject("");
+    setDescription("");
     setEvidence([]);
-    setFileError('');
+    setFileError("");
     setTouched({
       category: false,
       subject: false,
       description: false,
     });
     setErrors({
-      category: '',
-      subject: '',
-      description: '',
+      category: "",
+      subject: "",
+      description: "",
     });
     onClose();
   };
@@ -187,7 +197,10 @@ export default function RaiseTicketModal() {
     });
 
     if (catErr || subjErr || descErr || fileError) {
-      showSnackbar('Please fix the highlighted errors before submitting', 'error');
+      showSnackbar(
+        "Please fix the highlighted errors before submitting",
+        "error",
+      );
       return;
     }
 
@@ -195,51 +208,54 @@ export default function RaiseTicketModal() {
     try {
       const formData = new FormData();
       if (isLinkedBooking) {
-        formData.append('bookingId', String(bookingId));
+        formData.append("bookingId", String(bookingId));
       }
-      formData.append('category', category);
-      formData.append('subject', subject.trim());
-      formData.append('description', description.trim());
+      formData.append("category", category);
+      formData.append("subject", subject.trim());
+      formData.append("description", description.trim());
       if (linkedPaymentId) {
-        formData.append('linkedPaymentId', String(linkedPaymentId));
+        formData.append("linkedPaymentId", String(linkedPaymentId));
       }
 
       for (const file of evidence) {
         const webpFile = await convertImageToWebP(file);
-        formData.append('evidence', webpFile);
+        formData.append("evidence", webpFile);
       }
 
       const res = await addComplaintAPI(formData);
       if (res.success) {
-        showSnackbar('Ticket raised successfully', 'success');
+        showSnackbar("Ticket raised successfully", "success");
         handleModalClose();
         if (onSuccess) onSuccess();
       } else {
-        showSnackbar(res.message || 'Failed to raise ticket', 'error');
+        showSnackbar(res.message || "Failed to raise ticket", "error");
       }
     } catch (error: any) {
       console.error(error);
-      showSnackbar(error.response?.data?.message || 'Error raising ticket', 'error');
+      showSnackbar(
+        error.response?.data?.message || "Error raising ticket",
+        "error",
+      );
     } finally {
       setIsSubmitting(false);
     }
   };
 
   return (
-    <Dialog 
-      open={open} 
-      onClose={handleModalClose} 
-      fullWidth 
-      maxWidth="sm" 
+    <Dialog
+      open={open}
+      onClose={handleModalClose}
+      fullWidth
+      maxWidth="sm"
       sx={{
-        '& .MuiDialog-paper': {
-          borderRadius: { xs: '18px', sm: '22px' },
-          border: '1.5px solid #EFE6D5',
+        "& .MuiDialog-paper": {
+          borderRadius: { xs: "18px", sm: "22px" },
+          border: "1.5px solid #EFE6D5",
           p: { xs: 0.5, sm: 1 },
           m: { xs: 1.5, sm: 3 },
-          maxHeight: 'calc(100% - 32px)',
-          bgcolor: '#FFFFFF',
-          outline: 'none',
+          maxHeight: "calc(100% - 32px)",
+          bgcolor: "#FFFFFF",
+          outline: "none",
         },
       }}
     >
@@ -247,14 +263,14 @@ export default function RaiseTicketModal() {
         sx={{
           fontFamily: FONTS.OUTFIT,
           fontWeight: 800,
-          color: '#2C1810',
-          fontSize: { xs: '17px', sm: '19px' },
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
+          color: "#2C1810",
+          fontSize: { xs: "17px", sm: "19px" },
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
           py: { xs: 1, sm: 1.2 },
           px: { xs: 1.8, sm: 2.5 },
-          borderBottom: '1px solid #F5ECE3',
+          borderBottom: "1px solid #F5ECE3",
         }}
       >
         Raise a Ticket
@@ -262,25 +278,59 @@ export default function RaiseTicketModal() {
           onClick={handleModalClose}
           size="small"
           sx={{
-            color: '#7C6A60',
-            bgcolor: '#FAF4EE',
+            color: "#7C6A60",
+            bgcolor: "#FAF4EE",
             p: 0.6,
-            '&:hover': { bgcolor: '#F5ECE3', color: '#2C1810' },
+            "&:hover": { bgcolor: "#F5ECE3", color: "#2C1810" },
           }}
         >
           <CloseIcon sx={{ fontSize: 17 }} />
         </IconButton>
       </DialogTitle>
-      
-      <DialogContent sx={{ px: { xs: 1.8, sm: 2.5 }, pt: { xs: '14px !important', sm: '16px !important' }, pb: { xs: 1, sm: 1.5 } }}>
-        <Box sx={{ display: 'flex', flexDirection: 'column', gap: { xs: 1.5, sm: 1.8 }, pt: 0.5 }}>
-          <Typography sx={{ fontFamily: FONTS.OUTFIT, color: '#7C6A60', fontSize: { xs: '12px', sm: '13px' }, lineHeight: 1.4 }}>
+
+      <DialogContent
+        sx={{
+          px: { xs: 1.8, sm: 2.5 },
+          pt: { xs: "14px !important", sm: "16px !important" },
+          pb: { xs: 1, sm: 1.5 },
+        }}
+      >
+        <Box
+          sx={{
+            display: "flex",
+            flexDirection: "column",
+            gap: { xs: 1.5, sm: 1.8 },
+            pt: 0.5,
+          }}
+        >
+          <Typography
+            sx={{
+              fontFamily: FONTS.OUTFIT,
+              color: "#7C6A60",
+              fontSize: { xs: "12px", sm: "13px" },
+              lineHeight: 1.4,
+            }}
+          >
             Tell us what went wrong and our team will resolve it promptly.
           </Typography>
 
           {/* Category */}
-          <FormControl fullWidth size="small" variant="outlined" error={Boolean(touched.category && errors.category)}>
-            <InputLabel id="category-label" sx={{ fontFamily: FONTS.OUTFIT, color: '#7C6A60', fontSize: '13px' }}>Category *</InputLabel>
+          <FormControl
+            fullWidth
+            size="small"
+            variant="outlined"
+            error={Boolean(touched.category && errors.category)}
+          >
+            <InputLabel
+              id="category-label"
+              sx={{
+                fontFamily: FONTS.OUTFIT,
+                color: "#7C6A60",
+                fontSize: "13px",
+              }}
+            >
+              Category *
+            </InputLabel>
             <Select
               labelId="category-label"
               value={category}
@@ -288,38 +338,59 @@ export default function RaiseTicketModal() {
               onChange={(e) => {
                 setCategory(e.target.value);
                 if (touched.category) {
-                  setErrors((prev) => ({ ...prev, category: validateCategory(e.target.value) }));
+                  setErrors((prev) => ({
+                    ...prev,
+                    category: validateCategory(e.target.value),
+                  }));
                 }
               }}
               onBlur={() => {
                 setTouched((prev) => ({ ...prev, category: true }));
-                setErrors((prev) => ({ ...prev, category: validateCategory(category) }));
+                setErrors((prev) => ({
+                  ...prev,
+                  category: validateCategory(category),
+                }));
               }}
               label="Category *"
               sx={{
                 fontFamily: FONTS.OUTFIT,
-                fontSize: '13.5px',
-                borderRadius: '12px',
-                bgcolor: '#FFFBF7',
-                '& .MuiSelect-select': {
+                fontSize: "13.5px",
+                borderRadius: "12px",
+                bgcolor: "#FFFBF7",
+                "& .MuiSelect-select": {
                   py: 1,
                 },
-                '& .MuiOutlinedInput-notchedOutline': {
-                  borderColor: touched.category && errors.category ? '#ef4444' : '#EFE6D5',
+                "& .MuiOutlinedInput-notchedOutline": {
+                  borderColor:
+                    touched.category && errors.category ? "#ef4444" : "#EFE6D5",
                 },
-                '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
-                  borderColor: touched.category && errors.category ? '#ef4444 !important' : `${COLORS.PRIMARY} !important`,
+                "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
+                  borderColor:
+                    touched.category && errors.category
+                      ? "#ef4444 !important"
+                      : `${COLORS.PRIMARY} !important`,
                 },
               }}
             >
               {CATEGORIES.map((c) => (
-                <MenuItem key={c.value} value={c.value} sx={{ fontFamily: FONTS.OUTFIT, fontSize: '13px' }}>
+                <MenuItem
+                  key={c.value}
+                  value={c.value}
+                  sx={{ fontFamily: FONTS.OUTFIT, fontSize: "13px" }}
+                >
                   {c.label}
                 </MenuItem>
               ))}
             </Select>
             {touched.category && errors.category && (
-              <FormHelperText sx={{ color: '#ef4444', fontFamily: FONTS.OUTFIT, fontSize: '11px', mt: 0.3 }}>
+              <FormHelperText
+                sx={{
+                  color: "#ef4444",
+                  fontFamily: FONTS.OUTFIT,
+                  fontSize: "11px",
+                  mt: 0.3,
+                }}
+              >
                 {errors.category}
               </FormHelperText>
             )}
@@ -336,12 +407,18 @@ export default function RaiseTicketModal() {
             onChange={(e) => {
               setSubject(e.target.value);
               if (touched.subject) {
-                setErrors((prev) => ({ ...prev, subject: validateSubject(e.target.value) }));
+                setErrors((prev) => ({
+                  ...prev,
+                  subject: validateSubject(e.target.value),
+                }));
               }
             }}
             onBlur={() => {
               setTouched((prev) => ({ ...prev, subject: true }));
-              setErrors((prev) => ({ ...prev, subject: validateSubject(subject) }));
+              setErrors((prev) => ({
+                ...prev,
+                subject: validateSubject(subject),
+              }));
             }}
             error={Boolean(touched.subject && errors.subject)}
             helperText={
@@ -350,26 +427,41 @@ export default function RaiseTicketModal() {
                 : `${subject.length}/100 characters`
             }
             slotProps={{
-              htmlInput: { maxLength: 100 }
+              htmlInput: { maxLength: 100 },
             }}
             sx={{
-              '& .MuiOutlinedInput-root': {
+              "& .MuiOutlinedInput-root": {
                 fontFamily: FONTS.OUTFIT,
-                fontSize: '13.5px',
-                borderRadius: '12px',
-                bgcolor: '#FFFBF7',
-                '& input': { py: 1 },
-                '& fieldset': {
-                  borderColor: touched.subject && errors.subject ? '#ef4444' : '#EFE6D5',
+                fontSize: "13.5px",
+                borderRadius: "12px",
+                bgcolor: "#FFFBF7",
+                "& input": { py: 1 },
+                "& fieldset": {
+                  borderColor:
+                    touched.subject && errors.subject ? "#ef4444" : "#EFE6D5",
                 },
               },
-              '& .MuiInputLabel-root': { fontFamily: FONTS.OUTFIT, color: '#7C6A60', fontSize: '13px' },
-              '& .MuiFormHelperText-root': { fontFamily: FONTS.OUTFIT, fontSize: '11px', mt: 0.3 },
-              '& .Mui-focused fieldset': {
-                borderColor: touched.subject && errors.subject ? '#ef4444 !important' : `${COLORS.PRIMARY} !important`,
+              "& .MuiInputLabel-root": {
+                fontFamily: FONTS.OUTFIT,
+                color: "#7C6A60",
+                fontSize: "13px",
               },
-              '& label.Mui-focused': {
-                color: touched.subject && errors.subject ? '#ef4444' : COLORS.PRIMARY,
+              "& .MuiFormHelperText-root": {
+                fontFamily: FONTS.OUTFIT,
+                fontSize: "11px",
+                mt: 0.3,
+              },
+              "& .Mui-focused fieldset": {
+                borderColor:
+                  touched.subject && errors.subject
+                    ? "#ef4444 !important"
+                    : `${COLORS.PRIMARY} !important`,
+              },
+              "& label.Mui-focused": {
+                color:
+                  touched.subject && errors.subject
+                    ? "#ef4444"
+                    : COLORS.PRIMARY,
               },
             }}
           />
@@ -387,12 +479,18 @@ export default function RaiseTicketModal() {
             onChange={(e) => {
               setDescription(e.target.value);
               if (touched.description) {
-                setErrors((prev) => ({ ...prev, description: validateDescription(e.target.value) }));
+                setErrors((prev) => ({
+                  ...prev,
+                  description: validateDescription(e.target.value),
+                }));
               }
             }}
             onBlur={() => {
               setTouched((prev) => ({ ...prev, description: true }));
-              setErrors((prev) => ({ ...prev, description: validateDescription(description) }));
+              setErrors((prev) => ({
+                ...prev,
+                description: validateDescription(description),
+              }));
             }}
             error={Boolean(touched.description && errors.description)}
             helperText={
@@ -401,25 +499,42 @@ export default function RaiseTicketModal() {
                 : `${description.length}/1000 characters`
             }
             slotProps={{
-              htmlInput: { maxLength: 1000 }
+              htmlInput: { maxLength: 1000 },
             }}
             sx={{
-              '& .MuiOutlinedInput-root': {
+              "& .MuiOutlinedInput-root": {
                 fontFamily: FONTS.OUTFIT,
-                fontSize: '13.5px',
-                borderRadius: '12px',
-                bgcolor: '#FFFBF7',
-                '& fieldset': {
-                  borderColor: touched.description && errors.description ? '#ef4444' : '#EFE6D5',
+                fontSize: "13.5px",
+                borderRadius: "12px",
+                bgcolor: "#FFFBF7",
+                "& fieldset": {
+                  borderColor:
+                    touched.description && errors.description
+                      ? "#ef4444"
+                      : "#EFE6D5",
                 },
               },
-              '& .MuiInputLabel-root': { fontFamily: FONTS.OUTFIT, color: '#7C6A60', fontSize: '13px' },
-              '& .MuiFormHelperText-root': { fontFamily: FONTS.OUTFIT, fontSize: '11px', mt: 0.3 },
-              '& .Mui-focused fieldset': {
-                borderColor: touched.description && errors.description ? '#ef4444 !important' : `${COLORS.PRIMARY} !important`,
+              "& .MuiInputLabel-root": {
+                fontFamily: FONTS.OUTFIT,
+                color: "#7C6A60",
+                fontSize: "13px",
               },
-              '& label.Mui-focused': {
-                color: touched.description && errors.description ? '#ef4444' : COLORS.PRIMARY,
+              "& .MuiFormHelperText-root": {
+                fontFamily: FONTS.OUTFIT,
+                fontSize: "11px",
+                mt: 0.3,
+              },
+              "& .Mui-focused fieldset": {
+                borderColor:
+                  touched.description && errors.description
+                    ? "#ef4444 !important"
+                    : `${COLORS.PRIMARY} !important`,
+              },
+              "& label.Mui-focused": {
+                color:
+                  touched.description && errors.description
+                    ? "#ef4444"
+                    : COLORS.PRIMARY,
               },
             }}
           />
@@ -427,26 +542,41 @@ export default function RaiseTicketModal() {
           {/* Evidence Attachments - Compact Row */}
           <Box
             sx={{
-              bgcolor: '#FAF7F4',
+              bgcolor: "#FAF7F4",
               px: 1.5,
               py: 1.2,
-              borderRadius: '12px',
-              border: '1px solid #EFE6D5',
+              borderRadius: "12px",
+              border: "1px solid #EFE6D5",
             }}
           >
             <Box
               sx={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
                 gap: 1,
               }}
             >
               <Box>
-                <Typography sx={{ fontFamily: FONTS.OUTFIT, fontWeight: 700, color: '#2C1810', fontSize: '12.5px' }}>
+                <Typography
+                  sx={{
+                    fontFamily: FONTS.OUTFIT,
+                    fontWeight: 700,
+                    color: "#2C1810",
+                    fontSize: "12.5px",
+                  }}
+                >
                   Evidence / Screenshots
                 </Typography>
-                <Typography variant="caption" sx={{ fontFamily: FONTS.OUTFIT, color: '#7C6A60', fontSize: '11px', display: 'block' }}>
+                <Typography
+                  variant="caption"
+                  sx={{
+                    fontFamily: FONTS.OUTFIT,
+                    color: "#7C6A60",
+                    fontSize: "11px",
+                    display: "block",
+                  }}
+                >
                   Optional • Max 3 images (up to 5MB)
                 </Typography>
               </Box>
@@ -455,26 +585,34 @@ export default function RaiseTicketModal() {
                 component="label"
                 variant="outlined"
                 size="small"
-                startIcon={<CloudUploadIcon sx={{ color: COLORS.PRIMARY, fontSize: 16 }} />}
+                startIcon={
+                  <CloudUploadIcon
+                    sx={{ color: COLORS.PRIMARY, fontSize: 16 }}
+                  />
+                }
                 disabled={evidence.length >= MAX_FILES}
                 sx={{
                   flexShrink: 0,
-                  textTransform: 'none',
+                  textTransform: "none",
                   fontFamily: FONTS.OUTFIT,
                   fontWeight: 700,
-                  fontSize: '12px',
-                  color: evidence.length >= MAX_FILES ? '#94a3b8' : COLORS.PRIMARY,
-                  bgcolor: '#FFF0E6',
-                  border: '1px solid #FFD4BC',
-                  borderRadius: '16px',
+                  fontSize: "12px",
+                  color:
+                    evidence.length >= MAX_FILES ? "#94a3b8" : COLORS.PRIMARY,
+                  bgcolor: "#FFF0E6",
+                  border: "1px solid #FFD4BC",
+                  borderRadius: "16px",
                   px: 1.8,
                   py: 0.45,
-                  whiteSpace: 'nowrap',
-                  transition: 'all 0.2s ease',
-                  '&:hover': { borderColor: COLORS.PRIMARY, bgcolor: '#FFE4D4' },
+                  whiteSpace: "nowrap",
+                  transition: "all 0.2s ease",
+                  "&:hover": {
+                    borderColor: COLORS.PRIMARY,
+                    bgcolor: "#FFE4D4",
+                  },
                 }}
               >
-                {evidence.length >= MAX_FILES ? 'Max 3' : 'Upload'}
+                {evidence.length >= MAX_FILES ? "Max 3" : "Upload"}
                 <input
                   type="file"
                   hidden
@@ -486,28 +624,35 @@ export default function RaiseTicketModal() {
             </Box>
 
             {fileError && (
-              <Typography sx={{ color: '#ef4444', fontSize: '11px', mt: 0.5, fontFamily: FONTS.OUTFIT }}>
+              <Typography
+                sx={{
+                  color: "#ef4444",
+                  fontSize: "11px",
+                  mt: 0.5,
+                  fontFamily: FONTS.OUTFIT,
+                }}
+              >
                 {fileError}
               </Typography>
             )}
 
             {evidence.length > 0 && (
-              <Box sx={{ mt: 1, display: 'flex', flexWrap: 'wrap', gap: 0.8 }}>
+              <Box sx={{ mt: 1, display: "flex", flexWrap: "wrap", gap: 0.8 }}>
                 {evidence.map((file, idx) => (
                   <Chip
                     key={idx}
-                    label={`${file.name.slice(0, 15)}${file.name.length > 15 ? '...' : ''} (${(file.size / (1024 * 1024)).toFixed(1)}MB)`}
+                    label={`${file.name.slice(0, 15)}${file.name.length > 15 ? "..." : ""} (${(file.size / (1024 * 1024)).toFixed(1)}MB)`}
                     onDelete={() => handleRemoveFile(idx)}
                     size="small"
                     sx={{
-                      bgcolor: '#FFFFFF',
-                      border: '1px solid #EFE6D5',
-                      color: '#2C1810',
-                      fontSize: '11px',
+                      bgcolor: "#FFFFFF",
+                      border: "1px solid #EFE6D5",
+                      color: "#2C1810",
+                      fontSize: "11px",
                       fontFamily: FONTS.OUTFIT,
                       fontWeight: 600,
-                      borderRadius: '12px',
-                      height: '24px',
+                      borderRadius: "12px",
+                      height: "24px",
                     }}
                   />
                 ))}
@@ -516,36 +661,36 @@ export default function RaiseTicketModal() {
           </Box>
         </Box>
       </DialogContent>
-      
+
       <DialogActions
         sx={{
           px: { xs: 1.8, sm: 2.5 },
           py: { xs: 1.2, sm: 1.5 },
           gap: 1.2,
-          borderTop: '1px solid #F5ECE3',
-          justifyContent: { xs: 'stretch', sm: 'flex-end' },
-          '& > button': {
-            flex: { xs: 1, sm: 'initial' },
+          borderTop: "1px solid #F5ECE3",
+          justifyContent: { xs: "stretch", sm: "flex-end" },
+          "& > button": {
+            flex: { xs: 1, sm: "initial" },
           },
         }}
       >
-        <Button 
-          onClick={handleModalClose} 
+        <Button
+          onClick={handleModalClose}
           disabled={isSubmitting}
           sx={{
             color: COLORS.PRIMARY,
-            bgcolor: '#FFF0E6',
-            border: '1px solid #FFD4BC',
-            textTransform: 'none',
+            bgcolor: "#FFF0E6",
+            border: "1px solid #FFD4BC",
+            textTransform: "none",
             fontWeight: 700,
             fontFamily: FONTS.OUTFIT,
-            fontSize: '13px',
-            borderRadius: '10px',
-            height: '36px',
+            fontSize: "13px",
+            borderRadius: "10px",
+            height: "36px",
             px: 2.25,
-            transition: 'all 0.2s ease',
-            '&:hover': {
-              bgcolor: '#FFE4D4',
+            transition: "all 0.2s ease",
+            "&:hover": {
+              bgcolor: "#FFE4D4",
               borderColor: COLORS.PRIMARY,
             },
           }}
@@ -553,24 +698,26 @@ export default function RaiseTicketModal() {
           Cancel
         </Button>
         <Button
-          onClick={handleSubmit} 
+          onClick={handleSubmit}
           disabled={isSubmitting}
           variant="contained"
           sx={{
-            borderRadius: '10px',
-            height: '36px',
+            borderRadius: "10px",
+            height: "36px",
             fontFamily: FONTS.OUTFIT,
-            textTransform: 'none',
+            textTransform: "none",
             fontWeight: 700,
-            fontSize: '13px',
+            fontSize: "13px",
             px: 2.5,
-            boxShadow: 'none',
-            bgcolor: isSubmitting ? '#e2e8f0 !important' : `${COLORS.PRIMARY} !important`,
-            color: isSubmitting ? '#94a3b8 !important' : '#ffffff !important',
-            '&:hover': { bgcolor: '#ea580c !important' },
+            boxShadow: "none",
+            bgcolor: isSubmitting
+              ? "#e2e8f0 !important"
+              : `${COLORS.PRIMARY} !important`,
+            color: isSubmitting ? "#94a3b8 !important" : "#ffffff !important",
+            "&:hover": { bgcolor: "#ea580c !important" },
           }}
         >
-          {isSubmitting ? 'Submitting...' : 'Submit Ticket'}
+          {isSubmitting ? "Submitting..." : "Submit Ticket"}
         </Button>
       </DialogActions>
     </Dialog>

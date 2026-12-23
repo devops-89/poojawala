@@ -38,7 +38,7 @@ export default function LazyMountContainer({
           observer.disconnect();
         }
       },
-      { rootMargin }
+      { rootMargin },
     );
 
     if (containerRef.current) {

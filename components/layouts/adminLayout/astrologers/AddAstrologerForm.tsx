@@ -88,9 +88,9 @@ export default function AddAstrologerForm() {
 
         const hasDocs = Boolean(
           values.documents &&
-            (values.documents.identityDoc ||
-              values.documents.certificate ||
-              values.documents.profilePhoto)
+          (values.documents.identityDoc ||
+            values.documents.certificate ||
+            values.documents.profilePhoto),
         );
 
         let successMsg = "Astrologer onboarded successfully with all details!";
@@ -103,7 +103,7 @@ export default function AddAstrologerForm() {
       } catch (error: any) {
         showSnackbar(
           extractBackendErrorMessage(error, "Error onboarding astrologer"),
-          "error"
+          "error",
         );
       } finally {
         setIsSubmitting(false);
@@ -181,12 +181,13 @@ export default function AddAstrologerForm() {
             flexDirection: "column",
             gap: { xs: 3, sm: 3.5, md: 4 },
             width: "100%",
-            "& input:-webkit-autofill, & input:-webkit-autofill:hover, & input:-webkit-autofill:focus, & input:-webkit-autofill:active": {
-              WebkitBoxShadow: "0 0 0 1000px #FFFFFF inset !important",
-              WebkitTextFillColor: "#1e293b !important",
-              caretColor: "#1e293b",
-              transition: "background-color 50000s ease-in-out 0s",
-            },
+            "& input:-webkit-autofill, & input:-webkit-autofill:hover, & input:-webkit-autofill:focus, & input:-webkit-autofill:active":
+              {
+                WebkitBoxShadow: "0 0 0 1000px #FFFFFF inset !important",
+                WebkitTextFillColor: "#1e293b !important",
+                caretColor: "#1e293b",
+                transition: "background-color 50000s ease-in-out 0s",
+              },
           }}
         >
           {/* SECTION 1: Basic Details */}
@@ -252,7 +253,11 @@ export default function AddAstrologerForm() {
               variant="contained"
               type="submit"
               disabled={isSubmitting}
-              startIcon={!isSubmitting ? <CheckCircleIcon sx={{ fontSize: { xs: 16, sm: 18 } }} /> : undefined}
+              startIcon={
+                !isSubmitting ? (
+                  <CheckCircleIcon sx={{ fontSize: { xs: 16, sm: 18 } }} />
+                ) : undefined
+              }
               sx={{
                 background: COLORS.PRIMARY,
                 color: "white",

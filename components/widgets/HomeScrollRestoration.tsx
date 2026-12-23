@@ -7,7 +7,11 @@ export default function HomeScrollRestoration() {
     if (typeof window === "undefined") return;
 
     if (window.location.hash) {
-      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+      window.history.replaceState(
+        null,
+        "",
+        window.location.pathname + window.location.search,
+      );
     }
 
     const targetSection = sessionStorage.getItem("home_restore_section");
@@ -17,7 +21,10 @@ export default function HomeScrollRestoration() {
     const doScroll = () => {
       const el = document.getElementById(targetSection);
       if (el) {
-        el.scrollIntoView({ behavior: "instant" as ScrollBehavior, block: "start" });
+        el.scrollIntoView({
+          behavior: "instant" as ScrollBehavior,
+          block: "start",
+        });
         return true;
       }
       return false;

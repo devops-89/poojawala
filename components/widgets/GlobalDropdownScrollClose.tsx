@@ -13,7 +13,6 @@ export default function GlobalDropdownScrollClose() {
   useEffect(() => {
     if (typeof window === "undefined" || !document) return;
 
-    // Checks if an element is inside an active dropdown/listbox
     const isInsideDropdownElement = (el: HTMLElement | null): boolean => {
       if (!el) return false;
       return Boolean(
@@ -30,7 +29,6 @@ export default function GlobalDropdownScrollClose() {
     const closeAllOpenDropdowns = () => {
       const activeEl = document.activeElement as HTMLElement | null;
 
-      // 1. Close any Autocomplete poppers
       const hasAutocompletePopper = Boolean(
         document.querySelector(".MuiAutocomplete-popper"),
       );
@@ -54,7 +52,6 @@ export default function GlobalDropdownScrollClose() {
         );
       }
 
-      // 2. Close any open Select / Menu / Popover (excluding Dialogs)
       const openPopovers = document.querySelectorAll(
         ".MuiPopover-root:not(.MuiDialog-root), .MuiMenu-root:not(.MuiDialog-root)",
       );

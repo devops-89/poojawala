@@ -184,7 +184,7 @@ export default function VerifyOtpContent() {
 
   const handleKeyDown = (
     index: number,
-    e: React.KeyboardEvent<HTMLDivElement>
+    e: React.KeyboardEvent<HTMLDivElement>,
   ) => {
     if (e.key === "Enter") {
       e.preventDefault();
@@ -235,7 +235,7 @@ export default function VerifyOtpContent() {
       if (verifyRes.success || verifyRes.statusCode === 200) {
         showSnackbar(
           "OTP verified successfully! Creating account...",
-          "success"
+          "success",
         );
 
         showLoader("Creating your account...");
@@ -351,7 +351,7 @@ export default function VerifyOtpContent() {
         } else {
           showSnackbar(
             registerRes.message || "Failed to create account",
-            "error"
+            "error",
           );
         }
       } else {
@@ -360,7 +360,7 @@ export default function VerifyOtpContent() {
     } catch (error: any) {
       showSnackbar(
         extractBackendErrorMessage(error, "Verification failed"),
-        "error"
+        "error",
       );
     } finally {
       if (!isSuccessRef.current) {
@@ -425,7 +425,11 @@ export default function VerifyOtpContent() {
       >
         <Button
           component={Link}
-          href={signUpHref} onClick={() => { if (typeof window !== "undefined") sessionStorage.setItem("signup_current_step", "2"); }}
+          href={signUpHref}
+          onClick={() => {
+            if (typeof window !== "undefined")
+              sessionStorage.setItem("signup_current_step", "2");
+          }}
           startIcon={
             <Box
               sx={{
@@ -694,8 +698,7 @@ export default function VerifyOtpContent() {
               disabled={isSubmitting || otp.join("").length !== 6}
               variant="contained"
               sx={{
-                background:
-                  "linear-gradient(135deg, #FF6200 0%, #FF7A1A 100%)",
+                background: "linear-gradient(135deg, #FF6200 0%, #FF7A1A 100%)",
                 color: "#ffffff",
                 py: 1.1,
                 borderRadius: "10px",
@@ -769,7 +772,11 @@ export default function VerifyOtpContent() {
             <Box sx={{ display: "flex", justifyContent: "center", mt: 2 }}>
               <Button
                 component={Link}
-                href={signUpHref} onClick={() => { if (typeof window !== "undefined") sessionStorage.setItem("signup_current_step", "2"); }}
+                href={signUpHref}
+                onClick={() => {
+                  if (typeof window !== "undefined")
+                    sessionStorage.setItem("signup_current_step", "2");
+                }}
                 startIcon={
                   <ArrowBackIcon
                     sx={{

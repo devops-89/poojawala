@@ -30,7 +30,7 @@ export default function WebsiteTempleServicesSection({
       }
       try {
         setLoading(true);
-        // Use services directly if provided in temple response
+
         if (Array.isArray(temple.services) && temple.services.length > 0) {
           setServices(formatServiceList(temple.services));
           setLoading(false);
@@ -45,7 +45,7 @@ export default function WebsiteTempleServicesSection({
           undefined,
           undefined,
           undefined,
-          temple.id
+          temple.id,
         );
 
         let list: any[] = [];
@@ -110,7 +110,10 @@ export default function WebsiteTempleServicesSection({
   const bookUrl = `/services?templeId=${temple?.id}`;
 
   return (
-    <Box id="temple-services-section" sx={{ py: { xs: 5, md: 7 }, borderTop: "1px solid #F3E8DB" }}>
+    <Box
+      id="temple-services-section"
+      sx={{ py: { xs: 5, md: 7 }, borderTop: "1px solid #F3E8DB" }}
+    >
       {/* Section Title */}
       <Box
         sx={{
@@ -146,7 +149,8 @@ export default function WebsiteTempleServicesSection({
               mt: 0.4,
             }}
           >
-            Sacred rituals and ceremonies performed at {normalizePoojaText(temple?.name || "this temple")}
+            Sacred rituals and ceremonies performed at{" "}
+            {normalizePoojaText(temple?.name || "this temple")}
           </Typography>
         </Box>
 
@@ -184,7 +188,11 @@ export default function WebsiteTempleServicesSection({
       ) : services.length > 0 ? (
         <Grid container spacing={3}>
           {services.map((srv) => (
-            <Grid size={{ xs: 12, sm: 6, md: 4 }} key={srv.id} sx={{ display: "flex" }}>
+            <Grid
+              size={{ xs: 12, sm: 6, md: 4 }}
+              key={srv.id}
+              sx={{ display: "flex" }}
+            >
               <ServiceCard
                 id={srv.id}
                 slug={srv.slug}
@@ -213,7 +221,9 @@ export default function WebsiteTempleServicesSection({
             mx: "auto",
           }}
         >
-          <TempleHinduIcon sx={{ fontSize: 44, color: COLORS.PRIMARY, mb: 1.5 }} />
+          <TempleHinduIcon
+            sx={{ fontSize: 44, color: COLORS.PRIMARY, mb: 1.5 }}
+          />
           <Typography
             sx={{
               fontFamily: FONTS.OUTFIT,
@@ -223,7 +233,8 @@ export default function WebsiteTempleServicesSection({
               mb: 1,
             }}
           >
-            Book a Consecrated Pooja at {normalizePoojaText(temple?.name || "this Temple")}
+            Book a Consecrated Pooja at{" "}
+            {normalizePoojaText(temple?.name || "this Temple")}
           </Typography>
           <Typography
             sx={{

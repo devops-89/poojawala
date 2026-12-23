@@ -20,7 +20,6 @@ export default function TemplesLayout() {
     }
   }, [searchParam]);
 
-  // Sync active search to URL
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     if (activeSearch && activeSearch.trim()) {

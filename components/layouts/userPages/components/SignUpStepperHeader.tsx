@@ -92,9 +92,7 @@ export default function SignUpStepperHeader({
                 : "transparent",
             color: currentStep === 1 ? "#ffffff" : "#6B7280",
             boxShadow:
-              currentStep === 1
-                ? "0 3px 10px rgba(255, 98, 0, 0.28)"
-                : "none",
+              currentStep === 1 ? "0 3px 10px rgba(255, 98, 0, 0.28)" : "none",
             transition: "all 0.25s ease",
             ...(currentStep === 2 && {
               "&:hover": {
@@ -113,10 +111,16 @@ export default function SignUpStepperHeader({
               fontFamily: FONTS.OUTFIT,
             }}
           >
-            <Box component="span" sx={{ display: { xs: "none", sm: "inline" } }}>
+            <Box
+              component="span"
+              sx={{ display: { xs: "none", sm: "inline" } }}
+            >
               1. Personal Details
             </Box>
-            <Box component="span" sx={{ display: { xs: "inline", sm: "none" } }}>
+            <Box
+              component="span"
+              sx={{ display: { xs: "inline", sm: "none" } }}
+            >
               1. Personal
             </Box>
           </Typography>
@@ -140,9 +144,7 @@ export default function SignUpStepperHeader({
                 : "transparent",
             color: currentStep === 2 ? "#ffffff" : "#6B7280",
             boxShadow:
-              currentStep === 2
-                ? "0 3px 10px rgba(255, 98, 0, 0.28)"
-                : "none",
+              currentStep === 2 ? "0 3px 10px rgba(255, 98, 0, 0.28)" : "none",
             transition: "all 0.25s ease",
           }}
         >
@@ -155,10 +157,16 @@ export default function SignUpStepperHeader({
               fontFamily: FONTS.OUTFIT,
             }}
           >
-            <Box component="span" sx={{ display: { xs: "none", sm: "inline" } }}>
+            <Box
+              component="span"
+              sx={{ display: { xs: "none", sm: "inline" } }}
+            >
               2. Address Details
             </Box>
-            <Box component="span" sx={{ display: { xs: "inline", sm: "none" } }}>
+            <Box
+              component="span"
+              sx={{ display: { xs: "inline", sm: "none" } }}
+            >
               2. Address
             </Box>
           </Typography>
@@ -167,4 +175,3 @@ export default function SignUpStepperHeader({
     </Box>
   );
 }
-

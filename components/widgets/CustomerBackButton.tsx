@@ -27,7 +27,8 @@ export default function CustomerBackButton({
 }: CustomerBackButtonProps) {
   const router = useRouter();
 
-  const handleFallbackClick = onClick || (!href ? () => router.back() : undefined);
+  const handleFallbackClick =
+    onClick || (!href ? () => router.back() : undefined);
 
   const mergedDesktopSx: SxProps<Theme> = [
     {

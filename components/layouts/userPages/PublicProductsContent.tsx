@@ -6,18 +6,28 @@ import { useRouter } from "next/navigation";
 import { getAllProductsAPI } from "@/api/productControllers";
 import { getServiceCategoriesAPI } from "@/api/serviceControllers";
 import { useSnackbarStore } from "@/stores/snackbarStore";
-import { extractProductImage, isCustomerLoggedIn, stripHtml } from "@/utils/helpers";
+import {
+  extractProductImage,
+  isCustomerLoggedIn,
+  stripHtml,
+} from "@/utils/helpers";
 import CustomerProductsHero from "@/components/layouts/customerLayout/products/CustomerProductsHero";
 import ProductFilterHeader from "@/components/layouts/customerLayout/products/ProductFilterHeader";
 import DesktopProductsGrid from "@/components/layouts/customerLayout/products/DesktopProductsGrid";
 import CustomerProductsFeatures from "@/components/layouts/customerLayout/products/CustomerProductsFeatures";
-import { ProductCategory, ProductItem } from "@/components/layouts/customerLayout/products/types";
+import {
+  ProductCategory,
+  ProductItem,
+} from "@/components/layouts/customerLayout/products/types";
 
 const PRODUCTS_LIMIT = 100;
 const SEARCH_DEBOUNCE_MS = 300;
 const EMPTY_ID_SET = new Set<string>();
 
-const extractApiList = (res: any, nestedKey: "categories" | "products"): any[] => {
+const extractApiList = (
+  res: any,
+  nestedKey: "categories" | "products",
+): any[] => {
   if (!res) return [];
   if (Array.isArray(res)) return res;
   if (Array.isArray(res[nestedKey])) return res[nestedKey];
@@ -119,7 +129,8 @@ export default function PublicProductsContent() {
           formatted = formatted.filter(
             (item) =>
               String(item.categoryId) === String(selectedCategory) ||
-              item.categoryName?.toLowerCase() === selectedCategory.toLowerCase(),
+              item.categoryName?.toLowerCase() ===
+                selectedCategory.toLowerCase(),
           );
         }
         setProducts(formatted);

@@ -13,7 +13,7 @@ import { COLORS } from "@/utils/enums";
 
 interface AppTablePaginationProps {
   count: number;
-  page: number; // 0-indexed
+  page: number; 
   rowsPerPage: number;
   onPageChange: (newPage: number) => void;
   onRowsPerPageChange?: (newRowsPerPage: number) => void;

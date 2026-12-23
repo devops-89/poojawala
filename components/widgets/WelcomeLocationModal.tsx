@@ -80,7 +80,6 @@ export default function WelcomeLocationModal({
     [citiesList],
   );
 
-  // Fetch India states on modal open and when user types in State input
   useEffect(() => {
     if (!open) return;
     let active = true;

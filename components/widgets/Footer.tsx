@@ -50,8 +50,14 @@ const DEFAULT_POPULAR_SERVICES = [
   { name: "Satyanarayan Pooja", href: "/services/satyanaran-katha" },
   { name: "Griha Pravesh", href: "/services/griha-pravesh" },
   { name: "Rudrabhishek Pooja", href: "/services/online-rudrabhishek-puja" },
-  { name: "Maha Mrityunjaya Jaap", href: "/services/online-maha-mrityunjaya-jaap" },
-  { name: "Navgraha Shanti Pooja", href: "/services/online-navgraha-shanti-puja" },
+  {
+    name: "Maha Mrityunjaya Jaap",
+    href: "/services/online-maha-mrityunjaya-jaap",
+  },
+  {
+    name: "Navgraha Shanti Pooja",
+    href: "/services/online-navgraha-shanti-puja",
+  },
 ];
 
 // Social media links
@@ -97,13 +103,23 @@ const linkSx = {
 
 export default function Footer() {
   const pathname = usePathname();
-  const [servicesList, setServicesList] = useState<Array<{ name: string; href: string }>>(DEFAULT_POPULAR_SERVICES);
+  const [servicesList, setServicesList] = useState<
+    Array<{ name: string; href: string }>
+  >(DEFAULT_POPULAR_SERVICES);
 
   useEffect(() => {
     let isMounted = true;
     const fetchFooterServices = async () => {
       try {
-        const response = await getServicesAPI(1, 5, "", undefined, undefined, undefined, true);
+        const response = await getServicesAPI(
+          1,
+          5,
+          "",
+          undefined,
+          undefined,
+          undefined,
+          true,
+        );
         const items =
           response?.data?.data && Array.isArray(response.data.data)
             ? response.data.data
@@ -113,12 +129,16 @@ export default function Footer() {
                 ? response
                 : [];
 
-        const activeOnly = (items as Array<{ name?: string; slug?: string; isActive?: boolean }>)
+        const activeOnly = (
+          items as Array<{ name?: string; slug?: string; isActive?: boolean }>
+        )
           .filter((item) => item && item.isActive !== false && item.name)
           .slice(0, 5)
           .map((item) => ({
             name: normalizePoojaText(item.name || ""),
-            href: item.slug ? `/services/${item.slug}` : `/services?search=${encodeURIComponent(item.name || "")}`,
+            href: item.slug
+              ? `/services/${item.slug}`
+              : `/services?search=${encodeURIComponent(item.name || "")}`,
           }));
 
         if (isMounted && activeOnly.length > 0) {
@@ -141,8 +161,10 @@ export default function Footer() {
     pathname === "/forgot-password" ||
     pathname === "/reset-password" ||
     pathname === "/verify-otp" ||
-    pathname === "/partner" || pathname === "/purohit" ||
-    pathname.startsWith("/partner/") || pathname.startsWith("/purohit/") ||
+    pathname === "/partner" ||
+    pathname === "/purohit" ||
+    pathname.startsWith("/partner/") ||
+    pathname.startsWith("/purohit/") ||
     pathname.startsWith("/admin") ||
     pathname.startsWith("/customer")
   )
@@ -455,7 +477,11 @@ export default function Footer() {
               {policyLinks.map((policy, idx) => (
                 <Box
                   key={policy.href}
-                  sx={{ display: "inline-flex", alignItems: "center", gap: { xs: 1, sm: 1.5 } }}
+                  sx={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: { xs: 1, sm: 1.5 },
+                  }}
                 >
                   <Link
                     component={NextLink}

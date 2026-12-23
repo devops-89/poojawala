@@ -7,7 +7,14 @@ import { useRouter } from "next/navigation";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import { City, State } from "@/utils/indianLocations";
-import { Box, Button, CircularProgress, Divider, Paper, Typography } from "@mui/material";
+import {
+  Box,
+  Button,
+  CircularProgress,
+  Divider,
+  Paper,
+  Typography,
+} from "@mui/material";
 import EditIcon from "@mui/icons-material/Edit";
 import SaveIcon from "@mui/icons-material/Save";
 import AdminDetailsHeader from "../common/AdminDetailsHeader";
@@ -18,7 +25,12 @@ import { BasicDetailsSection } from "../purohits/BasicDetailsSection";
 import { VerificationDocsSection } from "../purohits/VerificationDocsSection";
 import { BankAccountsSection } from "../purohits/BankAccountsSection";
 import { PlatformCommissionCard } from "../common/PlatformCommissionCard";
-import { AstrologerProfileSection, ASTROLOGY_SPECIALIZATIONS, cleanItem, parseList } from "./AstrologerProfileSection";
+import {
+  AstrologerProfileSection,
+  ASTROLOGY_SPECIALIZATIONS,
+  cleanItem,
+  parseList,
+} from "./AstrologerProfileSection";
 
 export { ASTROLOGY_SPECIALIZATIONS, cleanItem, parseList };
 
@@ -30,7 +42,7 @@ const today = new Date();
 const twentyYearsAgo = new Date(
   today.getFullYear() - 20,
   today.getMonth(),
-  today.getDate()
+  today.getDate(),
 );
 
 const validationSchema = Yup.object().shape({
@@ -38,7 +50,10 @@ const validationSchema = Yup.object().shape({
     .trim()
     .required("Full Name is required")
     .min(2, "Full Name must be at least 2 characters")
-    .matches(/^[a-zA-Z\s.]+$/, "Full Name should only contain letters and spaces"),
+    .matches(
+      /^[a-zA-Z\s.]+$/,
+      "Full Name should only contain letters and spaces",
+    ),
   email: Yup.string()
     .email("Invalid email address")
     .required("Email is required"),
@@ -46,7 +61,7 @@ const validationSchema = Yup.object().shape({
     .required("Mobile Number is required")
     .matches(
       /^[6-9][0-9]{9}$/,
-      "Please enter a valid 10-digit Indian mobile number starting with 6, 7, 8, or 9"
+      "Please enter a valid 10-digit Indian mobile number starting with 6, 7, 8, or 9",
     )
     .trim(),
   dob: Yup.string()
@@ -58,7 +73,7 @@ const validationSchema = Yup.object().shape({
         if (!val) return false;
         const selectedDate = new Date(val);
         return !isNaN(selectedDate.getTime()) && selectedDate <= twentyYearsAgo;
-      }
+      },
     ),
   commissionPercentage: Yup.number()
     .typeError("Commission percentage must be a valid number")
@@ -139,14 +154,16 @@ export default function EditAstrologerForm({ id }: EditAstrologerFormProps) {
         const hasSelectedFiles = Boolean(
           selectedFiles.profilePhoto ||
           selectedFiles.identityDoc ||
-          selectedFiles.certificate
+          selectedFiles.certificate,
         );
 
         const cleanedLanguages = Array.from(
-          new Set((values.languages || []).map(cleanItem).filter(Boolean))
+          new Set((values.languages || []).map(cleanItem).filter(Boolean)),
         );
         const cleanedSpecializations = Array.from(
-          new Set((values.specializations || []).map(cleanItem).filter(Boolean))
+          new Set(
+            (values.specializations || []).map(cleanItem).filter(Boolean),
+          ),
         );
         const cleanedQualification = cleanItem(values.qualification);
 
@@ -177,32 +194,32 @@ export default function EditAstrologerForm({ id }: EditAstrologerFormProps) {
               : null,
         };
 
-          const formattedBankAccounts = bankAccounts.map((b) => ({
-            ...(b.id ? { id: b.id } : {}),
-            paymentMethod: b.paymentMethod || (b.upiId ? "UPI" : "BANK"),
-            accountHolderName: b.accountHolderName,
-            accountNumber: b.accountNumber,
-            ifscCode: b.ifscCode,
-            bankName: b.bankName,
-            accountType: b.accountType || "SAVINGS",
-            upiId: b.upiId,
-            isPrimary: Boolean(b.isPrimary),
-          }));
+        const formattedBankAccounts = bankAccounts.map((b) => ({
+          ...(b.id ? { id: b.id } : {}),
+          paymentMethod: b.paymentMethod || (b.upiId ? "UPI" : "BANK"),
+          accountHolderName: b.accountHolderName,
+          accountNumber: b.accountNumber,
+          ifscCode: b.ifscCode,
+          bankName: b.bankName,
+          accountType: b.accountType || "SAVINGS",
+          upiId: b.upiId,
+          isPrimary: Boolean(b.isPrimary),
+        }));
 
-          if (hasSelectedFiles) {
-            const fd = new FormData();
-            fd.append("firstName", firstName);
-            fd.append("lastName", lastName);
-            if (values.email) fd.append("email", values.email);
-            if (values.phone) fd.append("phone", values.phone);
-            if (values.countryCode)
-              fd.append("countryCode", values.countryCode || "+91");
-            if (values.dob) fd.append("dob", values.dob);
+        if (hasSelectedFiles) {
+          const fd = new FormData();
+          fd.append("firstName", firstName);
+          fd.append("lastName", lastName);
+          if (values.email) fd.append("email", values.email);
+          if (values.phone) fd.append("phone", values.phone);
+          if (values.countryCode)
+            fd.append("countryCode", values.countryCode || "+91");
+          if (values.dob) fd.append("dob", values.dob);
 
-            fd.append("profile", JSON.stringify(profileObj));
-            fd.append("bankAccounts", JSON.stringify(formattedBankAccounts));
+          fd.append("profile", JSON.stringify(profileObj));
+          fd.append("bankAccounts", JSON.stringify(formattedBankAccounts));
 
-            // Scalar fields for backend compatibility
+          // Scalar fields for backend compatibility
           fd.append("bio", values.bio);
           if (cleanedQualification)
             fd.append("qualification", cleanedQualification);
@@ -223,7 +240,7 @@ export default function EditAstrologerForm({ id }: EditAstrologerFormProps) {
           ) {
             fd.append(
               "commissionPercentage",
-              String(values.commissionPercentage)
+              String(values.commissionPercentage),
             );
           }
           if (values.astrologyPrice)
@@ -231,7 +248,7 @@ export default function EditAstrologerForm({ id }: EditAstrologerFormProps) {
 
           if (selectedFiles.profilePhoto) {
             const webpFile = await convertImageToWebP(
-              selectedFiles.profilePhoto
+              selectedFiles.profilePhoto,
             );
             fd.append("profileImage", webpFile);
           } else if (
@@ -243,7 +260,7 @@ export default function EditAstrologerForm({ id }: EditAstrologerFormProps) {
 
           if (selectedFiles.identityDoc) {
             const webpFile = await convertImageToWebP(
-              selectedFiles.identityDoc
+              selectedFiles.identityDoc,
             );
             fd.append("aadhaarDoc", webpFile);
           } else if (
@@ -255,7 +272,7 @@ export default function EditAstrologerForm({ id }: EditAstrologerFormProps) {
 
           if (selectedFiles.certificate) {
             const webpFile = await convertImageToWebP(
-              selectedFiles.certificate
+              selectedFiles.certificate,
             );
             fd.append("certificate", webpFile);
           } else if (
@@ -281,7 +298,7 @@ export default function EditAstrologerForm({ id }: EditAstrologerFormProps) {
                 : 0,
             profileImage:
               values.profilePhotoUrl &&
-                !values.profilePhotoUrl.startsWith("blob:")
+              !values.profilePhotoUrl.startsWith("blob:")
                 ? values.profilePhotoUrl
                 : null,
             profile: profileObj,
@@ -296,9 +313,9 @@ export default function EditAstrologerForm({ id }: EditAstrologerFormProps) {
         console.error("Error updating astrologer:", error);
         showSnackbar(
           error.response?.data?.message ||
-          error.message ||
-          "Failed to update astrologer details",
-          "error"
+            error.message ||
+            "Failed to update astrologer details",
+          "error",
         );
       } finally {
         setIsSubmitting(false);
@@ -322,13 +339,13 @@ export default function EditAstrologerForm({ id }: EditAstrologerFormProps) {
     const selectedStateObj = states.find(
       (s) =>
         s?.name?.toLowerCase().trim() ===
-        (values.state || "").toLowerCase().trim()
+        (values.state || "").toLowerCase().trim(),
     );
     if (selectedStateObj && selectedStateObj.isoCode) {
       const cities =
         City.getCitiesOfState("IN", selectedStateObj.isoCode) || [];
       return Array.from(new Set(cities.map((c) => c.name))).sort((a, b) =>
-        a.localeCompare(b)
+        a.localeCompare(b),
       );
     }
     return [];
@@ -358,10 +375,7 @@ export default function EditAstrologerForm({ id }: EditAstrologerFormProps) {
         const u = raw?.user || raw;
 
         const profile = u.astrologerProfile || u.profile || {};
-        const bankAccountsList =
-          u.bankAccounts ||
-          raw.bankAccounts ||
-          [];
+        const bankAccountsList = u.bankAccounts || raw.bankAccounts || [];
         setBankAccounts(bankAccountsList);
         initialBankAccountsRef.current = JSON.stringify(bankAccountsList);
 
@@ -384,22 +398,24 @@ export default function EditAstrologerForm({ id }: EditAstrologerFormProps) {
         };
 
         const price =
-          profile.astrologyPrice !== undefined && profile.astrologyPrice !== null
+          profile.astrologyPrice !== undefined &&
+          profile.astrologyPrice !== null
             ? String(profile.astrologyPrice)
             : u.astrologyPrice !== undefined && u.astrologyPrice !== null
-            ? String(u.astrologyPrice)
-            : profile.ratePerMinute !== undefined && profile.ratePerMinute !== null
-            ? String(profile.ratePerMinute)
-            : "";
+              ? String(u.astrologyPrice)
+              : profile.ratePerMinute !== undefined &&
+                  profile.ratePerMinute !== null
+                ? String(profile.ratePerMinute)
+                : "";
 
         const commissionPercentage =
           profile.commissionPercentage !== undefined &&
           profile.commissionPercentage !== null
             ? String(profile.commissionPercentage)
             : u.commissionPercentage !== undefined &&
-              u.commissionPercentage !== null
-            ? String(u.commissionPercentage)
-            : "";
+                u.commissionPercentage !== null
+              ? String(u.commissionPercentage)
+              : "";
 
         formik.resetForm({
           values: {
@@ -414,7 +430,7 @@ export default function EditAstrologerForm({ id }: EditAstrologerFormProps) {
             qualification: qual,
             experienceYears:
               profile.experienceYears !== undefined &&
-                profile.experienceYears !== null
+              profile.experienceYears !== null
                 ? String(profile.experienceYears)
                 : "",
             languages: parsedLangs,
@@ -425,11 +441,11 @@ export default function EditAstrologerForm({ id }: EditAstrologerFormProps) {
             profilePhotoUrl: cleanUrl(u.profileImage || profile.profileImage),
             identityDocUrl: cleanUrl(
               profile.aadhaarDocUrl ||
-              profile.aadhaarDocDownloadUrl ||
-              profile.panDocUrl
+                profile.aadhaarDocDownloadUrl ||
+                profile.panDocUrl,
             ),
             certificateUrl: cleanUrl(
-              profile.certificateUrl || profile.certificateDownloadUrl
+              profile.certificateUrl || profile.certificateDownloadUrl,
             ),
           },
         });
@@ -445,7 +461,7 @@ export default function EditAstrologerForm({ id }: EditAstrologerFormProps) {
   const handleFileUpload = (
     key: keyof typeof selectedFiles,
     urlKey: string,
-    file: File | null
+    file: File | null,
   ) => {
     setSelectedFiles((prev) => ({ ...prev, [key]: file }));
     if (file) {
@@ -598,7 +614,7 @@ export default function EditAstrologerForm({ id }: EditAstrologerFormProps) {
                 const firstErrMsg = errors[firstErrKey as keyof typeof errors];
                 showSnackbar(
                   `Validation error in ${firstErrKey}: ${firstErrMsg}`,
-                  "error"
+                  "error",
                 );
               }
             }}

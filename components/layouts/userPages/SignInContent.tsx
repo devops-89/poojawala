@@ -1,7 +1,16 @@
 "use client";
 
-import { getMeAPI, loginAPI, logoutAPI, LOGIN_PAGE } from "@/api/authControllers";
-import { extractRoleCsrfToken, saveRoleCsrfToken, clearRoleCsrfToken } from "@/api/config";
+import {
+  getMeAPI,
+  loginAPI,
+  logoutAPI,
+  LOGIN_PAGE,
+} from "@/api/authControllers";
+import {
+  extractRoleCsrfToken,
+  saveRoleCsrfToken,
+  clearRoleCsrfToken,
+} from "@/api/config";
 import { useSnackbarStore } from "@/stores/snackbarStore";
 import { useUserStore } from "@/stores/userStore";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
@@ -85,13 +94,13 @@ const authFieldSx = {
       },
     },
     "& input:-webkit-autofill, & input:-webkit-autofill:hover, & input:-webkit-autofill:focus, & input:-webkit-autofill:active":
-    {
-      WebkitBoxShadow: "0 0 0 1000px #FFFFFF inset !important",
-      WebkitTextFillColor: "#181411 !important",
-      caretColor: "#181411",
-      borderRadius: "0px !important",
-      transition: "background-color 50000s ease-in-out 0s",
-    },
+      {
+        WebkitBoxShadow: "0 0 0 1000px #FFFFFF inset !important",
+        WebkitTextFillColor: "#181411 !important",
+        caretColor: "#181411",
+        borderRadius: "0px !important",
+        transition: "background-color 50000s ease-in-out 0s",
+      },
   },
   "& .MuiFormHelperText-root": {
     fontFamily: FONTS.OUTFIT_ONLY,
@@ -159,13 +168,12 @@ export default function SignInContent() {
         ) {
           router.replace("/admin/dashboard");
         }
-      } catch (e) { }
+      } catch (e) {}
     }
   }, [router, searchParams]);
 
   return (
     <>
-
       <Box
         sx={{
           minHeight: "100vh",
@@ -356,7 +364,12 @@ export default function SignInContent() {
             <Box
               sx={{
                 flex: { md: 1 },
-                p: { xs: "22px 18px", sm: "28px 26px", md: "38px 36px", lg: "46px 44px" },
+                p: {
+                  xs: "22px 18px",
+                  sm: "28px 26px",
+                  md: "38px 36px",
+                  lg: "46px 44px",
+                },
                 display: "flex",
                 flexDirection: "column",
                 justifyContent: "center",
@@ -365,7 +378,6 @@ export default function SignInContent() {
                 zIndex: 2,
               }}
             >
-
               <Typography
                 variant="h3"
                 sx={{
@@ -409,7 +421,7 @@ export default function SignInContent() {
                         email: values.email,
                         password: values.password,
                       },
-                      LOGIN_PAGE.HOME_PAGE
+                      LOGIN_PAGE.HOME_PAGE,
                     );
                     if (
                       response.success ||
@@ -423,7 +435,8 @@ export default function SignInContent() {
                         response.tokens?.access?.token ||
                         response.token ||
                         response.accessToken;
-                      let userObj = response.user || response.data?.user || response?.data;
+                      let userObj =
+                        response.user || response.data?.user || response?.data;
 
                       // Always fetch fresh authenticated profile from backend
                       try {
@@ -436,7 +449,10 @@ export default function SignInContent() {
                         if (
                           freshUser &&
                           typeof freshUser === "object" &&
-                          (freshUser.id || freshUser.email || freshUser.firstName || freshUser.name)
+                          (freshUser.id ||
+                            freshUser.email ||
+                            freshUser.firstName ||
+                            freshUser.name)
                         ) {
                           userObj = freshUser;
                         }
@@ -446,10 +462,10 @@ export default function SignInContent() {
 
                       const role = String(
                         userObj?.role ||
-                        response?.user?.role ||
-                        response?.data?.user?.role ||
-                        response?.role ||
-                        "CUSTOMER"
+                          response?.user?.role ||
+                          response?.data?.user?.role ||
+                          response?.role ||
+                          "CUSTOMER",
                       ).toUpperCase();
 
                       // Block ADMIN role from signing in through customer/public sign-in page
@@ -476,7 +492,7 @@ export default function SignInContent() {
 
                         showSnackbar(
                           "Access denied: Administrators must log in through the Admin Portal.",
-                          "error"
+                          "error",
                         );
                         return;
                       }
@@ -505,13 +521,19 @@ export default function SignInContent() {
                             (typeof window !== "undefined"
                               ? sessionStorage.getItem("post_login_redirect")
                               : null);
-                          if (redirectUrl && redirectUrl.startsWith("/customer/")) {
+                          if (
+                            redirectUrl &&
+                            redirectUrl.startsWith("/customer/")
+                          ) {
                             sessionStorage.removeItem("post_login_redirect");
                             targetUrl = redirectUrl;
                           } else {
                             targetUrl = "/customer/dashboard";
                           }
-                        } else if (role === "PUROHIT" || role === "ASTROLOGER") {
+                        } else if (
+                          role === "PUROHIT" ||
+                          role === "ASTROLOGER"
+                        ) {
                           targetUrl =
                             role === "ASTROLOGER"
                               ? "/partner/astrologybookings"
@@ -534,8 +556,8 @@ export default function SignInContent() {
                     );
                     const finalMsg =
                       !rawMsg ||
-                        rawMsg.toLowerCase() === "validation failed" ||
-                        rawMsg.toLowerCase() === "bad request"
+                      rawMsg.toLowerCase() === "validation failed" ||
+                      rawMsg.toLowerCase() === "bad request"
                         ? "Invalid email or password"
                         : rawMsg;
                     showSnackbar(finalMsg, "error");
@@ -550,7 +572,8 @@ export default function SignInContent() {
                     onKeyDown={(e: React.KeyboardEvent) => {
                       if (e.key === "Enter") {
                         const target = e.target as HTMLElement;
-                        if (target.tagName?.toLowerCase() === "textarea") return;
+                        if (target.tagName?.toLowerCase() === "textarea")
+                          return;
                         e.preventDefault();
                         submitForm();
                       }
@@ -560,9 +583,7 @@ export default function SignInContent() {
 
                     {/* Email Field */}
                     <Box sx={{ mb: { xs: 1.5, md: 2 } }}>
-                      <Typography sx={authLabelSx}>
-                        Email address
-                      </Typography>
+                      <Typography sx={authLabelSx}>Email address</Typography>
                       <Field name="email">
                         {({ field, form, meta }: any) => (
                           <TextField
@@ -575,7 +596,7 @@ export default function SignInContent() {
                             onChange={(e) => {
                               form.setFieldValue(
                                 "email",
-                                sanitizeEmailInput(e.target.value)
+                                sanitizeEmailInput(e.target.value),
                               );
                             }}
                             error={meta.touched && !!meta.error}
@@ -605,9 +626,7 @@ export default function SignInContent() {
 
                     {/* Password Field */}
                     <Box sx={{ mb: 0.75 }}>
-                      <Typography sx={authLabelSx}>
-                        Password
-                      </Typography>
+                      <Typography sx={authLabelSx}>Password</Typography>
                       <Field name="password">
                         {({ field, meta }: any) => (
                           <TextField
@@ -757,8 +776,8 @@ export default function SignInContent() {
                     href={
                       redirectParam
                         ? `/sign-up?redirect=${encodeURIComponent(
-                          redirectParam
-                        )}`
+                            redirectParam,
+                          )}`
                         : "/sign-up"
                     }
                     style={{

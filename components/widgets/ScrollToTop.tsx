@@ -23,7 +23,10 @@ export default function ScrollToTop() {
     }
 
     if (typeof window !== "undefined") {
-      if (sessionStorage.getItem("home_restore_section") || window.location.hash) {
+      if (
+        sessionStorage.getItem("home_restore_section") ||
+        window.location.hash
+      ) {
         return;
       }
     }

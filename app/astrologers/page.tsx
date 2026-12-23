@@ -2,31 +2,31 @@ import AstrologersLayout from "@/components/layouts/astrologersLayout/Astrologer
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: 'Explore Experienced Astrologers in India | 1Pooja',
+  title: "Explore Experienced Astrologers in India | 1Pooja",
   description:
-    'Explore experienced astrologers in India for horoscope reading, Kundali matching and Vedic astrology guidance. Discover experts on 1Pooja.',
+    "Explore experienced astrologers in India for horoscope reading, Kundali matching and Vedic astrology guidance. Discover experts on 1Pooja.",
   keywords: [
-    'best astrologers online',
-    'astrologer consultation online',
-    'Vedic astrologers',
-    'best astrologers in india',
-    'online Kundali matching astrologers',
-    'experienced Vedic astrologers',
+    "best astrologers online",
+    "astrologer consultation online",
+    "Vedic astrologers",
+    "best astrologers in india",
+    "online Kundali matching astrologers",
+    "experienced Vedic astrologers",
   ],
   alternates: {
-    canonical: '/astrologers',
+    canonical: "/astrologers",
   },
   openGraph: {
-    title: 'Explore Experienced Astrologers in India | 1Pooja',
+    title: "Explore Experienced Astrologers in India | 1Pooja",
     description:
-      'Explore experienced astrologers in India for horoscope reading, Kundali matching and Vedic astrology guidance. Discover experts on 1Pooja.',
-    url: '/astrologers',
+      "Explore experienced astrologers in India for horoscope reading, Kundali matching and Vedic astrology guidance. Discover experts on 1Pooja.",
+    url: "/astrologers",
   },
   twitter: {
-    card: 'summary_large_image',
-    title: 'Explore Experienced Astrologers in India | 1Pooja',
+    card: "summary_large_image",
+    title: "Explore Experienced Astrologers in India | 1Pooja",
     description:
-      'Explore experienced astrologers in India for horoscope reading, Kundali matching and Vedic astrology guidance. Discover experts on 1Pooja.',
+      "Explore experienced astrologers in India for horoscope reading, Kundali matching and Vedic astrology guidance. Discover experts on 1Pooja.",
   },
 };
 

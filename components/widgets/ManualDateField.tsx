@@ -2,7 +2,14 @@
 
 import React, { useState } from "react";
 import CalendarTodayOutlinedIcon from "@mui/icons-material/CalendarTodayOutlined";
-import { IconButton, InputAdornment, Popover, SxProps, TextField, Theme } from "@mui/material";
+import {
+  IconButton,
+  InputAdornment,
+  Popover,
+  SxProps,
+  TextField,
+  Theme,
+} from "@mui/material";
 import { DateCalendar } from "@mui/x-date-pickers/DateCalendar";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { AdapterMoment } from "@mui/x-date-pickers/AdapterMoment";
@@ -12,9 +19,9 @@ import { FONTS } from "@/utils/fonts";
 
 interface ManualDateFieldProps {
   label: string;
-  value: string; // YYYY-MM-DD or ""
+  value: string;
   onChange: (nextIsoDate: string) => void;
-  maxDate?: string; // YYYY-MM-DD
+  maxDate?: string;
   sx?: SxProps<Theme>;
 }
 
@@ -41,7 +48,6 @@ export default function ManualDateField({
   maxDate,
   sx,
 }: ManualDateFieldProps) {
-  // Tie draft text/error to the last synced prop value so external prop updates reset cleanly without an effect.
   const [draftState, setDraftState] = useState<{
     syncedValue: string;
     text: string;
@@ -97,7 +103,7 @@ export default function ManualDateField({
 
   const handleTextChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const raw = e.target.value;
-    // Allow users to clear/backspace slash smoothly without getting stuck
+
     const nextFormatted =
       raw.length < inputValue.length && inputValue.endsWith("/")
         ? raw.replace(/\/$/, "")
@@ -161,7 +167,10 @@ export default function ManualDateField({
                   aria-label="Open calendar"
                   onClick={(e) => setAnchorEl(e.currentTarget)}
                   edge="end"
-                  sx={{ color: "#64748B", "&:hover": { color: COLORS.PRIMARY } }}
+                  sx={{
+                    color: "#64748B",
+                    "&:hover": { color: COLORS.PRIMARY },
+                  }}
                 >
                   <CalendarTodayOutlinedIcon sx={{ fontSize: 19 }} />
                 </IconButton>

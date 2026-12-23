@@ -115,7 +115,8 @@ export default function SignUpStep2Address({
   isSubmitting,
   onBack,
 }: SignUpStep2AddressProps) {
-  const { values, setFieldValue, errors, touched, submitForm } = useFormikContext<any>();
+  const { values, setFieldValue, errors, touched, submitForm } =
+    useFormikContext<any>();
 
   const initialGeoData = useMemo(
     () => ({
@@ -137,7 +138,7 @@ export default function SignUpStep2Address({
       values.latitude,
       values.longitude,
       values.isDefault,
-    ]
+    ],
   );
 
   const {
@@ -159,8 +160,10 @@ export default function SignUpStep2Address({
     const newLat = String(addressData.latitude || "0");
     const newLng = String(addressData.longitude || "0");
 
-    if (addressData.addressLabel) setFieldValue("addressLabel", addressData.addressLabel);
-    if (addressData.fullAddress) setFieldValue("fullAddress", addressData.fullAddress);
+    if (addressData.addressLabel)
+      setFieldValue("addressLabel", addressData.addressLabel);
+    if (addressData.fullAddress)
+      setFieldValue("fullAddress", addressData.fullAddress);
     if (addressData.city) setFieldValue("city", addressData.city);
     if (addressData.state) setFieldValue("state", addressData.state);
     if (addressData.pincode) setFieldValue("pincode", addressData.pincode);
@@ -178,11 +181,13 @@ export default function SignUpStep2Address({
   ]);
 
   const syncAndSubmit = () => {
-    if (addressData.fullAddress) setFieldValue("fullAddress", addressData.fullAddress);
+    if (addressData.fullAddress)
+      setFieldValue("fullAddress", addressData.fullAddress);
     if (addressData.city) setFieldValue("city", addressData.city);
     if (addressData.state) setFieldValue("state", addressData.state);
     if (addressData.pincode) setFieldValue("pincode", addressData.pincode);
-    if (addressData.addressLabel) setFieldValue("addressLabel", addressData.addressLabel || "Home");
+    if (addressData.addressLabel)
+      setFieldValue("addressLabel", addressData.addressLabel || "Home");
     submitForm();
   };
 
@@ -196,7 +201,10 @@ export default function SignUpStep2Address({
   };
 
   return (
-    <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }} onKeyDown={handleKeyDown}>
+    <Box
+      sx={{ display: "flex", flexDirection: "column", gap: 2 }}
+      onKeyDown={handleKeyDown}
+    >
       {/* Location Button at top */}
       <Box
         sx={{
@@ -234,7 +242,10 @@ export default function SignUpStep2Address({
         {/* ROW 1: PINCODE & ADDRESS LABEL IN 2-COLUMN GRID */}
         <Grid size={{ xs: 12, sm: 6 }}>
           <Typography sx={labelStyles}>
-            Pincode <Box component="span" sx={{ color: "#FF6200" }}>*</Box>
+            Pincode{" "}
+            <Box component="span" sx={{ color: "#FF6200" }}>
+              *
+            </Box>
           </Typography>
           <TextField
             fullWidth
@@ -275,7 +286,10 @@ export default function SignUpStep2Address({
 
         <Grid size={{ xs: 12, sm: 6 }}>
           <Typography sx={labelStyles}>
-            Address Label <Box component="span" sx={{ color: "#FF6200" }}>*</Box>
+            Address Label{" "}
+            <Box component="span" sx={{ color: "#FF6200" }}>
+              *
+            </Box>
           </Typography>
           <TextField
             fullWidth
@@ -310,7 +324,10 @@ export default function SignUpStep2Address({
         {/* ROW 2: FULL ADDRESS */}
         <Grid size={{ xs: 12 }}>
           <Typography sx={labelStyles}>
-            Full Address <Box component="span" sx={{ color: "#FF6200" }}>*</Box>
+            Full Address{" "}
+            <Box component="span" sx={{ color: "#FF6200" }}>
+              *
+            </Box>
           </Typography>
           <TextField
             fullWidth
@@ -336,7 +353,10 @@ export default function SignUpStep2Address({
         {/* ROW 3: CITY & STATE IN 2-COLUMN GRID */}
         <Grid size={{ xs: 12, sm: 6 }}>
           <Typography sx={labelStyles}>
-            City <Box component="span" sx={{ color: "#FF6200" }}>*</Box>
+            City{" "}
+            <Box component="span" sx={{ color: "#FF6200" }}>
+              *
+            </Box>
           </Typography>
           <TextField
             fullWidth
@@ -369,7 +389,10 @@ export default function SignUpStep2Address({
 
         <Grid size={{ xs: 12, sm: 6 }}>
           <Typography sx={labelStyles}>
-            State <Box component="span" sx={{ color: "#FF6200" }}>*</Box>
+            State{" "}
+            <Box component="span" sx={{ color: "#FF6200" }}>
+              *
+            </Box>
           </Typography>
           <TextField
             fullWidth
@@ -472,10 +495,16 @@ export default function SignUpStep2Address({
               },
             }}
           >
-            <Box component="span" sx={{ display: { xs: "none", sm: "inline" } }}>
+            <Box
+              component="span"
+              sx={{ display: { xs: "none", sm: "inline" } }}
+            >
               Back to Step 1
             </Box>
-            <Box component="span" sx={{ display: { xs: "inline", sm: "none" } }}>
+            <Box
+              component="span"
+              sx={{ display: { xs: "inline", sm: "none" } }}
+            >
               Back
             </Box>
           </Button>
@@ -521,5 +550,3 @@ export default function SignUpStep2Address({
     </Box>
   );
 }
-
-

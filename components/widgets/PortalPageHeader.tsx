@@ -12,7 +12,9 @@ import {
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import NextLink from "next/link";
 import { useRouter } from "next/navigation";
-import AppBreadcrumbs, { BreadcrumbItem } from "@/components/widgets/AppBreadcrumbs";
+import AppBreadcrumbs, {
+  BreadcrumbItem,
+} from "@/components/widgets/AppBreadcrumbs";
 import { COLORS } from "@/utils/enums";
 import { FONTS } from "@/utils/fonts";
 
@@ -86,7 +88,10 @@ export default function PortalPageHeader({
         sx={{
           display: "flex",
           justifyContent: "space-between",
-          alignItems: { xs: "flex-start", sm: children ? "flex-start" : "center" },
+          alignItems: {
+            xs: "flex-start",
+            sm: children ? "flex-start" : "center",
+          },
           gap: { xs: 1.25, sm: 2 },
           flexWrap: { xs: "wrap", sm: "nowrap" },
           width: "100%",
@@ -146,7 +151,11 @@ export default function PortalPageHeader({
                     fontSize: { xs: "21px", sm: "26px", md: "30px" },
                     lineHeight: 1.2,
                   },
-                  ...(Array.isArray(titleSx) ? titleSx : titleSx ? [titleSx] : []),
+                  ...(Array.isArray(titleSx)
+                    ? titleSx
+                    : titleSx
+                      ? [titleSx]
+                      : []),
                 ]}
               >
                 {title}
@@ -164,7 +173,11 @@ export default function PortalPageHeader({
                     mt: 0.4,
                     lineHeight: 1.45,
                   },
-                  ...(Array.isArray(subtitleSx) ? subtitleSx : subtitleSx ? [subtitleSx] : []),
+                  ...(Array.isArray(subtitleSx)
+                    ? subtitleSx
+                    : subtitleSx
+                      ? [subtitleSx]
+                      : []),
                 ]}
               >
                 {subtitle}

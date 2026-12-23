@@ -161,11 +161,18 @@ export default function SignUpStep1Personal({
   };
 
   return (
-    <Grid container spacing={{ xs: 1.25, sm: 1.5, md: 1.75 }} onKeyDown={handleKeyDown}>
+    <Grid
+      container
+      spacing={{ xs: 1.25, sm: 1.5, md: 1.75 }}
+      onKeyDown={handleKeyDown}
+    >
       {/* First Name */}
       <Grid size={{ xs: 12, sm: 6 }}>
         <Typography sx={labelStyles}>
-          First Name <Box component="span" sx={{ color: "#FF6200" }}>*</Box>
+          First Name{" "}
+          <Box component="span" sx={{ color: "#FF6200" }}>
+            *
+          </Box>
         </Typography>
         <Field name="firstName">
           {({ field, form, meta }: any) => (
@@ -193,7 +200,10 @@ export default function SignUpStep1Personal({
       {/* Last Name */}
       <Grid size={{ xs: 12, sm: 6 }}>
         <Typography sx={labelStyles}>
-          Last Name <Box component="span" sx={{ color: "#FF6200" }}>*</Box>
+          Last Name{" "}
+          <Box component="span" sx={{ color: "#FF6200" }}>
+            *
+          </Box>
         </Typography>
         <Field name="lastName">
           {({ field, form, meta }: any) => (
@@ -221,7 +231,10 @@ export default function SignUpStep1Personal({
       {/* Email Address */}
       <Grid size={{ xs: 12, sm: 6 }}>
         <Typography sx={labelStyles}>
-          Email Address <Box component="span" sx={{ color: "#FF6200" }}>*</Box>
+          Email Address{" "}
+          <Box component="span" sx={{ color: "#FF6200" }}>
+            *
+          </Box>
         </Typography>
         <Field name="email">
           {({ field, form, meta }: any) => (
@@ -247,7 +260,10 @@ export default function SignUpStep1Personal({
       {/* Phone Number */}
       <Grid size={{ xs: 12, sm: 6 }}>
         <Typography sx={labelStyles}>
-          Phone Number <Box component="span" sx={{ color: "#FF6200" }}>*</Box>
+          Phone Number{" "}
+          <Box component="span" sx={{ color: "#FF6200" }}>
+            *
+          </Box>
         </Typography>
         <Field name="phone">
           {({ field, form, meta }: any) => (
@@ -290,8 +306,8 @@ export default function SignUpStep1Personal({
               }
               helperText={
                 field.value &&
-                  field.value.length > 0 &&
-                  !/^[6-9]/.test(field.value)
+                field.value.length > 0 &&
+                !/^[6-9]/.test(field.value)
                   ? "Please enter a valid 10-digit Indian mobile number starting with 6, 7, 8, or 9"
                   : meta.touched
                     ? meta.error
@@ -318,7 +334,10 @@ export default function SignUpStep1Personal({
       {/* Date of Birth */}
       <Grid size={{ xs: 12, sm: 6 }}>
         <Typography sx={labelStyles}>
-          Date of Birth <Box component="span" sx={{ color: "#FF6200" }}>*</Box>
+          Date of Birth{" "}
+          <Box component="span" sx={{ color: "#FF6200" }}>
+            *
+          </Box>
         </Typography>
         <Field name="dob">
           {({ field, form, meta }: any) => (
@@ -345,7 +364,8 @@ export default function SignUpStep1Personal({
                     variant: "outlined",
                     onClick: () => setCalendarOpen(true),
                     error: Boolean(!calendarOpen && meta.touched && meta.error),
-                    helperText: !calendarOpen && meta.touched ? meta.error : undefined,
+                    helperText:
+                      !calendarOpen && meta.touched ? meta.error : undefined,
                     sx: inputStyles,
                   },
                 }}
@@ -358,7 +378,10 @@ export default function SignUpStep1Personal({
       {/* Place of Birth */}
       <Grid size={{ xs: 12, sm: 6 }}>
         <Typography sx={labelStyles}>
-          Place of Birth <Box component="span" sx={{ color: "#FF6200" }}>*</Box>
+          Place of Birth{" "}
+          <Box component="span" sx={{ color: "#FF6200" }}>
+            *
+          </Box>
         </Typography>
         <Field name="birthPlace">
           {({ field, form, meta }: any) => (
@@ -386,7 +409,10 @@ export default function SignUpStep1Personal({
       {/* Rashi */}
       <Grid size={{ xs: 12, sm: 6 }}>
         <Typography sx={labelStyles}>
-          Rashi (Zodiac) <Box component="span" sx={{ color: "#FF6200" }}>*</Box>
+          Rashi (Zodiac){" "}
+          <Box component="span" sx={{ color: "#FF6200" }}>
+            *
+          </Box>
         </Typography>
         <Field name="rashi">
           {({ field, form, meta }: any) => (
@@ -473,9 +499,7 @@ export default function SignUpStep1Personal({
 
       {/* Gotra */}
       <Grid size={{ xs: 12, sm: 6 }}>
-        <Typography sx={labelStyles}>
-          Gotra
-        </Typography>
+        <Typography sx={labelStyles}>Gotra</Typography>
         <Field name="gotra">
           {({ field, form, meta }: any) => (
             <TextField
@@ -502,7 +526,10 @@ export default function SignUpStep1Personal({
       {/* Password */}
       <Grid size={{ xs: 12, sm: 6 }}>
         <Typography sx={labelStyles}>
-          Password <Box component="span" sx={{ color: "#FF6200" }}>*</Box>
+          Password{" "}
+          <Box component="span" sx={{ color: "#FF6200" }}>
+            *
+          </Box>
         </Typography>
         <Field name="password">
           {({ field, meta }: any) => (
@@ -549,7 +576,10 @@ export default function SignUpStep1Personal({
       {/* Confirm Password */}
       <Grid size={{ xs: 12, sm: 6 }}>
         <Typography sx={labelStyles}>
-          Confirm Password <Box component="span" sx={{ color: "#FF6200" }}>*</Box>
+          Confirm Password{" "}
+          <Box component="span" sx={{ color: "#FF6200" }}>
+            *
+          </Box>
         </Typography>
         <Field name="confirmPassword">
           {({ field, meta }: any) => (

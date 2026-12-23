@@ -31,13 +31,7 @@ import { FONTS } from "@/utils/fonts";
 import { COLORS } from "@/utils/enums";
 import { getProductInitials } from "@/utils/helpers";
 
-function CartDrawerItemMedia({
-  src,
-  title,
-}: {
-  src?: string;
-  title?: string;
-}) {
+function CartDrawerItemMedia({ src, title }: { src?: string; title?: string }) {
   const [imgError, setImgError] = useState(false);
   const initials = getProductInitials(title || "");
   const isLogo = !src || src.includes("1Poojalogo") || src.includes("logo");
@@ -110,7 +104,10 @@ export default function CustomerCartDrawer() {
     type: "remove",
   });
 
-  const handleQuantityChange = async (itemId: string | number, newQty: number) => {
+  const handleQuantityChange = async (
+    itemId: string | number,
+    newQty: number,
+  ) => {
     if (newQty <= 0) {
       const targetItem = items.find((i) => String(i.id) === String(itemId));
       setConfirmModal({
@@ -343,7 +340,8 @@ export default function CustomerCartDrawer() {
                 lineHeight: 1.5,
               }}
             >
-              Explore our pooja samagri and sacred ritual items to add them to your ceremony.
+              Explore our pooja samagri and sacred ritual items to add them to
+              your ceremony.
             </Typography>
             <Button
               onClick={handleBrowseProducts}
@@ -388,7 +386,9 @@ export default function CustomerCartDrawer() {
                 }}
               >
                 {/* Top Section: Thumbnail + Title & Unit Price + Delete Button */}
-                <Box sx={{ display: "flex", gap: 1.75, alignItems: "flex-start" }}>
+                <Box
+                  sx={{ display: "flex", gap: 1.75, alignItems: "flex-start" }}
+                >
                   {/* Product Thumbnail */}
                   <Box
                     sx={{
@@ -450,7 +450,8 @@ export default function CustomerCartDrawer() {
                           fontWeight: 500,
                         }}
                       >
-                        • {(() => {
+                        •{" "}
+                        {(() => {
                           const pUnit = (
                             item.pricingUnit ||
                             item.unitString ||
@@ -469,7 +470,9 @@ export default function CustomerCartDrawer() {
                               qtyVal = 1;
                             }
                           }
-                          const cleanUnit = pUnit ? pUnit.toUpperCase() : "PIECE";
+                          const cleanUnit = pUnit
+                            ? pUnit.toUpperCase()
+                            : "PIECE";
                           return `per ${qtyVal} ${cleanUnit}`;
                         })()}
                       </Typography>
@@ -602,12 +605,15 @@ export default function CustomerCartDrawer() {
                   fontWeight: 500,
                 }}
               >
-                {items.length} {items.length === 1 ? "product" : "products"} in cart
+                {items.length} {items.length === 1 ? "product" : "products"} in
+                cart
               </Typography>
               <Button
                 size="small"
                 onClick={promptClearCart}
-                startIcon={<DeleteOutlinedIcon sx={{ fontSize: "14px !important" }} />}
+                startIcon={
+                  <DeleteOutlinedIcon sx={{ fontSize: "14px !important" }} />
+                }
                 sx={{
                   color: "#A8968D",
                   fontFamily: FONTS.OUTFIT,

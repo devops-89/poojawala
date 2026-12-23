@@ -29,9 +29,12 @@ export const AstrologerStatusDialog: React.FC<AstrologerStatusDialogProps> = ({
       newStatus={target?.newStatus}
       customMessage={
         target?.newStatus === "Rejected" ? (
-          <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5, mt: 1 }}>
+          <Box
+            sx={{ display: "flex", flexDirection: "column", gap: 1.5, mt: 1 }}
+          >
             <Typography sx={{ color: "#475569", fontFamily: FONTS.OUTFIT }}>
-              Please provide a rejection reason for <strong>{target?.astrologer?.name}</strong>:
+              Please provide a rejection reason for{" "}
+              <strong>{target?.astrologer?.name}</strong>:
             </Typography>
             <TextField
               fullWidth

@@ -19,7 +19,10 @@ export default function SignUpBrandingSide() {
         backdropFilter: "blur(20px)",
         WebkitBackdropFilter: "blur(20px)",
         borderRight: { md: "1.5px solid rgba(255, 255, 255, 0.65)" },
-        borderBottom: { xs: "1.5px solid rgba(255, 235, 220, 0.5)", md: "none" },
+        borderBottom: {
+          xs: "1.5px solid rgba(255, 235, 220, 0.5)",
+          md: "none",
+        },
         p: { xs: "18px 16px", sm: 2.25, md: "20px 24px" },
         "@media (max-height: 740px)": {
           p: { xs: "16px 14px", md: "14px 20px" },
@@ -203,4 +206,3 @@ export default function SignUpBrandingSide() {
     </Box>
   );
 }
-

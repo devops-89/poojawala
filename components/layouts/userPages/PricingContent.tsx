@@ -1,7 +1,14 @@
 "use client";
 
 import NextLink from "next/link";
-import { Box, Button, Grid, Link as MuiLink, Paper, Typography } from "@mui/material";
+import {
+  Box,
+  Button,
+  Grid,
+  Link as MuiLink,
+  Paper,
+  Typography,
+} from "@mui/material";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import { COLORS } from "@/utils/enums";
 import { FONTS } from "@/utils/fonts";
@@ -94,7 +101,10 @@ export default function PricingContent() {
                     fontWeight: 600,
                     color: COLORS.PRIMARY,
                     p: 0,
-                    "&:hover": { bgcolor: "transparent", textDecoration: "underline" },
+                    "&:hover": {
+                      bgcolor: "transparent",
+                      textDecoration: "underline",
+                    },
                   }}
                 >
                   {cat.cta}
@@ -108,13 +118,20 @@ export default function PricingContent() {
       <PolicySection title="2. Currency, Taxes & Final Checkout Amount">
         <Box component="ul" sx={policyListSx}>
           <li>
-            <strong>Currency:</strong> All prices listed on 1Pooja are in <strong>Indian Rupees (INR / ₹)</strong>.
+            <strong>Currency:</strong> All prices listed on 1Pooja are in{" "}
+            <strong>Indian Rupees (INR / ₹)</strong>.
           </li>
           <li>
-            <strong>Itemized Breakdown:</strong> Before payment confirmation, the checkout screen displays the exact base service/product price, selected package add-ons (such as Samagri), applicable GST/taxes, and shipping charges (if applicable).
+            <strong>Itemized Breakdown:</strong> Before payment confirmation,
+            the checkout screen displays the exact base service/product price,
+            selected package add-ons (such as Samagri), applicable GST/taxes,
+            and shipping charges (if applicable).
           </li>
           <li>
-            <strong>Dynamic Package Pricing:</strong> Offline pooja prices may vary by selected city/location, ritual duration, number of Pandits, and whether Pooja Samagri is included. Exact applicable pricing is always displayed once you select your package and city.
+            <strong>Dynamic Package Pricing:</strong> Offline pooja prices may
+            vary by selected city/location, ritual duration, number of Pandits,
+            and whether Pooja Samagri is included. Exact applicable pricing is
+            always displayed once you select your package and city.
           </li>
         </Box>
       </PolicySection>
@@ -122,18 +139,26 @@ export default function PricingContent() {
       <PolicySection title="3. Payment Methods & Price Changes">
         <Box component="ul" sx={policyListSx}>
           <li>
-            We accept online payments via UPI, Credit Cards, Debit Cards, and Net Banking through PCI-DSS compliant payment gateways.
+            We accept online payments via UPI, Credit Cards, Debit Cards, and
+            Net Banking through PCI-DSS compliant payment gateways.
           </li>
           <li>
-            1Pooja reserves the right to revise service package rates or product prices at any time; however, confirmed bookings and paid orders remain locked at the price accepted at checkout.
+            1Pooja reserves the right to revise service package rates or product
+            prices at any time; however, confirmed bookings and paid orders
+            remain locked at the price accepted at checkout.
           </li>
           <li>
-            For cancellations and refund timelines (<strong>5–7 working days</strong>), please review our{" "}
+            For cancellations and refund timelines (
+            <strong>5–7 working days</strong>), please review our{" "}
             <MuiLink
               component={NextLink}
               href="/refund-policy"
               underline="hover"
-              sx={{ color: COLORS.PRIMARY, fontWeight: 600, fontFamily: FONTS.OUTFIT }}
+              sx={{
+                color: COLORS.PRIMARY,
+                fontWeight: 600,
+                fontFamily: FONTS.OUTFIT,
+              }}
             >
               Cancellation & Refund Policy
             </MuiLink>
@@ -142,7 +167,10 @@ export default function PricingContent() {
         </Box>
       </PolicySection>
 
-      <PolicySection title="4. Contact Us for Custom Quotes & Pricing Help" showDivider={false}>
+      <PolicySection
+        title="4. Contact Us for Custom Quotes & Pricing Help"
+        showDivider={false}
+      >
         <PolicyContactBox
           teamName="1Pooja Support & Bookings Desk"
           introText="Need a custom quote for a corporate pooja, temple event, or bulk samagri order? Reach out to our team:"

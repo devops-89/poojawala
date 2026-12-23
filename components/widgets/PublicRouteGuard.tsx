@@ -25,17 +25,14 @@ export default function PublicRouteGuard() {
 
     const normalized = pathname.toLowerCase().replace(/\/$/, "") || "/";
 
-    // Skip check if currently on an auth workflow or dedicated portal route
     const isNonWebsiteRoute = NON_WEBSITE_ROUTE_PREFIXES.some(
-      (prefix) => normalized === prefix || normalized.startsWith(`${prefix}/`)
+      (prefix) => normalized === prefix || normalized.startsWith(`${prefix}/`),
     );
 
     if (isNonWebsiteRoute) {
       return;
     }
 
-    // User is on a public website route (e.g. /, /services, /temples, /astrologers, /products, /blogs, etc.)
-    // Check if an Admin, Purohit, or Astrologer is currently logged in for this session tab:
     try {
       const userStr = sessionStorage.getItem("user");
       if (!userStr) return;
@@ -47,10 +44,9 @@ export default function PublicRouteGuard() {
         user.role ||
           sessionStorage.getItem("role") ||
           sessionStorage.getItem("activeRole") ||
-          ""
+          "",
       ).toUpperCase();
 
-      // If user has role ADMIN, PUROHIT, or ASTROLOGER, they cannot access website pages
       if (
         rawRole === "ADMIN" ||
         rawRole === "SUPER_ADMIN" ||
@@ -62,10 +58,7 @@ export default function PublicRouteGuard() {
       } else if (rawRole === "ASTROLOGER") {
         router.replace("/partner/astrologybookings");
       }
-      // Note: role === "CUSTOMER" is explicitly allowed to browse the public website!
-    } catch (e) {
-      // JSON parse error or unauthenticated
-    }
+    } catch (e) {}
   }, [pathname, router]);
 
   return null;

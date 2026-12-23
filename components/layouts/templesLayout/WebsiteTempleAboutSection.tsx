@@ -5,13 +5,7 @@ import BedtimeIcon from "@mui/icons-material/Bedtime";
 import NotificationsActiveIcon from "@mui/icons-material/NotificationsActive";
 import TempleHinduIcon from "@mui/icons-material/TempleHindu";
 import WbSunnyIcon from "@mui/icons-material/WbSunny";
-import {
-  Box,
-  Chip,
-  Grid,
-  Paper,
-  Typography,
-} from "@mui/material";
+import { Box, Chip, Grid, Paper, Typography } from "@mui/material";
 import React from "react";
 import { COLORS } from "@/utils/enums";
 import { FONTS } from "@/utils/fonts";
@@ -98,7 +92,11 @@ export default function WebsiteTempleAboutSection({
 
           {temple?.primaryDeity && (
             <Chip
-              icon={<TempleHinduIcon sx={{ fontSize: 16, color: "#C2410C !important" }} />}
+              icon={
+                <TempleHinduIcon
+                  sx={{ fontSize: 16, color: "#C2410C !important" }}
+                />
+              }
               label={`Presiding Deity: ${temple.primaryDeity}`}
               sx={{
                 bgcolor: "#FFF7ED",
@@ -164,10 +162,14 @@ export default function WebsiteTempleAboutSection({
               lineHeight: 1.8,
             }}
           >
-            {temple?.name} is a sacred spiritual pilgrimage destination situated in{" "}
-            {[temple?.address, temple?.city, temple?.state].filter(Boolean).join(", ") || "India"}.
-            Devotees visit this revered shrine to seek divine blessings, participate in daily
-            aartis, and experience peace and spiritual grace.
+            {temple?.name} is a sacred spiritual pilgrimage destination situated
+            in{" "}
+            {[temple?.address, temple?.city, temple?.state]
+              .filter(Boolean)
+              .join(", ") || "India"}
+            . Devotees visit this revered shrine to seek divine blessings,
+            participate in daily aartis, and experience peace and spiritual
+            grace.
           </Typography>
         )}
       </Box>
@@ -353,7 +355,9 @@ export default function WebsiteTempleAboutSection({
                         },
                       }}
                     >
-                      <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
+                      <Box
+                        sx={{ display: "flex", alignItems: "center", gap: 1.5 }}
+                      >
                         <NotificationsActiveIcon
                           sx={{ fontSize: 20, color: COLORS.PRIMARY }}
                         />

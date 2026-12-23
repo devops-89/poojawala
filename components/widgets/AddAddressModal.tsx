@@ -23,7 +23,14 @@ import { AddAddressModalProps, AddressFormData } from "@/utils/types";
 import { useAddressGeocoding } from "./addressModal/useAddressGeocoding";
 import { FONTS } from "@/utils/fonts";
 import { COLORS } from "@/utils/enums";
-import { validateAddressPayload, AddressValidationErrors, sanitizeAddressInput, sanitizeAddressLabelInput, sanitizeLettersOnly, sanitizePincodeInput } from "@/utils/helpers";
+import {
+  validateAddressPayload,
+  AddressValidationErrors,
+  sanitizeAddressInput,
+  sanitizeAddressLabelInput,
+  sanitizeLettersOnly,
+  sanitizePincodeInput,
+} from "@/utils/helpers";
 export type { AddressFormData };
 
 export default function AddAddressModal({
@@ -59,7 +66,10 @@ export default function AddAddressModal({
       setErrors((prev) => ({ ...prev, pincode: pincodeError }));
     } else {
       setErrors((prev) => {
-        if (prev.pincode && prev.pincode.toLowerCase().includes("indian pincode")) {
+        if (
+          prev.pincode &&
+          prev.pincode.toLowerCase().includes("indian pincode")
+        ) {
           const next = { ...prev };
           delete next.pincode;
           return next;
@@ -80,7 +90,13 @@ export default function AddAddressModal({
     const currentVenue = addressData.venueType || "HOME";
 
     if (!isEdit) {
-      return Boolean(currentLabel && currentFull && currentCity && currentState && currentPin);
+      return Boolean(
+        currentLabel &&
+        currentFull &&
+        currentCity &&
+        currentState &&
+        currentPin,
+      );
     }
 
     const init = initialData || {};
@@ -106,7 +122,10 @@ export default function AddAddressModal({
     const validation = validateAddressPayload(addressData);
     if (!validation.isValid) {
       setErrors(validation.errors);
-      showSnackbar(validation.firstError || "Please check address fields", "error");
+      showSnackbar(
+        validation.firstError || "Please check address fields",
+        "error",
+      );
       return;
     }
     setErrors({});
@@ -116,8 +135,10 @@ export default function AddAddressModal({
       let lat = addressData.latitude;
       let lng = addressData.longitude;
 
-      // Fallback: If lat/lng are missing or 0, try to geocode from entered fields before saving
-      if ((!lat || lat === "0") && (addressData.fullAddress || addressData.pincode || addressData.city)) {
+      if (
+        (!lat || lat === "0") &&
+        (addressData.fullAddress || addressData.pincode || addressData.city)
+      ) {
         await geoFromFields(undefined, false);
         lat = addressData.latitude;
         lng = addressData.longitude;
@@ -232,7 +253,9 @@ export default function AddAddressModal({
         </Box>
 
         {/* Mobile: Location Button placed on clean row below Title */}
-        <Box sx={{ display: { xs: "block", sm: "none" }, width: "100%", mt: 1.2 }}>
+        <Box
+          sx={{ display: { xs: "block", sm: "none" }, width: "100%", mt: 1.2 }}
+        >
           <AddressLocationButton
             isFetchingLocation={isFetchingLocation}
             onFetchLocation={fetchCurrentLocation}
@@ -327,8 +350,12 @@ export default function AddAddressModal({
               sx={{
                 flex: { xs: 1.4, sm: "none" },
                 width: { sm: "auto" },
-                bgcolor: isSaveDisabled ? "#E2E8F0 !important" : "#FF6200 !important",
-                color: isSaveDisabled ? "#94A3B8 !important" : "#ffffff !important",
+                bgcolor: isSaveDisabled
+                  ? "#E2E8F0 !important"
+                  : "#FF6200 !important",
+                color: isSaveDisabled
+                  ? "#94A3B8 !important"
+                  : "#ffffff !important",
                 cursor: isSaveDisabled ? "not-allowed !important" : "pointer",
                 fontFamily: FONTS.OUTFIT,
                 fontWeight: 700,
@@ -337,13 +364,21 @@ export default function AddAddressModal({
                 py: { xs: 1, sm: 1.1 },
                 borderRadius: "12px",
                 textTransform: "none",
-                boxShadow: isSaveDisabled ? "none" : "0 4px 12px rgba(255, 98, 0, 0.25)",
+                boxShadow: isSaveDisabled
+                  ? "none"
+                  : "0 4px 12px rgba(255, 98, 0, 0.25)",
                 "&:hover": {
-                  bgcolor: isSaveDisabled ? "#E2E8F0 !important" : "#e64a00 !important",
+                  bgcolor: isSaveDisabled
+                    ? "#E2E8F0 !important"
+                    : "#e64a00 !important",
                 },
               }}
             >
-              {saving ? "Saving..." : isEdit ? "Update Address" : "Save Address"}
+              {saving
+                ? "Saving..."
+                : isEdit
+                  ? "Update Address"
+                  : "Save Address"}
             </Button>
           </Box>
 

@@ -60,7 +60,7 @@ const modalFieldSx = {
 
 export const parsePlatformSetting = (
   res: any,
-  targetKey: string = "ASTROLOGY_COMMISSION_PERCENTAGE"
+  targetKey: string = "ASTROLOGY_COMMISSION_PERCENTAGE",
 ) => {
   if (!res) return { key: targetKey, value: "", description: "" };
 
@@ -122,14 +122,14 @@ interface AstrologyCommissionBannerProps {
   onCommissionUpdated?: (value: string, description: string) => void;
 }
 
-export const AstrologyCommissionBanner: React.FC<AstrologyCommissionBannerProps> = ({
-  onCommissionLoaded,
-  onCommissionUpdated,
-}) => {
+export const AstrologyCommissionBanner: React.FC<
+  AstrologyCommissionBannerProps
+> = ({ onCommissionLoaded, onCommissionUpdated }) => {
   const [platformCommission, setPlatformCommission] = useState<string>("");
   const [platformDescription, setPlatformDescription] = useState<string>("");
   const [loadingCommission, setLoadingCommission] = useState<boolean>(true);
-  const [isCommissionModalOpen, setIsCommissionModalOpen] = useState<boolean>(false);
+  const [isCommissionModalOpen, setIsCommissionModalOpen] =
+    useState<boolean>(false);
   const [inputCommissionValue, setInputCommissionValue] = useState<string>("");
   const [inputCommissionDesc, setInputCommissionDesc] = useState<string>("");
   const [isSavingCommission, setIsSavingCommission] = useState<boolean>(false);
@@ -139,7 +139,10 @@ export const AstrologyCommissionBanner: React.FC<AstrologyCommissionBannerProps>
     try {
       setLoadingCommission(true);
       const res = await getPlatformSettingsAPI();
-      const parsed = parsePlatformSetting(res, "ASTROLOGY_COMMISSION_PERCENTAGE");
+      const parsed = parsePlatformSetting(
+        res,
+        "ASTROLOGY_COMMISSION_PERCENTAGE",
+      );
       if (parsed.value !== "") {
         setPlatformCommission(parsed.value);
       }
@@ -168,7 +171,10 @@ export const AstrologyCommissionBanner: React.FC<AstrologyCommissionBannerProps>
     const trimmedVal = inputCommissionValue.trim();
     const numVal = Number(trimmedVal);
     if (!trimmedVal || isNaN(numVal) || numVal < 0 || numVal > 100) {
-      showSnackbar("Please enter a valid commission percentage between 0 and 100", "error");
+      showSnackbar(
+        "Please enter a valid commission percentage between 0 and 100",
+        "error",
+      );
       return;
     }
 
@@ -181,7 +187,10 @@ export const AstrologyCommissionBanner: React.FC<AstrologyCommissionBannerProps>
       };
 
       await upsertPlatformSettingAPI(payload);
-      showSnackbar("Platform commission percentage updated successfully!", "success");
+      showSnackbar(
+        "Platform commission percentage updated successfully!",
+        "success",
+      );
       setPlatformCommission(payload.value);
       setPlatformDescription(payload.description);
       setIsCommissionModalOpen(false);
@@ -194,8 +203,9 @@ export const AstrologyCommissionBanner: React.FC<AstrologyCommissionBannerProps>
     } catch (error: any) {
       console.error("Failed to update platform setting:", error);
       showSnackbar(
-        error?.response?.data?.message || "Failed to update platform commission percentage",
-        "error"
+        error?.response?.data?.message ||
+          "Failed to update platform commission percentage",
+        "error",
       );
     } finally {
       setIsSavingCommission(false);
@@ -220,7 +230,15 @@ export const AstrologyCommissionBanner: React.FC<AstrologyCommissionBannerProps>
         }}
       >
         {/* Left side: Icon + Title + Description */}
-        <Box sx={{ display: "flex", alignItems: "flex-start", gap: 1.5, flex: 1, minWidth: 0 }}>
+        <Box
+          sx={{
+            display: "flex",
+            alignItems: "flex-start",
+            gap: 1.5,
+            flex: 1,
+            minWidth: 0,
+          }}
+        >
           <Box
             sx={{
               width: { xs: 40, sm: 46 },
@@ -238,7 +256,14 @@ export const AstrologyCommissionBanner: React.FC<AstrologyCommissionBannerProps>
           >
             <PercentIcon sx={{ fontSize: { xs: 20, sm: 22 } }} />
           </Box>
-          <Box sx={{ display: "flex", flexDirection: "column", gap: 0.3, minWidth: 0 }}>
+          <Box
+            sx={{
+              display: "flex",
+              flexDirection: "column",
+              gap: 0.3,
+              minWidth: 0,
+            }}
+          >
             <Typography
               sx={{
                 fontFamily: FONTS.OUTFIT,
@@ -261,7 +286,8 @@ export const AstrologyCommissionBanner: React.FC<AstrologyCommissionBannerProps>
               {loadingCommission ? (
                 <CircularProgress size={14} sx={{ color: COLORS.PRIMARY }} />
               ) : (
-                platformDescription || "Astrology platform commission percentage"
+                platformDescription ||
+                "Astrology platform commission percentage"
               )}
             </Typography>
           </Box>
@@ -405,7 +431,8 @@ export const AstrologyCommissionBanner: React.FC<AstrologyCommissionBannerProps>
               mb: 0.5,
             }}
           >
-            Configure the platform commission percentage deducted for astrology consultations.
+            Configure the platform commission percentage deducted for astrology
+            consultations.
           </Typography>
 
           <TextField
@@ -427,7 +454,12 @@ export const AstrologyCommissionBanner: React.FC<AstrologyCommissionBannerProps>
               setInputCommissionValue(sanitized);
             }}
             onKeyDown={(e) => {
-              if (e.key === "-" || e.key === "e" || e.key === "E" || e.key === "+") {
+              if (
+                e.key === "-" ||
+                e.key === "e" ||
+                e.key === "E" ||
+                e.key === "+"
+              ) {
                 e.preventDefault();
               }
             }}
@@ -503,7 +535,11 @@ export const AstrologyCommissionBanner: React.FC<AstrologyCommissionBannerProps>
               "&:hover": { bgcolor: "#E05600", boxShadow: "none" },
             }}
           >
-            {isSavingCommission ? <CircularProgress size={18} color="inherit" /> : "Save Changes"}
+            {isSavingCommission ? (
+              <CircularProgress size={18} color="inherit" />
+            ) : (
+              "Save Changes"
+            )}
           </Button>
         </DialogActions>
       </Dialog>

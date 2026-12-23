@@ -56,7 +56,10 @@ function NavbarContent() {
   const { profile } = useUserStore();
   const { showSnackbar } = useSnackbarStore();
   const [isCustomer, setIsCustomer] = useState(false);
-  const [savedLocation, setSavedLocation] = useState<{ state: string; city: string }>({
+  const [savedLocation, setSavedLocation] = useState<{
+    state: string;
+    city: string;
+  }>({
     state: "",
     city: "",
   });
@@ -75,7 +78,17 @@ function NavbarContent() {
 
   useEffect(() => {
     const role = (profile?.role || "").toUpperCase();
-    const hasRole = Boolean(role && ["CUSTOMER", "PUROHIT", "ASTROLOGER", "ADMIN", "SUPER_ADMIN", "SUPERADMIN"].includes(role));
+    const hasRole = Boolean(
+      role &&
+      [
+        "CUSTOMER",
+        "PUROHIT",
+        "ASTROLOGER",
+        "ADMIN",
+        "SUPER_ADMIN",
+        "SUPERADMIN",
+      ].includes(role),
+    );
     setIsCustomer(hasRole || isCustomerLoggedIn());
   }, [profile]);
 
@@ -85,9 +98,9 @@ function NavbarContent() {
     (profile?.role || "").toUpperCase() === "SUPERADMIN"
       ? "/admin/dashboard"
       : (profile?.role || "").toUpperCase() === "PUROHIT" ||
-        (profile?.role || "").toUpperCase() === "ASTROLOGER"
-      ? "/partner/dashboard"
-      : "/customer/dashboard";
+          (profile?.role || "").toUpperCase() === "ASTROLOGER"
+        ? "/partner/dashboard"
+        : "/customer/dashboard";
 
   const handleLogout = async () => {
     try {
@@ -118,8 +131,10 @@ function NavbarContent() {
     pathname === "/forgot-password" ||
     pathname === "/reset-password" ||
     pathname === "/verify-otp" ||
-    pathname === "/partner" || pathname === "/purohit" ||
-    pathname.startsWith("/partner/") || pathname.startsWith("/purohit/") ||
+    pathname === "/partner" ||
+    pathname === "/purohit" ||
+    pathname.startsWith("/partner/") ||
+    pathname.startsWith("/purohit/") ||
     pathname.startsWith("/admin") ||
     pathname.startsWith("/customer")
   )
@@ -137,11 +152,31 @@ function NavbarContent() {
 
   const navLinks = [
     { name: "Home", href: "/", icon: <HomeIcon sx={{ fontSize: 20 }} /> },
-    { name: "Offline Services", href: "/services?isOffline=true", icon: <StorefrontIcon sx={{ fontSize: 20 }} /> },
-    { name: "Online Services", href: "/services?isOnline=true", icon: <LanguageIcon sx={{ fontSize: 20 }} /> },
-    { name: "Temples", href: "/temples", icon: <TempleHinduIcon sx={{ fontSize: 20 }} /> },
-    { name: "Astrologers", href: "/astrologers", icon: <AutoAwesomeIcon sx={{ fontSize: 20 }} /> },
-    { name: "Contact Us", href: "/contact", icon: <SupportAgentIcon sx={{ fontSize: 20 }} /> },
+    {
+      name: "Offline Services",
+      href: "/services?isOffline=true",
+      icon: <StorefrontIcon sx={{ fontSize: 20 }} />,
+    },
+    {
+      name: "Online Services",
+      href: "/services?isOnline=true",
+      icon: <LanguageIcon sx={{ fontSize: 20 }} />,
+    },
+    {
+      name: "Temples",
+      href: "/temples",
+      icon: <TempleHinduIcon sx={{ fontSize: 20 }} />,
+    },
+    {
+      name: "Astrologers",
+      href: "/astrologers",
+      icon: <AutoAwesomeIcon sx={{ fontSize: 20 }} />,
+    },
+    {
+      name: "Contact Us",
+      href: "/contact",
+      icon: <SupportAgentIcon sx={{ fontSize: 20 }} />,
+    },
   ];
 
   const handleDrawerToggle = () => {
@@ -150,7 +185,17 @@ function NavbarContent() {
 
   return (
     <>
-      <Box sx={{ position: "sticky", top: 0, zIndex: 1100, borderBottom: "1px solid #eee", bgcolor: "#fff", py: { xs: 1.5, md: 1.8 }, boxShadow: "0 2px 10px rgba(0,0,0,0.03)" }}>
+      <Box
+        sx={{
+          position: "sticky",
+          top: 0,
+          zIndex: 1100,
+          borderBottom: "1px solid #eee",
+          bgcolor: "#fff",
+          py: { xs: 1.5, md: 1.8 },
+          boxShadow: "0 2px 10px rgba(0,0,0,0.03)",
+        }}
+      >
         <Container
           maxWidth="lg"
           sx={{
@@ -176,7 +221,8 @@ function NavbarContent() {
                 maxHeight: "44px",
                 width: "auto",
                 objectFit: "contain",
-                filter: "drop-shadow(0.35px 0 0 rgba(211,47,47,0.45)) drop-shadow(-0.35px 0 0 rgba(211,47,47,0.45)) contrast(1.1)",
+                filter:
+                  "drop-shadow(0.35px 0 0 rgba(211,47,47,0.45)) drop-shadow(-0.35px 0 0 rgba(211,47,47,0.45)) contrast(1.1)",
                 transition: "transform 0.2s ease",
               }}
             />
@@ -223,7 +269,14 @@ function NavbarContent() {
           </Box>
 
           {/* Desktop Buttons + Mobile Hamburger */}
-          <Box sx={{ display: "flex", alignItems: "center", gap: 1, flexShrink: 0 }}>
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              gap: 1,
+              flexShrink: 0,
+            }}
+          >
             <Tooltip
               arrow
               title={
@@ -339,7 +392,8 @@ function NavbarContent() {
                   variant="contained"
                   sx={{
                     display: { xs: "none", md: "inline-flex" },
-                    background: "linear-gradient(135deg, #FF6200 0%, #E55800 100%)",
+                    background:
+                      "linear-gradient(135deg, #FF6200 0%, #E55800 100%)",
                     color: "white",
                     borderRadius: "30px",
                     textTransform: "none",
@@ -477,7 +531,11 @@ function NavbarContent() {
           <Button
             fullWidth
             variant="outlined"
-            startIcon={<LocationOnOutlinedIcon sx={{ fontSize: 18, color: COLORS.PRIMARY }} />}
+            startIcon={
+              <LocationOnOutlinedIcon
+                sx={{ fontSize: 18, color: COLORS.PRIMARY }}
+              />
+            }
             onClick={() => {
               handleDrawerToggle();
               setLocationModalOpen(true);
@@ -635,7 +693,8 @@ function NavbarContent() {
                   startIcon={<LoginIcon sx={{ fontSize: 18 }} />}
                   onClick={handleDrawerToggle}
                   sx={{
-                    background: "linear-gradient(135deg, #FF6200 0%, #E55800 100%)",
+                    background:
+                      "linear-gradient(135deg, #FF6200 0%, #E55800 100%)",
                     color: "white",
                     borderRadius: "30px",
                     textTransform: "none",
@@ -715,4 +774,3 @@ export default function Navbar() {
     </Suspense>
   );
 }
-

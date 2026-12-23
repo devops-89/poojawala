@@ -92,7 +92,9 @@ export default function ConfirmDeleteDialog({
           gap: 1.5,
         }}
       >
-        <Box sx={{ display: "flex", alignItems: "center", gap: 1.25, minWidth: 0 }}>
+        <Box
+          sx={{ display: "flex", alignItems: "center", gap: 1.25, minWidth: 0 }}
+        >
           <Box
             sx={{
               width: { xs: 32, sm: 34 },
