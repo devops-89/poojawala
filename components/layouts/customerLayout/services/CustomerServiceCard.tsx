@@ -96,10 +96,6 @@ export default function CustomerServiceCard({
             flexShrink: 0,
             bgcolor: "#FAF7F4",
             border: "1px solid #EFE6D5",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            p: 1.5,
           }}
         >
           <Box
@@ -107,11 +103,11 @@ export default function CustomerServiceCard({
             src={imageSrc}
             alt={serviceTitle}
             sx={{
-              maxWidth: "100%",
-              maxHeight: "100%",
-              width: "auto",
-              height: "auto",
-              objectFit: "contain",
+              width: "100%",
+              height: "100%",
+              objectFit: "cover",
+              objectPosition: "center",
+              display: "block",
               transition: "transform 0.3s ease",
               "&:hover": { transform: "scale(1.05)" },
             }}

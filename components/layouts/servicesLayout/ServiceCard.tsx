@@ -89,18 +89,15 @@ export default function ServiceCard({
         },
       }}
     >
-      {/* Top Image Container - Centered and Full Image Display */}
+      {/* Top Image Container - Full-bleed Edge-to-Edge */}
       <Box
         sx={{
           bgcolor: '#FAF4E8',
-          p: { xs: 2, sm: 2.5 },
           borderBottom: '1px solid #EFE6D5',
-          display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'center',
-          height: { xs: '180px', sm: '200px' },
+          height: { xs: '190px', sm: '215px' },
           width: '100%',
           position: 'relative',
+          overflow: 'hidden',
         }}
       >
         <Box
@@ -110,10 +107,15 @@ export default function ServiceCard({
           loading="lazy"
           decoding="async"
           sx={{
-            maxWidth: '100%',
-            maxHeight: '100%',
-            objectFit: 'contain',
-            borderRadius: '8px',
+            width: '100%',
+            height: '100%',
+            objectFit: 'cover',
+            objectPosition: 'center',
+            display: 'block',
+            transition: 'transform 0.35s ease',
+            '.MuiCard-root:hover &': {
+              transform: 'scale(1.04)',
+            },
           }}
         />
       </Box>
