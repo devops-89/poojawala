@@ -90,9 +90,7 @@ const ServiceLanguagesFields = forwardRef<
   const handleDeleteLanguage = (index: number) => {
     const updated = languages.filter((_, i) => i !== index);
     updateLanguages(updated);
-    if (updated.length === 0) {
-      setErrorMsg("Please add at least one language");
-    }
+    setErrorMsg(null);
   };
 
   useImperativeHandle(ref, () => ({
@@ -110,17 +108,6 @@ const ServiceLanguagesFields = forwardRef<
           setInputVal("");
           setErrorMsg(null);
         }
-      }
-
-      if (currentLanguages.length === 0) {
-        setErrorMsg("Please add at least one language");
-        if (typeof document !== "undefined") {
-          const container = document.getElementById("service-languages-section");
-          if (container) {
-            container.scrollIntoView({ behavior: "smooth", block: "center" });
-          }
-        }
-        return false;
       }
 
       setErrorMsg(null);
@@ -149,7 +136,7 @@ const ServiceLanguagesFields = forwardRef<
               fontSize: { xs: "0.98rem", sm: "1.05rem" },
             }}
           >
-            Languages *
+            Languages (Optional)
           </Typography>
         </Box>
 
@@ -183,13 +170,8 @@ const ServiceLanguagesFields = forwardRef<
                 <TextField
                   {...params}
                   size="small"
-                  label="Add Language *"
+                  label="Add Language"
                   placeholder="e.g. Hindi, Sanskrit, English"
-                  onBlur={() => {
-                    if (languages.length === 0 && !inputVal.trim()) {
-                      setErrorMsg("Please add at least one language");
-                    }
-                  }}
                   onKeyDown={(e) => {
                     if (e.key === "Enter") {
                       e.preventDefault();

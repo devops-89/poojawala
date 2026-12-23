@@ -183,7 +183,7 @@ const validationSchema = Yup.object().shape({
         code: Yup.string().optional(),
       })
     )
-    .min(1, "Please add at least one language"),
+    .optional(),
   sortOrder: Yup.mixed().test(
     "is-valid-sort-order",
     "Sort order must be a valid positive integer within defined limit",

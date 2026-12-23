@@ -215,7 +215,7 @@ export default function Footer() {
             </Grid>
 
             {/* Quick Links Column */}
-            <Grid size={{ xs: 6, sm: 6, md: 2.5 }}>
+            <Grid size={{ xs: 6, sm: 6, md: 3.5 }}>
               <Typography
                 sx={{
                   fontFamily: FONTS.OUTFIT,
@@ -231,7 +231,17 @@ export default function Footer() {
               >
                 Quick Links
               </Typography>
-              <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5 }}>
+              <Box
+                sx={{
+                  display: "grid",
+                  gridTemplateColumns: {
+                    xs: "1fr",
+                    md: "repeat(2, minmax(0, 1fr))",
+                  },
+                  columnGap: 2.5,
+                  rowGap: 1.5,
+                }}
+              >
                 {quickLinks.map((link) => (
                   <Link
                     key={link.name}
@@ -247,7 +257,7 @@ export default function Footer() {
             </Grid>
 
             {/* Popular Poojas Column (Dynamic from API - 5 items, single column) */}
-            <Grid size={{ xs: 6, sm: 6, md: 3 }}>
+            <Grid size={{ xs: 6, sm: 6, md: 2.5 }}>
               <Typography
                 sx={{
                   fontFamily: FONTS.OUTFIT,
@@ -279,7 +289,7 @@ export default function Footer() {
             </Grid>
 
             {/* Contact Us Column */}
-            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+            <Grid size={{ xs: 12, sm: 6, md: 2.5 }}>
               <Box sx={{ mb: 3.5 }}>
                 <Typography
                   component={NextLink}
