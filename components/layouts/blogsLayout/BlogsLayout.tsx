@@ -15,7 +15,6 @@ import CloseIcon from "@mui/icons-material/Close";
 import SearchIcon from "@mui/icons-material/Search";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { getAllBlogsAPI } from "@/api/blogControllers";
-import { STATIC_BLOGS } from "@/utils/staticBlogs";
 import BlogCardGrid from "./BlogCardGrid";
 import { extractBlogsList } from "./blogUtils";
 import FeaturedBlogSection from "./FeaturedBlogSection";
@@ -159,65 +158,25 @@ export default function BlogsLayout() {
           });
         }
 
-        // Only mark rendered/fetched non-duplicate records as seen for static fallback checks.
-        const recordsToMark =
-          page === 1 && !debouncedSearch
-            ? nextFeatured
-              ? [nextFeatured, ...currentPageItems]
-              : currentPageItems
-            : activeBlogs;
-        recordsToMark.forEach((b) => {
-          [b.slug, b.id, b.title, b.heading].forEach((val) => {
-            if (val) {
-              seenIdentifiersRef.current.add(String(val).trim().toLowerCase());
-            }
-          });
-        });
-
-        const unseenStatic = !debouncedSearch
-          ? STATIC_BLOGS.filter(
-              (sb) =>
-                !seenIdentifiersRef.current.has(sb.slug.toLowerCase()) &&
-                !seenIdentifiersRef.current.has(sb.id.toLowerCase()) &&
-                !seenIdentifiersRef.current.has(sb.title.toLowerCase()),
-            )
-          : [];
-
         const nonFeaturedDbTotal =
           !debouncedSearch && featuredIdRef.current
             ? Math.max(0, total - 1)
             : total;
         const computedTotalPages = Math.max(
           1,
-          Math.ceil(
-            (nonFeaturedDbTotal + unseenStatic.length) / BLOGS_PER_PAGE,
-          ),
+          Math.ceil(nonFeaturedDbTotal / BLOGS_PER_PAGE),
         );
-        const shouldAppendStatic =
-          !debouncedSearch && page >= computedTotalPages;
 
-        const combinedPageBlogs = shouldAppendStatic
-          ? [...currentPageItems, ...unseenStatic]
-          : currentPageItems;
-
-        setBlogs(combinedPageBlogs);
+        setBlogs(currentPageItems);
         setTotalPages(computedTotalPages);
-        setTotalCount(total + unseenStatic.length);
+        setTotalCount(total);
       } catch (err) {
         console.error("Failed to fetch public blogs", err);
         if (isMounted) {
-          const fallback = debouncedSearch
-            ? STATIC_BLOGS.filter((sb) =>
-                sb.title.toLowerCase().includes(debouncedSearch.toLowerCase()),
-              )
-            : STATIC_BLOGS;
-          const feat = !debouncedSearch
-            ? fallback.find((b) => b.isFeatured === true) || null
-            : null;
-          setFeaturedBlog(feat);
-          setBlogs(fallback);
+          setFeaturedBlog(null);
+          setBlogs([]);
           setTotalPages(1);
-          setTotalCount(fallback.length);
+          setTotalCount(0);
         }
       } finally {
         if (isMounted) setLoading(false);
