@@ -63,7 +63,13 @@ export default function BookingCustomerCard({
         </Typography>
       </Box>
 
-      <Box sx={{ display: "flex", flexDirection: "column", gap: { xs: 1.4, sm: 1.75 } }}>
+      <Box
+        sx={{
+          display: "flex",
+          flexDirection: "column",
+          gap: { xs: 1.4, sm: 1.75 },
+        }}
+      >
         <Box
           sx={{
             display: "flex",
