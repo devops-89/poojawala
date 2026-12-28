@@ -1,11 +1,15 @@
 "use client";
 
+import CheckIcon from "@mui/icons-material/Check";
 import CloseIcon from "@mui/icons-material/Close";
+import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import LocationOnIcon from "@mui/icons-material/LocationOn";
+import SearchIcon from "@mui/icons-material/Search";
 import {
   Autocomplete,
   Box,
   Button,
+  CircularProgress,
   Dialog,
   FormControl,
   IconButton,
@@ -13,6 +17,8 @@ import {
   Paper,
   TextField,
   Typography,
+  useMediaQuery,
+  useTheme,
 } from "@mui/material";
 import { LocationRecord, getUsersLocationsAPI } from "@/api/userControllers";
 import Image from "next/image";
@@ -39,10 +45,14 @@ export default function WelcomeLocationModal({
   onRequestClose,
 }: WelcomeLocationModalProps = {}) {
   const pathname = usePathname();
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
   const showSnackbar = useSnackbarStore((state) => state.showSnackbar);
   const { profile } = useUserStore();
 
   const [open, setOpen] = useState(forceOpen);
+  const [mobilePicker, setMobilePicker] = useState<"state" | "city" | null>(null);
+  const [mobileSearch, setMobileSearch] = useState("");
   const [isManualEdit, setIsManualEdit] = useState(forceOpen);
   const [selectedState, setSelectedState] = useState<string | null>(() => {
     const saved = getSavedWelcomeLocation();
@@ -235,10 +245,63 @@ export default function WelcomeLocationModal({
   }, [pathname, profile, isManualEdit, forceOpen]);
 
   const handleCloseModal = () => {
+    setMobilePicker(null);
+    setMobileSearch("");
     setOpen(false);
     setIsManualEdit(false);
     onRequestClose?.();
   };
+
+  const openMobilePicker = (type: "state" | "city") => {
+    if (type === "city" && !selectedState) return;
+    setMobileSearch("");
+    if (type === "state") {
+      setStateInputValue("");
+    } else {
+      setCityInputValue("");
+    }
+    setMobilePicker(type);
+  };
+
+  const handleMobileSearchChange = (val: string) => {
+    setMobileSearch(val);
+    if (mobilePicker === "state") {
+      setStateInputValue(val);
+    } else if (mobilePicker === "city") {
+      setCityInputValue(val);
+    }
+  };
+
+  const handleMobileSelect = (value: string) => {
+    if (mobilePicker === "state") {
+      setSelectedState(value);
+      setSelectedCity(null);
+      setStateInputValue(value);
+      setCityInputValue("");
+      setFormError(null);
+    } else if (mobilePicker === "city") {
+      setSelectedCity(value);
+      setCityInputValue(value);
+      setFormError(null);
+    }
+    setMobilePicker(null);
+    setMobileSearch("");
+  };
+
+  const activeMobileOptions =
+    mobilePicker === "state"
+      ? stateOptions.filter((opt) =>
+          opt.toLowerCase().includes(mobileSearch.trim().toLowerCase()),
+        )
+      : mobilePicker === "city"
+        ? cityOptions.filter((opt) =>
+            opt.toLowerCase().includes(mobileSearch.trim().toLowerCase()),
+          )
+        : [];
+  const activeMobileLoading =
+    mobilePicker === "state" ? loadingStates : loadingCities;
+  const activeMobileSelected =
+    mobilePicker === "state" ? selectedState : selectedCity;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -408,105 +471,149 @@ export default function WelcomeLocationModal({
                 </Box>
               </Typography>
               <FormControl fullWidth size="small">
-                <Autocomplete
-                  size="small"
-                  openOnFocus
-                  forcePopupIcon
-                  blurOnSelect
-                  loading={loadingStates}
-                  loadingText="Loading states..."
-                  noOptionsText="No states found"
-                  options={stateOptions}
-                  value={selectedState}
-                  inputValue={stateInputValue}
-                  onInputChange={(_, newInputValue, reason) => {
-                    if (reason === "input" || reason === "clear") {
-                      setStateInputValue(newInputValue);
-                    } else if (reason === "reset") {
-                      setStateInputValue(newInputValue);
-                    }
-                  }}
-                  onChange={(_, newValue) => {
-                    setSelectedState(newValue);
-                    setSelectedCity(null);
-                    setCityInputValue("");
-                    setFormError(null);
-                  }}
-                  slotProps={{
-                    popper: {
-                      sx: {
-                        zIndex: 1500,
-                        "& .MuiPaper-root": {
-                          borderRadius: "14px",
-                          border: "1px solid #EFE6D5",
-                          boxShadow: "0 10px 30px rgba(44, 24, 16, 0.12)",
+                {isMobile ? (
+                  <Box
+                    component="button"
+                    type="button"
+                    onClick={() => openMobilePicker("state")}
+                    sx={{
+                      width: "100%",
+                      minHeight: "46px",
+                      px: 1.5,
+                      borderRadius: "12px",
+                      border: "1px solid",
+                      borderColor: selectedState ? "#FFD4BC" : "#EFE6D5",
+                      bgcolor: COLORS.WHITE,
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      gap: 1,
+                      cursor: "pointer",
+                      textAlign: "left",
+                      WebkitTapHighlightColor: "transparent",
+                      "&:active": {
+                        borderColor: COLORS.PRIMARY,
+                        bgcolor: "#FFF9F5",
+                      },
+                    }}
+                  >
+                    <Box sx={{ display: "flex", alignItems: "center", gap: 1, minWidth: 0 }}>
+                      <LocationOnIcon sx={{ color: COLORS.PRIMARY, fontSize: 18, flexShrink: 0 }} />
+                      <Typography
+                        noWrap
+                        sx={{
                           fontFamily: FONTS.OUTFIT,
-                          mt: 0.5,
-                          "& .MuiAutocomplete-listbox": {
-                            maxHeight: "220px",
-                            WebkitOverflowScrolling: "touch",
-                          },
-                          "& .MuiAutocomplete-option": {
+                          fontSize: "15px",
+                          fontWeight: selectedState ? 600 : 400,
+                          color: selectedState ? "#1E293B" : "#94A3B8",
+                        }}
+                      >
+                        {selectedState || "Select State"}
+                      </Typography>
+                    </Box>
+                    <KeyboardArrowDownIcon sx={{ color: "#64748B", fontSize: 20, flexShrink: 0 }} />
+                  </Box>
+                ) : (
+                  <Autocomplete
+                    size="small"
+                    openOnFocus
+                    forcePopupIcon
+                    blurOnSelect
+                    loading={loadingStates}
+                    loadingText="Loading states..."
+                    noOptionsText="No states found"
+                    options={stateOptions}
+                    value={selectedState}
+                    inputValue={stateInputValue}
+                    onInputChange={(_, newInputValue, reason) => {
+                      if (reason === "input" || reason === "clear") {
+                        setStateInputValue(newInputValue);
+                      } else if (reason === "reset") {
+                        setStateInputValue(newInputValue);
+                      }
+                    }}
+                    onChange={(_, newValue) => {
+                      setSelectedState(newValue);
+                      setSelectedCity(null);
+                      setCityInputValue("");
+                      setFormError(null);
+                    }}
+                    slotProps={{
+                      popper: {
+                        sx: {
+                          zIndex: 1500,
+                          "& .MuiPaper-root": {
+                            borderRadius: "14px",
+                            border: "1px solid #EFE6D5",
+                            boxShadow: "0 10px 30px rgba(44, 24, 16, 0.12)",
                             fontFamily: FONTS.OUTFIT,
-                            fontSize: { xs: "15px", sm: "13.5px" },
-                            minHeight: "42px",
-                            py: 1,
-                            "&[aria-selected='true']": {
-                              bgcolor: "#FFF3EB",
-                              color: COLORS.PRIMARY,
-                              fontWeight: 600,
+                            mt: 0.5,
+                            "& .MuiAutocomplete-listbox": {
+                              maxHeight: "220px",
+                              WebkitOverflowScrolling: "touch",
                             },
-                            "&:hover": {
-                              bgcolor: "#FAF4EE",
+                            "& .MuiAutocomplete-option": {
+                              fontFamily: FONTS.OUTFIT,
+                              fontSize: { xs: "15px", sm: "13.5px" },
+                              minHeight: "42px",
+                              py: 1,
+                              "&[aria-selected='true']": {
+                                bgcolor: "#FFF3EB",
+                                color: COLORS.PRIMARY,
+                                fontWeight: 600,
+                              },
+                              "&:hover": {
+                                bgcolor: "#FAF4EE",
+                              },
                             },
                           },
                         },
                       },
-                    },
-                  }}
-                  renderInput={(params: any) => (
-                    <TextField
-                      {...params}
-                      size="small"
-                      placeholder="Select State"
-                      autoComplete="off"
-                      InputProps={{
-                        ...params.InputProps,
-                        startAdornment: (
-                          <>
-                            <InputAdornment
-                              position="start"
-                              sx={{ mr: 0.5, ml: 0.5 }}
-                            >
-                              <LocationOnIcon
-                                sx={{ color: COLORS.PRIMARY, fontSize: 18 }}
-                              />
-                            </InputAdornment>
-                            {params.InputProps?.startAdornment}
-                          </>
-                        ),
-                      }}
-                      sx={{
-                        bgcolor: COLORS.WHITE,
-                        "& .MuiOutlinedInput-root": {
-                          borderRadius: "12px",
-                          fontFamily: FONTS.OUTFIT,
-                          fontSize: { xs: "16px", sm: "13.5px" },
-                          minHeight: "44px",
-                          "& .MuiInputBase-input": {
+                    }}
+                    renderInput={(params: any) => (
+                      <TextField
+                        {...params}
+                        size="small"
+                        placeholder="Select State"
+                        autoComplete="off"
+                        InputProps={{
+                          ...params.InputProps,
+                          startAdornment: (
+                            <>
+                              <InputAdornment
+                                position="start"
+                                sx={{ mr: 0.5, ml: 0.5 }}
+                              >
+                                <LocationOnIcon
+                                  sx={{ color: COLORS.PRIMARY, fontSize: 18 }}
+                                />
+                              </InputAdornment>
+                              {params.InputProps?.startAdornment}
+                            </>
+                          ),
+                        }}
+                        sx={{
+                          bgcolor: COLORS.WHITE,
+                          "& .MuiOutlinedInput-root": {
+                            borderRadius: "12px",
+                            fontFamily: FONTS.OUTFIT,
                             fontSize: { xs: "16px", sm: "13.5px" },
+                            minHeight: "44px",
+                            "& .MuiInputBase-input": {
+                              fontSize: { xs: "16px", sm: "13.5px" },
+                            },
+                            "& fieldset": { borderColor: "#EFE6D5" },
+                            "&:hover fieldset": { borderColor: "#FFD4BC" },
+                            "&.Mui-focused fieldset": {
+                              borderColor: COLORS.PRIMARY,
+                              boxShadow: "0 0 0 3px rgba(255, 98, 0, 0.1)",
+                            },
                           },
-                          "& fieldset": { borderColor: "#EFE6D5" },
-                          "&:hover fieldset": { borderColor: "#FFD4BC" },
-                          "&.Mui-focused fieldset": {
-                            borderColor: COLORS.PRIMARY,
-                            boxShadow: "0 0 0 3px rgba(255, 98, 0, 0.1)",
-                          },
-                        },
-                      }}
-                    />
-                  )}
-                />
+                        }}
+                      />
+                    )}
+                  />
+                )}
               </FormControl>
             </Box>
 
@@ -529,117 +636,171 @@ export default function WelcomeLocationModal({
                 </Box>
               </Typography>
               <FormControl fullWidth size="small">
-                <Autocomplete
-                  size="small"
-                  openOnFocus
-                  forcePopupIcon
-                  blurOnSelect
-                  disabled={!selectedState}
-                  loading={loadingCities}
-                  loadingText="Loading cities..."
-                  noOptionsText={
-                    selectedState ? "No cities found" : "Select State first"
-                  }
-                  options={cityOptions}
-                  value={selectedCity}
-                  inputValue={cityInputValue}
-                  onInputChange={(_, newInputValue, reason) => {
-                    if (
-                      reason === "input" ||
-                      reason === "clear" ||
-                      reason === "reset"
-                    ) {
-                      setCityInputValue(newInputValue);
-                    }
-                  }}
-                  onChange={(_, newValue) => {
-                    setSelectedCity(newValue);
-                    setFormError(null);
-                  }}
-                  slotProps={{
-                    popper: {
-                      sx: {
-                        zIndex: 1500,
-                        "& .MuiPaper-root": {
-                          borderRadius: "14px",
-                          border: "1px solid #EFE6D5",
-                          boxShadow: "0 10px 30px rgba(44, 24, 16, 0.12)",
+                {isMobile ? (
+                  <Box
+                    component="button"
+                    type="button"
+                    disabled={!selectedState}
+                    onClick={() => openMobilePicker("city")}
+                    sx={{
+                      width: "100%",
+                      minHeight: "46px",
+                      px: 1.5,
+                      borderRadius: "12px",
+                      border: "1px solid",
+                      borderColor: selectedCity ? "#FFD4BC" : "#EFE6D5",
+                      bgcolor: selectedState ? COLORS.WHITE : "#FAF7F4",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      gap: 1,
+                      cursor: selectedState ? "pointer" : "not-allowed",
+                      opacity: selectedState ? 1 : 0.75,
+                      textAlign: "left",
+                      WebkitTapHighlightColor: "transparent",
+                      "&:active": selectedState
+                        ? {
+                            borderColor: COLORS.PRIMARY,
+                            bgcolor: "#FFF9F5",
+                          }
+                        : {},
+                    }}
+                  >
+                    <Box sx={{ display: "flex", alignItems: "center", gap: 1, minWidth: 0 }}>
+                      <LocationOnIcon
+                        sx={{
+                          color: selectedState ? COLORS.PRIMARY : "#94A3B8",
+                          fontSize: 18,
+                          flexShrink: 0,
+                        }}
+                      />
+                      <Typography
+                        noWrap
+                        sx={{
                           fontFamily: FONTS.OUTFIT,
-                          mt: 0.5,
-                          "& .MuiAutocomplete-listbox": {
-                            maxHeight: "220px",
-                            WebkitOverflowScrolling: "touch",
-                          },
-                          "& .MuiAutocomplete-option": {
+                          fontSize: "15px",
+                          fontWeight: selectedCity ? 600 : 400,
+                          color: selectedCity ? "#1E293B" : "#94A3B8",
+                        }}
+                      >
+                        {selectedCity || (!selectedState ? "Select State first" : "Select City")}
+                      </Typography>
+                    </Box>
+                    <KeyboardArrowDownIcon sx={{ color: "#64748B", fontSize: 20, flexShrink: 0 }} />
+                  </Box>
+                ) : (
+                  <Autocomplete
+                    size="small"
+                    openOnFocus
+                    forcePopupIcon
+                    blurOnSelect
+                    disabled={!selectedState}
+                    loading={loadingCities}
+                    loadingText="Loading cities..."
+                    noOptionsText={
+                      selectedState ? "No cities found" : "Select State first"
+                    }
+                    options={cityOptions}
+                    value={selectedCity}
+                    inputValue={cityInputValue}
+                    onInputChange={(_, newInputValue, reason) => {
+                      if (
+                        reason === "input" ||
+                        reason === "clear" ||
+                        reason === "reset"
+                      ) {
+                        setCityInputValue(newInputValue);
+                      }
+                    }}
+                    onChange={(_, newValue) => {
+                      setSelectedCity(newValue);
+                      setFormError(null);
+                    }}
+                    slotProps={{
+                      popper: {
+                        sx: {
+                          zIndex: 1500,
+                          "& .MuiPaper-root": {
+                            borderRadius: "14px",
+                            border: "1px solid #EFE6D5",
+                            boxShadow: "0 10px 30px rgba(44, 24, 16, 0.12)",
                             fontFamily: FONTS.OUTFIT,
-                            fontSize: { xs: "15px", sm: "13.5px" },
-                            minHeight: "42px",
-                            py: 1,
-                            "&[aria-selected='true']": {
-                              bgcolor: "#FFF3EB",
-                              color: COLORS.PRIMARY,
-                              fontWeight: 600,
+                            mt: 0.5,
+                            "& .MuiAutocomplete-listbox": {
+                              maxHeight: "220px",
+                              WebkitOverflowScrolling: "touch",
                             },
-                            "&:hover": {
-                              bgcolor: "#FAF4EE",
+                            "& .MuiAutocomplete-option": {
+                              fontFamily: FONTS.OUTFIT,
+                              fontSize: { xs: "15px", sm: "13.5px" },
+                              minHeight: "42px",
+                              py: 1,
+                              "&[aria-selected='true']": {
+                                bgcolor: "#FFF3EB",
+                                color: COLORS.PRIMARY,
+                                fontWeight: 600,
+                              },
+                              "&:hover": {
+                                bgcolor: "#FAF4EE",
+                              },
                             },
                           },
                         },
                       },
-                    },
-                  }}
-                  renderInput={(params: any) => (
-                    <TextField
-                      {...params}
-                      size="small"
-                      placeholder={
-                        !selectedState ? "Select State first" : "Select City"
-                      }
-                      autoComplete="off"
-                      InputProps={{
-                        ...params.InputProps,
-                        startAdornment: (
-                          <>
-                            <InputAdornment
-                              position="start"
-                              sx={{ mr: 0.5, ml: 0.5 }}
-                            >
-                              <LocationOnIcon
-                                sx={{
-                                  color: selectedState
-                                    ? COLORS.PRIMARY
-                                    : "#94A3B8",
-                                  fontSize: 18,
-                                }}
-                              />
-                            </InputAdornment>
-                            {params.InputProps?.startAdornment}
-                          </>
-                        ),
-                      }}
-                      sx={{
-                        bgcolor: selectedState ? COLORS.WHITE : "#FAF7F4",
-                        "& .MuiOutlinedInput-root": {
-                          borderRadius: "12px",
-                          fontFamily: FONTS.OUTFIT,
-                          fontSize: { xs: "16px", sm: "13.5px" },
-                          minHeight: "44px",
-                          "& .MuiInputBase-input": {
+                    }}
+                    renderInput={(params: any) => (
+                      <TextField
+                        {...params}
+                        size="small"
+                        placeholder={
+                          !selectedState ? "Select State first" : "Select City"
+                        }
+                        autoComplete="off"
+                        InputProps={{
+                          ...params.InputProps,
+                          startAdornment: (
+                            <>
+                              <InputAdornment
+                                position="start"
+                                sx={{ mr: 0.5, ml: 0.5 }}
+                              >
+                                <LocationOnIcon
+                                  sx={{
+                                    color: selectedState
+                                      ? COLORS.PRIMARY
+                                      : "#94A3B8",
+                                    fontSize: 18,
+                                  }}
+                                />
+                              </InputAdornment>
+                              {params.InputProps?.startAdornment}
+                            </>
+                          ),
+                        }}
+                        sx={{
+                          bgcolor: selectedState ? COLORS.WHITE : "#FAF7F4",
+                          "& .MuiOutlinedInput-root": {
+                            borderRadius: "12px",
+                            fontFamily: FONTS.OUTFIT,
                             fontSize: { xs: "16px", sm: "13.5px" },
+                            minHeight: "44px",
+                            "& .MuiInputBase-input": {
+                              fontSize: { xs: "16px", sm: "13.5px" },
+                            },
+                            "& fieldset": { borderColor: "#EFE6D5" },
+                            "&:hover fieldset": {
+                              borderColor: selectedState ? "#FFD4BC" : "#EFE6D5",
+                            },
+                            "&.Mui-focused fieldset": {
+                              borderColor: COLORS.PRIMARY,
+                              boxShadow: "0 0 0 3px rgba(255, 98, 0, 0.1)",
+                            },
                           },
-                          "& fieldset": { borderColor: "#EFE6D5" },
-                          "&:hover fieldset": {
-                            borderColor: selectedState ? "#FFD4BC" : "#EFE6D5",
-                          },
-                          "&.Mui-focused fieldset": {
-                            borderColor: COLORS.PRIMARY,
-                            boxShadow: "0 0 0 3px rgba(255, 98, 0, 0.1)",
-                          },
-                        },
-                      }}
-                    />
-                  )}
-                />
+                        }}
+                      />
+                    )}
+                  />
+                )}
               </FormControl>
             </Box>
 
@@ -689,6 +850,190 @@ export default function WelcomeLocationModal({
           </Box>
         </Box>
       </Paper>
+
+      {/* Dedicated Mobile Picker Dialog (avoids iOS Safari keyboard & Popper bugs) */}
+      <Dialog
+        open={Boolean(mobilePicker)}
+        onClose={() => {
+          setMobilePicker(null);
+          setMobileSearch("");
+        }}
+        fullWidth
+        sx={{
+          zIndex: 1600,
+          "& .MuiDialog-container": {
+            alignItems: "flex-start",
+            pt: "18px",
+          },
+        }}
+        slotProps={{
+          backdrop: {
+            sx: {
+              bgcolor: "rgba(15, 23, 42, 0.45)",
+              backdropFilter: "blur(4px)",
+            },
+          },
+          paper: {
+            sx: {
+              width: "calc(100vw - 24px)",
+              maxWidth: "420px",
+              maxHeight: "76dvh",
+              m: 0,
+              borderRadius: "18px",
+              border: "1px solid #EFE6D5",
+              bgcolor: "#FFFFFF",
+              boxShadow: "0 20px 50px rgba(44, 24, 16, 0.22)",
+              display: "flex",
+              flexDirection: "column",
+              overflow: "hidden",
+            },
+          },
+        }}
+      >
+        <Box
+          sx={{
+            px: 2,
+            py: 1.5,
+            borderBottom: "1px solid #F1F5F9",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+          }}
+        >
+          <Typography
+            sx={{
+              fontFamily: FONTS.OUTFIT,
+              fontWeight: 700,
+              fontSize: "16px",
+              color: "#1E293B",
+            }}
+          >
+            {mobilePicker === "state" ? "Select State" : "Select City"}
+          </Typography>
+          <IconButton
+            size="small"
+            onClick={() => {
+              setMobilePicker(null);
+              setMobileSearch("");
+            }}
+            sx={{ color: "#64748B", bgcolor: "#F8FAFC" }}
+          >
+            <CloseIcon sx={{ fontSize: 18 }} />
+          </IconButton>
+        </Box>
+
+        <Box sx={{ p: 1.5, borderBottom: "1px solid #F1F5F9" }}>
+          <TextField
+            fullWidth
+            size="small"
+            placeholder={
+              mobilePicker === "state" ? "Search state..." : "Search city..."
+            }
+            value={mobileSearch}
+            onChange={(e) => handleMobileSearchChange(e.target.value)}
+            autoComplete="off"
+            slotProps={{
+              input: {
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <SearchIcon sx={{ color: "#94A3B8", fontSize: 18 }} />
+                  </InputAdornment>
+                ),
+                endAdornment: mobileSearch ? (
+                  <InputAdornment position="end">
+                    <IconButton
+                      size="small"
+                      onClick={() => handleMobileSearchChange("")}
+                      sx={{ p: 0.4 }}
+                    >
+                      <CloseIcon sx={{ fontSize: 15 }} />
+                    </IconButton>
+                  </InputAdornment>
+                ) : null,
+              },
+            }}
+            sx={{
+              "& .MuiOutlinedInput-root": {
+                borderRadius: "10px",
+                bgcolor: "#FAF8F5",
+                fontFamily: FONTS.OUTFIT,
+                fontSize: "16px",
+                "& .MuiInputBase-input": {
+                  fontSize: "16px",
+                  py: 1,
+                },
+                "& fieldset": { borderColor: "#EFE6D5" },
+                "&.Mui-focused fieldset": { borderColor: COLORS.PRIMARY },
+              },
+            }}
+          />
+        </Box>
+
+        <Box
+          sx={{
+            flex: 1,
+            overflowY: "auto",
+            WebkitOverflowScrolling: "touch",
+            py: 0.5,
+          }}
+        >
+          {activeMobileLoading ? (
+            <Box sx={{ py: 4, display: "flex", justifyContent: "center" }}>
+              <CircularProgress size={24} sx={{ color: COLORS.PRIMARY }} />
+            </Box>
+          ) : activeMobileOptions.length === 0 ? (
+            <Box sx={{ py: 4, textAlign: "center", px: 2 }}>
+              <Typography
+                sx={{
+                  fontFamily: FONTS.OUTFIT,
+                  fontSize: "14px",
+                  color: "#94A3B8",
+                }}
+              >
+                {mobilePicker === "state" ? "No states found" : "No cities found"}
+              </Typography>
+            </Box>
+          ) : (
+            activeMobileOptions.map((opt) => {
+              const isSelected = opt === activeMobileSelected;
+              return (
+                <Box
+                  key={opt}
+                  component="button"
+                  type="button"
+                  onClick={() => handleMobileSelect(opt)}
+                  sx={{
+                    width: "100%",
+                    minHeight: "46px",
+                    px: 2,
+                    py: 1.1,
+                    border: "none",
+                    borderBottom: "1px solid #F8FAFC",
+                    bgcolor: isSelected ? "#FFF3EB" : "#FFFFFF",
+                    color: isSelected ? COLORS.PRIMARY : "#1E293B",
+                    fontFamily: FONTS.OUTFIT,
+                    fontSize: "15px",
+                    fontWeight: isSelected ? 700 : 500,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    textAlign: "left",
+                    cursor: "pointer",
+                    WebkitTapHighlightColor: "transparent",
+                    "&:active": {
+                      bgcolor: "#FFF3EB",
+                      color: COLORS.PRIMARY,
+                    },
+                  }}
+                >
+                  <Box component="span">{opt}</Box>
+                  {isSelected && <CheckIcon sx={{ fontSize: 18, color: COLORS.PRIMARY }} />}
+                </Box>
+              );
+            })
+          )}
+        </Box>
+      </Dialog>
     </Dialog>
   );
 }
