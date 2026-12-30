@@ -790,7 +790,9 @@ export default function AdminBookingsContent() {
             }}
           >
             {(() => {
-              const mobileAmount = Number(booking.priceBreakDown?.finalAmount ?? 0);
+              const mobileAmount = Number(
+                booking.priceBreakDown?.finalAmount ?? 0,
+              );
               const mobileRefundAmt = Number(
                 booking.totalRefund ??
                   booking.totalrefund ??
@@ -799,8 +801,8 @@ export default function AdminBookingsContent() {
                   0,
               );
               const isMobileRefunded =
-                String(booking.paymentStatus || "").toUpperCase() === "REFUNDED" ||
-                mobileRefundAmt > 0;
+                String(booking.paymentStatus || "").toUpperCase() ===
+                  "REFUNDED" || mobileRefundAmt > 0;
               return (
                 <>
                   <Typography

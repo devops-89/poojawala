@@ -63,7 +63,9 @@ export default function CartHeader() {
         >
           <Button
             size="small"
-            startIcon={<ArrowBackIosNewIcon sx={{ fontSize: "12px !important" }} />}
+            startIcon={
+              <ArrowBackIosNewIcon sx={{ fontSize: "12px !important" }} />
+            }
             sx={{
               color: "#64534A",
               bgcolor: "#FAF7F4",
@@ -76,7 +78,11 @@ export default function CartHeader() {
               fontWeight: 600,
               textTransform: "none",
               whiteSpace: "nowrap",
-              "&:hover": { color: COLORS.PRIMARY, borderColor: "#FFD4BC", bgcolor: "#FFF8F2" },
+              "&:hover": {
+                color: COLORS.PRIMARY,
+                borderColor: "#FFD4BC",
+                bgcolor: "#FFF8F2",
+              },
             }}
           >
             Continue Shopping

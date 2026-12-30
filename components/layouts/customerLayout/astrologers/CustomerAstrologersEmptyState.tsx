@@ -60,7 +60,8 @@ export default function CustomerAstrologersEmptyState({
           fontSize: "0.9rem",
         }}
       >
-        We couldn&apos;t find any verified astrologers matching your search criteria. Try adjusting your filters.
+        We couldn&apos;t find any verified astrologers matching your search
+        criteria. Try adjusting your filters.
       </Typography>
       <Button
         variant="outlined"

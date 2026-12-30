@@ -21,7 +21,7 @@ export default function CartOrderSummary({
       sx={{
         p: { xs: 2.25, sm: 3 },
         bgcolor: "white",
-        border: "1px solid #EADCCF",
+        border: "1px solid #EADCCF", 
         borderRadius: "20px",
         mt: { xs: 0, md: "38px" },
       }}
@@ -56,7 +56,8 @@ export default function CartOrderSummary({
               fontSize: "14px",
             }}
           >
-            Subtotal ({totalItemsCount} {totalItemsCount === 1 ? "item" : "items"})
+            Subtotal ({totalItemsCount}{" "}
+            {totalItemsCount === 1 ? "item" : "items"})
           </Typography>
           <Typography
             sx={{

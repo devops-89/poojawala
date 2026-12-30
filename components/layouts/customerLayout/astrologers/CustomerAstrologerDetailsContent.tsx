@@ -86,8 +86,6 @@ export default function CustomerAstrologerDetailsContent() {
   const [loading, setLoading] = useState<boolean>(true);
   const [submitting, setSubmitting] = useState<boolean>(false);
   const [imgError, setImgError] = useState<boolean>(false);
-
-  // Booking Form State - unselected by default so customer selects manually
   const todayStr = useMemo(() => getTodayStr(), []);
   const [scheduledDate, setScheduledDate] = useState<string>("");
   const [openCalendar, setOpenCalendar] = useState(false);
@@ -103,7 +101,10 @@ export default function CustomerAstrologerDetailsContent() {
           const userObj = res.data?.data || res.data?.user || res.data;
           setAstrologer(userObj);
         } else {
-          showSnackbar(res.message || "Failed to load astrologer details", "error");
+          showSnackbar(
+            res.message || "Failed to load astrologer details",
+            "error",
+          );
         }
       } catch (err) {
         console.error("Error fetching astrologer by ID:", err);
@@ -124,11 +125,11 @@ export default function CustomerAstrologerDetailsContent() {
     "Vedic Astrologer";
 
   const specializations = parseList(
-    profile?.specializations || profile?.specialization
+    profile?.specializations || profile?.specialization,
   );
   const languages = parseList(profile?.languages || profile?.language);
   const qualifications = parseList(
-    profile?.qualification || profile?.qualifications
+    profile?.qualification || profile?.qualifications,
   );
   const primaryQualification = qualifications[0] || "";
   const specification = profile?.specification || "";
@@ -167,7 +168,8 @@ export default function CustomerAstrologerDetailsContent() {
     profile?.profileImage ||
     profile?.avatar ||
     "";
-  const isLogo = !rawImage || rawImage.includes("1Poojalogo") || rawImage.includes("logo");
+  const isLogo =
+    !rawImage || rawImage.includes("1Poojalogo") || rawImage.includes("logo");
   const imageSrc = isLogo ? "" : rawImage;
 
   const initials =
@@ -218,11 +220,13 @@ export default function CustomerAstrologerDetailsContent() {
       if (scheduledTime) setScheduledTime("");
       return;
     }
-    if (scheduledTime && !availableSlots.some((s) => s.value === scheduledTime)) {
+    if (
+      scheduledTime &&
+      !availableSlots.some((s) => s.value === scheduledTime)
+    ) {
       setScheduledTime("");
     }
   }, [scheduledDate, availableSlots, scheduledTime]);
-
 
   const handleInitiateBooking = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -300,7 +304,7 @@ export default function CustomerAstrologerDetailsContent() {
 
       showSnackbar(
         res?.message || "Consultation booked successfully!",
-        "success"
+        "success",
       );
       if (typeof window !== "undefined") {
         sessionStorage.setItem("customer_bookings_type", "ASTROLOGY");
@@ -312,7 +316,7 @@ export default function CustomerAstrologerDetailsContent() {
         err?.response?.data?.message ||
           err?.message ||
           "Failed to book consultation",
-        "error"
+        "error",
       );
     } finally {
       setSubmitting(false);
@@ -323,7 +327,12 @@ export default function CustomerAstrologerDetailsContent() {
     return (
       <Box sx={{ maxWidth: 1000, mx: "auto", pb: 6 }}>
         <Box sx={{ mb: 3 }}>
-          <Skeleton variant="rectangular" width={140} height={36} sx={{ borderRadius: "10px" }} />
+          <Skeleton
+            variant="rectangular"
+            width={140}
+            height={36}
+            sx={{ borderRadius: "10px" }}
+          />
         </Box>
         <Paper
           elevation={0}
@@ -336,15 +345,35 @@ export default function CustomerAstrologerDetailsContent() {
           }}
         >
           <Grid container spacing={4}>
-            <Grid size={{ xs: 12, sm: 4, md: 3 }} sx={{ display: "flex", justifyContent: "center" }}>
-              <Skeleton variant="rectangular" sx={{ width: { xs: 140, sm: 170 }, height: { xs: 140, sm: 170 }, borderRadius: "24px" }} />
+            <Grid
+              size={{ xs: 12, sm: 4, md: 3 }}
+              sx={{ display: "flex", justifyContent: "center" }}
+            >
+              <Skeleton
+                variant="rectangular"
+                sx={{
+                  width: { xs: 140, sm: 170 },
+                  height: { xs: 140, sm: 170 },
+                  borderRadius: "24px",
+                }}
+              />
             </Grid>
             <Grid size={{ xs: 12, sm: 8, md: 9 }}>
               <Skeleton variant="text" height={36} width="60%" />
               <Skeleton variant="text" height={22} width="40%" />
               <Box sx={{ display: "flex", gap: 1, my: 1.5 }}>
-                <Skeleton variant="rectangular" width={90} height={26} sx={{ borderRadius: "8px" }} />
-                <Skeleton variant="rectangular" width={90} height={26} sx={{ borderRadius: "8px" }} />
+                <Skeleton
+                  variant="rectangular"
+                  width={90}
+                  height={26}
+                  sx={{ borderRadius: "8px" }}
+                />
+                <Skeleton
+                  variant="rectangular"
+                  width={90}
+                  height={26}
+                  sx={{ borderRadius: "8px" }}
+                />
               </Box>
               <Skeleton variant="text" height={20} width="90%" />
               <Skeleton variant="text" height={20} width="80%" />
@@ -364,10 +393,18 @@ export default function CustomerAstrologerDetailsContent() {
           <Skeleton variant="text" height={20} width="65%" sx={{ mb: 2 }} />
           <Grid container spacing={3}>
             <Grid size={{ xs: 12, md: 6 }}>
-              <Skeleton variant="rectangular" height={54} sx={{ borderRadius: "14px" }} />
+              <Skeleton
+                variant="rectangular"
+                height={54}
+                sx={{ borderRadius: "14px" }}
+              />
             </Grid>
             <Grid size={{ xs: 12, md: 6 }}>
-              <Skeleton variant="rectangular" height={54} sx={{ borderRadius: "14px" }} />
+              <Skeleton
+                variant="rectangular"
+                height={54}
+                sx={{ borderRadius: "14px" }}
+              />
             </Grid>
           </Grid>
         </Paper>
@@ -393,7 +430,12 @@ export default function CustomerAstrologerDetailsContent() {
       >
         <Typography
           variant="h6"
-          sx={{ fontFamily: FONTS.OUTFIT, fontWeight: 700, color: "#2C1810", mb: 2 }}
+          sx={{
+            fontFamily: FONTS.OUTFIT,
+            fontWeight: 700,
+            color: "#2C1810",
+            mb: 2,
+          }}
         >
           Astrologer profile not found.
         </Typography>
@@ -421,7 +463,10 @@ export default function CustomerAstrologerDetailsContent() {
     <Box sx={{ maxWidth: 1000, mx: "auto", pb: { xs: 6, sm: 10 } }}>
       {/* Back Button */}
       <Box sx={{ mb: { xs: 1.5, sm: 3 } }}>
-        <CustomerBackButton label="Back to Astrologers" href="/customer/astrologers" />
+        <CustomerBackButton
+          label="Back to Astrologers"
+          href="/customer/astrologers"
+        />
       </Box>
 
       {/* Top: Astrologer Profile Card */}
@@ -436,7 +481,11 @@ export default function CustomerAstrologerDetailsContent() {
           boxShadow: "0 4px 20px -4px rgba(44, 24, 16, 0.05)",
         }}
       >
-        <Grid container spacing={{ xs: 2.5, sm: 4 }} sx={{ alignItems: "flex-start" }}>
+        <Grid
+          container
+          spacing={{ xs: 2.5, sm: 4 }}
+          sx={{ alignItems: "flex-start" }}
+        >
           {/* Avatar / Photo */}
           <Grid
             size={{ xs: 12, sm: 4, md: 3 }}
@@ -474,7 +523,8 @@ export default function CustomerAstrologerDetailsContent() {
                   sx={{
                     width: "100%",
                     height: "100%",
-                    background: "linear-gradient(135deg, #FFF0E6 0%, #FFE2D1 100%)",
+                    background:
+                      "linear-gradient(135deg, #FFF0E6 0%, #FFE2D1 100%)",
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
@@ -507,7 +557,13 @@ export default function CustomerAstrologerDetailsContent() {
                   }}
                 >
                   <StarIcon sx={{ fontSize: 16, color: "#f59e0b" }} />
-                  <Typography sx={{ fontSize: "13px", fontWeight: 800, fontFamily: FONTS.OUTFIT }}>
+                  <Typography
+                    sx={{
+                      fontSize: "13px",
+                      fontWeight: 800,
+                      fontFamily: FONTS.OUTFIT,
+                    }}
+                  >
                     {rating}
                   </Typography>
                 </Box>
@@ -557,7 +613,14 @@ export default function CustomerAstrologerDetailsContent() {
                 }}
               >
                 <AutoAwesomeIcon sx={{ fontSize: 16, color: COLORS.PRIMARY }} />
-                <Typography sx={{ fontFamily: FONTS.OUTFIT, fontWeight: 700, fontSize: "0.95rem", color: COLORS.PRIMARY }}>
+                <Typography
+                  sx={{
+                    fontFamily: FONTS.OUTFIT,
+                    fontWeight: 700,
+                    fontSize: "0.95rem",
+                    color: COLORS.PRIMARY,
+                  }}
+                >
                   {specification}
                 </Typography>
               </Box>
@@ -575,7 +638,11 @@ export default function CustomerAstrologerDetailsContent() {
               }}
             >
               <Chip
-                icon={<SchoolIcon sx={{ fontSize: "15px !important", color: "#c2410c" }} />}
+                icon={
+                  <SchoolIcon
+                    sx={{ fontSize: "15px !important", color: "#c2410c" }}
+                  />
+                }
                 label={experience}
                 size="small"
                 sx={{
@@ -590,7 +657,11 @@ export default function CustomerAstrologerDetailsContent() {
 
               {primaryQualification && (
                 <Chip
-                  icon={<SchoolIcon sx={{ fontSize: "15px !important", color: "#475569" }} />}
+                  icon={
+                    <SchoolIcon
+                      sx={{ fontSize: "15px !important", color: "#475569" }}
+                    />
+                  }
                   label={primaryQualification}
                   size="small"
                   sx={{
@@ -607,7 +678,14 @@ export default function CustomerAstrologerDetailsContent() {
               {locationText && (
                 <Box sx={{ display: "flex", alignItems: "center", gap: 0.4 }}>
                   <LocationOnIcon sx={{ fontSize: 16, color: "#94a3b8" }} />
-                  <Typography sx={{ fontFamily: FONTS.OUTFIT, fontSize: "13px", color: "#64748b", fontWeight: 500 }}>
+                  <Typography
+                    sx={{
+                      fontFamily: FONTS.OUTFIT,
+                      fontSize: "13px",
+                      color: "#64748b",
+                      fontWeight: 500,
+                    }}
+                  >
                     {locationText}
                   </Typography>
                 </Box>
@@ -617,10 +695,25 @@ export default function CustomerAstrologerDetailsContent() {
             {/* Bio */}
             {bio && (
               <Box sx={{ mb: 2, textAlign: { xs: "center", sm: "left" } }}>
-                <Typography sx={{ fontFamily: FONTS.OUTFIT, fontWeight: 700, fontSize: "13px", color: "#2C1810", mb: 0.5 }}>
+                <Typography
+                  sx={{
+                    fontFamily: FONTS.OUTFIT,
+                    fontWeight: 700,
+                    fontSize: "13px",
+                    color: "#2C1810",
+                    mb: 0.5,
+                  }}
+                >
                   About Astrologer
                 </Typography>
-                <Typography sx={{ fontFamily: FONTS.OUTFIT, color: "#64748b", fontSize: "13.5px", lineHeight: 1.65 }}>
+                <Typography
+                  sx={{
+                    fontFamily: FONTS.OUTFIT,
+                    color: "#64748b",
+                    fontSize: "13.5px",
+                    lineHeight: 1.65,
+                  }}
+                >
                   {bio}
                 </Typography>
               </Box>
@@ -641,7 +734,14 @@ export default function CustomerAstrologerDetailsContent() {
               >
                 Specializations & Expertise
               </Typography>
-              <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.8, justifyContent: { xs: "center", sm: "flex-start" } }}>
+              <Box
+                sx={{
+                  display: "flex",
+                  flexWrap: "wrap",
+                  gap: 0.8,
+                  justifyContent: { xs: "center", sm: "flex-start" },
+                }}
+              >
                 {specializations.length > 0 ? (
                   specializations.map((spec, i) => (
                     <Chip
@@ -659,16 +759,38 @@ export default function CustomerAstrologerDetailsContent() {
                     />
                   ))
                 ) : (
-                  <Chip label="Vedic Astrology" size="small" sx={{ bgcolor: "#fff7ed", color: "#c2410c", borderRadius: "8px" }} />
+                  <Chip
+                    label="Vedic Astrology"
+                    size="small"
+                    sx={{
+                      bgcolor: "#fff7ed",
+                      color: "#c2410c",
+                      borderRadius: "8px",
+                    }}
+                  />
                 )}
               </Box>
             </Box>
 
             {/* Languages */}
             {languages.length > 0 && (
-              <Box sx={{ display: "flex", alignItems: "center", gap: 0.8, justifyContent: { xs: "center", sm: "flex-start" } }}>
+              <Box
+                sx={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 0.8,
+                  justifyContent: { xs: "center", sm: "flex-start" },
+                }}
+              >
                 <TranslateIcon sx={{ fontSize: 16, color: "#94a3b8" }} />
-                <Typography sx={{ fontFamily: FONTS.OUTFIT, fontSize: "13px", color: "#475569", fontWeight: 500 }}>
+                <Typography
+                  sx={{
+                    fontFamily: FONTS.OUTFIT,
+                    fontSize: "13px",
+                    color: "#475569",
+                    fontWeight: 500,
+                  }}
+                >
                   Languages Spoken: <strong>{languages.join(", ")}</strong>
                 </Typography>
               </Box>
@@ -690,7 +812,9 @@ export default function CustomerAstrologerDetailsContent() {
       >
         <Box sx={{ mb: { xs: 1.75, sm: 2.5 } }}>
           <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 0.4 }}>
-            <EventAvailableIcon sx={{ color: COLORS.PRIMARY, fontSize: { xs: 22, sm: 26 } }} />
+            <EventAvailableIcon
+              sx={{ color: COLORS.PRIMARY, fontSize: { xs: 22, sm: 26 } }}
+            />
             <Typography
               variant="h5"
               sx={{
@@ -703,14 +827,29 @@ export default function CustomerAstrologerDetailsContent() {
               Book Astrology Consultation
             </Typography>
           </Box>
-          <Typography sx={{ fontFamily: FONTS.OUTFIT, color: "#64748b", fontSize: { xs: "12.5px", sm: "14px" } }}>
-            Select your preferred consultation date and time slot (09:00 AM – 10:00 PM).
+          <Typography
+            sx={{
+              fontFamily: FONTS.OUTFIT,
+              color: "#64748b",
+              fontSize: { xs: "12.5px", sm: "14px" },
+            }}
+          >
+            Select your preferred consultation date and time slot (09:00 AM –
+            10:00 PM).
           </Typography>
         </Box>
 
         <Divider sx={{ mb: { xs: 2.25, sm: 3 }, borderColor: "#EFE6D5" }} />
 
-        <Box component="form" onSubmit={handleInitiateBooking} sx={{ display: "flex", flexDirection: "column", gap: { xs: 1.75, sm: 2.25 } }}>
+        <Box
+          component="form"
+          onSubmit={handleInitiateBooking}
+          sx={{
+            display: "flex",
+            flexDirection: "column",
+            gap: { xs: 1.75, sm: 2.25 },
+          }}
+        >
           {/* Scheduled Date and Time Fields */}
           <Grid container spacing={{ xs: 1.75, sm: 2.5 }}>
             {/* Consultation Date */}
@@ -719,8 +858,14 @@ export default function CustomerAstrologerDetailsContent() {
                 <DatePicker
                   label="Consultation Date"
                   format="DD/MM/YYYY"
-                  value={scheduledDate ? moment(scheduledDate, "YYYY-MM-DD") : null}
-                  minDate={todayStr ? moment(todayStr, "YYYY-MM-DD") : moment().startOf("day")}
+                  value={
+                    scheduledDate ? moment(scheduledDate, "YYYY-MM-DD") : null
+                  }
+                  minDate={
+                    todayStr
+                      ? moment(todayStr, "YYYY-MM-DD")
+                      : moment().startOf("day")
+                  }
                   maxDate={moment().add(3, "months").endOf("day")}
                   open={openCalendar}
                   onOpen={() => setOpenCalendar(true)}
@@ -739,22 +884,26 @@ export default function CustomerAstrologerDetailsContent() {
                       required: true,
                       onClick: () => setOpenCalendar(true),
                       sx: {
-                        "& .MuiOutlinedInput-root, & .MuiPickersOutlinedInput-root": {
-                          borderRadius: "12px",
-                          fontFamily: FONTS.OUTFIT,
-                          fontSize: { xs: "13.5px", sm: "14px" },
-                          bgcolor: "#FAFAFA",
-                          minHeight: { xs: "42px", sm: "44px" },
-                          "& fieldset, & .MuiPickersOutlinedInput-notchedOutline": {
-                            borderColor: "#E2E8F0",
+                        "& .MuiOutlinedInput-root, & .MuiPickersOutlinedInput-root":
+                          {
+                            borderRadius: "12px",
+                            fontFamily: FONTS.OUTFIT,
+                            fontSize: { xs: "13.5px", sm: "14px" },
+                            bgcolor: "#FAFAFA",
+                            minHeight: { xs: "42px", sm: "44px" },
+                            "& fieldset, & .MuiPickersOutlinedInput-notchedOutline":
+                              {
+                                borderColor: "#E2E8F0",
+                              },
+                            "&:hover fieldset, &:hover .MuiPickersOutlinedInput-notchedOutline":
+                              {
+                                borderColor: COLORS.PRIMARY,
+                              },
+                            "&.Mui-focused fieldset, &.Mui-focused .MuiPickersOutlinedInput-notchedOutline":
+                              {
+                                borderColor: `${COLORS.PRIMARY} !important`,
+                              },
                           },
-                          "&:hover fieldset, &:hover .MuiPickersOutlinedInput-notchedOutline": {
-                            borderColor: COLORS.PRIMARY,
-                          },
-                          "&.Mui-focused fieldset, &.Mui-focused .MuiPickersOutlinedInput-notchedOutline": {
-                            borderColor: `${COLORS.PRIMARY} !important`,
-                          },
-                        },
                         "& .MuiInputLabel-root": {
                           fontFamily: FONTS.OUTFIT,
                           fontSize: { xs: "13px", sm: "13.5px" },
@@ -789,21 +938,35 @@ export default function CustomerAstrologerDetailsContent() {
                   renderValue={(selected) => {
                     if (!selected) {
                       return (
-                        <span style={{ color: "#94A3B8", fontFamily: FONTS.OUTFIT }}>
-                          {scheduledDate ? "Select time slot" : "Select date first"}
+                        <span
+                          style={{ color: "#94A3B8", fontFamily: FONTS.OUTFIT }}
+                        >
+                          {scheduledDate
+                            ? "Select time slot"
+                            : "Select date first"}
                         </span>
                       );
                     }
-                    const match = availableSlots.find((s) => s.value === selected);
+                    const match = availableSlots.find(
+                      (s) => s.value === selected,
+                    );
                     return (
-                      <span style={{ fontFamily: FONTS.OUTFIT, color: "#1E293B" }}>
+                      <span
+                        style={{ fontFamily: FONTS.OUTFIT, color: "#1E293B" }}
+                      >
                         {match ? match.label : selected}
                       </span>
                     );
                   }}
                   startAdornment={
                     <InputAdornment position="start">
-                      <AccessTimeIcon sx={{ color: COLORS.PRIMARY, fontSize: { xs: 18, sm: 20 }, ml: 0.25 }} />
+                      <AccessTimeIcon
+                        sx={{
+                          color: COLORS.PRIMARY,
+                          fontSize: { xs: 18, sm: 20 },
+                          ml: 0.25,
+                        }}
+                      />
                     </InputAdornment>
                   }
                   MenuProps={{
@@ -831,16 +994,27 @@ export default function CustomerAstrologerDetailsContent() {
                     bgcolor: "#FAFAFA",
                     "& fieldset": { borderColor: "#E2E8F0" },
                     "&:hover fieldset": { borderColor: COLORS.PRIMARY },
-                    "&.Mui-focused fieldset": { borderColor: `${COLORS.PRIMARY} !important` },
+                    "&.Mui-focused fieldset": {
+                      borderColor: `${COLORS.PRIMARY} !important`,
+                    },
                   }}
                 >
                   {!scheduledDate ? (
-                    <MenuItem value="" disabled sx={{ fontFamily: FONTS.OUTFIT }}>
+                    <MenuItem
+                      value=""
+                      disabled
+                      sx={{ fontFamily: FONTS.OUTFIT }}
+                    >
                       Please select a consultation date first
                     </MenuItem>
                   ) : availableSlots.length === 0 ? (
-                    <MenuItem value="" disabled sx={{ fontFamily: FONTS.OUTFIT }}>
-                      No slots available for today (minimum 2 hours advance notice required)
+                    <MenuItem
+                      value=""
+                      disabled
+                      sx={{ fontFamily: FONTS.OUTFIT }}
+                    >
+                      No slots available for today (minimum 2 hours advance
+                      notice required)
                     </MenuItem>
                   ) : (
                     [
@@ -853,7 +1027,11 @@ export default function CustomerAstrologerDetailsContent() {
                         Select time slot
                       </MenuItem>,
                       ...availableSlots.map((slot) => (
-                        <MenuItem key={slot.value} value={slot.value} sx={{ fontFamily: FONTS.OUTFIT }}>
+                        <MenuItem
+                          key={slot.value}
+                          value={slot.value}
+                          sx={{ fontFamily: FONTS.OUTFIT }}
+                        >
                           {slot.label}
                         </MenuItem>
                       )),
@@ -878,7 +1056,9 @@ export default function CustomerAstrologerDetailsContent() {
               width: "fit-content",
             }}
           >
-            <InfoOutlinedIcon sx={{ color: "#ea580c", fontSize: 16, flexShrink: 0 }} />
+            <InfoOutlinedIcon
+              sx={{ color: "#ea580c", fontSize: 16, flexShrink: 0 }}
+            />
             <Typography
               sx={{
                 fontFamily: FONTS.OUTFIT,
@@ -887,13 +1067,22 @@ export default function CustomerAstrologerDetailsContent() {
                 fontWeight: 500,
               }}
             >
-              <strong>Note:</strong> Please book at least <strong>2 hours</strong> in advance.
+              <strong>Note:</strong> Please book at least{" "}
+              <strong>2 hours</strong> in advance.
             </Typography>
           </Box>
 
           {scheduledDate && availableSlots.length === 0 && (
-            <Typography sx={{ color: "#d97706", fontSize: "0.88rem", fontFamily: FONTS.OUTFIT }}>
-              No slots available for today (consultations require at least 2 hours advance booking). Please select tomorrow or another future date.
+            <Typography
+              sx={{
+                color: "#d97706",
+                fontSize: "0.88rem",
+                fontFamily: FONTS.OUTFIT,
+              }}
+            >
+              No slots available for today (consultations require at least 2
+              hours advance booking). Please select tomorrow or another future
+              date.
             </Typography>
           )}
 
@@ -911,12 +1100,36 @@ export default function CustomerAstrologerDetailsContent() {
               border: "1.5px solid #FFD4BC",
             }}
           >
-            <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 1 }}>
+            <Box
+              sx={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                gap: 1,
+              }}
+            >
               <Box>
-                <Typography sx={{ fontSize: "10.5px", fontWeight: 700, color: "#8A7A70", letterSpacing: "0.5px", textTransform: "uppercase", fontFamily: FONTS.OUTFIT }}>
+                <Typography
+                  sx={{
+                    fontSize: "10.5px",
+                    fontWeight: 700,
+                    color: "#8A7A70",
+                    letterSpacing: "0.5px",
+                    textTransform: "uppercase",
+                    fontFamily: FONTS.OUTFIT,
+                  }}
+                >
                   ASTROLOGY FEE
                 </Typography>
-                <Typography sx={{ fontSize: { xs: "19px", sm: "22px" }, fontWeight: 800, color: COLORS.PRIMARY, fontFamily: FONTS.OUTFIT, lineHeight: 1.2 }}>
+                <Typography
+                  sx={{
+                    fontSize: { xs: "19px", sm: "22px" },
+                    fontWeight: 800,
+                    color: COLORS.PRIMARY,
+                    fontFamily: FONTS.OUTFIT,
+                    lineHeight: 1.2,
+                  }}
+                >
                   {astrologyPriceDisplay}
                 </Typography>
               </Box>
@@ -961,7 +1174,12 @@ export default function CustomerAstrologerDetailsContent() {
               <Button
                 type="submit"
                 variant="contained"
-                disabled={submitting || !scheduledDate || !scheduledTime || availableSlots.length === 0}
+                disabled={
+                  submitting ||
+                  !scheduledDate ||
+                  !scheduledTime ||
+                  availableSlots.length === 0
+                }
                 startIcon={
                   submitting ? (
                     <CircularProgress size={18} color="inherit" />

@@ -24,6 +24,10 @@ import { useSnackbarStore } from "@/stores/snackbarStore";
 
 import RelatedBlogsSection from "@/components/layouts/blogsLayout/RelatedBlogsSection";
 import BlogCtaBanner from "@/components/layouts/blogsLayout/BlogCtaBanner";
+import {
+  parseBlogHtml,
+  toPlainCompare,
+} from "@/components/layouts/blogsLayout/WebsiteBlogDetailsContent";
 
 interface BlogDetailsContentProps {
   blogId: string | number;
@@ -235,7 +239,10 @@ export default function BlogDetailsContent({
 
   const titleText =
     blog.title || blog.heading || blog.name || "Untitled Blog Post";
-  const contentText = blog.content || blog.body || blog.description || "";
+  const contentText = parseBlogHtml(
+    blog.content || blog.body || blog.description || "",
+  );
+  const contentPlain = toPlainCompare(contentText);
   const rawCover =
     blog.coverImage || blog.imageUrl || blog.image || blog.downloadUrl;
   const hasCoverImg = Boolean(
@@ -263,7 +270,27 @@ export default function BlogDetailsContent({
 
   const statusVal = blog.status || (blog.isActive ? "PUBLISHED" : "DRAFT");
   const isPublished = statusVal === "PUBLISHED";
-  const sectionsList = Array.isArray(blog.sections) ? blog.sections : [];
+  const sectionsList = (Array.isArray(blog.sections) ? blog.sections : [])
+    .map((sec: any) => ({
+      ...sec,
+      description: parseBlogHtml(
+        sec.description || sec.content || sec.body || "",
+      ),
+    }))
+    .filter((sec: any) => {
+      const secPlain = toPlainCompare(sec.description);
+      if (contentPlain && secPlain) {
+        if (secPlain === contentPlain) return false;
+        const sampleLen = Math.min(80, contentPlain.length, secPlain.length);
+        if (
+          sampleLen >= 40 &&
+          secPlain.slice(0, sampleLen) === contentPlain.slice(0, sampleLen)
+        ) {
+          return false;
+        }
+      }
+      return Boolean(secPlain || sec.title || sec.heading);
+    });
 
   const formattedDate =
     blog.publishedAt || blog.createdAt

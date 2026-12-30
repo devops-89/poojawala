@@ -56,27 +56,34 @@ export default function BookingPaymentMatrix({
       acc.isPrimary === true ||
       acc.isPrimary === "true" ||
       acc.isPrimary === 1 ||
-      acc.isPrimary === "1"
+      acc.isPrimary === "1",
   );
 
   // Plan & Partner Payout calculation based on booking plan or priceBreakDown
   const planKey = booking.plan?.toLowerCase();
   const planDetails = booking.service?.plans?.[planKey];
   const partnerPayoutAmount =
-    (booking.partnerPayoutAmount !== null && booking.partnerPayoutAmount !== undefined && booking.partnerPayoutAmount !== "" && booking.partnerPayoutAmount !== "0.00")
+    booking.partnerPayoutAmount !== null &&
+    booking.partnerPayoutAmount !== undefined &&
+    booking.partnerPayoutAmount !== "" &&
+    booking.partnerPayoutAmount !== "0.00"
       ? booking.partnerPayoutAmount
-      : (booking.priceBreakDown?.astrologerPayout !== null && booking.priceBreakDown?.astrologerPayout !== undefined)
+      : booking.priceBreakDown?.astrologerPayout !== null &&
+          booking.priceBreakDown?.astrologerPayout !== undefined
         ? booking.priceBreakDown.astrologerPayout
-        : (booking.astrologerProfile?.astrologerPayout !== null && booking.astrologerProfile?.astrologerPayout !== undefined)
+        : booking.astrologerProfile?.astrologerPayout !== null &&
+            booking.astrologerProfile?.astrologerPayout !== undefined
           ? booking.astrologerProfile.astrologerPayout
-          : (booking.astrologer?.astrologerProfile?.astrologerPayout !== null && booking.astrologer?.astrologerProfile?.astrologerPayout !== undefined)
+          : booking.astrologer?.astrologerProfile?.astrologerPayout !== null &&
+              booking.astrologer?.astrologerProfile?.astrologerPayout !==
+                undefined
             ? booking.astrologer.astrologerProfile.astrologerPayout
-            : booking.purohitPayoutAmount ??
+            : (booking.purohitPayoutAmount ??
               planDetails?.partnerPayoutAmount ??
               planDetails?.purohitPayoutAmount ??
               booking.partnerPayout?.amount ??
               booking.purohitPayout?.amount ??
-              "0.00";
+              "0.00");
 
   const partnerPayoutStatus =
     booking.partnerPayoutStatus ??
@@ -89,8 +96,9 @@ export default function BookingPaymentMatrix({
   const platformCommissionAmount =
     booking.priceBreakDown?.commissionPrice ??
     (isAstrology && booking.priceBreakDown?.astrologerPayout
-      ? Number(booking.finalAmount || 0) - Number(booking.priceBreakDown.astrologerPayout)
-      : booking.platformCommission ?? "0.00");
+      ? Number(booking.finalAmount || 0) -
+        Number(booking.priceBreakDown.astrologerPayout)
+      : (booking.platformCommission ?? "0.00"));
 
   const commissionPercent =
     booking.priceBreakDown?.platformCommissionPercentage ??
@@ -110,11 +118,11 @@ export default function BookingPaymentMatrix({
     ? booking.payments.filter(
         (p: any) =>
           p.paymentType === "BOOKING_PAYMENT" ||
-          p.paymentType === "ASTROLOGY_PAYMENT"
+          p.paymentType === "ASTROLOGY_PAYMENT",
       )
     : booking.bookingPayment
-    ? [booking.bookingPayment]
-    : [];
+      ? [booking.bookingPayment]
+      : [];
 
   const formatAmount = (amt: any) => {
     if (amt === undefined || amt === null || amt === "") return "0.00";
@@ -242,7 +250,15 @@ export default function BookingPaymentMatrix({
               )}
             </Box>
 
-            <Box sx={{ mt: 1.25, mb: 0.5, display: "flex", alignItems: "center", gap: 1 }}>
+            <Box
+              sx={{
+                mt: 1.25,
+                mb: 0.5,
+                display: "flex",
+                alignItems: "center",
+                gap: 1,
+              }}
+            >
               <Chip
                 label={booking.paymentStatus || "PENDING"}
                 size="small"
@@ -256,18 +272,18 @@ export default function BookingPaymentMatrix({
                     booking.paymentStatus === "PAID"
                       ? "#DCFCE7"
                       : booking.paymentStatus === "REFUNDED"
-                      ? "#EDE9FE"
-                      : booking.paymentStatus === "PARTIAL"
-                      ? "#FFEDD5"
-                      : "#FEF3C7",
+                        ? "#EDE9FE"
+                        : booking.paymentStatus === "PARTIAL"
+                          ? "#FFEDD5"
+                          : "#FEF3C7",
                   color:
                     booking.paymentStatus === "PAID"
                       ? "#15803D"
                       : booking.paymentStatus === "REFUNDED"
-                      ? "#6D28D9"
-                      : booking.paymentStatus === "PARTIAL"
-                      ? "#C2410C"
-                      : "#B45309",
+                        ? "#6D28D9"
+                        : booking.paymentStatus === "PARTIAL"
+                          ? "#C2410C"
+                          : "#B45309",
                   fontFamily: FONTS.OUTFIT,
                 }}
               />
@@ -329,7 +345,8 @@ export default function BookingPaymentMatrix({
 
                     let paymentLabel = "Booking Payment";
                     if (isToken) paymentLabel = "Token Payment";
-                    else if (isSettlement) paymentLabel = "Remaining Settlement";
+                    else if (isSettlement)
+                      paymentLabel = "Remaining Settlement";
 
                     return (
                       <Box
@@ -800,7 +817,9 @@ export default function BookingPaymentMatrix({
                 />
               ) : isAstrology ? (
                 <Chip
-                  label={booking.astrologerProfile?.specification || "Consultation"}
+                  label={
+                    booking.astrologerProfile?.specification || "Consultation"
+                  }
                   size="small"
                   sx={{
                     fontWeight: 700,
@@ -828,13 +847,8 @@ export default function BookingPaymentMatrix({
                   borderRadius: "6px",
                   "& .MuiChip-label": { px: 1.1 },
                   backgroundColor:
-                    partnerPayoutStatus === "PAID"
-                      ? "#DCFCE7"
-                      : "#FEF3C7",
-                  color:
-                    partnerPayoutStatus === "PAID"
-                      ? "#15803D"
-                      : "#B45309",
+                    partnerPayoutStatus === "PAID" ? "#DCFCE7" : "#FEF3C7",
+                  color: partnerPayoutStatus === "PAID" ? "#15803D" : "#B45309",
                   fontFamily: FONTS.OUTFIT,
                 }}
               />
@@ -850,7 +864,9 @@ export default function BookingPaymentMatrix({
                 mb: 0.35,
               }}
             >
-              {isAstrology ? "Payable Amount (Astrologer Payout)" : "Payable Amount (Plan Payout)"}
+              {isAstrology
+                ? "Payable Amount (Astrologer Payout)"
+                : "Payable Amount (Plan Payout)"}
             </Typography>
             <Typography
               sx={{
@@ -907,7 +923,8 @@ export default function BookingPaymentMatrix({
                     }}
                   />
                 </Box>
-                {primaryAccount.paymentMethod === "UPI" || primaryAccount.upiId ? (
+                {primaryAccount.paymentMethod === "UPI" ||
+                primaryAccount.upiId ? (
                   <Box>
                     <Typography
                       sx={{
@@ -952,7 +969,8 @@ export default function BookingPaymentMatrix({
                         wordBreak: "break-word",
                       }}
                     >
-                      {primaryAccount.bankName || "Bank"} - {primaryAccount.accountNumber || "N/A"}
+                      {primaryAccount.bankName || "Bank"} -{" "}
+                      {primaryAccount.accountNumber || "N/A"}
                     </Typography>
                     {primaryAccount.ifscCode && (
                       <Typography
@@ -1011,8 +1029,14 @@ export default function BookingPaymentMatrix({
                 variant="contained"
                 fullWidth
                 sx={{
-                  background: partnerPayoutStatus === "PAID" ? "#DCFCE7 !important" : "#10B981 !important",
-                  color: partnerPayoutStatus === "PAID" ? "#15803D !important" : "white !important",
+                  background:
+                    partnerPayoutStatus === "PAID"
+                      ? "#DCFCE7 !important"
+                      : "#10B981 !important",
+                  color:
+                    partnerPayoutStatus === "PAID"
+                      ? "#15803D !important"
+                      : "white !important",
                   "&:hover": { background: "#059669 !important" },
                   "&.Mui-disabled": {
                     background:
@@ -1070,4 +1094,3 @@ export default function BookingPaymentMatrix({
     </Card>
   );
 }
-

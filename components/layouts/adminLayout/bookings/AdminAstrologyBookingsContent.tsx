@@ -2,7 +2,10 @@
 import React, { useEffect, useState } from "react";
 import { FONTS } from "@/utils/fonts";
 import { COLORS } from "@/utils/enums";
-import { sanitizeAdminSearchTerm, formatScheduledDateTime } from "@/utils/helpers";
+import {
+  sanitizeAdminSearchTerm,
+  formatScheduledDateTime,
+} from "@/utils/helpers";
 
 import {
   getAllBookingsByAdminAPI,
@@ -19,12 +22,7 @@ import AddIcon from "@mui/icons-material/Add";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import AccessTimeIcon from "@mui/icons-material/AccessTime";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
-import {
-  Box,
-  Typography,
-  Paper,
-  Chip,
-} from "@mui/material";
+import { Box, Typography, Paper, Chip } from "@mui/material";
 import { useSearchParams, useRouter } from "next/navigation";
 import AdminTableActionMenu from "../common/AdminTableActionMenu";
 import { useSocketStore } from "@/stores/socketStore";
@@ -44,11 +42,14 @@ const STATUS_TABS = [
 export default function AdminAstrologyBookingsContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const initialPagination = getTablePaginationState("admin_astrology_bookings_state", {
-    defaultStatus: "All Bookings",
-    defaultLimit: 10,
-    searchParams,
-  });
+  const initialPagination = getTablePaginationState(
+    "admin_astrology_bookings_state",
+    {
+      defaultStatus: "All Bookings",
+      defaultLimit: 10,
+      searchParams,
+    },
+  );
 
   const [searchValue, setSearchValue] = useState("");
   const [statusFilter, setStatusFilter] = useState(initialPagination.status);
@@ -59,7 +60,7 @@ export default function AdminAstrologyBookingsContent() {
     syncTablePagination(
       "admin_astrology_bookings_state",
       { page, rowsPerPage, status: statusFilter },
-      { defaultStatus: "All Bookings", defaultLimit: 10 }
+      { defaultStatus: "All Bookings", defaultLimit: 10 },
     );
   }, [statusFilter, page, rowsPerPage]);
 
@@ -82,7 +83,7 @@ export default function AdminAstrologyBookingsContent() {
         rowsPerPage,
         statusFilter,
         cleanedSearch,
-        "ASTROLOGY"
+        "ASTROLOGY",
       );
       if (res.success) {
         let list = res.data.bookings || [];
@@ -96,33 +97,33 @@ export default function AdminAstrologyBookingsContent() {
             const astFormattedId = `ast-${idStr}`.toLowerCase();
             const custName = String(
               b.customer?.name ||
-              (b.customer?.firstName
-                ? `${b.customer.firstName} ${b.customer.lastName || ""}`.trim()
-                : "") ||
-              (b.user ? `${b.user.firstName || ""} ${b.user.lastName || ""}`.trim() : "") ||
-              b.customerName ||
-              ""
+                (b.customer?.firstName
+                  ? `${b.customer.firstName} ${b.customer.lastName || ""}`.trim()
+                  : "") ||
+                (b.user
+                  ? `${b.user.firstName || ""} ${b.user.lastName || ""}`.trim()
+                  : "") ||
+                b.customerName ||
+                "",
             ).toLowerCase();
             const phone = String(
-              b.customer?.phone || b.customerPhone || b.user?.phone || ""
+              b.customer?.phone || b.customerPhone || b.user?.phone || "",
             );
             const serviceName = String(
-              b.service?.name || b.serviceName || b.title || ""
+              b.service?.name || b.serviceName || b.title || "",
             ).toLowerCase();
             const astro =
-              b.astrologer ||
-              b.astrologerProfile?.user ||
-              b.purohit;
+              b.astrologer || b.astrologerProfile?.user || b.purohit;
             const astroName = String(
               (astro?.user?.firstName
                 ? `${astro.user.firstName} ${astro.user.lastName || ""}`.trim()
                 : "") ||
-              (astro?.firstName
-                ? `${astro.firstName} ${astro.lastName || ""}`.trim()
-                : "") ||
-              astro?.name ||
-              astro?.username ||
-              ""
+                (astro?.firstName
+                  ? `${astro.firstName} ${astro.lastName || ""}`.trim()
+                  : "") ||
+                astro?.name ||
+                astro?.username ||
+                "",
             ).toLowerCase();
 
             return (
@@ -144,12 +145,15 @@ export default function AdminAstrologyBookingsContent() {
         setBookings(list);
         setTotalBookings(total);
       } else {
-        showSnackbar(res.message || "Failed to fetch astrology bookings", "error");
+        showSnackbar(
+          res.message || "Failed to fetch astrology bookings",
+          "error",
+        );
       }
     } catch (error: any) {
       showSnackbar(
         error.response?.data?.message || "Error fetching astrology bookings",
-        "error"
+        "error",
       );
     } finally {
       setIsLoading(false);
@@ -166,7 +170,7 @@ export default function AdminAstrologyBookingsContent() {
       setIsLoading(true);
       const res = await updateBookingStatusAPI(
         confirmStatusChange.id,
-        confirmStatusChange.status
+        confirmStatusChange.status,
       );
       if (res.success) {
         showSnackbar("Booking status updated successfully", "success");
@@ -178,7 +182,7 @@ export default function AdminAstrologyBookingsContent() {
     } catch (error: any) {
       showSnackbar(
         error.response?.data?.message || "Error updating status",
-        "error"
+        "error",
       );
     } finally {
       setIsLoading(false);
@@ -222,7 +226,10 @@ export default function AdminAstrologyBookingsContent() {
           booking.customerName ||
           "Unknown";
         const customerPhone =
-          booking.customer?.phone || booking.user?.phone || booking.customerPhone || "-";
+          booking.customer?.phone ||
+          booking.user?.phone ||
+          booking.customerPhone ||
+          "-";
 
         return (
           <Box>
@@ -354,8 +361,8 @@ export default function AdminAstrologyBookingsContent() {
           {booking.scheduledAt
             ? formatScheduledDateTime(booking.scheduledAt)
             : booking.createdAt
-            ? new Date(booking.createdAt).toLocaleDateString()
-            : "-"}
+              ? new Date(booking.createdAt).toLocaleDateString()
+              : "-"}
         </Typography>
       ),
     },
@@ -373,7 +380,9 @@ export default function AdminAstrologyBookingsContent() {
             fontSize: "13.5px",
           }}
         >
-          {booking.finalAmount ? `₹${Math.round(Number(booking.finalAmount)).toLocaleString("en-IN")}` : "-"}
+          {booking.finalAmount
+            ? `₹${Math.round(Number(booking.finalAmount)).toLocaleString("en-IN")}`
+            : "-"}
         </Typography>
       ),
     },
@@ -396,7 +405,11 @@ export default function AdminAstrologyBookingsContent() {
             }
           />
         ) : (
-          <AdminStatusSelect value={booking.status || "ACCEPTED"} readOnly size="small" />
+          <AdminStatusSelect
+            value={booking.status || "ACCEPTED"}
+            readOnly
+            size="small"
+          />
         ),
     },
     {
@@ -433,12 +446,13 @@ export default function AdminAstrologyBookingsContent() {
       booking.customerName ||
       "Unknown";
     const customerPhone =
-      booking.customer?.phone || booking.user?.phone || booking.customerPhone || "-";
+      booking.customer?.phone ||
+      booking.user?.phone ||
+      booking.customerPhone ||
+      "-";
 
     const astro =
-      booking.astrologer ||
-      booking.astrologerProfile?.user ||
-      booking.purohit;
+      booking.astrologer || booking.astrologerProfile?.user || booking.purohit;
     const technicianName =
       (astro?.user?.firstName
         ? `${astro.user.firstName} ${astro.user.lastName || ""}`.trim()
@@ -482,9 +496,24 @@ export default function AdminAstrologyBookingsContent() {
         }}
       >
         {/* Top Header: ID + Badge + Amount + Status */}
-        <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 1 }}>
+        <Box
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            flexWrap: "wrap",
+            gap: 1,
+          }}
+        >
           <Box sx={{ display: "flex", alignItems: "center", gap: 0.8 }}>
-            <Typography sx={{ fontFamily: FONTS.OUTFIT, fontWeight: 800, fontSize: "14px", color: COLORS.PRIMARY }}>
+            <Typography
+              sx={{
+                fontFamily: FONTS.OUTFIT,
+                fontWeight: 800,
+                fontSize: "14px",
+                color: COLORS.PRIMARY,
+              }}
+            >
               B-{booking.id}
             </Typography>
             <Chip
@@ -503,38 +532,115 @@ export default function AdminAstrologyBookingsContent() {
           </Box>
 
           <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-            <Typography sx={{ fontFamily: FONTS.OUTFIT, fontWeight: 800, fontSize: "14px", color: "#0F172A" }}>
-              {booking.finalAmount ? `₹${Math.round(Number(booking.finalAmount)).toLocaleString("en-IN")}` : "-"}
+            <Typography
+              sx={{
+                fontFamily: FONTS.OUTFIT,
+                fontWeight: 800,
+                fontSize: "14px",
+                color: "#0F172A",
+              }}
+            >
+              {booking.finalAmount
+                ? `₹${Math.round(Number(booking.finalAmount)).toLocaleString("en-IN")}`
+                : "-"}
             </Typography>
-            <AdminStatusSelect value={booking.status || "ACCEPTED"} readOnly size="small" />
+            <AdminStatusSelect
+              value={booking.status || "ACCEPTED"}
+              readOnly
+              size="small"
+            />
           </Box>
         </Box>
 
         {/* Consultation / Service Name */}
-        <Typography sx={{ fontFamily: FONTS.OUTFIT, fontWeight: 700, fontSize: "15px", color: "#0F172A", lineHeight: 1.25 }}>
+        <Typography
+          sx={{
+            fontFamily: FONTS.OUTFIT,
+            fontWeight: 700,
+            fontSize: "15px",
+            color: "#0F172A",
+            lineHeight: 1.25,
+          }}
+        >
           {serviceName}
         </Typography>
 
         {/* Customer & Astrologer Section */}
-        <Box sx={{ bgcolor: "#FAF8F5", p: 1.2, borderRadius: "10px", border: "1px solid #F0ECE4", display: "flex", flexDirection: "column", gap: 0.6 }}>
-          <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: "12px" }}>
-            <Typography sx={{ fontFamily: FONTS.PRIMARY, fontSize: "12px", color: "#64748B" }}>
-              Customer: <strong style={{ color: "#1E293B" }}>{customerName}</strong>
+        <Box
+          sx={{
+            bgcolor: "#FAF8F5",
+            p: 1.2,
+            borderRadius: "10px",
+            border: "1px solid #F0ECE4",
+            display: "flex",
+            flexDirection: "column",
+            gap: 0.6,
+          }}
+        >
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              fontSize: "12px",
+            }}
+          >
+            <Typography
+              sx={{
+                fontFamily: FONTS.PRIMARY,
+                fontSize: "12px",
+                color: "#64748B",
+              }}
+            >
+              Customer:{" "}
+              <strong style={{ color: "#1E293B" }}>{customerName}</strong>
             </Typography>
-            <Typography sx={{ fontFamily: FONTS.OUTFIT, fontSize: "11.5px", color: "#8C7A70" }}>
+            <Typography
+              sx={{
+                fontFamily: FONTS.OUTFIT,
+                fontSize: "11.5px",
+                color: "#8C7A70",
+              }}
+            >
               {customerPhone}
             </Typography>
           </Box>
 
-          <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: "12px" }}>
-            <Typography sx={{ fontFamily: FONTS.PRIMARY, fontSize: "12px", color: "#64748B" }}>
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              fontSize: "12px",
+            }}
+          >
+            <Typography
+              sx={{
+                fontFamily: FONTS.PRIMARY,
+                fontSize: "12px",
+                color: "#64748B",
+              }}
+            >
               Astrologer:{" "}
-              <strong style={{ color: technicianName === "Unassigned" ? "#ED6C02" : "#1E293B", fontStyle: technicianName === "Unassigned" ? "italic" : "normal" }}>
+              <strong
+                style={{
+                  color:
+                    technicianName === "Unassigned" ? "#ED6C02" : "#1E293B",
+                  fontStyle:
+                    technicianName === "Unassigned" ? "italic" : "normal",
+                }}
+              >
                 {technicianName}
               </strong>
             </Typography>
             {technicianName !== "Unassigned" && (
-              <Typography sx={{ fontFamily: FONTS.OUTFIT, fontSize: "11.5px", color: "#8C7A70" }}>
+              <Typography
+                sx={{
+                  fontFamily: FONTS.OUTFIT,
+                  fontSize: "11.5px",
+                  color: "#8C7A70",
+                }}
+              >
                 {technicianPhone}
               </Typography>
             )}
@@ -542,19 +648,39 @@ export default function AdminAstrologyBookingsContent() {
         </Box>
 
         {/* Footer: Date & Details action */}
-        <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", pt: 0.2 }}>
+        <Box
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            pt: 0.2,
+          }}
+        >
           <Box sx={{ display: "flex", alignItems: "center", gap: 0.6 }}>
             <AccessTimeIcon sx={{ fontSize: 13, color: "#94A3B8" }} />
-            <Typography sx={{ fontFamily: FONTS.OUTFIT, fontSize: "12px", color: "#64748B" }}>
+            <Typography
+              sx={{
+                fontFamily: FONTS.OUTFIT,
+                fontSize: "12px",
+                color: "#64748B",
+              }}
+            >
               {booking.scheduledAt
                 ? formatScheduledDateTime(booking.scheduledAt)
                 : booking.createdAt
-                ? new Date(booking.createdAt).toLocaleDateString()
-                : "-"}
+                  ? new Date(booking.createdAt).toLocaleDateString()
+                  : "-"}
             </Typography>
           </Box>
           <Box sx={{ display: "flex", alignItems: "center", gap: 0.4 }}>
-            <Typography sx={{ fontFamily: FONTS.OUTFIT, fontSize: "12px", fontWeight: 700, color: COLORS.PRIMARY }}>
+            <Typography
+              sx={{
+                fontFamily: FONTS.OUTFIT,
+                fontSize: "12px",
+                fontWeight: 700,
+                color: COLORS.PRIMARY,
+              }}
+            >
               View Details
             </Typography>
             <ArrowForwardIcon sx={{ fontSize: 14, color: COLORS.PRIMARY }} />
@@ -565,7 +691,13 @@ export default function AdminAstrologyBookingsContent() {
   };
 
   return (
-    <Box sx={{ display: "flex", flexDirection: "column", gap: { xs: 2, sm: 2.5, md: 3 } }}>
+    <Box
+      sx={{
+        display: "flex",
+        flexDirection: "column",
+        gap: { xs: 2, sm: 2.5, md: 3 },
+      }}
+    >
       <AdminPageHeader
         title="Astrology Bookings"
         subtitle="Manage all astrology consultation bookings, details, and statuses."
@@ -608,7 +740,11 @@ export default function AdminAstrologyBookingsContent() {
       <ConfirmStatusDialog
         open={Boolean(confirmStatusChange)}
         title="Confirm Status Change"
-        itemName={confirmStatusChange ? `Booking B-${confirmStatusChange.id}` : undefined}
+        itemName={
+          confirmStatusChange
+            ? `Booking B-${confirmStatusChange.id}`
+            : undefined
+        }
         newStatus={confirmStatusChange?.status}
         onClose={() => setConfirmStatusChange(null)}
         onConfirm={confirmUpdateStatus}

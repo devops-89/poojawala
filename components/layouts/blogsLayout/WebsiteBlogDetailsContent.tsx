@@ -26,6 +26,66 @@ import { COLORS } from "@/utils/enums";
 import RelatedBlogsSection from "./RelatedBlogsSection";
 import BlogCtaBanner from "./BlogCtaBanner";
 
+const ESCAPED_TAG_PATTERN =
+  /&lt;\/?(h[1-6]|p|ul|ol|li|strong|em|b|i|br|div|span|a|blockquote|table|tr|td|th)\b/i;
+
+const WIN1252_TO_BYTE: Record<number, number> = {
+  0x20ac: 0x80, 0x201a: 0x82, 0x0192: 0x83, 0x201e: 0x84, 0x2026: 0x85,
+  0x2020: 0x86, 0x2021: 0x87, 0x02c6: 0x88, 0x2030: 0x89, 0x0160: 0x8a,
+  0x2039: 0x8b, 0x0152: 0x8c, 0x017d: 0x8e, 0x2018: 0x91, 0x2019: 0x92,
+  0x201c: 0x93, 0x201d: 0x94, 0x2022: 0x95, 0x2013: 0x96, 0x2014: 0x97,
+  0x02dc: 0x98, 0x2122: 0x99, 0x0161: 0x9a, 0x203a: 0x9b, 0x0153: 0x9c,
+  0x017e: 0x9e, 0x0178: 0x9f,
+};
+
+const decodeMojibake = (str: string): string => {
+  if (!str || !/à[¤¥]|â[€™“”–—]/.test(str)) return str;
+  try {
+    const bytes = new Uint8Array(str.length);
+    for (let i = 0; i < str.length; i++) {
+      const code = str.charCodeAt(i);
+      bytes[i] = WIN1252_TO_BYTE[code] ?? (code <= 0xff ? code : 0x3f);
+    }
+    return new TextDecoder("utf-8", { fatal: false }).decode(bytes);
+  } catch {
+    return str;
+  }
+};
+
+export const parseBlogHtml = (raw: string): string => {
+  if (!raw || typeof raw !== "string") return "";
+  let html = decodeMojibake(raw).trim();
+
+  // Strip accidental trailing JSON artifact like `"}]` or `</p>"}]`
+  html = html.replace(/(?:["']\s*\}?\s*\]+|\}\s*\])+$/g, "").trim();
+
+  // Decode double-escaped HTML tags (e.g. when raw HTML was pasted into Tiptap)
+  if (ESCAPED_TAG_PATTERN.test(html)) {
+    html = html
+      .replace(/&lt;/g, "<")
+      .replace(/&gt;/g, ">")
+      .replace(/&quot;/g, '"')
+      .replace(/&#39;/g, "'")
+      .replace(/&nbsp;/g, " ")
+      .replace(/&amp;/g, "&");
+    html = html.replace(
+      /^<p>\s*(<(?:h[1-6]|p|div|ul|ol)\b[\s\S]*?)<\/p>$/i,
+      "$1",
+    );
+    // Clean any trailing JSON garbage that appeared right after closing tag
+    html = html.replace(/(<\/[a-z0-9]+>)\s*["'}\]]+\s*$/i, "$1").trim();
+  }
+
+  return html;
+};
+
+export const toPlainCompare = (html: string): string =>
+  (html || "")
+    .replace(/<[^>]*>/g, "")
+    .replace(/[^a-z0-9\u0900-\u097f]+/gi, " ")
+    .trim()
+    .toLowerCase();
+
 interface WebsiteBlogDetailsContentProps {
   blogId?: string | number;
 }
@@ -139,7 +199,10 @@ export default function WebsiteBlogDetailsContent({
 
   const titleText =
     blog.title || blog.heading || blog.name || "Untitled Article";
-  const contentText = blog.content || blog.body || blog.description || "";
+  const contentText = parseBlogHtml(
+    blog.content || blog.body || blog.description || "",
+  );
+  const contentPlain = toPlainCompare(contentText);
   const coverImg =
     blog.coverImage ||
     blog.imageUrl ||
@@ -165,7 +228,27 @@ export default function WebsiteBlogDetailsContent({
           blog.author.name
         : "Editorial Team");
 
-  const sectionsList = Array.isArray(blog.sections) ? blog.sections : [];
+  const sectionsList = (Array.isArray(blog.sections) ? blog.sections : [])
+    .map((sec: any) => ({
+      ...sec,
+      description: parseBlogHtml(
+        sec.description || sec.content || sec.body || "",
+      ),
+    }))
+    .filter((sec: any) => {
+      const secPlain = toPlainCompare(sec.description);
+      if (contentPlain && secPlain) {
+        if (secPlain === contentPlain) return false;
+        const sampleLen = Math.min(80, contentPlain.length, secPlain.length);
+        if (
+          sampleLen >= 40 &&
+          secPlain.slice(0, sampleLen) === contentPlain.slice(0, sampleLen)
+        ) {
+          return false;
+        }
+      }
+      return Boolean(secPlain || sec.title || sec.heading);
+    });
 
   const formattedDate =
     blog.publishedAt || blog.createdAt
@@ -357,8 +440,11 @@ export default function WebsiteBlogDetailsContent({
                 position: "relative",
                 boxShadow: "0 12px 32px rgba(0,0,0,0.08)",
                 border: "1px solid #EFEAE0",
-                bgcolor: "#f8fafc",
-                height: { xs: 220, sm: 340, md: 420 },
+                bgcolor: "#FAF8F5",
+                height: { xs: 240, sm: 340, md: 420 },
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
               }}
             >
               <Box
@@ -368,7 +454,7 @@ export default function WebsiteBlogDetailsContent({
                 sx={{
                   width: "100%",
                   height: "100%",
-                  objectFit: "cover",
+                  objectFit: "contain",
                   display: "block",
                 }}
               />
