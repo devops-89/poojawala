@@ -441,7 +441,6 @@ export default function WebsiteBlogDetailsContent({
                 boxShadow: "0 12px 32px rgba(0,0,0,0.08)",
                 border: "1px solid #EFEAE0",
                 bgcolor: "#FAF8F5",
-                height: { xs: 240, sm: 340, md: 420 },
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -453,7 +452,8 @@ export default function WebsiteBlogDetailsContent({
                 alt={titleText}
                 sx={{
                   width: "100%",
-                  height: "100%",
+                  height: "auto",
+                  maxHeight: { xs: 300, sm: 380, md: 440 },
                   objectFit: "contain",
                   display: "block",
                 }}

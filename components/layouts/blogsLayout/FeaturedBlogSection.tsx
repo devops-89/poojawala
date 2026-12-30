@@ -133,9 +133,11 @@ export default function FeaturedBlogSection({
               <Box
                 sx={{
                   width: "100%",
-                  height: { xs: 260, sm: 360, md: 400 },
                   overflow: "hidden",
-                  bgcolor: "#f8fafc",
+                  bgcolor: "#FAF8F5",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
                 }}
               >
                 <Box
@@ -145,8 +147,10 @@ export default function FeaturedBlogSection({
                   alt={title}
                   sx={{
                     width: "100%",
-                    height: "100%",
-                    objectFit: "cover",
+                    height: "auto",
+                    maxHeight: { xs: 300, sm: 380, md: 440 },
+                    objectFit: "contain",
+                    display: "block",
                     transition: "transform 0.4s ease",
                   }}
                 />
