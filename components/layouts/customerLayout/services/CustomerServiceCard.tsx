@@ -177,29 +177,6 @@ export default function CustomerServiceCard({
                 />
               )}
 
-              {durationText && (
-                <Chip
-                  icon={
-                    <AccessTimeIcon
-                      sx={{ fontSize: "13px !important", color: "#7C6A60 !important" }}
-                    />
-                  }
-                  label={durationText}
-                  size="small"
-                  sx={{
-                    bgcolor: "#FAF4EE",
-                    color: "#7C6A60",
-                    border: "1px solid #EFE6D5",
-                    fontWeight: 600,
-                    fontSize: "11px",
-                    height: 22,
-                    borderRadius: "20px",
-                    fontFamily: FONTS.OUTFIT,
-                    "& .MuiChip-icon": { ml: 0.75, mr: -0.25 },
-                  }}
-                />
-              )}
-
               {service?.isUpcomingFestival && (
                 <Chip
                   label="Festival"

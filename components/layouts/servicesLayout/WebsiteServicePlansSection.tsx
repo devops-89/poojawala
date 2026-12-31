@@ -507,7 +507,7 @@ export default function WebsiteServicePlansSection({
                 lineHeight: 1.6,
               }}
             >
-              Both plans include a verified Vedic Pandit — choose the level of samagri and ceremony detail that suits your pooja completion.
+              Both plans include a verified Vedic Pandit — choose the plan and ceremony inclusions that best suit your pooja.
             </Typography>
           </Box>
 

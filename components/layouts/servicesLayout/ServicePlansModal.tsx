@@ -269,36 +269,6 @@ const ServicePlansModal = ({
                       </Box>
                     </Box>
 
-                    {plan.durationText && (
-                      <Box
-                        sx={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: 0.6,
-                          mt: 1.5,
-                          px: 1.25,
-                          py: 0.4,
-                          borderRadius: '8px',
-                          bgcolor: '#FAF4EE',
-                          border: '1px solid #EFE6D5',
-                        }}
-                      >
-                        <AccessTimeIcon
-                          sx={{ fontSize: 14, color: COLORS.PRIMARY }}
-                        />
-                        <Typography
-                          sx={{
-                            fontFamily: FONTS.OUTFIT,
-                            fontSize: '12px',
-                            fontWeight: 600,
-                            color: '#4A3222',
-                          }}
-                        >
-                          Duration: {plan.durationText}
-                        </Typography>
-                      </Box>
-                    )}
-
                     <Box sx={{ my: 2 }}>
                       <Typography
                         sx={{

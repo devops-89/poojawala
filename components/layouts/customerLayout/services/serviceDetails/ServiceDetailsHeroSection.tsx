@@ -137,8 +137,8 @@ export default function ServiceDetailsHeroSection({
               "Traditional Vedic pooja performed by an experienced Purohit — complete with Sankalp, Path, Aarti and Prasad. Conducted at your home or venue."}
           </Typography>
 
-          {/* Pill Badges Row: Language & Duration */}
-          {(formattedLanguages || durationText) && (
+          {/* Pill Badges Row: Language */}
+          {formattedLanguages && (
             <Box
               sx={{
                 display: "flex",
@@ -147,49 +147,25 @@ export default function ServiceDetailsHeroSection({
                 mb: { xs: 2.5, sm: 3.5 },
               }}
             >
-              {formattedLanguages ? (
-                <Box
-                  sx={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: 0.75,
-                    px: 1.8,
-                    py: 0.7,
-                    bgcolor: "#FFFBF7",
-                    border: "1px solid #E4D5C7",
-                    borderRadius: "20px",
-                    fontSize: { xs: "12.5px", sm: "13px" },
-                    fontWeight: 600,
-                    fontFamily: FONTS.OUTFIT,
-                    color: "#5C4A40",
-                  }}
-                >
-                  <LanguageIcon sx={{ fontSize: 16, color: "#7C6A60" }} />
-                  <span>{formattedLanguages}</span>
-                </Box>
-              ) : null}
-
-              {durationText ? (
-                <Box
-                  sx={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: 0.75,
-                    px: 1.8,
-                    py: 0.7,
-                    bgcolor: "#FFFBF7",
-                    border: "1px solid #E4D5C7",
-                    borderRadius: "20px",
-                    fontSize: { xs: "12.5px", sm: "13px" },
-                    fontWeight: 600,
-                    fontFamily: FONTS.OUTFIT,
-                    color: "#5C4A40",
-                  }}
-                >
-                  <AccessTimeIcon sx={{ fontSize: 16, color: "#7C6A60" }} />
-                  <span>{durationText}</span>
-                </Box>
-              ) : null}
+              <Box
+                sx={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 0.75,
+                  px: 1.8,
+                  py: 0.7,
+                  bgcolor: "#FFFBF7",
+                  border: "1px solid #E4D5C7",
+                  borderRadius: "20px",
+                  fontSize: { xs: "12.5px", sm: "13px" },
+                  fontWeight: 600,
+                  fontFamily: FONTS.OUTFIT,
+                  color: "#5C4A40",
+                }}
+              >
+                <LanguageIcon sx={{ fontSize: 16, color: "#7C6A60" }} />
+                <span>{formattedLanguages}</span>
+              </Box>
             </Box>
           )}
 

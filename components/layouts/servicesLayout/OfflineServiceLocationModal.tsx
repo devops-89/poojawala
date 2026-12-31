@@ -2531,7 +2531,7 @@ export default function OfflineServiceLocationModal({
                 `Verifying Pandit availability in ${effectiveCity || selectedCity || "your location"}, ${selectedState}`}
               {!checkingAvailability &&
                 step === "LOCATION" &&
-                "Certified Vedic Pandits & complete samagri at your venue"}
+                "Certified Vedic Pandits at your venue"}
               {!checkingAvailability &&
                 step === "SERVICES" &&
                 "Browse authentic pooja packages and check pandit availability"}
@@ -3132,17 +3132,6 @@ export default function OfflineServiceLocationModal({
                               }}
                             />
                           )}
-
-                          <Typography
-                            sx={{
-                              fontFamily: FONTS.PRIMARY,
-                              fontSize: "11.5px",
-                              color: "#8C7A6B",
-                              ml: 0.25,
-                            }}
-                          >
-                            ⏱ {srv.duration}
-                          </Typography>
                         </Box>
                       </Box>
 
@@ -4094,7 +4083,7 @@ export default function OfflineServiceLocationModal({
                             color: "#7A685D",
                           }}
                         >
-                          2 Acharyas + Full Samagri
+                          Comprehensive Vedic ritual with enhanced inclusions
                         </Typography>
                       </Box>
                       <Typography

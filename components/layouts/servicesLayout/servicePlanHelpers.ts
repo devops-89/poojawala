@@ -180,7 +180,7 @@ export const extractServicePlanOptions = (service: any): ServicePlanOption[] => 
     options.push({
       key: 'standard',
       label: 'Standard',
-      subtitle: 'Complete samagri & full ceremonial arrangements',
+      subtitle: 'Comprehensive Vedic ritual with enhanced inclusions',
       badge: 'Most Popular',
       price: Number(standardPlan.price || 0),
       tokenAmount: standardPlan.tokenAmount

@@ -122,7 +122,7 @@ export default function WebsiteServiceDetailsHero({
               color: COLORS.SLATE_MUTED,
             }}
           >
-            100% Sacred Samagri
+            Authentic Vedic Rituals
           </Typography>
         </Box>
       </Box>
